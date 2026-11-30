@@ -141,6 +141,7 @@ being written, or a game in early development — which is most of what there is
 | --- | --- | --- |
 | Shepherds We Shall Be | building | Eli, the orb and the signal — Terrath's main game |
 | The Lost Sheep: Black Pastures | building | York before Shepherds; the mayor with a radio |
+| Elrean | building | Shape the land and a people settle on it; Terrath's fourth game |
 | Terrath | ongoing | The world, kept by him and Timon |
 | Fabled Threads | released | The store at `/store/`, taking payments since 2026-10-21 |
 | Cultus Botanicus | parked | Nursery and breeding game in Terrath, inspired by Plant Tycoon |
