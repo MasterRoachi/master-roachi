@@ -1,7 +1,7 @@
 {
   "appid": 409710,
   "slug": "bioshock-remastered",
-  "fetchedAt": "2026-12-08T16:33:17.400Z",
+  "fetchedAt": "2026-12-10T20:45:23.064Z",
   "achievements": [
     {
       "key": "ACHIEVEMENT_7",
@@ -522,6 +522,30 @@
       "hidden": true,
       "icon": "/achievements/409710/ACHIEVEMENT_200.jpg",
       "unlocked": true
+    },
+    {
+      "key": "ACHIEVEMENT_1156",
+      "title": "Black Box Recovery",
+      "description": null,
+      "hidden": true,
+      "icon": null,
+      "unlocked": false
+    },
+    {
+      "key": "ACHIEVEMENT_1116",
+      "title": "Valedictorian",
+      "description": null,
+      "hidden": true,
+      "icon": null,
+      "unlocked": false
+    },
+    {
+      "key": "ACHIEVEMENT_1155",
+      "title": "Brought a Wrench to a Gun Fight",
+      "description": null,
+      "hidden": true,
+      "icon": null,
+      "unlocked": false
     }
   ]
 }

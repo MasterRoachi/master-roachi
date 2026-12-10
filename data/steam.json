@@ -1,10 +1,10 @@
 {
-  "fetchedAt": "2026-12-09T18:50:07.028Z",
+  "fetchedAt": "2026-12-10T20:45:21.725Z",
   "current": {
     "appid": 232810,
     "title": "Godus",
     "icon": "4ee4e78811f8600fa39bc4377129b124b63e42a1",
-    "minutesTwoWeeks": 310,
+    "minutesTwoWeeks": 3,
     "minutesTotal": 5703
   },
   "recent": [
@@ -12,7 +12,7 @@
       "appid": 232810,
       "title": "Godus",
       "icon": "4ee4e78811f8600fa39bc4377129b124b63e42a1",
-      "minutesTwoWeeks": 310,
+      "minutesTwoWeeks": 3,
       "minutesTotal": 5703
     },
     {
