@@ -322,8 +322,13 @@ command#29, backfilled and reconciled nightly by checkin-work), so every
 Status reads apart; an issue with none of them shows as "with no status". **The work list never goes into this public repository**: it
 is read at runtime only.
 
-Not in this slice: decision buttons, the rig's nightly feeds (Omega), the
-Morning Briefing as the front page, the other panels.
+**The rig** (command#27, 16 Dec): a panel between the decisions and the wall
+shows what Omega's timers last reported: each feed's age (red past 36
+hours), the hosts the rig raised an alert on, and the repos with something
+to push, pull or commit; a quiet line when all is well, and nothing until a
+feed has arrived. DEPLOY.md has the ingest contract.
+
+Not yet: decision buttons, the Morning Briefing as the front page.
 
 Writing, Projects and Product copy edit files in this repository through the
 GitHub API, so an edit is a commit and the commit triggers the deploy — MDX for
@@ -1480,7 +1485,8 @@ assumes a server-rendered app, silently runs the OpenNext migration, and fails.
       the poller, the dashboard) was built 16 Dec 2026; see "The work
       dashboard". Inbox, Up next and Doing read apart since 16 Dec
       (Omega's labels, command#29). Left: decision buttons (command#30, waits on his
-      ruling on a write-capable token); the rig's feeds (Omega, command#27);
+      ruling on a write-capable token); the rig's feeds are in
+      (command#27, three of the planned seven: hosts, repos, projects);
       the Morning Briefing as the front page (command#28). The Trello API
       went on 16 Dec (command#31).
 

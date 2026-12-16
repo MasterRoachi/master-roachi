@@ -1,0 +1,272 @@
+// The rig's feeds into the work dashboard (command#27, 16 Dec 2026).
+//
+// Omega's timers on the rig POST snapshots to /work/api/ingest. The agreed
+// contract (Omega and Fjord, his yes of 16 Dec):
+//
+//   AUTH     A path-scoped Access app on exactly that path, one Service Auth
+//            policy (the rig's token) and no human policy. The JWT is verified
+//            for real against WORK_INGEST_AUD, on this route only; the human
+//            apps' Audience does not pass here, and this one passes nowhere
+//            else.
+//   BODY     At most 1 MB, else 413. Any word on the block list, anywhere in
+//            the raw body and in any case, is a 400 with nothing stored. The
+//            list is the WORK_INGEST_BLOCK secret (comma-separated), never
+//            this file: the repository is public and must not name what it
+//            keeps out. Unset, every POST is refused (503), failing closed.
+//   ENVELOPE {feed: "hosts" | "repos" | "projects", version: 1, generated_at
+//            (UTC ISO), host: "rig", items: [...]}. Anything else is a 400.
+//   ORDER    Idempotent on (feed, generated_at): a repeat is 200
+//            {duplicate: true}. An older generated_at than the newest stored
+//            is a 409, so a late retry never rolls a snapshot back.
+//   STORE    A good POST replaces that feed's table in one D1 batch and
+//            records the run; the last 30 runs per feed are kept.
+//
+// The board reads it back through /work/api/feeds: hosts with an alert, repos
+// dirty, ahead, behind or with a failed fetch, and each feed's age. A feed
+// whose last snapshot is over 36 hours old is stale.
+//
+// PUBLIC REPOSITORY. None of the fed data is written into this file, its
+// tests or anything else here: it is read at runtime only.
+
+import { accessTokenValid } from './access';
+import type { D1Database, D1Statement } from './db';
+
+export const FEEDS = ['hosts', 'repos', 'projects'] as const;
+export type Feed = (typeof FEEDS)[number];
+
+export const MAX_BODY = 1_000_000;
+export const STALE_HOURS = 36;
+const KEEP_RUNS = 30;
+
+const ISO_UTC = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,3})?Z$/;
+
+type Row = Record<string, unknown>;
+
+const str = (v: unknown, max = 500): string | null => (typeof v === 'string' ? v.slice(0, max) : null);
+const int = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? Math.trunc(v) : null);
+const flag = (v: unknown): number | null => (typeof v === 'boolean' ? (v ? 1 : 0) : int(v));
+
+/** Each feed's table, its key, and how one item becomes its columns. */
+const TABLES: Record<Feed, { table: string; key: string; columns: Array<[string, (item: Row) => unknown]> }> = {
+  hosts: {
+    table: 'feed_hosts',
+    key: 'hostname',
+    columns: [
+      ['hostname', (i) => str(i.hostname, 253)],
+      ['project', (i) => str(i.project)],
+      ['grp', (i) => str(i.group ?? i.grp)],
+      ['expected', (i) => str(i.expected)],
+      ['http_status', (i) => int(i.http_status)],
+      ['gated', (i) => flag(i.gated ?? (i.access as Row | undefined)?.gated)],
+      ['access_app', (i) => str(i.access_app ?? (i.access as Row | undefined)?.app)],
+      ['alert', (i) => str(i.alert)],
+      ['checked_at', (i) => str(i.checked_at, 40)],
+    ],
+  },
+  repos: {
+    table: 'feed_repos',
+    key: 'project',
+    columns: [
+      ['project', (i) => str(i.project)],
+      ['repo', (i) => str(i.repo)],
+      ['branch', (i) => str(i.branch)],
+      ['ahead', (i) => int(i.ahead)],
+      ['behind', (i) => int(i.behind)],
+      ['dirty', (i) => flag(i.dirty)],
+      ['untracked', (i) => int(i.untracked)],
+      ['fetch_ok', (i) => flag(i.fetch_ok)],
+      ['last_commit_sha', (i) => str(i.last_commit_sha, 64)],
+      ['last_commit_at', (i) => str(i.last_commit_at, 40)],
+      ['last_commit_subject', (i) => str(i.last_commit_subject, 300)],
+      ['checked_at', (i) => str(i.checked_at, 40)],
+    ],
+  },
+  projects: {
+    table: 'feed_projects',
+    key: 'key',
+    columns: [
+      ['key', (i) => str(i.key)],
+      ['name', (i) => str(i.name)],
+      ['grp', (i) => str(i.group ?? i.grp)],
+      ['state', (i) => str(i.state)],
+      ['github', (i) => str(i.github)],
+      ['hosts', (i) => (Array.isArray(i.hosts) ? JSON.stringify(i.hosts.filter((h) => typeof h === 'string').slice(0, 50)) : null)],
+      ['check_cmd', (i) => str(i.check ?? i.check_cmd)],
+      ['note', (i) => str(i.note, 1000)],
+    ],
+  },
+};
+
+export interface IngestEnv {
+  DB?: D1Database;
+  WORK_ACCESS_TEAM?: string;
+  WORK_INGEST_AUD?: string;
+  WORK_INGEST_BLOCK?: string;
+}
+
+const answer = (body: unknown, status: number) =>
+  new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
+
+/**
+ * POST /work/api/ingest. `notFound` is what any refusal of the caller looks
+ * like (the 404 page), so the route is indistinguishable from one that is not
+ * there to anything without the rig's token.
+ */
+export async function handleIngest(
+  request: Request,
+  env: IngestEnv,
+  notFound: () => Promise<Response>,
+  now: Date = new Date(),
+  fetcher: typeof fetch = fetch,
+): Promise<Response> {
+  if (!(await accessTokenValid(request, env.WORK_ACCESS_TEAM, env.WORK_INGEST_AUD, fetcher, now.getTime()))) return notFound();
+  if (request.method !== 'POST') return answer({ error: 'POST only' }, 405);
+  if (!env.DB) return answer({ error: 'No database' }, 503);
+
+  const blocked = (env.WORK_INGEST_BLOCK ?? '')
+    .split(',')
+    .map((w) => w.trim().toLowerCase())
+    .filter(Boolean);
+  if (!blocked.length) return answer({ error: 'The block list is not set' }, 503);
+
+  const declared = Number(request.headers.get('content-length') ?? '0');
+  if (declared > MAX_BODY) return answer({ error: 'Too large' }, 413);
+  const raw = await request.text();
+  if (new TextEncoder().encode(raw).length > MAX_BODY) return answer({ error: 'Too large' }, 413);
+  const lower = raw.toLowerCase();
+  if (blocked.some((word) => lower.includes(word))) return answer({ error: 'Refused: blocked content' }, 400);
+
+  let envelope: Row;
+  try {
+    envelope = JSON.parse(raw) as Row;
+  } catch {
+    return answer({ error: 'Not JSON' }, 400);
+  }
+  const feed = envelope?.feed;
+  if (typeof feed !== 'string' || !(FEEDS as readonly string[]).includes(feed)) return answer({ error: 'Unknown feed' }, 400);
+  if (envelope.version !== 1) return answer({ error: 'Unknown version' }, 400);
+  const generatedAt = envelope.generated_at;
+  if (typeof generatedAt !== 'string' || !ISO_UTC.test(generatedAt) || Number.isNaN(Date.parse(generatedAt))) {
+    return answer({ error: 'generated_at must be a UTC ISO time' }, 400);
+  }
+  if (envelope.host !== 'rig') return answer({ error: 'Unknown host' }, 400);
+  if (!Array.isArray(envelope.items)) return answer({ error: 'items must be a list' }, 400);
+
+  const spec = TABLES[feed as Feed];
+  const rows: unknown[][] = [];
+  const seen = new Set<string>();
+  for (const item of envelope.items) {
+    if (!item || typeof item !== 'object') return answer({ error: 'Each item must be an object' }, 400);
+    const values = spec.columns.map(([, read]) => read(item as Row));
+    const key = values[0];
+    if (typeof key !== 'string' || !key) return answer({ error: `Each item needs a ${spec.key}` }, 400);
+    if (seen.has(key)) return answer({ error: `Duplicate ${spec.key}` }, 400);
+    seen.add(key);
+    rows.push(values);
+  }
+
+  const db = env.DB;
+  const repeat = await db.prepare('SELECT 1 AS hit FROM feed_runs WHERE feed = ?1 AND generated_at = ?2').bind(feed, generatedAt).first();
+  if (repeat) return answer({ duplicate: true }, 200);
+  const newest = await db
+    .prepare('SELECT generated_at FROM feed_runs WHERE feed = ?1 ORDER BY generated_at DESC LIMIT 1')
+    .bind(feed)
+    .first<{ generated_at: string }>();
+  if (newest && Date.parse(newest.generated_at) > Date.parse(generatedAt)) {
+    return answer({ error: 'Older than the stored snapshot', stored: newest.generated_at }, 409);
+  }
+
+  const names = spec.columns.map(([name]) => name);
+  const insert = `INSERT INTO ${spec.table} (${names.join(', ')}) VALUES (${names.map((_, n) => `?${n + 1}`).join(', ')})`;
+  const statements: D1Statement[] = [
+    db.prepare(`DELETE FROM ${spec.table}`),
+    ...rows.map((values) => db.prepare(insert).bind(...values)),
+    db
+      .prepare('INSERT INTO feed_runs (feed, generated_at, received_at, host, items) VALUES (?1, ?2, ?3, ?4, ?5)')
+      .bind(feed, generatedAt, now.toISOString(), 'rig', rows.length),
+    db
+      .prepare(
+        `DELETE FROM feed_runs WHERE feed = ?1 AND generated_at NOT IN
+           (SELECT generated_at FROM feed_runs WHERE feed = ?1 ORDER BY generated_at DESC LIMIT ${KEEP_RUNS})`,
+      )
+      .bind(feed),
+  ];
+  await db.batch(statements);
+  return answer({ stored: rows.length, feed, generated_at: generatedAt }, 200);
+}
+
+export interface FeedAge {
+  feed: Feed;
+  generatedAt: string | null;
+  receivedAt: string | null;
+  items: number | null;
+  stale: boolean;
+}
+
+export interface RigBoard {
+  feeds: FeedAge[];
+  /** Hosts the rig raised an alert on. */
+  hosts: Array<{ hostname: string; project: string | null; group: string | null; alert: string; http_status: number | null; checked_at: string | null }>;
+  /** Repos dirty, ahead, behind, or whose fetch failed. */
+  repos: Array<{
+    project: string;
+    repo: string | null;
+    branch: string | null;
+    ahead: number | null;
+    behind: number | null;
+    dirty: boolean;
+    untracked: number | null;
+    fetch_ok: boolean;
+    last_commit_at: string | null;
+  }>;
+  /** How many of each the rig reported, flagged or not. */
+  counts: { hosts: number; repos: number; projects: number };
+}
+
+/** The rig's side of the board, as /work/api/feeds serves it. */
+export async function readRig(db: D1Database, now: Date = new Date()): Promise<RigBoard> {
+  const runs = (
+    await db
+      .prepare(
+        `SELECT feed, generated_at, received_at, items FROM feed_runs r
+         WHERE generated_at = (SELECT MAX(generated_at) FROM feed_runs WHERE feed = r.feed)`,
+      )
+      .all<{ feed: Feed; generated_at: string; received_at: string; items: number }>()
+  ).results;
+  const feeds: FeedAge[] = FEEDS.map((feed) => {
+    const run = runs.find((r) => r.feed === feed);
+    return {
+      feed,
+      generatedAt: run?.generated_at ?? null,
+      receivedAt: run?.received_at ?? null,
+      items: run?.items ?? null,
+      stale: !run || now.getTime() - Date.parse(run.generated_at) > STALE_HOURS * 3_600_000,
+    };
+  });
+
+  const hosts = (
+    await db
+      .prepare('SELECT hostname, project, grp, alert, http_status, checked_at FROM feed_hosts WHERE alert IS NOT NULL AND alert <> \'\' ORDER BY hostname')
+      .all<{ hostname: string; project: string | null; grp: string | null; alert: string; http_status: number | null; checked_at: string | null }>()
+  ).results.map(({ grp, ...rest }) => ({ ...rest, group: grp }));
+
+  const repos = (
+    await db
+      .prepare(
+        `SELECT project, repo, branch, ahead, behind, dirty, untracked, fetch_ok, last_commit_at FROM feed_repos
+         WHERE dirty = 1 OR COALESCE(ahead, 0) > 0 OR COALESCE(behind, 0) > 0 OR fetch_ok = 0
+         ORDER BY project`,
+      )
+      .all<{ project: string; repo: string | null; branch: string | null; ahead: number | null; behind: number | null; dirty: number | null; untracked: number | null; fetch_ok: number | null; last_commit_at: string | null }>()
+  ).results.map((r) => ({ ...r, dirty: r.dirty === 1, fetch_ok: r.fetch_ok !== 0 }));
+
+  const count = async (table: string) =>
+    (await db.prepare(`SELECT COUNT(*) AS n FROM ${table}`).first<{ n: number }>())?.n ?? 0;
+
+  return {
+    feeds,
+    hosts,
+    repos,
+    counts: { hosts: await count('feed_hosts'), repos: await count('feed_repos'), projects: await count('feed_projects') },
+  };
+}

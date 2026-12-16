@@ -67,6 +67,7 @@ import { manifestFor, previewPage, routeApexWork, routeApp } from './apps';
 import { isolated, routeLibrary, serveRom, type RomBucket } from './library';
 import { isWorkHost } from '../lib/work-tools';
 import { pollWork, readBoard } from './work-board';
+import { handleIngest, readRig } from './feeds';
 
 /** The work dashboard's poll; wrangler.jsonc's triggers carry the same string. */
 const WORK_POLL_CRON = '*/10 * * * *';
@@ -267,6 +268,16 @@ interface Env {
    * stays as it was.
    */
   WORK_GITHUB_TOKEN?: string;
+  /**
+   * The rig's feeds (command#27, worker/feeds.ts). WORK_INGEST_AUD is the
+   * Audience tag of the path-scoped Access app on /work/api/ingest, which
+   * admits only the rig's service token. WORK_INGEST_BLOCK is the
+   * comma-separated list of words no feed may carry; it lives here rather
+   * than in the code because this repository is public. Either unset, the
+   * route refuses everything.
+   */
+  WORK_INGEST_AUD?: string;
+  WORK_INGEST_BLOCK?: string;
 
   /**
    * The backend's own data — habits now, the other trackers next.
@@ -1375,6 +1386,27 @@ async function handle(request: Request, env: Env): Promise<Response> {
     // --- is what he is looking at live -------------------------------------
     //
     // Answers "did the last rebuild land" without a Cloudflare credential.
+    // --- the rig's feeds (command#27) ------------------------------------
+    //
+    // The rig POSTs here with its own service token, verified against its
+    // own Access app (WORK_INGEST_AUD), never the human one: so this route
+    // does not use privateAllowed(). See worker/feeds.ts for the contract.
+    if (route === '/work/api/ingest') {
+      return handleIngest(request, env, () => env.ASSETS.fetch(new Request(new URL('/__not-found__', url), request)));
+    }
+
+    // What the rig last reported, for the dashboard. Read only.
+    if (route === '/work/api/feeds') {
+      if (!(await privateAllowed(request, url, env))) return env.ASSETS.fetch(request);
+      if (request.method !== 'GET') return json({ error: 'GET only' }, 405);
+      if (!env.DB) return json({ error: 'No database' }, 503);
+      try {
+        return json(await readRig(env.DB));
+      } catch {
+        return json({ error: 'The feeds could not be read' }, 500);
+      }
+    }
+
     // --- the work dashboard (command#26) --------------------------------
     //
     // His open work, as the ten-minute poll last read it from GitHub (see

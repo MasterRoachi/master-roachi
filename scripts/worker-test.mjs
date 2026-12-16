@@ -324,6 +324,7 @@ function sqliteD1() {
   sqlite.exec(fs.readFileSync('migrations/0024_order_color.sql', 'utf8'));
   sqlite.exec(fs.readFileSync('migrations/0025_store_sync_parts.sql', 'utf8'));
   sqlite.exec(fs.readFileSync('migrations/0026_work_items.sql', 'utf8'));
+  sqlite.exec(fs.readFileSync('migrations/0027_rig_feeds.sql', 'utf8'));
   const d1 = {
     sqlite,
     broken: false,
@@ -5906,6 +5907,137 @@ check('other paths hit ASSETS', (await res.text()) === '404 page', '');
   }
   check('board: the ten-minute trigger polls, and only that', searched === 1 && waits.length === 1, `${searched} ${waits.length}`);
   fs.rmSync(boardBundle, { force: true });
+}
+
+// The rig's feeds (command#27, 16 Dec 2026): Omega's timers POST snapshots to
+// /work/api/ingest with a service token verified against its own Access app,
+// and the dashboard reads them back. Made-up hosts and projects only.
+{
+  const feedsBundle = path.join(os.tmpdir(), 'master-roachi-feeds-bundle.mjs');
+  execFileSync(
+    'npx',
+    ['esbuild', 'worker/feeds.ts', '--bundle', '--format=esm', '--platform=neutral', `--outfile=${feedsBundle}`],
+    { stdio: 'pipe', shell: true },
+  );
+  const fd = await import(pathToFileURL(feedsBundle).href);
+  fd.resetAccessKeys?.();
+
+  const TEAM = 'rig-team.cloudflareaccess.com';
+  const pair = await crypto.subtle.generateKey(
+    { name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' },
+    true,
+    ['sign', 'verify'],
+  );
+  const jwk = { ...(await crypto.subtle.exportKey('jwk', pair.publicKey)), kid: 'rig1' };
+  const b64u = (bytes) => Buffer.from(bytes).toString('base64url');
+  const sign = async (claims) => {
+    const head = b64u(JSON.stringify({ alg: 'RS256', kid: 'rig1' }));
+    const body = b64u(JSON.stringify(claims));
+    const sig = await crypto.subtle.sign('RSASSA-PKCS1-v1_5', pair.privateKey, new TextEncoder().encode(`${head}.${body}`));
+    return `${head}.${body}.${b64u(new Uint8Array(sig))}`;
+  };
+  // Valid at the fixed clock the posts below run at (16 Dec 2026), whenever this runs.
+  const exp = Math.max(Math.floor(Date.now() / 1000), Math.floor(Date.parse('2026-12-16T12:00:00Z') / 1000)) + 86_400;
+  const rigToken = await sign({ aud: ['ingest-aud'], iss: `https://${TEAM}`, exp });
+  const humanToken = await sign({ aud: ['human-aud'], iss: `https://${TEAM}`, exp });
+  const certs = async (input) =>
+    String(input) === `https://${TEAM}/cdn-cgi/access/certs`
+      ? new Response(JSON.stringify({ keys: [jwk] }), { status: 200 })
+      : new Response('no', { status: 500 });
+
+  const db = sqliteD1();
+  const ingestEnv = { DB: db, WORK_ACCESS_TEAM: TEAM, WORK_INGEST_AUD: 'ingest-aud', WORK_INGEST_BLOCK: 'madeupsecretword, another' };
+  const notFound = async () => new Response('404 page', { status: 404 });
+  const at = (iso) => new Date(iso);
+  const post = (body, { token = rigToken, env: e = ingestEnv, now = at('2026-12-16T12:00:00Z'), raw } = {}) =>
+    fd.handleIngest(
+      new Request('https://work.masterroachi.com/work/api/ingest', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', ...(token ? { 'cf-access-jwt-assertion': token } : {}) },
+        body: raw ?? JSON.stringify(body),
+      }),
+      e,
+      notFound,
+      now,
+      certs,
+    );
+  const hosts = (generated_at, items) => ({ feed: 'hosts', version: 1, generated_at, host: 'rig', items });
+  const hostA = { hostname: 'a.example.com', project: 'alpha', group: 'site', expected: 'Access: owner', http_status: 200, access: { gated: false, app: null }, alert: 'should be behind Access but answers open', checked_at: '2026-12-16T11:59:00Z' };
+  const hostB = { hostname: 'b.example.com', project: 'beta', group: 'site', expected: 'open', http_status: 200, access: { gated: false, app: null }, alert: null, checked_at: '2026-12-16T11:59:00Z' };
+
+  let r = await post(hosts('2026-12-16T11:00:00Z', [hostA]), { token: null });
+  check('ingest: no token is the 404 page', (await r.text()) === '404 page', String(r.status));
+  r = await post(hosts('2026-12-16T11:00:00Z', [hostA]), { token: humanToken });
+  check('ingest: the human app\'s token does not pass', (await r.text()) === '404 page', String(r.status));
+  r = await post(hosts('2026-12-16T11:00:00Z', [hostA]), { env: { ...ingestEnv, WORK_INGEST_AUD: undefined } });
+  check('ingest: with no Audience set, nothing passes', (await r.text()) === '404 page', String(r.status));
+  r = await post(hosts('2026-12-16T11:00:00Z', [hostA]), { env: { ...ingestEnv, WORK_INGEST_BLOCK: '' } });
+  check('ingest: with no block list set, every POST is refused', r.status === 503, String(r.status));
+  r = await post(hosts('2026-12-16T11:00:00Z', [{ ...hostA, note: 'mentions MadeUpSecretWord here' }]));
+  check('ingest: a blocked word, in any case, is a 400', r.status === 400, String(r.status));
+  check('ingest: and nothing is stored', db.sqlite.prepare('select count(*) n from feed_hosts').get().n === 0 && db.sqlite.prepare('select count(*) n from feed_runs').get().n === 0, '');
+  r = await post(null, { raw: JSON.stringify(hosts('2026-12-16T11:00:00Z', [{ ...hostA, note: 'x'.repeat(1_000_001) }])) });
+  check('ingest: over 1 MB is a 413', r.status === 413, String(r.status));
+  for (const [label, bad] of [
+    ['an unknown feed', { ...hosts('2026-12-16T11:00:00Z', []), feed: 'gates' }],
+    ['an unknown version', { ...hosts('2026-12-16T11:00:00Z', []), version: 2 }],
+    ['a time that is not UTC ISO', hosts('16 Dec 2026', [])],
+    ['another host', { ...hosts('2026-12-16T11:00:00Z', []), host: 'laptop' }],
+    ['items that are not a list', { ...hosts('2026-12-16T11:00:00Z', []), items: {} }],
+    ['an item without its key', hosts('2026-12-16T11:00:00Z', [{ project: 'x' }])],
+    ['a key twice', hosts('2026-12-16T11:00:00Z', [hostA, hostA])],
+  ]) {
+    r = await post(bad);
+    check(`ingest: ${label} is a 400`, r.status === 400, String(r.status));
+  }
+  r = await post(null, { raw: '{not json' });
+  check('ingest: not JSON is a 400', r.status === 400, String(r.status));
+
+  r = await post(hosts('2026-12-16T11:00:00Z', [hostA, hostB]));
+  let got = await r.json();
+  check('ingest: a good snapshot is stored', r.status === 200 && got.stored === 2, JSON.stringify(got));
+  const stored = db.sqlite.prepare("select * from feed_hosts where hostname = 'a.example.com'").get();
+  check('ingest: with its fields mapped, access read from its object', stored.grp === 'site' && stored.gated === 0 && stored.http_status === 200 && stored.alert.startsWith('should be'), JSON.stringify(stored));
+  r = await post(hosts('2026-12-16T11:00:00Z', [hostB]));
+  got = await r.json();
+  check('ingest: the same snapshot again is a duplicate, and changes nothing', r.status === 200 && got.duplicate === true && db.sqlite.prepare('select count(*) n from feed_hosts').get().n === 2, JSON.stringify(got));
+  r = await post(hosts('2026-12-16T10:00:00Z', [hostB]));
+  check('ingest: an older snapshot is a 409', r.status === 409, String(r.status));
+  r = await post(hosts('2026-12-16T11:30:00Z', [hostB]));
+  check('ingest: a newer one replaces the table', r.status === 200 && db.sqlite.prepare('select count(*) n from feed_hosts').get().n === 1, String(r.status));
+  for (let n = 0; n < 32; n += 1) {
+    await post(hosts(new Date(Date.parse('2026-12-16T11:31:00Z') + n * 60_000).toISOString(), [hostA]));
+  }
+  check('ingest: the last 30 runs per feed are kept', db.sqlite.prepare("select count(*) n from feed_runs where feed = 'hosts'").get().n === 30, String(db.sqlite.prepare("select count(*) n from feed_runs where feed = 'hosts'").get().n));
+
+  r = await post({ feed: 'repos', version: 1, generated_at: '2026-12-16T11:00:00Z', host: 'rig', items: [
+    { project: 'alpha', repo: 'Example/alpha', branch: 'main', ahead: 2, behind: 0, dirty: false, untracked: 0, fetch_ok: true },
+    { project: 'beta', repo: 'Example/beta', branch: 'main', ahead: 0, behind: 0, dirty: true, untracked: 1, fetch_ok: true },
+    { project: 'gamma', repo: null, branch: 'main', ahead: null, behind: null, dirty: false, untracked: 0, fetch_ok: false },
+    { project: 'delta', repo: 'Example/delta', branch: 'main', ahead: 0, behind: 0, dirty: false, untracked: 3, fetch_ok: true },
+  ] });
+  check('ingest: the repos feed is stored', r.status === 200, String(r.status));
+  r = await post({ feed: 'projects', version: 1, generated_at: '2026-12-14T11:00:00Z', host: 'rig', items: [{ key: 'alpha', name: 'Alpha', group: 'site', state: 'active', hosts: ['a.example.com', 7] }] });
+  check('ingest: the projects feed is stored, hosts kept as a list of names', r.status === 200 && db.sqlite.prepare("select hosts from feed_projects").get().hosts === '["a.example.com"]', String(r.status));
+
+  const rig = await fd.readRig(db, at('2026-12-16T12:00:00Z'));
+  check('rig: hosts with an alert, and only those', rig.hosts.length === 1 && rig.hosts[0].hostname === 'a.example.com' && rig.hosts[0].group === 'site', JSON.stringify(rig.hosts));
+  check('rig: repos ahead, dirty or with a failed fetch; untracked alone is not a flag', rig.repos.map((x) => x.project).join() === 'alpha,beta,gamma' && rig.repos.find((x) => x.project === 'gamma').fetch_ok === false && rig.repos.find((x) => x.project === 'beta').dirty === true, JSON.stringify(rig.repos.map((x) => x.project)));
+  check('rig: each feed\'s age, stale past 36 hours', rig.feeds.find((f) => f.feed === 'hosts').stale === false && rig.feeds.find((f) => f.feed === 'projects').stale === true && rig.feeds.find((f) => f.feed === 'repos').items === 4, JSON.stringify(rig.feeds));
+  check('rig: and the counts', rig.counts.hosts === 1 && rig.counts.repos === 4 && rig.counts.projects === 1, JSON.stringify(rig.counts));
+  const empty = await fd.readRig(sqliteD1(), at('2026-12-16T12:00:00Z'));
+  check('rig: a feed never received is stale, with no times', empty.feeds.every((f) => f.stale && f.generatedAt === null), JSON.stringify(empty.feeds));
+
+  // Through the Worker: the read is behind the human Access, the ingest is not.
+  const wEnv = { ...env, DB: db };
+  r = await worker.fetch(new Request('https://work.masterroachi.com/work/api/feeds'), wEnv);
+  check('feeds api: refused without Access', !(r.headers.get('content-type') ?? '').includes('application/json'), String(r.status));
+  r = await worker.fetch(new Request('https://work.masterroachi.com/work/api/feeds', { headers: { 'cf-access-jwt-assertion': 'stub-jwt' } }), wEnv);
+  got = await r.json();
+  check('feeds api: serves the rig through Access', r.status === 200 && got.hosts.length === 1, JSON.stringify(got).slice(0, 120));
+  r = await worker.fetch(new Request('https://work.masterroachi.com/work/api/ingest', { method: 'POST', headers: { 'cf-access-jwt-assertion': 'stub-jwt' }, body: '{}' }), wEnv);
+  check('ingest via the Worker: the human header check does not open it', r.status === 404 || (await r.text()) === '404 page', String(r.status));
+  fs.rmSync(feedsBundle, { force: true });
 }
 
 const failed = results.filter((r) => !r.pass);

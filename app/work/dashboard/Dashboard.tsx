@@ -20,6 +20,10 @@ import styles from './dashboard.module.css';
 //   - A PANEL that slides in when a poster is pressed: that project's issues
 //     by status, each opening on GitHub. Escape or the backdrop closes it.
 //
+//   - THE RIG, between the two: each of Omega's feeds' age, the hosts it
+//     raised an alert on, and the repos with something to push, pull or
+//     commit (command#27, /work/api/feeds).
+//
 // Read only. The list is GitHub's, polled every ten minutes into D1 by the
 // Worker (worker/work-board.ts) and read at runtime from /work/api/board.
 // Nothing of it is built into this page, because this repository is public.
@@ -59,6 +63,85 @@ interface Project {
 }
 
 const loadBoard = () => getJson<Board>('/work/api/board');
+
+// The rig's side, as /work/api/feeds serves it (worker/feeds.ts, RigBoard).
+interface Rig {
+  feeds: Array<{ feed: string; generatedAt: string | null; items: number | null; stale: boolean }>;
+  hosts: Array<{ hostname: string; project: string | null; alert: string }>;
+  repos: Array<{ project: string; branch: string | null; ahead: number | null; behind: number | null; dirty: boolean; fetch_ok: boolean }>;
+  counts: { hosts: number; repos: number; projects: number };
+}
+
+const loadRig = () => getJson<Rig>('/work/api/feeds');
+
+/** How long ago, in plain words. */
+function ago(iso: string): string {
+  const minutes = Math.floor((Date.now() - Date.parse(iso)) / 60_000);
+  if (minutes < 60) return `${Math.max(minutes, 0)} min ago`;
+  const hours = Math.floor(minutes / 60);
+  return hours < 48 ? `${hours} h ago` : `${Math.floor(hours / 24)} days ago`;
+}
+
+/** What is wrong with a repo, in a few words. */
+function repoFlags(r: Rig['repos'][number]): string {
+  const out: string[] = [];
+  if (!r.fetch_ok) out.push('fetch failed');
+  if (r.dirty) out.push('uncommitted changes');
+  if (r.ahead) out.push(`${r.ahead} to push`);
+  if (r.behind) out.push(`${r.behind} behind`);
+  return out.join(' · ');
+}
+
+/**
+ * The rig (command#27): what Omega's timers last reported. Each feed's age,
+ * red once stale (36 h); the hosts the rig raised an alert on; the repos with
+ * something to do. Quiet when all is well, and absent until a feed arrives.
+ */
+function RigPanel({ rig }: { rig: Rig | null }) {
+  if (!rig || rig.feeds.every((f) => !f.generatedAt)) return null;
+  const fine = rig.hosts.length === 0 && rig.repos.length === 0;
+  return (
+    <section className={styles.rig} aria-label="The rig">
+      <div className={styles.sectionHead}>
+        <h2>
+          The rig <span>{rig.hosts.length + rig.repos.length || ''}</span>
+        </h2>
+        <div className={styles.feedAges}>
+          {rig.feeds.map((f) => (
+            <span key={f.feed} className={f.stale ? styles.feedStale : styles.feedFresh} title={f.generatedAt ?? 'never'}>
+              {f.feed} {f.generatedAt ? ago(f.generatedAt) : 'never'}
+            </span>
+          ))}
+        </div>
+      </div>
+      {fine ? (
+        <p className={styles.empty}>
+          {rig.counts.hosts} hosts as they should be, {rig.counts.repos} repositories clean and in step.
+        </p>
+      ) : (
+        <ul className={styles.rigList}>
+          {rig.hosts.map((h) => (
+            <li key={h.hostname}>
+              <i className={styles.dotBad} />
+              <b>{h.hostname}</b>
+              <span>{h.alert}</span>
+            </li>
+          ))}
+          {rig.repos.map((r) => (
+            <li key={r.project}>
+              <i className={r.fetch_ok ? styles.dotGold : styles.dotBad} />
+              <b>{r.project}</b>
+              <span>
+                {r.branch ? `${r.branch} · ` : ''}
+                {repoFlags(r)}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
 
 const STATUSES: Status[] = ['Waiting on you', 'Doing', 'Up next', 'Inbox', 'Open', 'Waiting on others'];
 
@@ -105,6 +188,7 @@ function Art({ repo, group, className }: { repo: string; group: string; classNam
 
 export default function Dashboard() {
   const [board] = useLive(loadBoard);
+  const [rig] = useLive(loadRig);
   const [group, setGroup] = useState<string | null>(null);
   const [query, setQuery] = useState('');
   const [openRepo, setOpenRepo] = useState<string | null>(null);
@@ -277,6 +361,8 @@ export default function Dashboard() {
           <p className={styles.empty}>Nothing here is waiting on you.</p>
         )}
       </section>
+
+      <RigPanel rig={rig} />
 
       <section aria-label="Projects">
         <div className={styles.sectionHead}>

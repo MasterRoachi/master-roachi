@@ -131,6 +131,9 @@ export const WORK_APPS: WorkApp[] = [
       '/work/api/version',
       // The work dashboard on work.'s front page (command#26).
       '/work/api/board',
+      // The rig's feeds (command#27): the rig posts in, the dashboard reads.
+      '/work/api/ingest',
+      '/work/api/feeds',
     ],
     previews: ['/projects/', '/writing/', '/store/'],
   },

@@ -523,3 +523,72 @@
 .issue:hover b {
   color: var(--accent);
 }
+
+/* --- the rig (command#27) ------------------------------------------------- */
+
+.rig {
+  padding: 1rem 1.15rem 1.1rem;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: oklch(16% 0 0 / 0.84);
+}
+
+.feedAges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.feedFresh,
+.feedStale {
+  padding: 0.12rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.feedStale {
+  border-color: color-mix(in oklch, var(--bad) 60%, var(--line));
+  color: var(--bad);
+}
+
+.rigList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+}
+
+.rigList li {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  align-items: baseline;
+  gap: 0.6rem;
+  padding: 0.55rem 0.1rem;
+  font-size: 0.9rem;
+}
+
+.rigList li + li {
+  border-top: 1px solid var(--line);
+}
+
+.rigList span {
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dotBad,
+.dotGold {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 999px;
+  align-self: center;
+  background: var(--bad);
+}
+
+.dotGold {
+  background: var(--accent);
+}
