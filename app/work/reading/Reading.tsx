@@ -349,8 +349,6 @@ export default function Reading() {
   const [from, setFrom] = useState<DOMRect | null>(null);
   const [settled, setSettled] = useState(false);
   const [draft, setDraft] = useState('');
-  const [posting, setPosting] = useState(false);
-  const [posted, setPosted] = useState<string | null>(null);
 
   const sheet = useRef<HTMLDivElement | null>(null);
 
@@ -381,8 +379,8 @@ export default function Reading() {
     void load();
   }, [load]);
 
-  /* ?book=<id>: open that book straight away, from the Learn home's "Open
-     now" card. Read once, when the books first arrive, then taken out of the
+  /* ?book=<id>: open that book straight away, from Today's "books open" line
+     (Waiting on you). Read once, when the books first arrive, then taken out of the
      URL so closing the book and reloading shows the shelves. No spine was
      pressed, so it opens without the pull-out (from stays null). */
   const linked = useRef(false);
@@ -403,7 +401,6 @@ export default function Reading() {
     setFrom(null);
     setDraft(book.notes ?? '');
     setSettled(false);
-    setPosted(null);
     setOpen(book.id);
   }, [books]);
 
@@ -473,47 +470,7 @@ export default function Reading() {
     setFrom(element.getBoundingClientRect());
     setDraft(book.notes ?? '');
     setSettled(false);
-    setPosted(null);
     setOpen(book.id);
-  }
-
-  /**
-   * The notes, as a draft post on the site.
-   *
-   * The note is saved first. Otherwise the post is built from whatever was
-   * last stored rather than from what is on the screen, and the two would
-   * differ by exactly the paragraph just typed.
-   */
-  // NOTE: nothing calls this yet — it is waiting on a button, not on work. The
-  // server half is live (`action: 'post'` in worker/index.ts), so this is a
-  // finished feature with no trigger. Deliberately kept when the page's other
-  // unused bindings were deleted on 2026-10-16.
-  async function makePost(book: Book) {
-    setPosting(true);
-    try {
-      if (draft !== (book.notes ?? '')) {
-        await act({ action: 'update', id: book.id, notes: draft });
-      }
-      const response = await fetch('/work/api/reading', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ action: 'post', id: book.id }),
-      });
-      const data = (await response.json()) as {
-        posted?: boolean;
-        already?: boolean;
-        path?: string;
-        error?: string;
-      };
-      if (!response.ok) {
-        setError(data.error ?? `Failed (${response.status}).`);
-        return;
-      }
-      setPosted(data.path ?? null);
-      await load();
-    } finally {
-      setPosting(false);
-    }
   }
 
   function close() {
