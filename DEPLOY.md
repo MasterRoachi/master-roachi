@@ -187,6 +187,7 @@ None of them in the repo. `npx wrangler secret list` names them:
 | --- | --- | --- |
 | `GITHUB_TOKEN` | the backend committing to this repo | `npm run github-auth` |
 | `WORK_GITHUB_TOKEN` | the work dashboard's ten-minute poll of his open issues (command#26). A **fine-grained** token, all repositories, **Issues read-only** and nothing else; made and held by him. Unset, the poll records that and the board stays as it was | from his own terminal: `npx wrangler secret put WORK_GITHUB_TOKEN` |
+| `WORK_GITHUB_WRITE` | the decision buttons (command#30): a **second** fine-grained token, all repositories, **Issues: Read and write** only (Metadata read-only comes with it). The Worker uses it only to post an answer's comment and swap `needs-decision` for `answered`; the poller keeps the read-only `WORK_GITHUB_TOKEN`. Unset, answering is refused | `npx wrangler secret put WORK_GITHUB_WRITE` |
 | `WORK_INGEST_AUD` | the Audience tag of the path-scoped Access app on `work.masterroachi.com/work/api/ingest`, which admits only the rig's service token (command#27). Only that route checks it, and the human app's Audience does not pass there. Unset, the route refuses everything | `npx wrangler secret put WORK_INGEST_AUD` (the tag from Omega) |
 | `WORK_INGEST_BLOCK` | the comma-separated words no rig feed may carry; a POST containing one, in any case, is refused with nothing stored. A secret, because this repository is public and must not name what it keeps out. Unset, every POST is refused | from his own terminal: `npx wrangler secret put WORK_INGEST_BLOCK` |
 | `PRINTFUL_TOKEN` | Sync Printful, and sending orders to Printful as drafts. A single-store private token from developers.printful.com/tokens, scopes `orders`, `sync_products` and `file_library` (widened 12 Nov 2026 so the products for Timon's art can be created by script; the same token is in `.env.local` for the scripts) | `npx wrangler secret put PRINTFUL_TOKEN` |
@@ -472,6 +473,16 @@ dashboard at `/work/dashboard/`. One `/manifest.webmanifest`, and the icons at
   dashboard. A blocked word anywhere refuses the whole morning, and the page
   keeps the last one, marked stale past 36 hours, so the check-in blanks
   such rows before sending.
+- **The decision buttons** (command#30, his ruling "Narrow + rig moves it"):
+  `POST /work/api/answer` takes `{repo, number, kind: "recommended" |
+  "own", text}` for an item the board holds as Waiting on you. It needs the
+  Access token verified for real (no header-presence fallback) and work.'s
+  own Origin. It posts one comment (`**Answered on the work dashboard:**
+  …`, then the answer, then a `<sub>` timestamp), then sets the issue's
+  labels, read fresh, less `needs-decision`, plus `answered`. Nothing else:
+  Omega's `work-issue-answered` timer on the rig moves the issue to Up next
+  and removes `answered` within ten minutes. Until then the board shows
+  "Answered, moving…". See `worker/answer.ts`.
 - **Locally:** put the token in `.dev.vars` (gitignored) as
   `WORK_GITHUB_TOKEN=…`, apply `migrations/0026_work_items.sql` to the local
   D1, run `npx wrangler dev --port 8788 --test-scheduled --local

@@ -28,7 +28,7 @@ import styles from './dashboard.module.css';
 // Worker (worker/work-board.ts) and read at runtime from /work/api/board.
 // Nothing of it is built into this page, because this repository is public.
 
-type Status = 'Waiting on you' | 'Doing' | 'Up next' | 'Inbox' | 'Open' | 'Waiting on others';
+type Status = 'Waiting on you' | 'Answered' | 'Doing' | 'Up next' | 'Inbox' | 'Open' | 'Waiting on others';
 
 interface Item {
   repo: string;
@@ -143,7 +143,81 @@ function RigPanel({ rig }: { rig: Rig | null }) {
   );
 }
 
-const STATUSES: Status[] = ['Waiting on you', 'Doing', 'Up next', 'Inbox', 'Open', 'Waiting on others'];
+const STATUSES: Status[] = ['Waiting on you', 'Answered', 'Doing', 'Up next', 'Inbox', 'Open', 'Waiting on others'];
+
+/**
+ * The decision buttons on a Waiting-on-you card (command#30): take the
+ * recommendation, or write an answer. Either asks once more before it posts,
+ * because it writes a comment on GitHub. The Worker posts the comment and
+ * swaps needs-decision for answered; Omega's timer moves the issue on.
+ */
+function Answer({ item, onAnswered }: { item: Item; onAnswered: () => void }) {
+  const [mode, setMode] = useState<'idle' | 'recommended' | 'own'>('idle');
+  const [text, setText] = useState('');
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const send = async () => {
+    if (mode === 'idle') return;
+    setSending(true);
+    setError(null);
+    try {
+      const response = await fetch('/work/api/answer', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ repo: item.repo, number: item.number, kind: mode, text: mode === 'own' ? text : undefined }),
+      });
+      const got = (await response.json().catch(() => ({}))) as { error?: string };
+      if (!response.ok) throw new Error(got.error ?? `Refused (${response.status})`);
+      onAnswered();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'It could not be sent');
+    } finally {
+      setSending(false);
+    }
+  };
+
+  if (mode === 'idle') {
+    return (
+      <div className={styles.answer}>
+        {item.recommended && (
+          <button type="button" className={styles.answerTake} onClick={() => setMode('recommended')}>
+            Take the recommendation
+          </button>
+        )}
+        <button type="button" onClick={() => setMode('own')}>
+          Answer…
+        </button>
+      </div>
+    );
+  }
+  return (
+    <div className={styles.answer}>
+      {mode === 'own' ? (
+        <textarea
+          value={text}
+          onChange={(event) => setText(event.target.value)}
+          maxLength={4000}
+          rows={3}
+          placeholder="Your answer, posted on the issue"
+          aria-label={`Your answer to ${ref(item)}`}
+          autoFocus
+        />
+      ) : (
+        <p className={styles.answerAsk}>Post “take the recommendation” on {ref(item)}?</p>
+      )}
+      {error && <p className={styles.answerError}>{error}</p>}
+      <div className={styles.answerRow}>
+        <button type="button" className={styles.answerTake} disabled={sending || (mode === 'own' && !text.trim())} onClick={() => void send()}>
+          {sending ? 'Posting…' : 'Post it'}
+        </button>
+        <button type="button" disabled={sending} onClick={() => { setMode('idle'); setError(null); }}>
+          Cancel
+        </button>
+      </div>
+    </div>
+  );
+}
 
 /** "Site", from "site". */
 const groupName = (group: string) => group.charAt(0).toUpperCase() + group.slice(1);
@@ -187,14 +261,22 @@ function Art({ repo, group, className }: { repo: string; group: string; classNam
 }
 
 export default function Dashboard() {
-  const [board] = useLive(loadBoard);
+  const [board, reloadBoard] = useLive(loadBoard);
+  const [answered, setAnswered] = useState<string[]>([]);
   const [rig] = useLive(loadRig);
   const [group, setGroup] = useState<string | null>(null);
   const [query, setQuery] = useState('');
   const [openRepo, setOpenRepo] = useState<string | null>(null);
   const row = useRef<HTMLUListElement>(null);
 
-  const all = useMemo(() => board?.groups.flatMap((g) => g.items) ?? [], [board]);
+  // An answer shows at once; the board agrees from the Worker's next read.
+  const all = useMemo(
+    () =>
+      (board?.groups.flatMap((g) => g.items) ?? []).map((item) =>
+        item.status === 'Waiting on you' && answered.includes(ref(item)) ? { ...item, status: 'Answered' as Status } : item,
+      ),
+    [board, answered],
+  );
 
   // The chips and the search narrow everything below them.
   const shown = useMemo(() => {
@@ -207,7 +289,10 @@ export default function Dashboard() {
   }, [all, group, query]);
 
   const waiting = useMemo(
-    () => shown.filter((i) => i.status === 'Waiting on you').sort((a, b) => a.created_at.localeCompare(b.created_at)),
+    () =>
+      shown
+        .filter((i) => i.status === 'Waiting on you' || i.status === 'Answered')
+        .sort((a, b) => Number(a.status === 'Answered') - Number(b.status === 'Answered') || a.created_at.localeCompare(b.created_at)),
     [shown],
   );
 
@@ -261,6 +346,7 @@ export default function Dashboard() {
     inbox: count('Inbox'),
     open: count('Open'),
     others: count('Waiting on others'),
+    answered: count('Answered'),
   };
 
   return (
@@ -269,6 +355,11 @@ export default function Dashboard() {
         <span className={styles.statYou}>
           <b>{counts.you}</b> waiting on you
         </span>
+        {counts.answered > 0 && (
+          <span className={styles.stat}>
+            <b>{counts.answered}</b> answered, moving
+          </span>
+        )}
         <span className={styles.stat}>
           <b>{counts.doing}</b> doing
         </span>
@@ -322,7 +413,7 @@ export default function Dashboard() {
       <section className={styles.decisions} aria-label="Waiting on you">
         <div className={styles.sectionHead}>
           <h2>
-            Waiting on you <span>{waiting.length}</span>
+            Waiting on you <span>{waiting.filter((i) => i.status === 'Waiting on you').length}</span>
           </h2>
           <div className={styles.arrows}>
             <button type="button" onClick={() => step(-1)} aria-label="Back">
@@ -336,7 +427,10 @@ export default function Dashboard() {
         {waiting.length ? (
           <ul className={styles.row} ref={row}>
             {waiting.map((item) => (
-              <li key={`${item.repo}#${item.number}`} className={styles.decision}>
+              <li
+                key={`${item.repo}#${item.number}`}
+                className={item.status === 'Answered' ? `${styles.decision} ${styles.decisionDone}` : styles.decision}
+              >
                 <button type="button" className={styles.decisionArt} onClick={() => setOpenRepo(item.repo)} title={`${projectName(item.repo)}: all its work`}>
                   <Art repo={item.repo} group={item.group} className={styles.art} />
                   <span className={styles.decisionProject}>{projectName(item.repo)}</span>
@@ -354,6 +448,17 @@ export default function Dashboard() {
                     {ref(item)} · {age(item.created_at)} <em>GitHub ↗</em>
                   </span>
                 </a>
+                {item.status === 'Answered' ? (
+                  <p className={styles.answeredNote}>Answered, moving…</p>
+                ) : (
+                  <Answer
+                    item={item}
+                    onAnswered={() => {
+                      setAnswered((list) => [...list, ref(item)]);
+                      void reloadBoard();
+                    }}
+                  />
+                )}
               </li>
             ))}
           </ul>

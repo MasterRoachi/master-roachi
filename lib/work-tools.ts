@@ -136,6 +136,8 @@ export const WORK_APPS: WorkApp[] = [
       '/work/api/feeds',
       // The Morning Briefing above the dashboard (command#28).
       '/work/api/briefing',
+      // The decision buttons (command#30).
+      '/work/api/answer',
     ],
     previews: ['/projects/', '/writing/', '/store/'],
   },

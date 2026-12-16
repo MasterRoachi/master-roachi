@@ -195,7 +195,7 @@
 .decision {
   scroll-snap-align: start;
   display: grid;
-  grid-template-rows: auto 1fr;
+  grid-template-rows: auto 1fr auto;
   border-radius: 16px;
   border: 1px solid color-mix(in oklch, var(--accent) 40%, var(--line));
   background: oklch(16% 0 0 / 0.86);
@@ -591,4 +591,80 @@
 
 .dotGold {
   background: var(--accent);
+}
+
+/* --- the decision buttons (command#30) ----------------------------------- */
+
+.decisionDone {
+  opacity: 0.6;
+  border-color: var(--line);
+}
+
+.answer {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0 0.95rem 0.95rem;
+}
+
+.answer > button,
+.answerRow button {
+  padding: 0.4rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.answer > button:hover,
+.answerRow button:hover {
+  border-color: var(--accent);
+}
+
+.answer button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.answer .answerTake {
+  border-color: color-mix(in oklch, var(--accent) 60%, var(--line));
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.answer textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 0.5rem 0.6rem;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: oklch(12% 0 0 / 0.9);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.88rem;
+  resize: vertical;
+}
+
+.answerRow {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.answerAsk,
+.answerError,
+.answeredNote {
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.answerError {
+  color: var(--bad);
+}
+
+.answeredNote {
+  padding: 0 0.95rem 0.95rem;
+  color: var(--muted);
+  font-style: italic;
 }

@@ -15,11 +15,16 @@
 //   status:doing     Doing       } puts back a Status moved by hand each morning
 //   none of these    Open, which a label written late can briefly leave
 //
-// The two waiting labels win over any status:* label.
+//   answered         Answered, moving: a decision answered on the dashboard
+//                    (command#30), until Omega's timer moves it to Up next
+//
+// answered wins over everything, then the two waiting labels over any
+// status:* label.
 //
 // Only issues with a group: label are work; anything else is skipped.
 //
-// It writes nothing back to GitHub. A good poll replaces work_items in one D1
+// The poller writes nothing back to GitHub (the decision buttons do, in
+// worker/answer.ts, with their own token). A good poll replaces work_items in one D1
 // batch; a failed one keeps the last good copy and records why.
 //
 // PUBLIC REPOSITORY. The work list itself is never written into this file or
@@ -44,7 +49,7 @@ export const KEEPERS: Record<string, string> = {
 /** The groups in the order the page lists them (the Work project's own order). */
 export const GROUP_ORDER = ['games', 'world', 'orthodox', 'site', 'tools', 'home', 'clients', 'overseer'];
 
-export type WorkStatus = 'Waiting on you' | 'Doing' | 'Up next' | 'Inbox' | 'Open' | 'Waiting on others';
+export type WorkStatus = 'Waiting on you' | 'Answered' | 'Doing' | 'Up next' | 'Inbox' | 'Open' | 'Waiting on others';
 
 export interface WorkItem {
   repo: string;
@@ -93,7 +98,9 @@ export function toItem(issue: GitHubIssue): WorkItem | null {
   const labels = issue.labels.map((l) => (typeof l === 'string' ? l : l.name ?? '')).filter(Boolean);
   const group = labels.find((l) => l.startsWith('group:'))?.slice('group:'.length).toLowerCase();
   if (!group) return null;
-  const status: WorkStatus = labels.includes('needs-decision')
+  const status: WorkStatus = labels.includes('answered')
+    ? 'Answered'
+    : labels.includes('needs-decision')
     ? 'Waiting on you'
     : labels.includes('waiting')
       ? 'Waiting on others'
@@ -199,7 +206,7 @@ export interface Board {
   groups: Array<{ group: string; keeper: string | null; items: WorkItem[] }>;
 }
 
-const STATUS_ORDER: Record<WorkStatus, number> = { 'Waiting on you': 0, Doing: 1, 'Up next': 2, Inbox: 3, Open: 4, 'Waiting on others': 5 };
+const STATUS_ORDER: Record<WorkStatus, number> = { 'Waiting on you': 0, Answered: 1, Doing: 2, 'Up next': 3, Inbox: 4, Open: 5, 'Waiting on others': 6 };
 
 /** The board as the page draws it. */
 export async function readBoard(db: D1Database): Promise<Board> {

@@ -337,7 +337,12 @@ from `/work/api/briefing`, never built into the page. Waiting on you and the
 current cards come from the live dashboard below instead. The claude.ai
 artifact stops once this is live.
 
-Not yet: decision buttons.
+**The decision buttons** (command#30, 16 Dec): each Waiting-on-you card has
+"Take the recommendation" (when it has one) and "Answer…", each asking once
+more before it posts. The answer goes on the issue as a comment, and
+`needs-decision` gives way to `answered`; the card shows "Answered, moving…"
+until the rig moves it to Up next. The site writes nothing else to GitHub:
+no Status, no closing. DEPLOY.md has the details and the token.
 
 Writing, Projects and Product copy edit files in this repository through the
 GitHub API, so an edit is a commit and the commit triggers the deploy — MDX for
@@ -1490,15 +1495,13 @@ assumes a server-rendered app, silently runs the OpenNext migration, and fails.
 
 ## Open Items
 
-- [ ] **The work dashboard, phase 3.** The first slice (work.masterroachi.com,
-      the poller, the dashboard) was built 16 Dec 2026; see "The work
-      dashboard". Inbox, Up next and Doing read apart since 16 Dec
-      (Omega's labels, command#29). Left: decision buttons (command#30, waits on his
-      ruling on a write-capable token); the rig's feeds are in
-      (command#27, three of the planned seven: hosts, repos, projects);
-      the Morning Briefing is on top of the front page (command#28);
-      the rest of phase 3 follows. The Trello API
-      went on 16 Dec (command#31).
+- [x] **The work dashboard, phase 3**, done 16 Dec 2026: work.masterroachi.com,
+      the poller and the dashboard (command#26); Inbox, Up next and Doing from
+      Omega's labels (command#29); the rig's feeds, three of the planned
+      seven: hosts, repos, projects (command#27); the Morning Briefing on top
+      of the front page (command#28); the decision buttons (command#30); the
+      Trello reader retired (command#31). Later feeds (gates, usage, agents)
+      are a slice of their own.
 
 - [ ] **The Library of Wyggzantium, first push 18 Nov 2026, still in
       progress.** A 3D library at `/wyggzantium/`, served on

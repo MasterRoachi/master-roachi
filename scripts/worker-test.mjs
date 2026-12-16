@@ -5846,6 +5846,7 @@ check('other paths hit ASSETS', (await res.text()) === '404 page', '');
   check('board: the status comes from the labels', wb.toItem(issue(1, ['group:site', 'needs-decision'])).status === 'Waiting on you' && wb.toItem(issue(1, ['group:site', 'waiting'])).status === 'Waiting on others' && wb.toItem(issue(1, ['group:site'])).status === 'Open', '');
   check('board: Omega\'s status labels name Inbox, Up next and Doing', wb.toItem(issue(1, ['group:site', 'status:inbox'])).status === 'Inbox' && wb.toItem(issue(1, ['group:site', 'status:up-next'])).status === 'Up next' && wb.toItem(issue(1, ['group:site', 'status:doing'])).status === 'Doing', '');
   check('board: the waiting labels win over a status label', wb.toItem(issue(1, ['group:site', 'status:doing', 'needs-decision'])).status === 'Waiting on you' && wb.toItem(issue(1, ['group:site', 'status:inbox', 'waiting'])).status === 'Waiting on others', '');
+  check('board: answered wins over everything, as Answered', wb.toItem(issue(1, ['group:site', 'answered', 'needs-decision', 'status:doing'])).status === 'Answered', '');
   check('board: the group and its keeper come from the group: label', wb.toItem(issue(1, ['group:world'])).group === 'world' && wb.toItem(issue(1, ['group:world'])).keeper === 'Bjorn' && wb.toItem(issue(1, ['group:site'])).repo === 'MasterRoachi/example', '');
   check('board: an issue with no group, and a pull request, are not work', wb.toItem(issues[4]) === null && wb.toItem(issues[5]) === null, '');
 
@@ -6063,6 +6064,93 @@ check('other paths hit ASSETS', (await res.text()) === '404 page', '');
   got = await r.json();
   check('briefing api: serves the latest through Access', r.status === 200 && got.date === '2026-12-17', JSON.stringify(got).slice(0, 120));
   fs.rmSync(feedsBundle, { force: true });
+}
+
+// The decision buttons (command#30): an answer from the dashboard posts one
+// comment and swaps needs-decision for answered, nothing else. Made-up issues.
+{
+  const ansBundle = path.join(os.tmpdir(), 'master-roachi-answer-bundle.mjs');
+  execFileSync('npx', ['esbuild', 'worker/answer.ts', '--bundle', '--format=esm', '--platform=neutral', `--outfile=${ansBundle}`], { stdio: 'pipe', shell: true });
+  const an = await import(pathToFileURL(ansBundle).href);
+  const now = new Date('2026-12-16T14:05:00.123Z');
+
+  const fresh = () => {
+    const db = sqliteD1();
+    db.sqlite.exec(`insert into work_items (repo, number, title, url, status, grp, keeper, labels, recommended, created_at, updated_at) values
+      ('Example/alpha', 1, 'Pick one', 'https://github.com/Example/alpha/issues/1', 'Waiting on you', 'site', 'Fjord', '["group:site","needs-decision"]', 'Take the left road.', '2026-12-01T00:00:00Z', '2026-12-01T00:00:00Z'),
+      ('Example/alpha', 2, 'No rec', 'https://github.com/Example/alpha/issues/2', 'Waiting on you', 'site', 'Fjord', '["group:site","needs-decision"]', null, '2026-12-01T00:00:00Z', '2026-12-01T00:00:00Z'),
+      ('Example/alpha', 3, 'Doing', 'https://github.com/Example/alpha/issues/3', 'Doing', 'site', 'Fjord', '["group:site","status:doing"]', null, '2026-12-01T00:00:00Z', '2026-12-01T00:00:00Z')`);
+    return db;
+  };
+  const github = ({ comment = 201, labels = 200 } = {}) => {
+    const calls = [];
+    const fetcher = async (url, init = {}) => {
+      calls.push({ url: String(url), method: init.method ?? 'GET', body: init.body ? JSON.parse(init.body) : null, auth: init.headers?.authorization });
+      if (String(url).endsWith('/comments')) return new Response(JSON.stringify({ html_url: 'https://github.com/Example/alpha/issues/1#c' }), { status: comment });
+      if (String(url).endsWith('/labels')) return new Response('[]', { status: labels });
+      return new Response(JSON.stringify({ labels: [{ name: 'group:site' }, { name: 'needs-decision' }, { name: 'added-meanwhile' }] }), { status: 200 });
+    };
+    return { calls, fetcher };
+  };
+  const send = (db, body, gh, envExtra = {}) =>
+    an.handleAnswer(
+      new Request('http://localhost/work/api/answer', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }),
+      { DB: db, WORK_GITHUB_WRITE: 'write-token', ...envExtra },
+      now,
+      gh.fetcher,
+    );
+
+  let db = fresh();
+  let gh = github();
+  let r = await send(db, { repo: 'Example/alpha', number: 1, kind: 'recommended' }, gh);
+  check('answer: taking the recommendation succeeds', r.status === 200, String(r.status));
+  check('answer: comment first, then a fresh read, then one labels edit', gh.calls.map((c) => c.method).join() === 'POST,GET,PUT' && gh.calls.every((c) => c.auth === 'Bearer write-token'), JSON.stringify(gh.calls.map((c) => c.method)));
+  check('answer: the agreed comment format', gh.calls[0].body.body === '**Answered on the work dashboard:** Take the recommendation\n\n> Take the left road.\n\n<sub>work dashboard, 2026-12-16T14:05:00Z</sub>', JSON.stringify(gh.calls[0].body.body));
+  check('answer: labels lose needs-decision, keep the rest, gain answered', JSON.stringify(gh.calls[2].body.labels) === '["group:site","added-meanwhile","answered"]', JSON.stringify(gh.calls[2].body));
+  const row = db.sqlite.prepare('select status, labels from work_items where number = 1').get();
+  check('answer: the board shows it Answered at once', row.status === 'Answered' && row.labels === '["group:site","answered"]', JSON.stringify(row));
+  r = await send(db, { repo: 'Example/alpha', number: 1, kind: 'recommended' }, github());
+  check('answer: a second tap is refused', r.status === 409, String(r.status));
+
+  gh = github();
+  r = await send(fresh(), { repo: 'Example/alpha', number: 2, kind: 'own', text: '  Neither; wait for spring.  ' }, gh);
+  check('answer: his own words, trimmed', r.status === 200 && gh.calls[0].body.body.startsWith('**Answered on the work dashboard:** My answer\n\nNeither; wait for spring.\n\n<sub>'), JSON.stringify(gh.calls[0]?.body));
+
+  for (const [label, body, want] of [
+    ['an item not on the board', { repo: 'Someone/else', number: 9, kind: 'own', text: 'x' }, 404],
+    ['an item not waiting on him', { repo: 'Example/alpha', number: 3, kind: 'own', text: 'x' }, 409],
+    ['the recommendation where there is none', { repo: 'Example/alpha', number: 2, kind: 'recommended' }, 400],
+    ['an empty answer', { repo: 'Example/alpha', number: 2, kind: 'own', text: '   ' }, 400],
+    ['an answer over 4000 characters', { repo: 'Example/alpha', number: 2, kind: 'own', text: 'x'.repeat(4001) }, 400],
+    ['an unknown kind', { repo: 'Example/alpha', number: 2, kind: 'close' }, 400],
+  ]) {
+    gh = github();
+    r = await send(fresh(), body, gh);
+    check(`answer: ${label} is refused (${want}) and writes nothing`, r.status === want && gh.calls.length === 0, `${r.status} ${gh.calls.length}`);
+  }
+  gh = github();
+  r = await send(fresh(), { repo: 'Example/alpha', number: 1, kind: 'recommended' }, gh, { WORK_GITHUB_WRITE: undefined });
+  check('answer: with no write token, refused and nothing written', r.status === 503 && gh.calls.length === 0, String(r.status));
+
+  db = fresh();
+  gh = github({ comment: 403 });
+  r = await send(db, { repo: 'Example/alpha', number: 1, kind: 'recommended' }, gh);
+  check('answer: a refused comment writes nothing else, and the card stays', r.status === 502 && gh.calls.length === 1 && db.sqlite.prepare('select status from work_items where number = 1').get().status === 'Waiting on you', `${r.status} ${gh.calls.length}`);
+  db = fresh();
+  gh = github({ labels: 500 });
+  r = await send(db, { repo: 'Example/alpha', number: 1, kind: 'recommended' }, gh);
+  const got = await r.json();
+  check('answer: a failed label edit says the comment is posted, and the card stays', r.status === 502 && /posted/.test(got.error) && db.sqlite.prepare('select status from work_items where number = 1').get().status === 'Waiting on you', JSON.stringify(got));
+
+  // Through the Worker: the write route verifies the token for real, never the header's presence.
+  const wEnv = { ...env, DB: fresh(), WORK_GITHUB_WRITE: 'write-token' };
+  const post = (host, headers = {}) =>
+    worker.fetch(new Request(`https://${host}/work/api/answer`, { method: 'POST', headers: { 'content-type': 'application/json', ...headers }, body: JSON.stringify({ repo: 'Example/alpha', number: 1, kind: 'recommended' }) }), wEnv);
+  r = await post('work.masterroachi.com', { 'cf-access-jwt-assertion': 'stub-jwt' });
+  check('answer api: a header alone does not open it (no Audience set)', !(r.headers.get('content-type') ?? '').includes('application/json'), String(r.status));
+  r = await post('work.masterroachi.com', { 'cf-access-jwt-assertion': 'stub-jwt', origin: 'https://evil.example' });
+  check('answer api: another origin is refused', !(r.headers.get('content-type') ?? '').includes('application/json'), String(r.status));
+  fs.rmSync(ansBundle, { force: true });
 }
 
 const failed = results.filter((r) => !r.pass);

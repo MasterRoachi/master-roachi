@@ -68,6 +68,7 @@ import { isolated, routeLibrary, serveRom, type RomBucket } from './library';
 import { isWorkHost } from '../lib/work-tools';
 import { pollWork, readBoard } from './work-board';
 import { handleIngest, readBriefing, readRig } from './feeds';
+import { handleAnswer } from './answer';
 
 /** The work dashboard's poll; wrangler.jsonc's triggers carry the same string. */
 const WORK_POLL_CRON = '*/10 * * * *';
@@ -113,6 +114,24 @@ async function privateAllowed(request: Request, url: URL, env: Env): Promise<boo
   }
   // Not configured: the presence check, and only where Access stands in front.
   return (url.hostname === APEX || isWorkHost(url.hostname)) && request.headers.has('cf-access-jwt-assertion');
+}
+
+/**
+ * For the one route that writes to GitHub: the Access token verified for
+ * real, with no fallback to the header's presence, and a browser's Origin, if
+ * it sends one, must be work.'s own.
+ */
+async function writeAllowed(request: Request, url: URL, env: Env): Promise<boolean> {
+  const origin = request.headers.get('origin');
+  if (isLocal(url.hostname)) return !origin || isLocal(new URL(origin).hostname);
+  if (origin && origin !== `https://${url.hostname}`) return false;
+  if (!isWorkHost(url.hostname)) return false;
+  const auds = (env.WORK_ACCESS_AUD ?? '').split(',').map((a) => a.trim()).filter(Boolean);
+  if (!auds.length || !env.WORK_ACCESS_TEAM) return false;
+  for (const aud of auds) {
+    if (await accessTokenValid(request, env.WORK_ACCESS_TEAM, aud)) return true;
+  }
+  return false;
 }
 
 // The only server-side code on the site.
@@ -268,6 +287,12 @@ interface Env {
    * stays as it was.
    */
   WORK_GITHUB_TOKEN?: string;
+  /**
+   * The decision buttons (command#30, worker/answer.ts): fine-grained, all
+   * repositories, Issues read and write only. Kept apart from the poller's
+   * read-only WORK_GITHUB_TOKEN. Unset, answering is refused.
+   */
+  WORK_GITHUB_WRITE?: string;
   /**
    * The rig's feeds (command#27, worker/feeds.ts). WORK_INGEST_AUD is the
    * Audience tag of the path-scoped Access app on /work/api/ingest, which
@@ -1423,6 +1448,17 @@ async function handle(request: Request, env: Env): Promise<Response> {
     //
     // His open work, as the ten-minute poll last read it from GitHub (see
     // worker/work-board.ts). Read only: nothing here writes to GitHub.
+    // A decision answered from the dashboard (command#30). Writes a comment
+    // and a label to GitHub, nothing else; see worker/answer.ts.
+    if (route === '/work/api/answer') {
+      if (!(await writeAllowed(request, url, env))) return env.ASSETS.fetch(request);
+      try {
+        return await handleAnswer(request, env);
+      } catch {
+        return json({ error: 'The answer could not be sent' }, 500);
+      }
+    }
+
     if (route === '/work/api/board') {
       if (!(await privateAllowed(request, url, env))) return env.ASSETS.fetch(request);
       if (request.method !== 'GET') return json({ error: 'GET only' }, 405);
