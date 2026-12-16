@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { appForPath, isFront, toolFor, WORK_APPS, WORK_FRONT, WORK_FRONT_NAME, WORK_INSTALL, type ToolKey, type WorkApp } from '@/lib/work-tools';
 import DoorIcon, { AppIcon } from '@/app/work/DoorIcon';
-import { COUNTS } from '@/app/work/home/sources';
+import { COUNTS, onRelease } from '@/app/work/home/sources';
 import styles from './WorkHeader.module.css';
 
 // The backend's own header, and all the chrome it has.
@@ -160,22 +160,31 @@ function AppMark({ app, className }: { app: WorkApp; className: string }) {
 /** Every tool on work., in the sidebar's order. */
 const ALL_TOOLS = WORK_APPS.flatMap((section) => section.tools);
 
-/** The counts beside the tools, read once per page from home/sources.ts. */
+/**
+ * The counts beside the tools, from home/sources.ts. Read on mount and read
+ * again whenever something held is released, so a habit ticked in Today's
+ * band shows in the menus at once.
+ */
 function useCounts(tools: WorkApp['tools']): Partial<Record<ToolKey, number>> {
   const [counts, setCounts] = useState<Partial<Record<ToolKey, number>>>({});
   useEffect(() => {
     let alive = true;
-    for (const tool of tools) {
-      const count = COUNTS[tool.key];
-      if (!count) continue;
-      void count()
-        .catch(() => null)
-        .then((n) => {
-          if (alive && n !== null) setCounts((was) => ({ ...was, [tool.key]: n }));
-        });
-    }
+    const read = () => {
+      for (const tool of tools) {
+        const count = COUNTS[tool.key];
+        if (!count) continue;
+        void count()
+          .catch(() => null)
+          .then((n) => {
+            if (alive && n !== null) setCounts((was) => ({ ...was, [tool.key]: n }));
+          });
+      }
+    };
+    read();
+    const stop = onRelease(read);
     return () => {
       alive = false;
+      stop();
     };
   }, [tools]);
   return counts;

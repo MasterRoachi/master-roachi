@@ -39,6 +39,17 @@ function hold<T>(key: string, load: () => Promise<T | null>): () => Promise<T | 
 /** Forget what is held, after a change made from Today (a habit ticked). */
 export function release(key: string) {
   held.delete(key);
+  for (const listener of listeners) listener();
+}
+
+const listeners = new Set<() => void>();
+
+/** Be told when something held is released, to read again (the menus' counts). */
+export function onRelease(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
 }
 
 /* --- Admin ---------------------------------------------------------------- */

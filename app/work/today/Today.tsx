@@ -41,7 +41,12 @@ export default function Today() {
     [all],
   );
 
-  const plans = useMemo(() => plansFrom(read?.briefing?.projects), [read]);
+  // The rig's registry maps each project key to its repository (plans.ts).
+  const plans = useMemo(() => {
+    const repos: Record<string, string> = {};
+    for (const c of rig?.checks ?? []) if (c.repo) repos[c.project] = c.repo;
+    return plansFrom(read?.briefing?.projects, repos);
+  }, [read, rig]);
 
   const onAnswered = useCallback(
     (item: Item) => {

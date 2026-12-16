@@ -13,7 +13,7 @@ import styles from '../collection.module.css';
 
 export const metadata: Metadata = pageMeta({
   path: '/work/projects/',
-  title: 'Projects',
+  title: 'Project pages',
   description: 'Edit a project page. Weight orders the grid; the accents colour its card.',
   noIndex: true,
 });

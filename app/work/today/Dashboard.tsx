@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { GROUP_COLOURS, projectName } from '@/lib/work-posters';
 import SiteActions from '../SiteActions';
 import { age, ago, Art, groupName, ref, type Board, type Check, type DependabotPr, type Item, type Project, type Rig, type Status } from './parts';
-import { planFor, type Plan } from './plans';
+import { plansFor, type Plan } from './plans';
 import styles from './dashboard.module.css';
 
 // Today's board, under the briefing and its Waiting on you band (Today.tsx).
@@ -212,10 +212,11 @@ function isStale(item: Item, now: number): boolean {
 }
 
 /** The check-in's word on a project, at the top of its drawer (work review p6). */
-function PlanPanel({ plan }: { plan: Plan }) {
+function PlanPanel({ plan, named }: { plan: Plan; named: boolean }) {
   return (
     <div className={styles.plan}>
       <div className={styles.planHead}>
+        {named && <b className={styles.planName}>{plan.name}</b>}
         {plan.state && <span className={styles.planState}>{plan.state}</span>}
         {plan.pct !== null && <span>{plan.pct}%</span>}
       </div>
@@ -295,7 +296,7 @@ export default function Dashboard({
   const groups = useMemo(() => (board?.groups ?? []).map((g) => ({ group: g.group, count: g.items.length })), [board]);
 
   const open = openRepo ? all.filter((i) => i.repo === openRepo) : [];
-  const plan = openRepo ? planFor(plans, openRepo) : null;
+  const drawerPlans = openRepo ? plansFor(plans, openRepo) : [];
 
   // The panel closes on Escape, as the header's sheet does.
   useEffect(() => {
@@ -309,7 +310,16 @@ export default function Dashboard({
 
   // A home never shows an error (home/live.ts): until the board arrives, or if
   // it cannot be read, the page says only that it is reading.
-  if (!board) return <p className={styles.reading}>Reading the list…</p>;
+  // The rig and the site card do not wait on it: Rebuild must be there even
+  // when GitHub cannot be read.
+  if (!board) {
+    return (
+      <div className={styles.page}>
+        <p className={styles.reading}>Reading the list…</p>
+        <RigPanel rig={rig} />
+      </div>
+    );
+  }
 
   const count = (status: Status) => all.filter((i) => i.status === status).length;
   const counts = {
@@ -432,7 +442,9 @@ export default function Dashboard({
                 {new Set(open.map((i) => i.keeper)).size === 1 && open[0]?.keeper ? ` · kept by ${open[0].keeper}` : ''} · {open.length} open
               </p>
             </div>
-            {plan && <PlanPanel plan={plan} />}
+            {drawerPlans.map((plan) => (
+              <PlanPanel key={plan.name} plan={plan} named={drawerPlans.length > 1} />
+            ))}
             {dependabotFor(rig, openRepo).length > 0 && (
               <div className={styles.drawerGroup}>
                 <h3>
