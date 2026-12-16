@@ -13,8 +13,10 @@ Two halves, and the split is worth knowing before reading anything else:
   an edit made in the browser becomes a commit, and the commit rebuilds the
   site. See `SPEC.md` for the constraints that are not obvious from the code.
 
-`SPEC.md` is the decision log — content, structure, visual direction, and why
-each choice was made. `DEPLOY.md` is how it gets to masterroachi.com, and how
+`SPEC.md` is the current state in under 150 lines: what the site is, where it
+stands, what's next and its gates. The decision log before 16 Dec 2026
+(content, structure, visual direction, and why each choice was made) is word
+for word in `archive/SPEC-to-2026-12-16.md`. `DEPLOY.md` is how it gets to masterroachi.com, and how
 to reach D1.
 
 ## Setup
