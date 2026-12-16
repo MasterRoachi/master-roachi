@@ -71,6 +71,19 @@ interface Rig {
   repos: Array<{ project: string; branch: string | null; ahead: number | null; behind: number | null; dirty: boolean; fetch_ok: boolean }>;
   counts: { hosts: number; repos: number; projects: number };
   checks?: Check[];
+  dependabot?: Array<{ project: string; repo: string | null; prs: DependabotPr[] }>;
+}
+
+// One open Dependabot PR and gate-ci's result on its head (worker/feeds.ts).
+interface DependabotPr {
+  number: number;
+  url: string | null;
+  commit: string | null;
+  passed: boolean | null;
+  exit: number | null;
+  timedOut: boolean;
+  ranAt: string | null;
+  durationS: number | null;
 }
 
 // One project's check (command#34, worker/feeds.ts RepoCheck).
@@ -100,6 +113,40 @@ function checkFor(rig: Rig | null, repo: string): Check | null {
   return [...mine].sort(
     (a, b) => Number(b.current) - Number(a.current) || rank[a.state] - rank[b.state] || (b.ranAt ?? '').localeCompare(a.ranAt ?? ''),
   )[0];
+}
+
+/** A repo's open Dependabot PRs, once each, oldest number first. */
+function dependabotFor(rig: Rig | null, repo: string): DependabotPr[] {
+  const seen = new Map<number, DependabotPr>();
+  for (const d of rig?.dependabot ?? []) {
+    if (d.repo?.toLowerCase() !== repo.toLowerCase()) continue;
+    for (const pr of d.prs) if (!seen.has(pr.number)) seen.set(pr.number, pr);
+  }
+  return [...seen.values()].sort((a, b) => a.number - b.number);
+}
+
+function prMark(pr: DependabotPr): string {
+  if (pr.commit === null || pr.passed === null) return '…';
+  if (pr.timedOut) return '✗ timed out';
+  return pr.passed ? '✓' : '✗';
+}
+
+function prWords(pr: DependabotPr): string {
+  if (pr.commit === null || pr.passed === null) return 'waiting for its check';
+  const when = pr.ranAt ? ` ${ago(pr.ranAt)}` : '';
+  if (pr.timedOut) return `check timed out${when}`;
+  return `${pr.passed ? 'check passed' : `check failed${pr.exit !== null ? ` (exit ${pr.exit})` : ''}`}${when}`;
+}
+
+/** The poster's Dependabot line: plain text, since the poster is a button. */
+function DependabotLine({ prs }: { prs: DependabotPr[] }) {
+  if (!prs.length) return null;
+  const title = prs.map((pr) => `#${pr.number}: ${prWords(pr)}`).join('\n');
+  return (
+    <span className={styles.dependabot} title={title}>
+      Dependabot: {prs.map((pr) => `#${pr.number} ${prMark(pr)}`).join(' · ')}
+    </span>
+  );
 }
 
 function olderThanDays(iso: string, days: number): boolean {
@@ -552,6 +599,7 @@ export default function Dashboard() {
                     {p.groups.map(groupName).join(' · ')}
                   </span>
                   <CheckCell check={checkFor(rig, p.repo)} />
+                  <DependabotLine prs={dependabotFor(rig, p.repo)} />
                 </span>
                 <span className={styles.counts}>
                   {p.you > 0 && <span className={styles.countYou} title="Waiting on you">{p.you}</span>}
@@ -582,6 +630,27 @@ export default function Dashboard() {
                 {new Set(open.map((i) => i.keeper)).size === 1 && open[0]?.keeper ? ` · kept by ${open[0].keeper}` : ''} · {open.length} open
               </p>
             </div>
+            {dependabotFor(rig, openRepo).length > 0 && (
+              <div className={styles.drawerGroup}>
+                <h3>
+                  Dependabot <span>{dependabotFor(rig, openRepo).length}</span>
+                </h3>
+                <ul>
+                  {dependabotFor(rig, openRepo).map((pr) => (
+                    <li key={pr.number}>
+                      <a href={pr.url ?? undefined} className={styles.issue}>
+                        <b>
+                          #{pr.number} {prMark(pr)}
+                        </b>
+                        <span className={styles.meta}>
+                          {prWords(pr)} {pr.url && <em>↗</em>}
+                        </span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
             {STATUSES.map((status) => {
               const list = open.filter((i) => i.status === status).sort((a, b) => a.created_at.localeCompare(b.created_at));
               if (!list.length) return null;

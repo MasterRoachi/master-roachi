@@ -473,6 +473,10 @@ dashboard at `/work/dashboard/`. One `/manifest.webmanifest`, and the icons at
   when it ran on `pushed_sha` (on `last_commit_sha` when that is absent),
   on a clean tree, with the command the registry names now. A project the
   registry doesn't know shows no check either.
+  The repos item also carries `dependabot` (migration 0031): gate-ci's
+  result on the head of each open Dependabot PR. The poster shows one line
+  ("Dependabot: #13 ✓ · #14 ✗ · #15 …") and the project's drawer links each
+  PR. It never touches the check cell, which stays the default branch's.
 - **The Morning Briefing** (command#28, from 16 Dec): a fourth feed,
   `briefing`, on the same route and token. The morning check-in POSTs
   checkin-build's `window.BRIEFING` as the one item (with its `date`,

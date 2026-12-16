@@ -328,6 +328,7 @@ function sqliteD1() {
   sqlite.exec(fs.readFileSync('migrations/0028_briefing_feed.sql', 'utf8'));
   sqlite.exec(fs.readFileSync('migrations/0029_repo_checks.sql', 'utf8'));
   sqlite.exec(fs.readFileSync('migrations/0030_repo_ci.sql', 'utf8'));
+  sqlite.exec(fs.readFileSync('migrations/0031_repo_dependabot.sql', 'utf8'));
   const d1 = {
     sqlite,
     broken: false,
@@ -6086,6 +6087,25 @@ check('other paths hit ASSETS', (await res.text()) === '404 page', '');
     check('review: a pass under an older check command is not current', rv.two.state === 'passed' && rv.two.current === false, JSON.stringify(rv.two));
     check('review: no check in the registry shows nothing, even with a leftover state.json', rv.four.state === 'none' && rv.four.ranAt === null, JSON.stringify(rv.four));
     check('review: a project missing from the registry is "none", not "never"', rv.stray.state === 'none', JSON.stringify(rv.stray));
+
+    // Dependabot PRs (16 Dec): gate-ci's result per open PR, never the check cell.
+    r = await send('repos', '2026-12-16T14:00:00Z', [
+      { project: 'one', repo: 'Example/one', last_commit_sha: 'aaa', fetch_ok: true, check: { ...state(true, 'aaa', '2026-12-16T13:30:00+02:00'), source: 'ci' }, dependabot: [
+        { number: 14, url: 'https://github.com/Example/one/pull/14', commit: 'p14', passed: false, exit: 1, timed_out: false, ran_at: '2026-12-16T13:40:00+02:00', duration_s: 80, extra: 'x' },
+        { number: 13, url: 'javascript:alert(1)', commit: 'p13', passed: true, exit: 0, timed_out: false, ran_at: '2026-12-16T13:35:00+02:00', duration_s: 70 },
+        { number: 15, url: 'https://github.com/Example/one/pull/15', commit: null, passed: null, exit: null, timed_out: null, ran_at: null, duration_s: null },
+        { url: 'https://github.com/Example/one/pull/x' },
+        'junk',
+      ] },
+      { project: 'two', repo: 'Example/two', last_commit_sha: 'bbb', fetch_ok: true, check: null, dependabot: [] },
+      { project: 'three', repo: 'Example/three', last_commit_sha: 'ccc', fetch_ok: true, check: null },
+    ]);
+    const dr = await fd.readRig(cdb, at('2026-12-16T12:00:00Z'));
+    const d1 = dr.dependabot.find((d) => d.project === 'one');
+    check('dependabot: each open PR is kept, unknown keys and entries without a number dropped', dr.dependabot.length === 1 && d1.prs.length === 3 && !('extra' in d1.prs[0]), JSON.stringify(dr.dependabot));
+    check('dependabot: only https links are kept', d1.prs.find((p) => p.number === 13).url === null && d1.prs.find((p) => p.number === 14).url.startsWith('https://'), JSON.stringify(d1.prs));
+    check('dependabot: a PR not checked yet keeps nulls', d1.prs.find((p) => p.number === 15).commit === null && d1.prs.find((p) => p.number === 15).passed === null, JSON.stringify(d1.prs));
+    check('dependabot: a failing PR leaves the default branch\'s check alone', dr.checks.find((c) => c.project === 'one').state === 'passed', JSON.stringify(dr.checks.find((c) => c.project === 'one')));
   }
 
   // The Morning Briefing (command#28): the fourth feed, one item a morning.

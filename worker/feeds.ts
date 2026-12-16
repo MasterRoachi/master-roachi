@@ -60,6 +60,42 @@ function figures(v: unknown): string | null {
   return Object.keys(out).length ? JSON.stringify(out) : null;
 }
 
+/** Gate-ci's results for a repo's open Dependabot PRs, kept to known keys. */
+export interface DependabotPr {
+  number: number;
+  url: string | null;
+  /** Null until gate-ci has checked the PR's head. */
+  commit: string | null;
+  passed: boolean | null;
+  exit: number | null;
+  timedOut: boolean;
+  ranAt: string | null;
+  durationS: number | null;
+}
+
+function dependabotPrs(v: unknown): string | null {
+  if (!Array.isArray(v)) return null;
+  const out: DependabotPr[] = [];
+  for (const x of v.slice(0, 20)) {
+    if (!x || typeof x !== 'object' || Array.isArray(x)) continue;
+    const pr = x as Row;
+    const number = int(pr.number);
+    if (number === null) continue;
+    const url = str(pr.url, 300);
+    out.push({
+      number,
+      url: url && url.startsWith('https://') ? url : null,
+      commit: str(pr.commit, 64),
+      passed: typeof pr.passed === 'boolean' ? pr.passed : null,
+      exit: int(pr.exit),
+      timedOut: pr.timed_out === true,
+      ranAt: str(pr.ran_at, 40),
+      durationS: int(pr.duration_s),
+    });
+  }
+  return JSON.stringify(out);
+}
+
 /** Each feed's table, its key, and how one item becomes its columns. */
 const TABLES: Record<Feed, { table: string; key: string; columns: Array<[string, (item: Row) => unknown]> }> = {
   hosts: {
@@ -105,6 +141,7 @@ const TABLES: Record<Feed, { table: string; key: string; columns: Array<[string,
       ['check_command', (i) => str(chk(i).command, 300)],
       ['check_figures', (i) => figures(chk(i).figures)],
       ['check_source', (i) => (chk(i).source === 'ci' ? 'ci' : null)],
+      ['dependabot', (i) => dependabotPrs(i.dependabot)],
     ],
   },
   projects: {
@@ -265,6 +302,8 @@ export interface RigBoard {
    * commit.
    */
   checks: RepoCheck[];
+  /** Each repo's open Dependabot PRs and gate-ci's result on each. */
+  dependabot: Array<{ project: string; repo: string | null; prs: DependabotPr[] }>;
 }
 
 export interface RepoCheck {
@@ -374,11 +413,24 @@ export async function readRig(db: D1Database, now: Date = new Date()): Promise<R
     };
   });
 
+  const dependabot = (
+    await db
+      .prepare("SELECT project, repo, dependabot FROM feed_repos WHERE dependabot IS NOT NULL AND dependabot <> '[]' ORDER BY project")
+      .all<{ project: string; repo: string | null; dependabot: string }>()
+  ).results.flatMap((r) => {
+    try {
+      return [{ project: r.project, repo: r.repo, prs: JSON.parse(r.dependabot) as DependabotPr[] }];
+    } catch {
+      return [];
+    }
+  });
+
   return {
     feeds,
     hosts,
     repos,
     checks,
+    dependabot,
     counts: { hosts: await count('feed_hosts'), repos: await count('feed_repos'), projects: await count('feed_projects') },
   };
 }

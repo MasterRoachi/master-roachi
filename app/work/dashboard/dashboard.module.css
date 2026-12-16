@@ -693,6 +693,13 @@
   border-color: color-mix(in oklch, var(--bad) 55%, var(--line));
 }
 
+.dependabot {
+  justify-self: start;
+  margin-top: 0.15rem;
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+
 .checkFaded {
   opacity: 0.55;
 }
