@@ -316,8 +316,10 @@ a tile in its group's colour.
 The list comes from GitHub every ten minutes through a fine-grained,
 Issues-read-only token, built from the labels work-issue keeps, because no
 fine-grained token can read a user-owned Project (DEPLOY.md has why and how).
-So Inbox, Up next and Doing show together as **Open** until work-issue writes
-status labels. **The work list never goes into this public repository**: it
+Since 16 Dec work-issue writes a `status:inbox`, `status:up-next` or
+`status:doing` label beside `needs-decision` and `waiting` (Omega's,
+command#29, backfilled and reconciled nightly by checkin-work), so every
+Status reads apart; an issue with none of them shows as "with no status". **The work list never goes into this public repository**: it
 is read at runtime only.
 
 Not in this slice: decision buttons, the rig's nightly feeds (Omega), the
@@ -1476,9 +1478,8 @@ assumes a server-rendered app, silently runs the OpenNext migration, and fails.
 
 - [ ] **The work dashboard, phase 3.** The first slice (work.masterroachi.com,
       the poller, the dashboard) was built 16 Dec 2026; see "The work
-      dashboard". Left: status labels from work-issue so Inbox, Up next and
-      Doing separate (Omega's labels, command#29; the poller reads them once
-      his backfill has run); decision buttons (command#30, waits on his
+      dashboard". Inbox, Up next and Doing read apart since 16 Dec
+      (Omega's labels, command#29). Left: decision buttons (command#30, waits on his
       ruling on a write-capable token); the rig's feeds (Omega, command#27);
       the Morning Briefing as the front page (command#28). The Trello API
       went on 16 Dec (command#31).

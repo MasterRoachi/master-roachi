@@ -445,8 +445,9 @@ dashboard at `/work/dashboard/`. One `/manifest.webmanifest`, and the icons at
   tokens have no permission for a user-owned Project, and a classic
   `read:project` token sees every item REDACTED (tested 16 Dec), so the board
   is built from the labels work-issue keeps: `group:*`, `needs-decision`
-  (Waiting on you) and `waiting` (Waiting on others); Inbox, Up next and
-  Doing show together as Open. **The work list is never written into this
+  (Waiting on you), `waiting` (Waiting on others), and `status:inbox`,
+  `status:up-next` and `status:doing` (Omega's, command#29, from 16 Dec).
+  The two waiting labels win; an issue with none shows as Open. **The work list is never written into this
   public repository**: the page reads it at runtime only.
 - **Locally:** put the token in `.dev.vars` (gitignored) as
   `WORK_GITHUB_TOKEN=…`, apply `migrations/0026_work_items.sql` to the local

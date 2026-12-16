@@ -5829,7 +5829,7 @@ check('other paths hit ASSETS', (await res.text()) === '404 page', '');
     issue(3, ['group:site', 'needs-decision'], { body: 'Context first.\n**Recommended:** take option A.\nMore.' }),
     issue(1, ['group:world', 'needs-decision']),
     issue(2, ['group:site', 'waiting']),
-    issue(4, ['group:site', 'agent-ready']),
+    issue(4, ['group:site', 'agent-ready', 'status:doing']),
     issue(5, ['agent-ready']),
     issue(6, ['group:site'], { pull_request: {} }),
   ];
@@ -5842,6 +5842,8 @@ check('other paths hit ASSETS', (await res.text()) === '404 page', '');
 
   check('board: the recommendation is the first **Recommended:** line, marker removed', wb.recommendation('a\n**Recommended:** do it\n**Recommended:** not this') === 'do it' && wb.recommendation('nothing') === null && wb.recommendation(null) === null, '');
   check('board: the status comes from the labels', wb.toItem(issue(1, ['group:site', 'needs-decision'])).status === 'Waiting on you' && wb.toItem(issue(1, ['group:site', 'waiting'])).status === 'Waiting on others' && wb.toItem(issue(1, ['group:site'])).status === 'Open', '');
+  check('board: Omega\'s status labels name Inbox, Up next and Doing', wb.toItem(issue(1, ['group:site', 'status:inbox'])).status === 'Inbox' && wb.toItem(issue(1, ['group:site', 'status:up-next'])).status === 'Up next' && wb.toItem(issue(1, ['group:site', 'status:doing'])).status === 'Doing', '');
+  check('board: the waiting labels win over a status label', wb.toItem(issue(1, ['group:site', 'status:doing', 'needs-decision'])).status === 'Waiting on you' && wb.toItem(issue(1, ['group:site', 'status:inbox', 'waiting'])).status === 'Waiting on others', '');
   check('board: the group and its keeper come from the group: label', wb.toItem(issue(1, ['group:world'])).group === 'world' && wb.toItem(issue(1, ['group:world'])).keeper === 'Bjorn' && wb.toItem(issue(1, ['group:site'])).repo === 'MasterRoachi/example', '');
   check('board: an issue with no group, and a pull request, are not work', wb.toItem(issues[4]) === null && wb.toItem(issues[5]) === null, '');
 
@@ -5872,7 +5874,7 @@ check('other paths hit ASSETS', (await res.text()) === '404 page', '');
   const board = await wb.readBoard(db);
   check('board: Waiting on you first, oldest first, with its recommendation', board.waiting.map((i) => i.number).join() === '1,3' && board.waiting[1].recommended === 'take option A.', JSON.stringify(board.waiting.map((i) => [i.number, i.recommended])));
   check('board: the groups in the Work project\'s order', board.groups.map((g) => g.group).join() === 'world,site', board.groups.map((g) => g.group).join());
-  check('board: each group by status: waiting on you, open, waiting on others', board.groups[1].items.map((i) => i.status).join('|') === 'Waiting on you|Open|Waiting on others', board.groups[1].items.map((i) => i.status).join('|'));
+  check('board: each group by status: waiting on you, doing, waiting on others', board.groups[1].items.map((i) => i.status).join('|') === 'Waiting on you|Doing|Waiting on others', board.groups[1].items.map((i) => i.status).join('|'));
   check('board: labels come back as a list', Array.isArray(board.groups[1].items[0].labels), '');
 
   // Through the Worker: behind Access, GET only, on work. and not on the public site.

@@ -7,10 +7,15 @@
 // all repositories, Issues read-only (WORK_GITHUB_TOKEN), and the board read
 // from the issues' labels, which work-issue keeps in step:
 //
-//   group:<g>       the group, and from it the keeper (work-issue's KEEPER)
-//   needs-decision  Waiting on you
-//   waiting         Waiting on others
-//   neither         Open: Inbox, Up next and Doing, which have no labels yet
+//   group:<g>        the group, and from it the keeper (work-issue's KEEPER)
+//   needs-decision   Waiting on you
+//   waiting          Waiting on others
+//   status:inbox     Inbox       } Omega's labels (command#29), written by
+//   status:up-next   Up next     } work-issue and backfilled 16 Dec; checkin-work
+//   status:doing     Doing       } puts back a Status moved by hand each morning
+//   none of these    Open, which a label written late can briefly leave
+//
+// The two waiting labels win over any status:* label.
 //
 // Only issues with a group: label are work; anything else is skipped.
 //
@@ -39,7 +44,7 @@ export const KEEPERS: Record<string, string> = {
 /** The groups in the order the page lists them (the Work project's own order). */
 export const GROUP_ORDER = ['games', 'world', 'orthodox', 'site', 'tools', 'home', 'clients', 'overseer'];
 
-export type WorkStatus = 'Waiting on you' | 'Waiting on others' | 'Open';
+export type WorkStatus = 'Waiting on you' | 'Doing' | 'Up next' | 'Inbox' | 'Open' | 'Waiting on others';
 
 export interface WorkItem {
   repo: string;
@@ -92,7 +97,13 @@ export function toItem(issue: GitHubIssue): WorkItem | null {
     ? 'Waiting on you'
     : labels.includes('waiting')
       ? 'Waiting on others'
-      : 'Open';
+      : labels.includes('status:doing')
+        ? 'Doing'
+        : labels.includes('status:up-next')
+          ? 'Up next'
+          : labels.includes('status:inbox')
+            ? 'Inbox'
+            : 'Open';
   return {
     repo,
     number: issue.number,
@@ -188,7 +199,7 @@ export interface Board {
   groups: Array<{ group: string; keeper: string | null; items: WorkItem[] }>;
 }
 
-const STATUS_ORDER: Record<WorkStatus, number> = { 'Waiting on you': 0, Open: 1, 'Waiting on others': 2 };
+const STATUS_ORDER: Record<WorkStatus, number> = { 'Waiting on you': 0, Doing: 1, 'Up next': 2, Inbox: 3, Open: 4, 'Waiting on others': 5 };
 
 /** The board as the page draws it. */
 export async function readBoard(db: D1Database): Promise<Board> {

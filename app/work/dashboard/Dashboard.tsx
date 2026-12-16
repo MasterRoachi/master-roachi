@@ -14,7 +14,8 @@ import styles from './dashboard.module.css';
 //     **Recommended:** line. ‹ › step through it on a computer.
 //   - CHIPS by group, and a search, which narrow both the row and the wall.
 //   - THE WALL, one poster per project (a repository), with what is waiting
-//     on him, open, and waiting on others counted on it. A project with no
+//     on him, in hand (doing, up next or in the inbox), and waiting on others
+//     counted on it. A project with no
 //     picture on the public site is a tile in its group's colour.
 //   - A PANEL that slides in when a poster is pressed: that project's issues
 //     by status, each opening on GitHub. Escape or the backdrop closes it.
@@ -23,7 +24,7 @@ import styles from './dashboard.module.css';
 // Worker (worker/work-board.ts) and read at runtime from /work/api/board.
 // Nothing of it is built into this page, because this repository is public.
 
-type Status = 'Waiting on you' | 'Waiting on others' | 'Open';
+type Status = 'Waiting on you' | 'Doing' | 'Up next' | 'Inbox' | 'Open' | 'Waiting on others';
 
 interface Item {
   repo: string;
@@ -59,7 +60,7 @@ interface Project {
 
 const loadBoard = () => getJson<Board>('/work/api/board');
 
-const STATUSES: Status[] = ['Waiting on you', 'Open', 'Waiting on others'];
+const STATUSES: Status[] = ['Waiting on you', 'Doing', 'Up next', 'Inbox', 'Open', 'Waiting on others'];
 
 /** "Site", from "site". */
 const groupName = (group: string) => group.charAt(0).toUpperCase() + group.slice(1);
@@ -133,8 +134,8 @@ export default function Dashboard() {
       p.items.push(item);
       if (!p.groups.includes(item.group)) p.groups.push(item.group);
       if (item.status === 'Waiting on you') p.you += 1;
-      else if (item.status === 'Open') p.open += 1;
-      else p.others += 1;
+      else if (item.status === 'Waiting on others') p.others += 1;
+      else p.open += 1;
       by.set(item.repo, p);
     }
     for (const p of by.values()) {
@@ -168,10 +169,14 @@ export default function Dashboard() {
   // it cannot be read, the page says only that it is reading.
   if (!board) return <p className={styles.reading}>Reading the list…</p>;
 
+  const count = (status: Status) => all.filter((i) => i.status === status).length;
   const counts = {
-    you: all.filter((i) => i.status === 'Waiting on you').length,
-    open: all.filter((i) => i.status === 'Open').length,
-    others: all.filter((i) => i.status === 'Waiting on others').length,
+    you: count('Waiting on you'),
+    doing: count('Doing'),
+    next: count('Up next'),
+    inbox: count('Inbox'),
+    open: count('Open'),
+    others: count('Waiting on others'),
   };
 
   return (
@@ -181,8 +186,19 @@ export default function Dashboard() {
           <b>{counts.you}</b> waiting on you
         </span>
         <span className={styles.stat}>
-          <b>{counts.open}</b> open
+          <b>{counts.doing}</b> doing
         </span>
+        <span className={styles.stat}>
+          <b>{counts.next}</b> up next
+        </span>
+        <span className={styles.stat}>
+          <b>{counts.inbox}</b> in the inbox
+        </span>
+        {counts.open > 0 && (
+          <span className={styles.stat}>
+            <b>{counts.open}</b> with no status
+          </span>
+        )}
         <span className={styles.stat}>
           <b>{counts.others}</b> waiting on others
         </span>
@@ -281,7 +297,7 @@ export default function Dashboard() {
                 </span>
                 <span className={styles.counts}>
                   {p.you > 0 && <span className={styles.countYou} title="Waiting on you">{p.you}</span>}
-                  {p.open > 0 && <span className={styles.countOpen} title="Open">{p.open}</span>}
+                  {p.open > 0 && <span className={styles.countOpen} title="Doing, up next or in the inbox">{p.open}</span>}
                   {p.others > 0 && <span className={styles.countOthers} title="Waiting on others">{p.others}</span>}
                 </span>
               </button>
