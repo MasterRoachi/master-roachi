@@ -55,7 +55,8 @@ off.
   `/work/api/ingest`; the Morning Briefing as its front page; the decision
   buttons (comment plus `answered` label; Omega's timer moves the issue to Up
   next); and the Trello reader removed. A comment headed "Answered on the
-  work dashboard:" is his ruling.
+  work dashboard:" is his ruling. Each project's poster shows its last check
+  (command#34) from `state.json`, carried by the repos feed.
 - **Store:** live, with checkout at the one till (pay.masterroachi.com),
   Printful sync and orders redacted after 30 days. No real order has gone
   through end to end yet (command#24).

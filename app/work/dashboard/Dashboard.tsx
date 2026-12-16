@@ -70,6 +70,59 @@ interface Rig {
   hosts: Array<{ hostname: string; project: string | null; alert: string }>;
   repos: Array<{ project: string; branch: string | null; ahead: number | null; behind: number | null; dirty: boolean; fetch_ok: boolean }>;
   counts: { hosts: number; repos: number; projects: number };
+  checks?: Check[];
+}
+
+// One project's check (command#34, worker/feeds.ts RepoCheck).
+interface Check {
+  project: string;
+  repo: string | null;
+  state: 'none' | 'never' | 'passed' | 'failed';
+  ranAt: string | null;
+  durationS: number | null;
+  current: boolean;
+  figures: Record<string, number | string> | null;
+}
+
+/** A check older than this, or on an older commit, is drawn faded. */
+const CHECK_FRESH_DAYS = 7;
+
+/**
+ * The check for a poster's repository. Two projects can share a repo (the
+ * site and the Library do); a failure wins, then the latest run.
+ */
+function checkFor(rig: Rig | null, repo: string): Check | null {
+  const mine = (rig?.checks ?? []).filter((c) => c.repo?.toLowerCase() === repo.toLowerCase());
+  if (!mine.length) return null;
+  const rank = { failed: 0, passed: 1, never: 2, none: 3 } as const;
+  return [...mine].sort((a, b) => rank[a.state] - rank[b.state] || (b.ranAt ?? '').localeCompare(a.ranAt ?? ''))[0];
+}
+
+function olderThanDays(iso: string, days: number): boolean {
+  return Date.now() - Date.parse(iso) > days * 86_400_000;
+}
+
+/** The cell on a poster: passed or failed and how long ago, figures on hover. */
+function CheckCell({ check }: { check: Check | null }) {
+  if (!check || check.state === 'none') return null;
+  if (check.state === 'never') return <span className={styles.checkNever}>check never run</span>;
+  const old = !check.ranAt || olderThanDays(check.ranAt, CHECK_FRESH_DAYS);
+  const figures = check.figures ? Object.entries(check.figures).map(([k, v]) => `${k.replace(/_/g, ' ')}: ${v}`) : [];
+  const title = [
+    check.state === 'passed' ? 'Check passed' : 'Check failed',
+    check.ranAt ? new Date(check.ranAt).toLocaleString('en-GB') : '',
+    check.durationS !== null ? `${check.durationS} s` : '',
+    check.current ? 'on the last commit' : 'on an older commit',
+    ...figures,
+  ]
+    .filter(Boolean)
+    .join('\n');
+  const cls = [check.state === 'passed' ? styles.checkPass : styles.checkFail, old || !check.current ? styles.checkFaded : ''].join(' ');
+  return (
+    <span className={cls} title={title}>
+      {check.state === 'passed' ? '✓ check' : '✗ check'} {check.ranAt ? ago(check.ranAt) : ''}
+    </span>
+  );
 }
 
 const loadRig = () => getJson<Rig>('/work/api/feeds');
@@ -99,12 +152,13 @@ function repoFlags(r: Rig['repos'][number]): string {
  */
 function RigPanel({ rig }: { rig: Rig | null }) {
   if (!rig || rig.feeds.every((f) => !f.generatedAt)) return null;
-  const fine = rig.hosts.length === 0 && rig.repos.length === 0;
+  const failed = (rig.checks ?? []).filter((c) => c.state === 'failed');
+  const fine = rig.hosts.length === 0 && rig.repos.length === 0 && failed.length === 0;
   return (
     <section className={styles.rig} aria-label="The rig">
       <div className={styles.sectionHead}>
         <h2>
-          The rig <span>{rig.hosts.length + rig.repos.length || ''}</span>
+          The rig <span>{rig.hosts.length + rig.repos.length + failed.length || ''}</span>
         </h2>
         <div className={styles.feedAges}>
           {rig.feeds.map((f) => (
@@ -125,6 +179,13 @@ function RigPanel({ rig }: { rig: Rig | null }) {
               <i className={styles.dotBad} />
               <b>{h.hostname}</b>
               <span>{h.alert}</span>
+            </li>
+          ))}
+          {failed.map((c) => (
+            <li key={`check-${c.project}`}>
+              <i className={styles.dotBad} />
+              <b>{c.project}</b>
+              <span>check failed{c.ranAt ? ` · ${ago(c.ranAt)}` : ''}</span>
             </li>
           ))}
           {rig.repos.map((r) => (
@@ -485,6 +546,7 @@ export default function Dashboard() {
                   <span className={styles.posterGroup} style={{ '--chip': GROUP_COLOURS[p.group] ?? '#777' } as CSSProperties}>
                     {p.groups.map(groupName).join(' · ')}
                   </span>
+                  <CheckCell check={checkFor(rig, p.repo)} />
                 </span>
                 <span className={styles.counts}>
                   {p.you > 0 && <span className={styles.countYou} title="Waiting on you">{p.you}</span>}

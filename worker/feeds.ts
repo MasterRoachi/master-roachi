@@ -46,6 +46,20 @@ const str = (v: unknown, max = 500): string | null => (typeof v === 'string' ? v
 const int = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? Math.trunc(v) : null);
 const flag = (v: unknown): number | null => (typeof v === 'boolean' ? (v ? 1 : 0) : int(v));
 
+/** An item's `check` (state.json), or an empty object when it has none. */
+const chk = (i: Row): Row => (i.check && typeof i.check === 'object' && !Array.isArray(i.check) ? (i.check as Row) : {});
+
+/** state.json's figures: flat name → number or short string, at most 20. */
+function figures(v: unknown): string | null {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return null;
+  const out: Record<string, number | string> = {};
+  for (const [k, x] of Object.entries(v as Row).slice(0, 20)) {
+    if (typeof x === 'number' && Number.isFinite(x)) out[k.slice(0, 60)] = x;
+    else if (typeof x === 'string') out[k.slice(0, 60)] = x.slice(0, 80);
+  }
+  return Object.keys(out).length ? JSON.stringify(out) : null;
+}
+
 /** Each feed's table, its key, and how one item becomes its columns. */
 const TABLES: Record<Feed, { table: string; key: string; columns: Array<[string, (item: Row) => unknown]> }> = {
   hosts: {
@@ -79,6 +93,15 @@ const TABLES: Record<Feed, { table: string; key: string; columns: Array<[string,
       ['last_commit_at', (i) => str(i.last_commit_at, 40)],
       ['last_commit_subject', (i) => str(i.last_commit_subject, 300)],
       ['checked_at', (i) => str(i.checked_at, 40)],
+      // The repo's state.json from `gate` (command#34), or null.
+      ['check_passed', (i) => flag(chk(i).passed)],
+      ['check_exit', (i) => int(chk(i).exit)],
+      ['check_ran_at', (i) => str(chk(i).ran_at, 40)],
+      ['check_duration_s', (i) => int(chk(i).duration_s)],
+      ['check_commit', (i) => str(chk(i).commit, 64)],
+      ['check_dirty', (i) => flag(chk(i).dirty)],
+      ['check_command', (i) => str(chk(i).command, 300)],
+      ['check_figures', (i) => figures(chk(i).figures)],
     ],
   },
   projects: {
@@ -232,6 +255,24 @@ export interface RigBoard {
   }>;
   /** How many of each the rig reported, flagged or not. */
   counts: { hosts: number; repos: number; projects: number };
+  /**
+   * Each project's check (command#34): "none" when the registry gives it no
+   * check, "never" when it has one that has not run, else passed or failed
+   * with when, how long, the figures, and whether it ran on the repo's last
+   * commit.
+   */
+  checks: RepoCheck[];
+}
+
+export interface RepoCheck {
+  project: string;
+  repo: string | null;
+  state: 'none' | 'never' | 'passed' | 'failed';
+  ranAt: string | null;
+  durationS: number | null;
+  /** The check ran on the repo's last commit. */
+  current: boolean;
+  figures: Record<string, number | string> | null;
 }
 
 /** The rig's side of the board, as /work/api/feeds serves it. */
@@ -274,10 +315,51 @@ export async function readRig(db: D1Database, now: Date = new Date()): Promise<R
   const count = async (table: string) =>
     (await db.prepare(`SELECT COUNT(*) AS n FROM ${table}`).first<{ n: number }>())?.n ?? 0;
 
+  const checkRows = (
+    await db
+      .prepare(
+        `SELECT r.project, r.repo, r.last_commit_sha, r.check_passed, r.check_ran_at, r.check_duration_s, r.check_commit, r.check_figures,
+                p.key AS registered, p.check_cmd
+         FROM feed_repos r LEFT JOIN feed_projects p ON p.key = r.project
+         ORDER BY r.project`,
+      )
+      .all<{
+        project: string;
+        repo: string | null;
+        last_commit_sha: string | null;
+        check_passed: number | null;
+        check_ran_at: string | null;
+        check_duration_s: number | null;
+        check_commit: string | null;
+        check_figures: string | null;
+        registered: string | null;
+        check_cmd: string | null;
+      }>()
+  ).results;
+  const checks: RepoCheck[] = checkRows.map((r) => {
+    const ran = r.check_passed !== null && r.check_ran_at !== null;
+    let figs: RepoCheck['figures'] = null;
+    try {
+      figs = r.check_figures ? (JSON.parse(r.check_figures) as RepoCheck['figures']) : null;
+    } catch {
+      figs = null;
+    }
+    return {
+      project: r.project,
+      repo: r.repo,
+      state: ran ? (r.check_passed === 1 ? 'passed' : 'failed') : r.registered && !r.check_cmd ? 'none' : 'never',
+      ranAt: ran ? r.check_ran_at : null,
+      durationS: ran ? r.check_duration_s : null,
+      current: ran && !!r.check_commit && !!r.last_commit_sha && r.check_commit === r.last_commit_sha,
+      figures: ran ? figs : null,
+    };
+  });
+
   return {
     feeds,
     hosts,
     repos,
+    checks,
     counts: { hosts: await count('feed_hosts'), repos: await count('feed_repos'), projects: await count('feed_projects') },
   };
 }

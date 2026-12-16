@@ -668,3 +668,31 @@
   color: var(--muted);
   font-style: italic;
 }
+
+/* --- each project's check (command#34) ------------------------------------ */
+
+.checkPass,
+.checkFail,
+.checkNever {
+  justify-self: start;
+  margin-top: 0.15rem;
+  padding: 0.05rem 0.45rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+
+.checkPass {
+  color: oklch(78% 0.15 150);
+  border-color: color-mix(in oklch, oklch(78% 0.15 150) 45%, var(--line));
+}
+
+.checkFail {
+  color: var(--bad);
+  border-color: color-mix(in oklch, var(--bad) 55%, var(--line));
+}
+
+.checkFaded {
+  opacity: 0.55;
+}

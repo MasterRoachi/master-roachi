@@ -326,6 +326,7 @@ function sqliteD1() {
   sqlite.exec(fs.readFileSync('migrations/0026_work_items.sql', 'utf8'));
   sqlite.exec(fs.readFileSync('migrations/0027_rig_feeds.sql', 'utf8'));
   sqlite.exec(fs.readFileSync('migrations/0028_briefing_feed.sql', 'utf8'));
+  sqlite.exec(fs.readFileSync('migrations/0029_repo_checks.sql', 'utf8'));
   const d1 = {
     sqlite,
     broken: false,
@@ -6029,6 +6030,31 @@ check('other paths hit ASSETS', (await res.text()) === '404 page', '');
   check('rig: and the counts', rig.counts.hosts === 1 && rig.counts.repos === 4 && rig.counts.projects === 1, JSON.stringify(rig.counts));
   const empty = await fd.readRig(sqliteD1(), at('2026-12-16T12:00:00Z'));
   check('rig: a feed never received is stale, with no times', empty.feeds.every((f) => f.stale && f.generatedAt === null), JSON.stringify(empty.feeds));
+
+  // Each repo's check (command#34): state.json under the repos item's `check`.
+  {
+    const cdb = sqliteD1();
+    const send = (feed, generated_at, items) => post({ feed, version: 1, generated_at, host: 'rig', items }, { env: { ...ingestEnv, DB: cdb } });
+    const state = (passed, commit, ran_at) => ({ schema: 1, repo: 'x', branch: 'main', commit, tree: 't', dirty: false, command: 'npm run check', passed, exit: passed ? 0 : 1, ran_at, duration_s: 43, figures: { tests_passed: 9, tests_total: 9, nested: { no: 1 } }, extra: 'ignored' });
+    r = await send('projects', '2026-12-16T11:00:00Z', [
+      { key: 'one', name: 'One', check: 'npm run check' },
+      { key: 'two', name: 'Two', check: 'make test' },
+      { key: 'three', name: 'Three', check: 'npm test' },
+      { key: 'four', name: 'Four', check: null },
+    ]);
+    r = await send('repos', '2026-12-16T11:00:00Z', [
+      { project: 'one', repo: 'Example/one', last_commit_sha: 'aaa', fetch_ok: true, check: state(true, 'aaa', '2026-12-16T13:00:00+02:00') },
+      { project: 'two', repo: 'Example/two', last_commit_sha: 'bbb', fetch_ok: true, check: state(false, 'old', '2026-12-16T13:00:00+02:00') },
+      { project: 'three', repo: 'Example/three', fetch_ok: true, check: null },
+      { project: 'four', repo: 'Example/four', fetch_ok: true, check: null },
+    ]);
+    check('checks: a repos snapshot with state.json is stored, unknown keys ignored', r.status === 200, String(r.status));
+    const ck = (await fd.readRig(cdb, at('2026-12-16T12:00:00Z'))).checks;
+    const by = Object.fromEntries(ck.map((c) => [c.project, c]));
+    check('checks: passed on the last commit, with its figures (flat only)', by.one.state === 'passed' && by.one.current === true && by.one.durationS === 43 && by.one.figures.tests_total === 9 && !('nested' in by.one.figures), JSON.stringify(by.one));
+    check('checks: failed, on an older commit', by.two.state === 'failed' && by.two.current === false, JSON.stringify(by.two));
+    check('checks: a check set but never run is "never"; no check in the registry is "none"', by.three.state === 'never' && by.four.state === 'none' && by.three.ranAt === null, JSON.stringify([by.three, by.four]));
+  }
 
   // The Morning Briefing (command#28): the fourth feed, one item a morning.
   const brief = (generated_at, items) => ({ feed: 'briefing', version: 1, generated_at, host: 'rig', items });

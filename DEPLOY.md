@@ -464,7 +464,9 @@ dashboard at `/work/dashboard/`. One `/manifest.webmanifest`, and the icons at
   table (`feed_hosts`, `feed_repos`, `feed_projects`, migration 0027) and
   records the run in `feed_runs` (the last 30 kept). The dashboard reads it
   at `/work/api/feeds`: host alerts, repos to push, pull or commit, and each
-  feed's age, stale past 36 hours. See `worker/feeds.ts`.
+  feed's age, stale past 36 hours. See `worker/feeds.ts`. Each repos item
+  also carries its `state.json` from `gate` under `check` (command#34,
+  migration 0029); a project whose registry `check` is null shows no check.
 - **The Morning Briefing** (command#28, from 16 Dec): a fourth feed,
   `briefing`, on the same route and token. The morning check-in POSTs
   checkin-build's `window.BRIEFING` as the one item (with its `date`,
