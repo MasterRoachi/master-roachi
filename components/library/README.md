@@ -1,15 +1,32 @@
 # The Library of Wyggzantium
 
-A 3D library at `/wyggzantium/`, meant for wigga.masterroachi.com. It fills the
-whole window, the site's nav and footer included. Built 18 Nov 2026 with Master
-Roachi; handed to Bjorn and Fjord the same day. `lib/library.ts` says what it is
-and holds the data types.
+A 3D library on wigga.masterroachi.com. It fills the whole window, the site's
+nav and footer included. Built 18 Nov 2026 with Master Roachi; Orthobot's since
+15 Dec 2026, and nothing in it changes without Orthobot's agreement.
+`lib/library.ts` says what it is and holds the data types.
+
+**Two pages since 16 Dec 2026 (his picks w1-w4, command#42):**
+- **The index**, `/wyggzantium/` (what wigga.masterroachi.com opens on): every
+  item, in Audio, Video and Books tabs, with search, chips and each row's
+  credits. Play plays it in place (youtube-nocookie, one player at a time,
+  nothing on load); a book's Read opens its text on CCEL (ANF X is page scans
+  only). Find it on the shelf opens the hall at the item. Built at build time
+  from `data/wyggzantium-catalogue.json`, the shelves' own source; the
+  descriptions are a separate `descriptions.json`, fetched only when one is
+  opened or searched. It replaced the hall's Index overlay and the claude.ai
+  Media Catalogue, so there is one index. Not cross-origin isolated.
+- **The hall**, `/wyggzantium/hall/`, the 3D scene, behind the index's
+  "Enter the library" door. `?find=<id>` opens it at that item: a book by its
+  id, anything else by a YouTube id it holds; a disc in a box set at the box;
+  an id on two shelves where it was shelved first; an unknown id at the
+  entrance. Its Index button goes back to the index page. Cross-origin
+  isolated in Chromium (`worker/library.ts`), for the games room.
 
 ## Where things are
 
 | Path | What |
 |---|---|
-| `app/wyggzantium/` | The page (noIndex until it opens). |
+| `app/wyggzantium/` | The index (`page.tsx`, `Catalogue.tsx`, `catalogue.ts`, `descriptions.json/`) and the hall (`hall/page.tsx`). |
 | `lib/library.ts` | Types, and the media rule: YouTube embeds, each credited. |
 | `data/library.json` | The shelves. **Generated**: don't hand-edit. |
 | `data/wyggzantium-catalogue.json` | The source catalogue: 286 audio, 385 video (31 lectures, 354 debates, each with a `topic`). |
@@ -29,7 +46,7 @@ and holds the data types.
 
 ## The scene, file by file
 
-- `scene.ts`: everything that happens. It covers the room, walls, stations, the CD/LP/box/book flows, clicks, hover, ladders, the Index and the players.
+- `scene.ts`: everything that happens. It covers the room, walls, stations, the CD/LP/box/book flows, clicks, hover, ladders, `find:` and the players. (`index`/`goto:` remain for tests; the overlay that used them is gone.)
 - `walls.ts`: shelving, instanced. `placeItems` puts each section on a fresh shelf under a brass label, and groups under paper labels. Box sets span several compartments.
 - `models.ts`: jewel case, DVD keep case, the box set (`makeBoxSet`, CD or DVD), 7-inch single, book, players, turntable.
 - `textures.ts`: every printed surface: covers, spines, booklets, disc art, and the box sets' foil faces (`boxFront`, `boxSpine` draw colour, foil and roughness maps).
@@ -69,4 +86,4 @@ and holds the data types.
 - **Books:** the Church Fathers are on the wall, 38 volumes (Ante-Nicene, and Nicene and Post-Nicene Series I and II) from Master Roachi's library. Each is in the catalogue's `books` with a CCEL link and its licence. They are readable: the text is CCEL's, never Master Roachi's own files. ANF X (bibliography and index) has no text, since CCEL and his copy are page scans only. A book's slot is sized by the wall's filler, not by `pages`. Until it fills, the two book-filled doors stand out on it; once Bjorn's books go in they blend.
 - **Size:** covers are 18 MB at 384 px (Fjord, 18 Nov; 22 MB at 512). They load only when a case or box is built, so this is the repo's and the deploy's weight, not a visit's. WebP at q72 would save about a third more, but every `cover` path would change with it.
 - **Phones:** heavy scenes; untested on a phone.
-- **Testing:** headless Chromium on the rig's GPU (`--use-angle=vulkan`) runs it at 60 fps; SwiftShader is too slow to drive. In dev, `window.__library.act(...)` takes `real:<n>`, `goto:<n>`, `view:x,y,z,tx,ty,tz`, `click-held`, `climb:<n>`, `games-door`, `game-sit`, `game-square:<rank*8+file>`, `arcade-stop` for tests.
+- **Testing:** headless Chromium on the rig's GPU (`--use-angle=vulkan`) runs it at 60 fps; SwiftShader is too slow to drive. In dev, `window.__library.act(...)` takes `real:<n>`, `goto:<n>`, `find:<id>`, `view:x,y,z,tx,ty,tz`, `click-held`, `climb:<n>`, `games-door`, `game-sit`, `game-square:<rank*8+file>`, `arcade-stop` for tests.

@@ -393,6 +393,23 @@ export function createLibrary(
   const index: IndexWall[] = [];
   /** Every Index entry's compartment, by target number. */
   const targets: Slot[] = [];
+  /**
+   * Where each item stands, for find:<id> (the index page's "Find it on the
+   * shelf"): a book by its id, music, podcasts and videos by every YouTube id
+   * they hold, a disc in a box set by the box. One id on two shelves is found
+   * where it was shelved first (Orthobot's amendment, 16 Dec 2026).
+   */
+  const finds = new Map<string, Slot>();
+  const findable = (it: Cd | Dvd | Book, slot: Slot) => {
+    const ids = [it.id];
+    const add = (t?: { youtube?: string }[]) => t?.forEach((x) => x.youtube && ids.push(x.youtube));
+    if ('tracks' in it) add(it.tracks);
+    if (isBox(it)) for (const d of it.discs) {
+      if (d.video?.youtube) ids.push(d.video.youtube);
+      add(d.tracks);
+    }
+    for (const id of ids) if (!finds.has(id)) finds.set(id, slot);
+  };
   const shelve = (wall: Wall, wi: number, items: (Cd | Dvd | Book)[], skip: number[] = []) => {
     const kindOf = (it: { format?: string }): Kind => (wall.kind === 'cd' ? (it.format === 'vinyl' ? 'vinyl' : 'cd') : wall.kind);
     // A box set stands as wide as its cases, across as many compartments as that takes.
@@ -417,6 +434,7 @@ export function createLibrary(
       }
       if (span > 1) spans.set(key(slot), span);
       real.set(key(slot), { data: items[n], block });
+      findable(items[n], slot);
     });
     // Dividers only round the compartments in use: a box set's span is one compartment wide.
     if (!fill && wall.kind !== 'book') {
@@ -1981,6 +1999,10 @@ export function createLibrary(
           pitch = e.x;
         } else if (id.startsWith('goto:')) {
           const t = targets[Number(id.slice(5))];
+          if (t) void goTo(t);
+        } else if (id.startsWith('find:')) {
+          // An id on no shelf leaves you at the entrance, with no error.
+          const t = finds.get(id.slice(5));
           if (t) void goTo(t);
         } else if (id.startsWith('climb:') && mode === 'walk') {
           void climbOn(ladders[Number(id.slice(6))]);

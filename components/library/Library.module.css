@@ -282,11 +282,11 @@
   background: rgba(28, 20, 12, 0.82);
   color: var(--gold);
   cursor: pointer;
+  text-decoration: none;
   backdrop-filter: blur(6px);
 }
 
-.indexButton:hover,
-.indexButton[aria-expanded='true'] {
+.indexButton:hover {
   background: var(--gold);
   color: #24190f;
 }
@@ -294,67 +294,6 @@
 .indexButton:focus-visible {
   outline: 2px solid var(--gold);
   outline-offset: 2px;
-}
-
-.index {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  gap: 6px 22px;
-  width: min(900px, calc(100vw - 32px));
-  max-height: min(70vh, 640px);
-  overflow: auto;
-  padding: 18px 20px;
-  border-radius: 14px;
-  background: rgba(28, 20, 12, 0.94);
-  border: 1px solid rgba(217, 180, 95, 0.4);
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
-}
-
-.indexWall {
-  margin: 0 0 6px;
-  font-family: var(--serif);
-  font-weight: 400;
-  font-size: 0.8rem;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--gold);
-  border-bottom: 1px solid rgba(217, 180, 95, 0.3);
-  padding-bottom: 4px;
-}
-
-.indexSection {
-  margin-bottom: 10px;
-}
-
-.indexSection ul {
-  margin: 2px 0 0;
-  padding: 0 0 0 10px;
-  list-style: none;
-}
-
-.indexSection button {
-  font: inherit;
-  font-size: 0.85rem;
-  text-align: left;
-  padding: 3px 4px;
-  border: 0;
-  border-radius: 4px;
-  background: none;
-  color: #e9dcbd;
-  cursor: pointer;
-}
-
-.indexSection button:hover,
-.indexSection button:focus-visible {
-  background: rgba(217, 180, 95, 0.15);
-  color: var(--gold);
-  outline: none;
-}
-
-.indexSectionTitle {
-  font-family: var(--serif) !important;
-  font-size: 1rem !important;
-  color: #f1e6cc !important;
 }
 
 @media (max-width: 640px) {

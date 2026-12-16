@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { LIBRARY_NAME, type Collection } from '@/lib/library';
 import type { GameState } from './boardgame';
 import type { Game } from './gamesroom';
-import { createLibrary, type IndexWall, type Library as LibraryApi, type LibraryState, type MediaState } from './scene';
+import { createLibrary, type Library as LibraryApi, type LibraryState, type MediaState } from './scene';
 import styles from './Library.module.css';
 
 // The library's canvas and the few words laid over it: its name until you
@@ -186,8 +186,6 @@ export default function Library({ collection, games }: { collection: Collection;
   const api = useRef<LibraryApi | null>(null);
   const [state, setState] = useState<LibraryState | null>(null);
   const [started, setStarted] = useState(false);
-  const [indexOpen, setIndexOpen] = useState(false);
-  const [index, setIndex] = useState<IndexWall[]>([]);
   // Built once per mount. A new copy of the same collection (a refresh of the
   // page's data) must not tear the library down and lose what you are holding.
   const first = useRef(collection);
@@ -198,7 +196,14 @@ export default function Library({ collection, games }: { collection: Collection;
     if (!canvas) return;
     const lib = createLibrary(canvas, first.current, setState, firstGames.current);
     api.current = lib;
-    setIndex(lib.index);
+    // ?find=<id>: the index page's "Find it on the shelf" (his picks, 16 Dec
+    // 2026, w3). An id on no shelf leaves you at the entrance.
+    const find = new URLSearchParams(window.location.search).get('find');
+    if (find) {
+      lib.act(`find:${find}`);
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- once, as the scene is built: the name gives way to the shelf.
+      setStarted(true);
+    }
     // A handle for driving the library from a test browser. Development only.
     if (process.env.NODE_ENV !== 'production') (window as unknown as { __library?: LibraryApi }).__library = lib;
     return () => {
@@ -208,15 +213,9 @@ export default function Library({ collection, games }: { collection: Collection;
   }, []);
 
   const act = (id: string) => api.current?.act(id);
-  const go = (target: number) => {
-    setIndexOpen(false);
-    setStarted(true);
-    act(`goto:${target}`);
-    canvasRef.current?.focus({ preventScroll: true });
-  };
   // A stable ref callback, so the frame is not taken out and put back on every render.
   const cdHost = useCallback((el: HTMLDivElement | null) => api.current?.setCdHost(el), []);
-  const named = started || indexOpen || (!!state && state.mode !== 'walk');
+  const named = started || (!!state && state.mode !== 'walk');
 
   return (
     <div className={styles.library}>
@@ -224,7 +223,7 @@ export default function Library({ collection, games }: { collection: Collection;
         ref={canvasRef}
         className={styles.canvas}
         tabIndex={0}
-        aria-label={`${LIBRARY_NAME}: a long hall shelved floor to ceiling, with videos round a projector screen, books opposite, music and podcasts at the ends. Drag to look around, W A S D to walk, click anything to take it down, or open the Index to go straight to a section. Escape steps back.`}
+        aria-label={`${LIBRARY_NAME}: a long hall shelved floor to ceiling, with videos round a projector screen, books opposite, music and podcasts at the ends. Drag to look around, W A S D to walk, click anything to take it down. The Index lists everything and finds any item on its shelf. Escape steps back.`}
         onPointerDown={() => setStarted(true)}
         onKeyDown={() => setStarted(true)}
       />
@@ -256,35 +255,12 @@ export default function Library({ collection, games }: { collection: Collection;
         </p>
       )}
 
+      {/* One index, the library's own page (his picks, 16 Dec 2026, w3): it
+          replaced the overlay that listed the walls here. */}
       <nav className={styles.indexNav} aria-label="Index">
-        <button type="button" className={styles.indexButton} aria-expanded={indexOpen} onClick={() => setIndexOpen((o) => !o)}>
+        <a className={styles.indexButton} href="/wyggzantium/">
           Index
-        </button>
-        {indexOpen && (
-          <div className={styles.index}>
-            {index.map((w) => (
-              <section key={w.wall}>
-                <h2 className={styles.indexWall}>{w.wall}</h2>
-                {w.sections.map((sec) => (
-                  <div key={sec.title} className={styles.indexSection}>
-                    <button type="button" className={styles.indexSectionTitle} onClick={() => go(sec.target)}>
-                      {sec.title}
-                    </button>
-                    <ul>
-                      {sec.groups.map((g) => (
-                        <li key={g.title}>
-                          <button type="button" onClick={() => go(g.target)}>
-                            {g.title}
-                          </button>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
-              </section>
-            ))}
-          </div>
-        )}
+        </a>
       </nav>
 
       <div className={styles.panels}>

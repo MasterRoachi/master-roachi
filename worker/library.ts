@@ -3,7 +3,9 @@
 // Access in front of it.
 //
 // One Worker and one static build serve it, as they do the apps (worker/apps.ts).
-// The library is the page /wyggzantium/ in that build. Its address opens on it
+// Since his picks of 16 Dec 2026 (w1, w2) the library opens on its INDEX, the
+// page /wyggzantium/ in that build: every item, searchable, each played in
+// place or found on its shelf. The 3D hall is one door in, /wyggzantium/hall/. Its address opens on it
 // by a redirect, the way each app's "/" opens on its doors page: serving the
 // page's HTML at "/" instead would hand Next's router a page whose own path is
 // not the address bar's, and it may then fetch "/"'s payload, which is the
@@ -14,6 +16,8 @@
 export const LIBRARY_HOST = 'wigga.masterroachi.com';
 const APEX = 'masterroachi.com';
 const HOME = '/wyggzantium/';
+/** The 3D hall, a door in from the index. */
+const HALL = `${HOME}hall/`;
 
 export type LibraryDecision =
   | { kind: 'pass' }
@@ -54,6 +58,11 @@ export function routeLibrary(url: URL): LibraryDecision | null {
   if (url.hostname === APEX && (path === '/wyggzantium' || path === HOME || path === `${HOME}index.html`)) {
     return { kind: 'redirect', location: `https://${LIBRARY_HOST}${HOME}${url.search}`, permanent: true };
   }
+  // And so does its hall, ?find= and all, so there is no second public copy
+  // of it on the apex, outside the library's isolation (Orthobot, 16 Dec 2026).
+  if (url.hostname === APEX && (path === HALL.slice(0, -1) || path === HALL || path === `${HALL}index.html`)) {
+    return { kind: 'redirect', location: `https://${LIBRARY_HOST}${HALL}${url.search}`, permanent: true };
+  }
 
   return null;
 }
@@ -69,9 +78,13 @@ export function routeLibrary(url: URL): LibraryDecision | null {
 // are sent the two headers; Firefox and Safari get the page as before, with
 // the YouTube embeds working and those consoles shown as unavailable.
 
-/** The library's own documents: its page and the games room's TV. */
+/**
+ * The documents that need isolation: the hall (where the games room is) and
+ * the games room's TV. Not the index: it embeds YouTube in plain frames and
+ * has no emulator to run (Orthobot's amendment, 16 Dec 2026).
+ */
 const isDocument = (path: string) =>
-  path === '/wyggzantium' || path === HOME || path === `${HOME}index.html` || (path.startsWith(`${HOME}tv/`) && (path.endsWith('/') || path.endsWith('.html')));
+  path === HALL.slice(0, -1) || path === HALL || path === `${HALL}index.html` || (path.startsWith(`${HOME}tv/`) && (path.endsWith('/') || path.endsWith('.html')));
 
 /** Whether the browser is Chromium-based, by its client hints (sent by default over HTTPS). */
 const isChromium = (headers: Headers) => /"(Chromium|Google Chrome|Microsoft Edge)"/.test(headers.get('sec-ch-ua') ?? '');
@@ -128,8 +141,8 @@ export interface RomBucket {
 export async function serveRom(key: string, bucket: RomBucket | undefined, signedIn: () => Promise<boolean>): Promise<Response> {
   const headers = { 'cache-control': 'private, no-store', 'content-type': 'text/plain; charset=utf-8' };
   if (!(await signedIn())) return new Response('Sign in to play.', { status: 403, headers });
-  // The bare /roms/ is the door you sign in through: back to the library.
-  if (!key) return Response.redirect(`https://${LIBRARY_HOST}${HOME}`, 302);
+  // The bare /roms/ is the door you sign in through: back to the hall, where the games room is.
+  if (!key) return Response.redirect(`https://${LIBRARY_HOST}${HALL}`, 302);
   if (key.split('/').some((part) => part === '' || part === '.' || part === '..')) return new Response('Not found.', { status: 404, headers });
   if (!bucket) return new Response('The game store is not set up.', { status: 503, headers });
   const object = await bucket.get(key);
