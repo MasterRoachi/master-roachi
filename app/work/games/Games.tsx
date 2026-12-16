@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
-import { getJson, useLive } from '../home/live';
+import { useLive } from '../home/live';
 import { gameList, type GameEntry } from '../home/sources';
 import { loadBriefing } from '../today/Briefing';
 import { Answer, Art, ago, loadBoard, loadRig, type Check, type Item } from '../today/parts';
@@ -49,8 +49,17 @@ export default function Games() {
 /* --- the list -------------------------------------------------------------- */
 
 function GameList() {
-  const [games] = useLive(gameList);
-  if (!games) return <p className={styles.muted}>Reading the games…</p>;
+  // undefined while reading, null when it could not be read.
+  const [games, setGames] = useState<GameEntry[] | null | undefined>(undefined);
+  useEffect(() => {
+    let alive = true;
+    void gameList().then((got) => alive && setGames(got));
+    return () => {
+      alive = false;
+    };
+  }, []);
+  if (games === undefined) return <p className={styles.muted}>Reading the games…</p>;
+  if (games === null) return <p className={styles.muted}>The games could not be read. Try again in a moment.</p>;
   if (!games.length) return <p className={styles.muted}>No game has sent its page yet. The rig sends each one after a wrap-up, and nightly.</p>;
   return (
     <ul className={styles.list}>
@@ -108,7 +117,9 @@ const FIXED: Array<[string, string]> = [
 ];
 
 function Game({ gameKey, viewId }: { gameKey: string; viewId: string | null }) {
-  const [read, setRead] = useState<GameRead | null | 'none'>(null);
+  const [read, setRead] = useState<GameRead | null | 'none' | 'failed'>(null);
+  // Answered here: shown as answered at once, before the board catches up (as Today does).
+  const [answered, setAnswered] = useState<number[]>([]);
   const [board, reloadBoard] = useLive(loadBoard);
   const [rig] = useLive(loadRig);
   const [briefing] = useLive(loadBriefing);
@@ -116,9 +127,17 @@ function Game({ gameKey, viewId }: { gameKey: string; viewId: string | null }) {
 
   useEffect(() => {
     let alive = true;
-    void getJson<GameRead>(`/work/api/games?g=${encodeURIComponent(gameKey)}`).then((got) => {
-      if (alive) setRead(got ?? 'none');
-    });
+    void fetch(`/work/api/games?g=${encodeURIComponent(gameKey)}`, { cache: 'no-store' })
+      .then(async (response) => {
+        // Only the Worker's own 404 means "no page"; anything else (a drop, a 500, Access's login page) is a failed read.
+        if (response.status === 404) return 'none' as const;
+        const type = response.headers.get('content-type') ?? '';
+        return response.ok && type.includes('application/json') ? ((await response.json()) as GameRead) : ('failed' as const);
+      })
+      .catch(() => 'failed' as const)
+      .then((got) => {
+        if (alive) setRead(got);
+      });
     return () => {
       alive = false;
     };
@@ -131,14 +150,14 @@ function Game({ gameKey, viewId }: { gameKey: string; viewId: string | null }) {
     return () => window.removeEventListener('keydown', onKey);
   }, [big]);
 
-  const page = useMemo(() => (read && read !== 'none' ? readPage(read.page) : null), [read]);
-  const repo = read && read !== 'none' ? (read.repo ?? '').toLowerCase() : '';
+  const page = useMemo(() => (read && read !== 'none' && read !== 'failed' ? readPage(read.page) : null), [read]);
+  const repo = read && read !== 'none' && read !== 'failed' ? (read.repo ?? '').toLowerCase() : '';
   const items = useMemo(() => {
     if (!board || !repo) return [];
-    return [...board.waiting, ...board.groups.flatMap((g) => g.items)].filter(
-      (item, n, all) => item.repo.toLowerCase() === repo && all.findIndex((o) => o.repo === item.repo && o.number === item.number) === n,
-    );
-  }, [board, repo]);
+    return [...board.waiting, ...board.groups.flatMap((g) => g.items)]
+      .filter((item, n, all) => item.repo.toLowerCase() === repo && all.findIndex((o) => o.repo === item.repo && o.number === item.number) === n)
+      .map((item): Item => (answered.includes(item.number) && item.status === 'Waiting on you' ? { ...item, status: 'Answered' } : item));
+  }, [board, repo, answered]);
   const plans = useMemo(() => {
     const repos: Record<string, string> = {};
     for (const c of rig?.checks ?? []) if (c.repo) repos[c.project] = c.repo;
@@ -147,6 +166,7 @@ function Game({ gameKey, viewId }: { gameKey: string; viewId: string | null }) {
   const open = useCallback((img: string, title: string) => setBig({ img, title }), []);
 
   if (read === null) return <p className={styles.muted}>Reading the page…</p>;
+  if (read === 'failed') return <p className={styles.muted}>The page could not be read. Try again in a moment.</p>;
   if (read === 'none' || !page) {
     return (
       <p className={styles.muted}>
@@ -191,7 +211,7 @@ function Game({ gameKey, viewId }: { gameKey: string; viewId: string | null }) {
                 · <code>{page.source.commit}</code>
               </>
             )}
-            {page.source?.dirty && <span className={styles.dirty}> · built from unpushed work</span>}
+            {page.source?.dirty && <span className={styles.dirty}> · built from uncommitted work</span>}
           </p>
         </div>
       </header>
@@ -224,7 +244,10 @@ function Game({ gameKey, viewId }: { gameKey: string; viewId: string | null }) {
         {view ? (
           <ViewBody view={view} open={open} />
         ) : (
-          <Fixed page={page} items={items} plans={plans} check={check} repo={read.repo} open={open} onAnswered={() => void reloadBoard()} />
+          <Fixed page={page} items={items} plans={plans} check={check} repo={read.repo} open={open} onAnswered={(n) => {
+              setAnswered((was) => [...was, n]);
+              void reloadBoard();
+            }} ready={{ board: board !== null, rig: rig !== null }} />
         )}
       </div>
 
@@ -236,6 +259,12 @@ function Game({ gameKey, viewId }: { gameKey: string; viewId: string | null }) {
       )}
     </div>
   );
+}
+
+/** A date as the header writes one: 16 Dec. A date that will not read is shown as sent. */
+function day(iso: string): string {
+  const at = Date.parse(iso);
+  return Number.isNaN(at) ? iso : new Date(at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 }
 
 /** The views in the rail's groups, in the order the page gave them. */
@@ -279,6 +308,7 @@ function Fixed({
   repo,
   open,
   onAnswered,
+  ready,
 }: {
   page: Page;
   items: Item[];
@@ -286,7 +316,9 @@ function Fixed({
   check: Check | null;
   repo: string | null;
   open: (img: string, title: string) => void;
-  onAnswered: () => void;
+  onAnswered: (number: number) => void;
+  /** Whether the board and the rig have been read: until then nothing is said to be empty. */
+  ready: { board: boolean; rig: boolean };
 }) {
   const waiting = items.filter((i) => i.status === 'Waiting on you' || i.status === 'Answered');
   const others = items.filter((i) => i.status === 'Waiting on others');
@@ -329,12 +361,12 @@ function Fixed({
                 <span className={styles.muted}>
                   #{item.number} · {ago(item.created_at)}
                 </span>
-                {item.status === 'Answered' ? <p className={styles.muted}>Answered.</p> : <Answer item={item} onAnswered={onAnswered} />}
+                {item.status === 'Answered' ? <p className={styles.muted}>Answered.</p> : <Answer item={item} onAnswered={() => onAnswered(item.number)} />}
               </li>
             ))}
           </ul>
         ) : (
-          <Empty>Nothing is waiting on you.</Empty>
+          <Empty>{ready.board ? 'Nothing is waiting on you.' : 'Reading the issues…'}</Empty>
         )}
         {others.length > 0 && (
           <>
@@ -363,7 +395,7 @@ function Fixed({
             )}
           </div>
         ))}
-        {now.length ? <IssueList items={now} /> : !plans.length && <Empty>Nothing open.</Empty>}
+        {now.length ? <IssueList items={now} /> : !plans.length && <Empty>{ready.board ? 'Nothing open.' : 'Reading the issues…'}</Empty>}
       </Section>
 
       <Section id="milestones" title="Milestones" count={page.milestones.length}>
@@ -371,7 +403,9 @@ function Fixed({
       </Section>
 
       <Section id="checks" title="Checks">
-        {!check || check.state === 'none' ? (
+        {!ready.rig ? (
+          <Empty>Reading the rig…</Empty>
+        ) : !check || check.state === 'none' ? (
           <Empty>This game has no check yet.</Empty>
         ) : check.state === 'never' ? (
           <Empty>The check has never been run.</Empty>
@@ -395,7 +429,7 @@ function Fixed({
                 <span>
                   <Inline text={c.subject} />
                 </span>
-                {c.date && <time>{c.date}</time>}
+                {c.date && <time dateTime={c.date}>{day(c.date)}</time>}
               </li>
             ))}
           </ul>
@@ -717,7 +751,10 @@ function Layout({ section, open }: { section: ViewSection; open: (img: string, t
             {items.map((i, n) => (
               <tr key={i.id ?? n}>
                 {columns.map((c) => {
-                  const value = str(i.raw[c]) ?? (Array.isArray(i.raw[c]) ? (i.raw[c] as unknown[]).map(str).filter(Boolean).join(', ') : null);
+                  const value =
+                    c === 'meta'
+                      ? i.meta.map(([label, v]) => `${label}: ${v}`).join(' · ') || null
+                      : (str(i.raw[c]) ?? (Array.isArray(i.raw[c]) ? (i.raw[c] as unknown[]).map(str).filter(Boolean).join(', ') : null));
                   return <td key={c}>{c === 'status' && value ? <Status word={value} /> : <Inline text={value} />}</td>;
                 })}
               </tr>
@@ -787,7 +824,7 @@ function Layout({ section, open }: { section: ViewSection; open: (img: string, t
 }
 
 function ItemFoot({ item }: { item: ViewItem }) {
-  const bits = [item.meta, item.date, item.by].filter(Boolean);
+  const bits = [...item.meta.map(([label, value]) => `${label}: ${value}`), item.date, item.by].filter(Boolean);
   if (!bits.length && !item.replacedBy && !item.link) return null;
   const link = item.link && /^https?:\/\//.test(item.link) ? item.link : null;
   return (

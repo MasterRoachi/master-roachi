@@ -470,14 +470,15 @@ async function ingestGame(db: D1Database, items: unknown[], generatedAt: string,
 
   const received = now.toISOString();
   const statements: D1Statement[] = [
-    remove
-      ? db.prepare('DELETE FROM feed_games WHERE key = ?1').bind(key)
-      : db
-          .prepare(
-            `INSERT INTO feed_games (key, generated_at, received_at, body) VALUES (?1, ?2, ?3, ?4)
-             ON CONFLICT (key) DO UPDATE SET generated_at = excluded.generated_at, received_at = excluded.received_at, body = excluded.body`,
-          )
-          .bind(key, generatedAt, received, JSON.stringify(page)),
+    // A removed game keeps its row with an empty body: its generated_at still
+    // answers a repeat as a duplicate and refuses an older page, so a late
+    // retry cannot bring it back. The reads leave empty bodies out.
+    db
+      .prepare(
+        `INSERT INTO feed_games (key, generated_at, received_at, body) VALUES (?1, ?2, ?3, ?4)
+         ON CONFLICT (key) DO UPDATE SET generated_at = excluded.generated_at, received_at = excluded.received_at, body = excluded.body`,
+      )
+      .bind(key, generatedAt, received, remove ? '' : JSON.stringify(page)),
     // Two games sent in the same second share a generated_at: the run is the feed's age, so one row will do.
     db
       .prepare('INSERT OR REPLACE INTO feed_runs (feed, generated_at, received_at, host, items) VALUES (?1, ?2, ?3, ?4, ?5)')

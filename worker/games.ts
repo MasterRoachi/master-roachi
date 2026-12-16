@@ -52,11 +52,17 @@ interface Joined {
 const SELECT = `SELECT g.key, g.generated_at, g.body, p.name, p.grp, p.state, p.github, r.repo
   FROM feed_games g LEFT JOIN feed_projects p ON p.key = g.key LEFT JOIN feed_repos r ON r.project = g.key`;
 
-/** owner/name from a github.com address, or null. */
-function repoOf(url: string | null): string | null {
-  const m = url ? /github\.com\/([\w.-]+)\/([\w.-]+?)(?:\.git)?(?:[/?#]|$)/.exec(url) : null;
+/** owner/name from the registry's github field: owner/name as it writes it, or a github.com address. */
+export function repoOf(github: string | null): string | null {
+  if (!github) return null;
+  const bare = /^([\w.-]+)\/([\w.-]+)$/.exec(github.trim());
+  if (bare) return `${bare[1]}/${bare[2]}`;
+  const m = /github\.com\/([\w.-]+)\/([\w.-]+?)(?:\.git)?(?:[/?#]|$)/.exec(github);
   return m ? `${m[1]}/${m[2]}` : null;
 }
+
+/** A picture's hash, as the rig's tool names them, or null. */
+const media = (v: unknown): string | null => (typeof v === 'string' && /^[0-9a-f]{16}$/.test(v) ? v : null);
 
 function entry(row: Joined, page: Row): GameEntry {
   return {
@@ -66,7 +72,7 @@ function entry(row: Joined, page: Row): GameEntry {
     group: row.grp,
     repo: row.repo ?? repoOf(row.github),
     premise: text(page.premise),
-    poster: text(page.poster),
+    poster: media(page.poster),
     generatedAt: row.generated_at,
   };
 }
@@ -80,9 +86,21 @@ function parse(body: string): Row | null {
   }
 }
 
-/** Every game with a page, by name. A page that cannot be read is left out. */
+/**
+ * Every game with a page, by name. The menus read this on every page, so it
+ * takes only the premise and poster out of each page (json_extract), never the
+ * whole page.
+ */
 export async function readGames(db: D1Database): Promise<GameEntry[]> {
-  const { results } = await db.prepare(`${SELECT} ORDER BY COALESCE(p.name, g.key)`).all<Joined>();
+  const { results } = await db
+    .prepare(
+      `SELECT g.key, g.generated_at, json_object('premise', json_extract(g.body, '$.premise'), 'poster', json_extract(g.body, '$.poster')) AS body,
+         p.name, p.grp, p.state, p.github, r.repo
+       FROM feed_games g LEFT JOIN feed_projects p ON p.key = g.key LEFT JOIN feed_repos r ON r.project = g.key
+       WHERE json_valid(g.body)
+       ORDER BY COALESCE(p.name, g.key)`,
+    )
+    .all<Joined>();
   const out: GameEntry[] = [];
   for (const row of results ?? []) {
     const page = parse(row.body);

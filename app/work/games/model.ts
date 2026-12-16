@@ -84,7 +84,8 @@ export interface ViewItem {
   body: string | null;
   img: string | null;
   imgs: string[];
-  meta: string | null;
+  /** [label, value] pairs. */
+  meta: Array<[string, string]>;
   date: string | null;
   quote: string | null;
   replacedBy: string | null;
@@ -161,7 +162,7 @@ function viewItem(v: unknown): ViewItem | null {
     imgs: list(i.imgs)
       .map(media)
       .filter((h): h is string => h !== null),
-    meta: str(i.meta),
+    meta: pairs(i.meta),
     date: str(i.date),
     quote: str(i.quote),
     replacedBy: str(i.replaced_by),
@@ -331,7 +332,8 @@ export function readPage(raw: unknown): Page {
  * open · fixed for audits. Any other word is shown plain.
  */
 export function tone(status: string | null): 'done' | 'doing' | 'waiting' | 'planned' | 'off' | 'plain' {
-  switch ((status ?? '').toLowerCase()) {
+  // Spaced forms ("in the game", "to make") are the same words.
+  switch ((status ?? '').toLowerCase().trim().replace(/^in the game$/, 'in-game').replace(/\s+/g, '-')) {
     case 'done':
     case 'built':
     case 'approved':

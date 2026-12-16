@@ -128,7 +128,7 @@ export default function WorkHeader() {
                         {face}
                       </a>
                     ) : (
-                      <Link className={styles.door} href={tool.href} aria-current={here?.key === tool.key ? 'page' : undefined}>
+                      <Link className={styles.door} href={tool.href} onClick={() => setOpen(false)} aria-current={here?.key === tool.key ? 'page' : undefined}>
                         {face}
                       </Link>
                     )}
@@ -138,7 +138,7 @@ export default function WorkHeader() {
               {section.key === 'games' &&
                 (games ?? []).map((game) => (
                   <li key={game.key}>
-                    <Link className={styles.door} href={gameHref(game)}>
+                    <Link className={styles.door} href={gameHref(game)} onClick={() => setOpen(false)}>
                       <DoorIcon tool="games" />
                       <span className={styles.doorText}>
                         <span className={styles.doorName}>{game.name}</span>
