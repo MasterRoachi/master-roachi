@@ -1,5 +1,4 @@
 import { POLL_ID, pollCandidates } from '../lib/poll';
-import { moveCard, readAccount, type TrelloCreds, whoAmI } from './trello';
 import {
   headCommit,
   lastChanged,
@@ -36,7 +35,6 @@ import { shareOhana } from './share-ohana';
 import { secured } from './security-headers';
 import { sketchesApi } from './sketches';
 import { postFor, slugFor } from '../lib/book-post';
-import type { WorkHubPayload } from '../lib/work-hub';
 import {
   fetchCatalogue,
   listCatalogue,
@@ -202,20 +200,6 @@ interface Env {
    */
   VOTE_SALT?: string;
 
-  /**
-   * Trello, personal account — Command and the three game boards.
-   *
-   * A key identifies the integration, a token authorises one account, and
-   * together they are full access to that account. Both are Worker secrets:
-   *
-   *   npx wrangler secret put TRELLO_KEY
-   *   npx wrangler secret put TRELLO_TOKEN
-   *
-   * Missing either one makes /api/work answer `configured: false`, and the
-   * hub explains itself instead of looking broken.
-   */
-  TRELLO_KEY?: string;
-  TRELLO_TOKEN?: string;
 
   /**
    * Printful, for the Sync button on /work/shop.
@@ -934,101 +918,6 @@ async function handle(request: Request, env: Env): Promise<Response> {
         return json({ error: 'The payment page could not be opened. Try again shortly.' }, 502);
       }
       return json({ ref, quote, action: paid.action, fields: paid.fields }, 200);
-    }
-
-    // --- the work hub -------------------------------------------------------
-    //
-    // What is next, per project, read live from Trello on every request. See
-    // lib/work-hub.ts for why none of it is cached.
-    //
-    // THE GATE IS CLOUDFLARE ACCESS, not this code. An Access application has
-    // to cover BOTH /work* and /api/work — protecting only the page would
-    // leave the JSON, which is the whole of the data, served to anyone who
-    // guessed the path.
-    //
-    // The header check below is a second lock, not the first. Cloudflare
-    // overwrites client-supplied CF-* headers at the edge, so its presence
-    // means the request came through Access; its absence means it did not.
-    // This deliberately does not verify the JWT's signature, which would need
-    // the team's public keys fetched and cached — so treat it as a backstop
-    // that catches a misconfigured Access path, and not as authentication.
-    // Answering with the 404 page rather than 401 keeps the endpoint
-    // indistinguishable from one that was never there.
-    if (route === '/api/work') {
-      if (!(await privateAllowed(request, url, env))) return env.ASSETS.fetch(request);
-
-      /* Moving a card, which is the hub's only write.
-       *
-       * On the same route as the read rather than a route of its own: it is
-       * the same resource and the same credentials, and every endpoint added
-       * under /work has to be covered by the Access policy, which matches on
-       * the path prefix. One fewer path is one fewer thing to get wrong.
-       */
-      if (request.method === 'POST') {
-        const creds =
-          env.TRELLO_KEY && env.TRELLO_TOKEN
-            ? { key: env.TRELLO_KEY, token: env.TRELLO_TOKEN }
-            : null;
-        if (!creds) return json({ error: 'no Trello credentials' }, 200);
-
-        const body = (await request.json().catch(() => null)) as {
-          card?: unknown;
-          list?: unknown;
-        } | null;
-        // Trello ids are 24 hex characters. Checked rather than passed
-        // through: this is a bearer credential for a whole account, and an
-        // id straight off the wire into a URL is how that becomes somebody
-        // else's request.
-        const isId = (value: unknown) => typeof value === 'string' && /^[0-9a-f]{24}$/i.test(value);
-        if (!body || !isId(body.card) || !isId(body.list)) {
-          return json({ error: 'needs a card and a list' }, 400);
-        }
-
-        try {
-          await moveCard(body.card as string, body.list as string, creds);
-          return json({ moved: true }, 200);
-        } catch (error) {
-          return json({ error: String(error instanceof Error ? error.message : error) }, 502);
-        }
-      }
-
-      const creds: TrelloCreds | null =
-        env.TRELLO_KEY && env.TRELLO_TOKEN
-          ? { key: env.TRELLO_KEY, token: env.TRELLO_TOKEN }
-          : null;
-
-      if (!creds) {
-        const empty: WorkHubPayload = {
-          configured: false,
-          account: null,
-          seen: [],
-          boards: [],
-          unmatched: [],
-          fetchedAt: new Date().toISOString(),
-          errors: [],
-        };
-        return json(empty, 200);
-      }
-
-      // Both together: the boards, and who the token is. Asking who costs one
-      // request and settles the question the boards alone cannot — whether a
-      // board full of sample cards is a stale board on the right account or
-      // the right board on the wrong one.
-      const [{ boards, unmatched, errors, seen }, account] = await Promise.all([
-        readAccount(creds),
-        whoAmI(creds).catch(() => null),
-      ]);
-
-      const payload: WorkHubPayload = {
-        configured: true,
-        account,
-        seen,
-        boards,
-        unmatched,
-        fetchedAt: new Date().toISOString(),
-        errors,
-      };
-      return json(payload, 200);
     }
 
     // --- the backend's content API -----------------------------------------

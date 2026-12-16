@@ -186,7 +186,6 @@ None of them in the repo. `npx wrangler secret list` names them:
 | | What it is for | Set it with |
 | --- | --- | --- |
 | `GITHUB_TOKEN` | the backend committing to this repo | `npm run github-auth` |
-| `TRELLO_KEY`, `TRELLO_TOKEN` | what `/api/work` reads from Trello. Its page, Boards, was removed on 16 Dec 2026 (Trello is read-only since 15 Dec); the API and these two stay until he retires them | `npm run trello-auth` |
 | `WORK_GITHUB_TOKEN` | the work dashboard's ten-minute poll of his open issues (command#26). A **fine-grained** token, all repositories, **Issues read-only** and nothing else; made and held by him. Unset, the poll records that and the board stays as it was | from his own terminal: `npx wrangler secret put WORK_GITHUB_TOKEN` |
 | `PRINTFUL_TOKEN` | Sync Printful, and sending orders to Printful as drafts. A single-store private token from developers.printful.com/tokens, scopes `orders`, `sync_products` and `file_library` (widened 12 Nov 2026 so the products for Timon's art can be created by script; the same token is in `.env.local` for the scripts) | `npx wrangler secret put PRINTFUL_TOKEN` |
 | `VOTE_SALT` | salting the voter hash, which is guessable without it | `npx wrangler secret put VOTE_SALT` |

@@ -43,8 +43,6 @@ one part that runs locally is the database, via `--local` (see `DEPLOY.md`).
   **Curriculums** below; this is the only safe way to apply one.
 - `npm run github-auth` — check and store the backend's GitHub token. Run it
   in your own terminal, not through an agent session: it asks for a token.
-- `npm run trello-auth` — the same, for the Trello credentials `/work/boards`
-  reads.
 
 `prebuild` runs a row of generators before every build — Steam,
 RetroAchievements, YouTube, Printful, store art, achievements, covers, OG
@@ -70,12 +68,12 @@ worker/
   index.ts              the Worker: store, votes, and all of /work's API
   db.ts                 D1 helpers, and the fixed-timezone local day
   github.ts             committing to this repo from the backend
-  trello.ts             what /work/boards reads
+  work-board.ts         the work dashboard's GitHub poll
 lib/
   site.ts               contact details, nav, metadata — edit this first
   content.ts            reads content/ at build time
   collections.ts        what the backend may edit. The whole write boundary
-  curriculum.ts habits.ts work-hub.ts   backend domain logic
+  curriculum.ts habits.ts   backend domain logic
 content/
   projects/*.mdx        project entries
   writing/*.mdx         posts

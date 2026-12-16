@@ -71,7 +71,7 @@ function apiOwned(route: string): boolean {
 }
 
 function isApi(route: string): boolean {
-  return route.startsWith('/work/api/') || route === '/api/work' || isOhana(route);
+  return route.startsWith('/work/api/') || isOhana(route);
 }
 
 /** The section that owns a page, or null. The dashboard is the whole backend's, drawn as Admin's. */
@@ -156,7 +156,7 @@ export function routeApexWork(url: URL): AppDecision | null {
   const route = path.replace(/\/+$/, '');
   // Ohana moved to learn.masterroachi.com/share/ohana on 2026-11-10, and the
   // apex address was retired the same day.
-  if (route === '/api/work' || route.startsWith('/work/api/') || isOhana(route)) return { kind: 'notfound' };
+  if (route.startsWith('/work/api/') || isOhana(route)) return { kind: 'notfound' };
   if (!path.startsWith('/work/')) return null;
   const target = moved(path) ?? path;
   return ownerOf(target)

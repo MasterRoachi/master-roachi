@@ -294,9 +294,10 @@ has the wiring.
 
 **Boards, the Trello page, was removed on 16 December 2026** (his ruling):
 Trello is read-only since 15 December and the work dashboard replaces it.
-Its door, its sidebar link and the late-cards count went with it; the
-Worker's `/api/work` Trello read and its two secrets stay until he retires
-them. The Boards section below is history.
+Its door, its sidebar link and the late-cards count went with it, and the
+same day the Worker's Trello reader (`/api/work`, `worker/trello.ts`,
+`lib/work-hub.ts`, `npm run trello-auth`) was retired too (command#31); deleting the two Trello secrets
+(`TRELLO_KEY`, `TRELLO_TOKEN`) is his step. The Boards section below is history.
 
 ### The work dashboard
 
@@ -1476,9 +1477,11 @@ assumes a server-rendered app, silently runs the OpenNext migration, and fails.
 - [ ] **The work dashboard, phase 3.** The first slice (work.masterroachi.com,
       the poller, the dashboard) was built 16 Dec 2026; see "The work
       dashboard". Left: status labels from work-issue so Inbox, Up next and
-      Doing separate (its keeper's); decision buttons; the rig's feeds
-      (Omega); the Morning Briefing as the front page; retiring the Trello
-      API and its two secrets.
+      Doing separate (Omega's labels, command#29; the poller reads them once
+      his backfill has run); decision buttons (command#30, waits on his
+      ruling on a write-capable token); the rig's feeds (Omega, command#27);
+      the Morning Briefing as the front page (command#28). The Trello API
+      went on 16 Dec (command#31).
 
 - [ ] **The Library of Wyggzantium, first push 18 Nov 2026, still in
       progress.** A 3D library at `/wyggzantium/`, served on

@@ -85,7 +85,7 @@ export interface WorkApp {
   accent: string;
   tools: WorkTool[];
   /**
-   * The /work/api endpoints (and the two older private routes) this app's
+   * The /work/api endpoints (and Ohana's /share/ohana, which stays on learn.) this app's
    * pages call. Read from the pages themselves on 2026-11-10; anything not
    * here is refused on this app's address.
    */
@@ -123,7 +123,6 @@ export const WORK_APPS: WorkApp[] = [
       },
     ],
     apis: [
-      '/api/work',
       '/work/api/content',
       '/work/api/orders',
       '/work/api/store-sync',
