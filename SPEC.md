@@ -116,14 +116,15 @@ off.
 
 ## Gates
 
-```sh
-npm run lint          # eslint, flat config; 0 errors (warnings known)
-npm run typecheck     # tsc --noEmit
-npm run test:worker   # the Worker's tests, D1 on node:sqlite; all must pass
-npm run build         # the static export; restore regenerated data files after
-```
+Last check: see `state.json` (run `gate`). The check is `npm run check`:
+lint (0 errors), typecheck, the Worker's tests (D1 on node:sqlite, all must
+pass) and `next build`. It needs no secret and never deploys or touches D1.
+It calls `next build` directly so the `prebuild` fetches (Steam, Printful,
+YouTube, keys in `.env.local`) don't run, and it builds from the committed
+data, leaving the tree clean. The worker tests write their count to
+`.gate-figures.json`. A full `npm run build` is what the deploy runs.
 
-After a local build, `git checkout -- data/ public/projects/.generated.json`
+After a full `npm run build`, `git checkout -- data/ public/projects/.generated.json`
 and delete the generated Elrean covers in `public/projects/` and
 `public/og/projects/`. Those come from the play-data workflow, not from us.
 

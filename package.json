@@ -26,6 +26,7 @@
     "book-covers": "node scripts/book-covers.mjs",
     "tool-icons": "node scripts/tool-icons.mjs",
     "test:worker": "node scripts/worker-test.mjs",
+    "check": "npm run lint && npm run typecheck && npm run test:worker && next build",
     "curriculum": "node scripts/curriculums/apply.mjs",
     "github-auth": "node scripts/github-auth.mjs",
     "version": "node scripts/version.mjs"

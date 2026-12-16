@@ -6158,6 +6158,8 @@ for (const r of results) {
   console.log(`  ${r.pass ? 'pass' : 'FAIL'}  ${r.label}${r.pass ? '' : '   → ' + r.detail}`);
 }
 console.log(`\n  ${results.length - failed.length}/${results.length} passed`);
+// For `gate` (command#34): the count, merged into state.json. Git-ignored.
+fs.writeFileSync('.gate-figures.json', `${JSON.stringify({ worker_tests_passed: results.length - failed.length, worker_tests_total: results.length })}\n`);
 fs.rmSync(bundle, { force: true });
 fs.rmSync(sketchBundle, { force: true });
 fs.rmSync(habitsBundle, { force: true });
