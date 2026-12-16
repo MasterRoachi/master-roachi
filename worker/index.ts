@@ -67,7 +67,7 @@ import { manifestFor, previewPage, routeApexWork, routeApp } from './apps';
 import { isolated, routeLibrary, serveRom, type RomBucket } from './library';
 import { isWorkHost } from '../lib/work-tools';
 import { pollWork, readBoard } from './work-board';
-import { handleIngest, readRig } from './feeds';
+import { handleIngest, readBriefing, readRig } from './feeds';
 
 /** The work dashboard's poll; wrangler.jsonc's triggers carry the same string. */
 const WORK_POLL_CRON = '*/10 * * * *';
@@ -1393,6 +1393,18 @@ async function handle(request: Request, env: Env): Promise<Response> {
     // does not use privateAllowed(). See worker/feeds.ts for the contract.
     if (route === '/work/api/ingest') {
       return handleIngest(request, env, () => env.ASSETS.fetch(new Request(new URL('/__not-found__', url), request)));
+    }
+
+    // The Morning Briefing for work.'s front page (command#28). Read only.
+    if (route === '/work/api/briefing') {
+      if (!(await privateAllowed(request, url, env))) return env.ASSETS.fetch(request);
+      if (request.method !== 'GET') return json({ error: 'GET only' }, 405);
+      if (!env.DB) return json({ error: 'No database' }, 503);
+      try {
+        return json(await readBriefing(env.DB));
+      } catch {
+        return json({ error: 'The briefing could not be read' }, 500);
+      }
     }
 
     // What the rig last reported, for the dashboard. Read only.

@@ -464,6 +464,14 @@ dashboard at `/work/dashboard/`. One `/manifest.webmanifest`, and the icons at
   records the run in `feed_runs` (the last 30 kept). The dashboard reads it
   at `/work/api/feeds`: host alerts, repos to push, pull or commit, and each
   feed's age, stale past 36 hours. See `worker/feeds.ts`.
+- **The Morning Briefing** (command#28, from 16 Dec): a fourth feed,
+  `briefing`, on the same route and token. The morning check-in POSTs
+  checkin-build's `window.BRIEFING` as the one item (with its `date`,
+  YYYY-MM-DD); it replaces `feed_briefing` (migration 0028), and
+  `/work/api/briefing` serves it to work.'s front page, above the
+  dashboard. A blocked word anywhere refuses the whole morning, and the page
+  keeps the last one, marked stale past 36 hours, so the check-in blanks
+  such rows before sending.
 - **Locally:** put the token in `.dev.vars` (gitignored) as
   `WORK_GITHUB_TOKEN=…`, apply `migrations/0026_work_items.sql` to the local
   D1, run `npx wrangler dev --port 8788 --test-scheduled --local

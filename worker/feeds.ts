@@ -13,7 +13,7 @@
 //            list is the WORK_INGEST_BLOCK secret (comma-separated), never
 //            this file: the repository is public and must not name what it
 //            keeps out. Unset, every POST is refused (503), failing closed.
-//   ENVELOPE {feed: "hosts" | "repos" | "projects", version: 1, generated_at
+//   ENVELOPE {feed: "hosts" | "repos" | "projects" | "briefing", version: 1, generated_at
 //            (UTC ISO), host: "rig", items: [...]}. Anything else is a 400.
 //   ORDER    Idempotent on (feed, generated_at): a repeat is 200
 //            {duplicate: true}. An older generated_at than the newest stored
@@ -31,7 +31,7 @@
 import { accessTokenValid } from './access';
 import type { D1Database, D1Statement } from './db';
 
-export const FEEDS = ['hosts', 'repos', 'projects'] as const;
+export const FEEDS = ['hosts', 'repos', 'projects', 'briefing'] as const;
 export type Feed = (typeof FEEDS)[number];
 
 export const MAX_BODY = 1_000_000;
@@ -95,6 +95,16 @@ const TABLES: Record<Feed, { table: string; key: string; columns: Array<[string,
       ['note', (i) => str(i.note, 1000)],
     ],
   },
+  // The Morning Briefing (command#28): one item a morning, the whole of
+  // checkin-build's window.BRIEFING, kept as JSON and drawn by the page.
+  briefing: {
+    table: 'feed_briefing',
+    key: 'date',
+    columns: [
+      ['date', (i) => (typeof i.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(i.date) ? i.date : null)],
+      ['body', (i) => JSON.stringify(i)],
+    ],
+  },
 };
 
 export interface IngestEnv {
@@ -153,6 +163,7 @@ export async function handleIngest(
   if (!Array.isArray(envelope.items)) return answer({ error: 'items must be a list' }, 400);
 
   const spec = TABLES[feed as Feed];
+  if (feed === 'briefing' && envelope.items.length !== 1) return answer({ error: 'The briefing is one item' }, 400);
   const rows: unknown[][] = [];
   const seen = new Set<string>();
   for (const item of envelope.items) {
@@ -268,5 +279,35 @@ export async function readRig(db: D1Database, now: Date = new Date()): Promise<R
     hosts,
     repos,
     counts: { hosts: await count('feed_hosts'), repos: await count('feed_repos'), projects: await count('feed_projects') },
+  };
+}
+
+export interface BriefingRead {
+  /** The morning it is for, and when the check-in built it. */
+  date: string | null;
+  generatedAt: string | null;
+  /** Past 36 hours since it was built. */
+  stale: boolean;
+  /** The briefing as checkin-build wrote it, or null when none has come. */
+  briefing: Record<string, unknown> | null;
+}
+
+/** The latest Morning Briefing, as /work/api/briefing serves it. */
+export async function readBriefing(db: D1Database, now: Date = new Date()): Promise<BriefingRead> {
+  const row = await db.prepare('SELECT date, body FROM feed_briefing ORDER BY date DESC LIMIT 1').first<{ date: string; body: string }>();
+  const run = await db
+    .prepare("SELECT generated_at FROM feed_runs WHERE feed = 'briefing' ORDER BY generated_at DESC LIMIT 1")
+    .first<{ generated_at: string }>();
+  let briefing: Record<string, unknown> | null = null;
+  try {
+    briefing = row ? (JSON.parse(row.body) as Record<string, unknown>) : null;
+  } catch {
+    briefing = null;
+  }
+  return {
+    date: row?.date ?? null,
+    generatedAt: run?.generated_at ?? null,
+    stale: !run || now.getTime() - Date.parse(run.generated_at) > STALE_HOURS * 3_600_000,
+    briefing,
   };
 }

@@ -325,6 +325,7 @@ function sqliteD1() {
   sqlite.exec(fs.readFileSync('migrations/0025_store_sync_parts.sql', 'utf8'));
   sqlite.exec(fs.readFileSync('migrations/0026_work_items.sql', 'utf8'));
   sqlite.exec(fs.readFileSync('migrations/0027_rig_feeds.sql', 'utf8'));
+  sqlite.exec(fs.readFileSync('migrations/0028_briefing_feed.sql', 'utf8'));
   const d1 = {
     sqlite,
     broken: false,
@@ -6028,6 +6029,25 @@ check('other paths hit ASSETS', (await res.text()) === '404 page', '');
   const empty = await fd.readRig(sqliteD1(), at('2026-12-16T12:00:00Z'));
   check('rig: a feed never received is stale, with no times', empty.feeds.every((f) => f.stale && f.generatedAt === null), JSON.stringify(empty.feeds));
 
+  // The Morning Briefing (command#28): the fourth feed, one item a morning.
+  const brief = (generated_at, items) => ({ feed: 'briefing', version: 1, generated_at, host: 'rig', items });
+  const made = { date: '2026-12-16', title: 'Made up', saint: { name: 'A made-up saint' }, session: [{ who: 'X', what: 'a step' }] };
+  r = await post(brief('2026-12-16T09:50:00Z', [made, { ...made, date: '2026-12-15' }]));
+  check('briefing: more than one item is a 400', r.status === 400, String(r.status));
+  r = await post(brief('2026-12-16T09:50:00Z', [{ ...made, date: '16 Dec' }]));
+  check('briefing: a date that is not YYYY-MM-DD is a 400', r.status === 400, String(r.status));
+  r = await post(brief('2026-12-16T09:50:00Z', [made]));
+  check('briefing: the morning\'s briefing is stored', r.status === 200, String(r.status));
+  let bread = await fd.readBriefing(db, at('2026-12-16T12:00:00Z'));
+  check('briefing: read back whole, with its date and build time', bread.date === '2026-12-16' && bread.generatedAt === '2026-12-16T09:50:00Z' && bread.stale === false && bread.briefing.saint.name === 'A made-up saint' && bread.briefing.session[0].what === 'a step', JSON.stringify(bread).slice(0, 160));
+  r = await post(brief('2026-12-17T09:50:00Z', [{ ...made, date: '2026-12-17' }]));
+  bread = await fd.readBriefing(db, at('2026-12-19T12:00:00Z'));
+  check('briefing: the next morning replaces it, and two days on it is stale', r.status === 200 && bread.date === '2026-12-17' && bread.stale === true && db.sqlite.prepare('select count(*) n from feed_briefing').get().n === 1, JSON.stringify({ date: bread.date, stale: bread.stale }));
+  r = await post(brief('2026-12-18T09:50:00Z', [{ ...made, note: 'a MADEUPSECRETWORD row' }]));
+  check('briefing: a blocked word anywhere refuses the morning, the last one stays', r.status === 400 && db.sqlite.prepare('select date from feed_briefing').get().date === '2026-12-17', String(r.status));
+  const none = await fd.readBriefing(sqliteD1(), at('2026-12-16T12:00:00Z'));
+  check('briefing: none yet reads as null and stale', none.briefing === null && none.date === null && none.stale === true, JSON.stringify(none));
+
   // Through the Worker: the read is behind the human Access, the ingest is not.
   const wEnv = { ...env, DB: db };
   r = await worker.fetch(new Request('https://work.masterroachi.com/work/api/feeds'), wEnv);
@@ -6037,6 +6057,11 @@ check('other paths hit ASSETS', (await res.text()) === '404 page', '');
   check('feeds api: serves the rig through Access', r.status === 200 && got.hosts.length === 1, JSON.stringify(got).slice(0, 120));
   r = await worker.fetch(new Request('https://work.masterroachi.com/work/api/ingest', { method: 'POST', headers: { 'cf-access-jwt-assertion': 'stub-jwt' }, body: '{}' }), wEnv);
   check('ingest via the Worker: the human header check does not open it', r.status === 404 || (await r.text()) === '404 page', String(r.status));
+  r = await worker.fetch(new Request('https://work.masterroachi.com/work/api/briefing'), wEnv);
+  check('briefing api: refused without Access', !(r.headers.get('content-type') ?? '').includes('application/json'), String(r.status));
+  r = await worker.fetch(new Request('https://work.masterroachi.com/work/api/briefing', { headers: { 'cf-access-jwt-assertion': 'stub-jwt' } }), wEnv);
+  got = await r.json();
+  check('briefing api: serves the latest through Access', r.status === 200 && got.date === '2026-12-17', JSON.stringify(got).slice(0, 120));
   fs.rmSync(feedsBundle, { force: true });
 }
 

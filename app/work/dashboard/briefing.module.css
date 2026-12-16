@@ -1,0 +1,300 @@
+/* The Morning Briefing above the dashboard (command#28, 16 Dec 2026). Dark,
+   as the briefing always is, in the backend's dress (DESIGN.md): translucent
+   cards over the starfield, hairlines, 16px corners. Each agent card carries
+   its own colour as a left rule, not a fill, so its words stay readable. */
+
+.briefing {
+  display: grid;
+  gap: 1.2rem;
+  width: 100%;
+  min-width: 0;
+  margin-bottom: 1.6rem;
+}
+
+.muted {
+  margin: 0;
+  color: var(--muted);
+}
+
+.hero {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.greeting {
+  margin: 0;
+  font-size: clamp(1.7rem, 4vw, 2.5rem);
+  line-height: 1.1;
+}
+
+.eyebrow {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+  letter-spacing: 0.04em;
+}
+
+.stale {
+  color: var(--bad);
+}
+
+.saint {
+  margin: 0;
+}
+
+.saint small {
+  color: var(--muted);
+}
+
+.quote {
+  margin: 0.2rem 0 0;
+  padding: 0.2rem 0 0.2rem 0.9rem;
+  border-left: 2px solid var(--accent);
+  max-width: 62ch;
+}
+
+.quote p {
+  margin: 0;
+  font-style: italic;
+}
+
+.quote cite {
+  display: block;
+  margin-top: 0.25rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-style: normal;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.links a {
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  font-size: 0.85rem;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.links a:hover {
+  border-color: var(--accent);
+}
+
+/* --- agents --------------------------------------------------------------- */
+
+.agents {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr));
+  gap: 0.6rem;
+}
+
+.agent {
+  display: grid;
+  gap: 0.2rem;
+  align-content: start;
+  padding: 0.7rem 0.8rem;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--agent);
+  background: oklch(16% 0 0 / 0.84);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.agent[aria-expanded='true'] {
+  border-color: var(--agent);
+  background: color-mix(in oklch, var(--agent) 14%, oklch(16% 0 0 / 0.9));
+}
+
+.agent span,
+.agent small {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.warnText {
+  color: var(--bad) !important;
+}
+
+.agentProjects {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  gap: 0.6rem;
+  margin-top: 0.7rem;
+}
+
+.agentProjects > .muted {
+  grid-column: 1 / -1;
+}
+
+.project {
+  display: grid;
+  gap: 0.4rem;
+  align-content: start;
+  padding: 0.8rem 0.9rem;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: oklch(14% 0 0 / 0.84);
+  font-size: 0.88rem;
+}
+
+.project p {
+  margin: 0;
+}
+
+.projectHead {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+}
+
+.projectHead a {
+  color: var(--ink);
+}
+
+.state_active {
+  color: var(--accent);
+}
+
+.state_waiting {
+  color: var(--muted);
+}
+
+.state_paused {
+  color: var(--muted);
+  font-style: italic;
+}
+
+.state_finished {
+  color: oklch(78% 0.15 150);
+}
+
+.bar {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.bar i {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+
+.left {
+  margin: 0;
+  padding-left: 1.1rem;
+  color: var(--muted);
+}
+
+/* --- today, the week, the panels ----------------------------------------- */
+
+.card {
+  padding: 1rem 1.15rem 1.1rem;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: oklch(16% 0 0 / 0.84);
+  min-width: 0;
+}
+
+details.card summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+details.card summary span {
+  margin-left: 0.3rem;
+  color: var(--muted);
+  font-weight: 400;
+}
+
+details.card[open] summary {
+  margin-bottom: 0.6rem;
+}
+
+.card h3 {
+  margin: 0 0 0.6rem;
+  font-size: 1rem;
+}
+
+.steps,
+.rows {
+  margin: 0;
+  padding-left: 1.4rem;
+  display: grid;
+  gap: 0.45rem;
+}
+
+.rows {
+  list-style: none;
+  padding-left: 0;
+}
+
+.steps li,
+.rows li {
+  font-size: 0.9rem;
+}
+
+.steps b,
+.rows b {
+  margin-right: 0.5rem;
+  color: var(--accent);
+  font-size: 0.8rem;
+}
+
+.steps small,
+.rows small {
+  display: block;
+  color: var(--muted);
+}
+
+.quiet {
+  opacity: 0.6;
+}
+
+.warn {
+  color: var(--bad);
+}
+
+.week {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+  gap: 0.5rem;
+}
+
+.week > div {
+  display: grid;
+  gap: 0.3rem;
+  align-content: start;
+  padding: 0.5rem;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  font-size: 0.82rem;
+}
+
+.today {
+  border-color: var(--accent) !important;
+}
+
+.entry {
+  color: var(--muted);
+}
+
+.pair {
+  display: grid;
+  align-items: start;
+  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+  gap: 1.2rem;
+}
+
+.pair:empty {
+  display: none;
+}

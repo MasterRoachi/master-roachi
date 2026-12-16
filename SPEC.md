@@ -328,7 +328,16 @@ hours), the hosts the rig raised an alert on, and the repos with something
 to push, pull or commit; a quiet line when all is well, and nothing until a
 feed has arrived. DEPLOY.md has the ingest contract.
 
-Not yet: decision buttons, the Morning Briefing as the front page.
+**The Morning Briefing** (command#28, his ruling of 16 Dec: one page) sits on
+top of work.'s front page, above the dashboard: the day, the greeting, the
+saint and the quote, the links, the agents (each opening on its projects),
+Today's steps, the week, and the ideas and loose ends folded shut. The
+check-in posts it each morning as the `briefing` feed; it is read at runtime
+from `/work/api/briefing`, never built into the page. Waiting on you and the
+current cards come from the live dashboard below instead. The claude.ai
+artifact stops once this is live.
+
+Not yet: decision buttons.
 
 Writing, Projects and Product copy edit files in this repository through the
 GitHub API, so an edit is a commit and the commit triggers the deploy — MDX for
@@ -1487,7 +1496,8 @@ assumes a server-rendered app, silently runs the OpenNext migration, and fails.
       (Omega's labels, command#29). Left: decision buttons (command#30, waits on his
       ruling on a write-capable token); the rig's feeds are in
       (command#27, three of the planned seven: hosts, repos, projects);
-      the Morning Briefing as the front page (command#28). The Trello API
+      the Morning Briefing is on top of the front page (command#28);
+      the rest of phase 3 follows. The Trello API
       went on 16 Dec (command#31).
 
 - [ ] **The Library of Wyggzantium, first push 18 Nov 2026, still in

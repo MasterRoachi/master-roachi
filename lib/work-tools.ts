@@ -134,6 +134,8 @@ export const WORK_APPS: WorkApp[] = [
       // The rig's feeds (command#27): the rig posts in, the dashboard reads.
       '/work/api/ingest',
       '/work/api/feeds',
+      // The Morning Briefing above the dashboard (command#28).
+      '/work/api/briefing',
     ],
     previews: ['/projects/', '/writing/', '/store/'],
   },
