@@ -56,9 +56,9 @@
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.4.2",
     "meshoptimizer": "^1.2.0",
-    "sharp": "^0.35.4",
+    "sharp": "^0.35.6",
     "simple-icons": "^16.29.0",
     "typescript": "^5.7.0",
-    "wrangler": "^4.128.0"
+    "wrangler": "^4.174.0"
   }
 }
