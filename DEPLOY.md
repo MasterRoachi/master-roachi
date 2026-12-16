@@ -467,6 +467,10 @@ dashboard at `/work/dashboard/`. One `/manifest.webmanifest`, and the icons at
   feed's age, stale past 36 hours. See `worker/feeds.ts`. Each repos item
   also carries its `state.json` from `gate` under `check` (command#34,
   migration 0029); a project whose registry `check` is null shows no check.
+  Since gate-ci (command#35, migration 0030) the rig runs `gate` on each
+  pushed commit in its own clone: the item's `check` then has `source: "ci"`
+  and the item carries `pushed_sha`, the remote head. A check is current
+  when it ran on `pushed_sha` (on `last_commit_sha` when that is absent).
 - **The Morning Briefing** (command#28, from 16 Dec): a fourth feed,
   `briefing`, on the same route and token. The morning check-in POSTs
   checkin-build's `window.BRIEFING` as the one item (with its `date`,

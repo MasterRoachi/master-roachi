@@ -90,6 +90,8 @@ const TABLES: Record<Feed, { table: string; key: string; columns: Array<[string,
       ['untracked', (i) => int(i.untracked)],
       ['fetch_ok', (i) => flag(i.fetch_ok)],
       ['last_commit_sha', (i) => str(i.last_commit_sha, 64)],
+      // The remote branch head, as gate-ci last fetched it (command#35).
+      ['pushed_sha', (i) => str(i.pushed_sha, 64)],
       ['last_commit_at', (i) => str(i.last_commit_at, 40)],
       ['last_commit_subject', (i) => str(i.last_commit_subject, 300)],
       ['checked_at', (i) => str(i.checked_at, 40)],
@@ -102,6 +104,7 @@ const TABLES: Record<Feed, { table: string; key: string; columns: Array<[string,
       ['check_dirty', (i) => flag(chk(i).dirty)],
       ['check_command', (i) => str(chk(i).command, 300)],
       ['check_figures', (i) => figures(chk(i).figures)],
+      ['check_source', (i) => (chk(i).source === 'ci' ? 'ci' : null)],
     ],
   },
   projects: {
@@ -270,8 +273,10 @@ export interface RepoCheck {
   state: 'none' | 'never' | 'passed' | 'failed';
   ranAt: string | null;
   durationS: number | null;
-  /** The check ran on the repo's last commit. */
+  /** The check ran on the pushed head (or, without one, the working folder's last commit). */
   current: boolean;
+  /** The result came from gate-ci's own clone, not the working folder. */
+  ci: boolean;
   figures: Record<string, number | string> | null;
 }
 
@@ -318,7 +323,7 @@ export async function readRig(db: D1Database, now: Date = new Date()): Promise<R
   const checkRows = (
     await db
       .prepare(
-        `SELECT r.project, r.repo, r.last_commit_sha, r.check_passed, r.check_ran_at, r.check_duration_s, r.check_commit, r.check_figures,
+        `SELECT r.project, r.repo, r.last_commit_sha, r.pushed_sha, r.check_source, r.check_passed, r.check_ran_at, r.check_duration_s, r.check_commit, r.check_figures,
                 p.key AS registered, p.check_cmd
          FROM feed_repos r LEFT JOIN feed_projects p ON p.key = r.project
          ORDER BY r.project`,
@@ -327,6 +332,8 @@ export async function readRig(db: D1Database, now: Date = new Date()): Promise<R
         project: string;
         repo: string | null;
         last_commit_sha: string | null;
+        pushed_sha: string | null;
+        check_source: string | null;
         check_passed: number | null;
         check_ran_at: string | null;
         check_duration_s: number | null;
@@ -344,13 +351,15 @@ export async function readRig(db: D1Database, now: Date = new Date()): Promise<R
     } catch {
       figs = null;
     }
+    const head = r.pushed_sha ?? r.last_commit_sha;
     return {
       project: r.project,
       repo: r.repo,
       state: ran ? (r.check_passed === 1 ? 'passed' : 'failed') : r.registered && !r.check_cmd ? 'none' : 'never',
       ranAt: ran ? r.check_ran_at : null,
       durationS: ran ? r.check_duration_s : null,
-      current: ran && !!r.check_commit && !!r.last_commit_sha && r.check_commit === r.last_commit_sha,
+      current: ran && !!r.check_commit && !!head && r.check_commit === head,
+      ci: ran && r.check_source === 'ci',
       figures: ran ? figs : null,
     };
   });

@@ -56,7 +56,8 @@ off.
   buttons (comment plus `answered` label; Omega's timer moves the issue to Up
   next); and the Trello reader removed. A comment headed "Answered on the
   work dashboard:" is his ruling. Each project's poster shows its last check
-  (command#34) from `state.json`, carried by the repos feed.
+  (command#34) from `state.json`, carried by the repos feed; since gate-ci
+  (command#35) that is the rig's own run on the latest pushed commit.
 - **Store:** live, with checkout at the one till (pay.masterroachi.com),
   Printful sync and orders redacted after 30 days. No real order has gone
   through end to end yet (command#24).

@@ -327,6 +327,7 @@ function sqliteD1() {
   sqlite.exec(fs.readFileSync('migrations/0027_rig_feeds.sql', 'utf8'));
   sqlite.exec(fs.readFileSync('migrations/0028_briefing_feed.sql', 'utf8'));
   sqlite.exec(fs.readFileSync('migrations/0029_repo_checks.sql', 'utf8'));
+  sqlite.exec(fs.readFileSync('migrations/0030_repo_ci.sql', 'utf8'));
   const d1 = {
     sqlite,
     broken: false,
@@ -6054,6 +6055,18 @@ check('other paths hit ASSETS', (await res.text()) === '404 page', '');
     check('checks: passed on the last commit, with its figures (flat only)', by.one.state === 'passed' && by.one.current === true && by.one.durationS === 43 && by.one.figures.tests_total === 9 && !('nested' in by.one.figures), JSON.stringify(by.one));
     check('checks: failed, on an older commit', by.two.state === 'failed' && by.two.current === false, JSON.stringify(by.two));
     check('checks: a check set but never run is "never"; no check in the registry is "none"', by.three.state === 'never' && by.four.state === 'none' && by.three.ranAt === null, JSON.stringify([by.three, by.four]));
+    check('checks: a working-folder result is not marked ci', by.one.ci === false, JSON.stringify(by.one));
+
+    // gate-ci (command#35): current means the pushed head when the item has one.
+    r = await send('repos', '2026-12-16T12:00:00Z', [
+      { project: 'one', repo: 'Example/one', last_commit_sha: 'local', pushed_sha: 'pushed', fetch_ok: true, check: { ...state(true, 'pushed', '2026-12-16T13:30:00+02:00'), source: 'ci' } },
+      { project: 'two', repo: 'Example/two', last_commit_sha: 'bbb', pushed_sha: 'newer', fetch_ok: true, check: { ...state(true, 'bbb', '2026-12-16T13:30:00+02:00'), source: 'ci' } },
+      { project: 'three', repo: 'Example/three', last_commit_sha: 'ccc', fetch_ok: true, check: { ...state(true, 'ccc', '2026-12-16T13:30:00+02:00'), source: 'elsewhere' } },
+    ]);
+    const ci = Object.fromEntries((await fd.readRig(cdb, at('2026-12-16T12:00:00Z'))).checks.map((c) => [c.project, c]));
+    check('gate-ci: a CI result on the pushed head is current, whatever the working folder holds', ci.one.ci === true && ci.one.current === true, JSON.stringify(ci.one));
+    check('gate-ci: a CI result behind the pushed head is not current', ci.two.ci === true && ci.two.current === false, JSON.stringify(ci.two));
+    check('gate-ci: only source "ci" counts as CI; without pushed_sha the last commit is the head', ci.three.ci === false && ci.three.current === true, JSON.stringify(ci.three));
   }
 
   // The Morning Briefing (command#28): the fourth feed, one item a morning.

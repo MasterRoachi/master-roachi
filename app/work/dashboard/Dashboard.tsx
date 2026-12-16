@@ -81,6 +81,7 @@ interface Check {
   ranAt: string | null;
   durationS: number | null;
   current: boolean;
+  ci: boolean;
   figures: Record<string, number | string> | null;
 }
 
@@ -94,8 +95,11 @@ const CHECK_FRESH_DAYS = 7;
 function checkFor(rig: Rig | null, repo: string): Check | null {
   const mine = (rig?.checks ?? []).filter((c) => c.repo?.toLowerCase() === repo.toLowerCase());
   if (!mine.length) return null;
+  // A result on the pushed head beats an older one; then a failure wins.
   const rank = { failed: 0, passed: 1, never: 2, none: 3 } as const;
-  return [...mine].sort((a, b) => rank[a.state] - rank[b.state] || (b.ranAt ?? '').localeCompare(a.ranAt ?? ''))[0];
+  return [...mine].sort(
+    (a, b) => Number(b.current) - Number(a.current) || rank[a.state] - rank[b.state] || (b.ranAt ?? '').localeCompare(a.ranAt ?? ''),
+  )[0];
 }
 
 function olderThanDays(iso: string, days: number): boolean {
@@ -112,7 +116,8 @@ function CheckCell({ check }: { check: Check | null }) {
     check.state === 'passed' ? 'Check passed' : 'Check failed',
     check.ranAt ? new Date(check.ranAt).toLocaleString('en-GB') : '',
     check.durationS !== null ? `${check.durationS} s` : '',
-    check.current ? 'on the last commit' : 'on an older commit',
+    check.ci ? 'run by gate-ci on the pushed code' : 'run in the working folder',
+    check.current ? 'on the latest pushed commit' : 'on an older commit',
     ...figures,
   ]
     .filter(Boolean)
