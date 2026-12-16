@@ -38,7 +38,7 @@ const OWNER = 'MasterRoachi';
 export const KEEPERS: Record<string, string> = {
   games: 'Aeowyn & Theodyn',
   world: 'Bjorn',
-  orthodox: 'Orthobro',
+  orthodox: 'Orthobot',
   site: 'Fjord',
   tools: 'Omega',
   home: 'Homie',

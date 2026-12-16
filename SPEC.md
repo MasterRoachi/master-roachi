@@ -88,8 +88,9 @@ off.
 ## Not ours, kept here until it moves
 
 - **The Library of Wyggzantium** (`components/library/`, wigga.) is
-  Orthobro's since 15 Dec. Its code stays here until it's split out, and
-  Orthobro agrees before anything of it is changed, committed or deployed.
+  Orthobot's since 15 Dec (named Orthobro until 16 Dec). Its code stays
+  here until it's split out, and Orthobot agrees before anything of it is
+  changed, committed or deployed.
   The games room is to be deleted on his yes.
 - Outreach, the CRM at clients., pay. and notes. are Sigma-T4's (the 2027
   rebuild); their doors on work. stay.
