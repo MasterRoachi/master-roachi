@@ -155,16 +155,14 @@ function toScheduling(card: FsrsCard): Scheduling {
  */
 export function review(card: Scheduling, rating: Grade, now: Date): Scheduling {
   const scheduler = fsrs();
-  const current: FsrsCard = {
+  // No elapsed_days: ts-fsrs deprecated it in 5.x (it recomputes it from
+  // last_review on every review, so a value given was never read) and
+  // removed it in 6.0. The cast lets this compile under 5.x, whose Card
+  // still lists it; drop the Omit and the cast once 6.x is in.
+  const current: Omit<FsrsCard, 'elapsed_days'> = {
     due: new Date(card.due),
     stability: card.stability,
     difficulty: card.difficulty,
-    // Deprecated in the library and removed in 6.0. Derived rather than
-    // stored: it is the gap between the last review and now, which the two
-    // dates already say.
-    elapsed_days: card.last_review
-      ? Math.max(0, Math.round((now.getTime() - new Date(card.last_review).getTime()) / 86_400_000))
-      : 0,
     scheduled_days: card.scheduled_days,
     learning_steps: card.learning_steps,
     reps: card.reps,
@@ -173,7 +171,7 @@ export function review(card: Scheduling, rating: Grade, now: Date): Scheduling {
     ...(card.last_review ? { last_review: new Date(card.last_review) } : {}),
   };
 
-  return toScheduling(scheduler.next(current, now, rating).card);
+  return toScheduling(scheduler.next(current as FsrsCard, now, rating).card);
 }
 
 /** A deck is a curriculum. There is no decks table, and this is why. */
