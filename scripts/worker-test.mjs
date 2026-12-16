@@ -6061,12 +6061,31 @@ check('other paths hit ASSETS', (await res.text()) === '404 page', '');
     r = await send('repos', '2026-12-16T12:00:00Z', [
       { project: 'one', repo: 'Example/one', last_commit_sha: 'local', pushed_sha: 'pushed', fetch_ok: true, check: { ...state(true, 'pushed', '2026-12-16T13:30:00+02:00'), source: 'ci' } },
       { project: 'two', repo: 'Example/two', last_commit_sha: 'bbb', pushed_sha: 'newer', fetch_ok: true, check: { ...state(true, 'bbb', '2026-12-16T13:30:00+02:00'), source: 'ci' } },
-      { project: 'three', repo: 'Example/three', last_commit_sha: 'ccc', fetch_ok: true, check: { ...state(true, 'ccc', '2026-12-16T13:30:00+02:00'), source: 'elsewhere' } },
+      { project: 'three', repo: 'Example/three', last_commit_sha: 'ccc', fetch_ok: true, check: { ...state(true, 'ccc', '2026-12-16T13:30:00+02:00'), command: 'npm test', source: 'elsewhere' } },
     ]);
     const ci = Object.fromEntries((await fd.readRig(cdb, at('2026-12-16T12:00:00Z'))).checks.map((c) => [c.project, c]));
     check('gate-ci: a CI result on the pushed head is current, whatever the working folder holds', ci.one.ci === true && ci.one.current === true, JSON.stringify(ci.one));
     check('gate-ci: a CI result behind the pushed head is not current', ci.two.ci === true && ci.two.current === false, JSON.stringify(ci.two));
     check('gate-ci: only source "ci" counts as CI; without pushed_sha the last commit is the head', ci.three.ci === false && ci.three.current === true, JSON.stringify(ci.three));
+
+    // The review ladder's findings on 4f22946 (16 Dec).
+    r = await send('projects', '2026-12-16T13:00:00Z', [
+      { key: 'one', name: 'One', check: 'npm run check' },
+      { key: 'two', name: 'Two', check: 'make test' },
+      { key: 'three', name: 'Three', check: 'npm test' },
+      { key: 'four', name: 'Four', check: null },
+    ]);
+    r = await send('repos', '2026-12-16T13:00:00Z', [
+      { project: 'one', repo: 'Example/one', last_commit_sha: 'aaa', fetch_ok: true, check: { ...state(true, 'aaa', '2026-12-16T13:30:00+02:00'), dirty: true } },
+      { project: 'two', repo: 'Example/two', last_commit_sha: 'bbb', fetch_ok: true, check: { ...state(true, 'bbb', '2026-12-16T13:30:00+02:00'), command: 'make old-test' } },
+      { project: 'four', repo: 'Example/four', last_commit_sha: 'ddd', fetch_ok: true, check: state(false, 'ddd', '2026-12-16T13:30:00+02:00') },
+      { project: 'stray', repo: 'Example/stray', last_commit_sha: 'eee', fetch_ok: true, check: null },
+    ]);
+    const rv = Object.fromEntries((await fd.readRig(cdb, at('2026-12-16T12:00:00Z'))).checks.map((c) => [c.project, c]));
+    check('review: a check run on uncommitted edits is never current', rv.one.state === 'passed' && rv.one.current === false, JSON.stringify(rv.one));
+    check('review: a pass under an older check command is not current', rv.two.state === 'passed' && rv.two.current === false, JSON.stringify(rv.two));
+    check('review: no check in the registry shows nothing, even with a leftover state.json', rv.four.state === 'none' && rv.four.ranAt === null, JSON.stringify(rv.four));
+    check('review: a project missing from the registry is "none", not "never"', rv.stray.state === 'none', JSON.stringify(rv.stray));
   }
 
   // The Morning Briefing (command#28): the fourth feed, one item a morning.

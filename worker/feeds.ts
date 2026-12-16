@@ -273,7 +273,7 @@ export interface RepoCheck {
   state: 'none' | 'never' | 'passed' | 'failed';
   ranAt: string | null;
   durationS: number | null;
-  /** The check ran on the pushed head (or, without one, the working folder's last commit). */
+  /** The check ran on the pushed head (or, without one, the working folder's last commit), on a clean tree, with today's command. */
   current: boolean;
   /** The result came from gate-ci's own clone, not the working folder. */
   ci: boolean;
@@ -323,7 +323,7 @@ export async function readRig(db: D1Database, now: Date = new Date()): Promise<R
   const checkRows = (
     await db
       .prepare(
-        `SELECT r.project, r.repo, r.last_commit_sha, r.pushed_sha, r.check_source, r.check_passed, r.check_ran_at, r.check_duration_s, r.check_commit, r.check_figures,
+        `SELECT r.project, r.repo, r.last_commit_sha, r.pushed_sha, r.check_source, r.check_passed, r.check_ran_at, r.check_duration_s, r.check_commit, r.check_dirty, r.check_command, r.check_figures,
                 p.key AS registered, p.check_cmd
          FROM feed_repos r LEFT JOIN feed_projects p ON p.key = r.project
          ORDER BY r.project`,
@@ -338,12 +338,19 @@ export async function readRig(db: D1Database, now: Date = new Date()): Promise<R
         check_ran_at: string | null;
         check_duration_s: number | null;
         check_commit: string | null;
+        check_dirty: number | null;
+        check_command: string | null;
         check_figures: string | null;
         registered: string | null;
         check_cmd: string | null;
       }>()
   ).results;
   const checks: RepoCheck[] = checkRows.map((r) => {
+    // A project the registry doesn't know, or one whose registry check is
+    // null, shows no check, even if an old state.json is still in the repo.
+    if (!r.registered || !r.check_cmd) {
+      return { project: r.project, repo: r.repo, state: 'none', ranAt: null, durationS: null, current: false, ci: false, figures: null };
+    }
     const ran = r.check_passed !== null && r.check_ran_at !== null;
     let figs: RepoCheck['figures'] = null;
     try {
@@ -352,13 +359,16 @@ export async function readRig(db: D1Database, now: Date = new Date()): Promise<R
       figs = null;
     }
     const head = r.pushed_sha ?? r.last_commit_sha;
+    // Current: run on the head, on a clean tree, with the check the registry
+    // names now (a changed command makes an old pass stale).
+    const sameCommand = !r.check_command || r.check_command.trim() === r.check_cmd.trim();
     return {
       project: r.project,
       repo: r.repo,
-      state: ran ? (r.check_passed === 1 ? 'passed' : 'failed') : r.registered && !r.check_cmd ? 'none' : 'never',
+      state: ran ? (r.check_passed === 1 ? 'passed' : 'failed') : 'never',
       ranAt: ran ? r.check_ran_at : null,
       durationS: ran ? r.check_duration_s : null,
-      current: ran && !!r.check_commit && !!head && r.check_commit === head,
+      current: ran && !!r.check_commit && !!head && r.check_commit === head && r.check_dirty !== 1 && sameCommand,
       ci: ran && r.check_source === 'ci',
       figures: ran ? figs : null,
     };
