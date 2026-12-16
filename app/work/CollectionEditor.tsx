@@ -201,6 +201,29 @@ export default function CollectionEditor({
     void load();
   }, [load]);
 
+  // The deep link from Today's Waiting on you band (his pick, 16 Dec 2026,
+  // work review p8): ?open=<path> opens that entry, as a card pressed in the
+  // list would. Read once, when the entries first arrive, then taken out of
+  // the address so a reload shows the list.
+  const linked = useRef(false);
+  useEffect(() => {
+    if (!entries || linked.current) return;
+    linked.current = true;
+    const url = new URL(window.location.href);
+    const wanted = url.searchParams.get('open');
+    if (wanted === null) return;
+    url.searchParams.delete('open');
+    window.history.replaceState(null, '', url.pathname + url.search + url.hash);
+    const entry = entries.find((one) => one.path === wanted);
+    const split = entry ? splitFile(entry.text) : null;
+    if (!split) return;
+    // The URL is read once, when the entries arrive, and is not state to derive from.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setOpenPath(wanted);
+    setDraftFile(split);
+    setTab('words');
+  }, [entries]);
+
   /* The images this collection may point at.
    *
    * Flat, in one directory per collection. Writing's existing covers sit in

@@ -1,22 +1,29 @@
 'use client';
 
-import { useState, type CSSProperties } from 'react';
-import { getJson, useLive } from '../home/live';
+import type { ReactNode } from 'react';
+import { getJson } from '../home/live';
 import styles from './briefing.module.css';
 
-// The Morning Briefing on work.'s front page (command#28, 16 Dec 2026). His
-// ruling: one page, the briefing on top, the live dashboard below; the
-// claude.ai artifact stops once this shows it.
+// The Morning Briefing on Today, work.'s front page (command#28, 16 Dec
+// 2026). His ruling: one page, the briefing on top, the live board below.
 //
-// The morning check-in builds the briefing as before (brief.js, then
-// checkin-build) and POSTs checkin-build's window.BRIEFING to the Worker as
-// the "briefing" feed (worker/feeds.ts). This reads it back from
-// /work/api/briefing and draws it in the site's own dress: the day, the
-// greeting, the saint and the quote; the links; Today's steps; the agents,
-// each opening on its projects; the agenda, the panels and the findings.
+// The morning check-in builds the briefing (brief.js, then checkin-build) and
+// POSTs checkin-build's window.BRIEFING to the Worker as the "briefing" feed
+// (worker/feeds.ts). Today.tsx reads it back from /work/api/briefing and this
+// draws it in the site's own dress: the day, the greeting, the saint and the
+// quote; then Waiting on you, its first section (work review p4, Waiting.tsx);
+// Today's steps; the agenda, the panels and the findings.
 //
-// Waiting on you and the current cards are not drawn here: the dashboard
-// below has them live from GitHub, ten minutes old at most.
+// Left out, by his picks of 16 Dec 2026 (work review):
+//   - the links row (p5): three of its five bounced back to this page, and
+//     all five are in the menu;
+//   - the agent cards and their project lists (p6): the cards became the
+//     board's group chips, and each project's progress, now and left moved
+//     into its poster's drawer (plans.ts);
+//   - the "Behind and overdue" panel (p7): stale work is marked on its
+//     poster instead, worked out from the live board.
+// The briefing's own Waiting on you and current cards were never drawn: the
+// band and the board have them live from GitHub, ten minutes old at most.
 //
 // Read only, and nothing of it is built into the page, because this
 // repository is public. Every string is text (React escapes it), a link is
@@ -24,14 +31,14 @@ import styles from './briefing.module.css';
 
 type Obj = Record<string, unknown>;
 
-interface BriefingRead {
+export interface BriefingRead {
   date: string | null;
   generatedAt: string | null;
   stale: boolean;
   briefing: Obj | null;
 }
 
-const loadBriefing = () => getJson<BriefingRead>('/work/api/briefing');
+export const loadBriefing = () => getJson<BriefingRead>('/work/api/briefing');
 
 const list = (v: unknown): Obj[] => (Array.isArray(v) ? v.filter((x): x is Obj => !!x && typeof x === 'object') : []);
 const strings = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string' && !!x) : []);
@@ -98,28 +105,30 @@ function Panel({ title, rows, empty }: { title: string; rows: Obj[]; empty?: str
   );
 }
 
-export default function Briefing() {
-  const [read] = useLive(loadBriefing);
-  const [open, setOpen] = useState<string | null>(null);
+/** The panels the check-in sends that are not drawn: stale work is on the posters (work review p7). */
+const DROPPED_PANELS = ['behind'];
 
-  if (!read) return null;
-  const b = read.briefing;
-  if (!b) {
-    return <p className={styles.muted}>No Morning Briefing has come in yet.</p>;
+export default function Briefing({ read, band }: { read: BriefingRead | null; band: ReactNode }) {
+  // Waiting on you does not wait for the briefing: it is drawn alone until the
+  // briefing arrives, and if none has come in.
+  const b = read?.briefing;
+  if (!read || !b) {
+    return (
+      <div className={styles.briefing}>
+        {read && <p className={styles.muted}>No Morning Briefing has come in yet.</p>}
+        {band}
+      </div>
+    );
   }
 
   const saint = (b.saint ?? {}) as Obj;
   const quote = (b.quote ?? {}) as Obj;
   const titles = (b.titles ?? {}) as Obj;
   const session = list(b.session);
-  const agents = list(b.agents);
-  const projects = list(b.projects);
   const findings = list(b.findings);
-  const panels = list(b.panels);
+  const panels = list(b.panels).filter((p) => !DROPPED_PANELS.includes(text(p.id)));
   const days = list((b.agenda as Obj | undefined)?.days);
   const agenda = days.some((d) => list(d.entries).length) ? days : [];
-  const links = list(b.links).filter((l) => href(l.url));
-  const shown = agents.find((a) => text(a.key) === open);
 
   return (
     <div className={styles.briefing}>
@@ -148,76 +157,9 @@ export default function Briefing() {
             {text(quote.source) && <cite>{text(quote.source)}</cite>}
           </blockquote>
         )}
-        {links.length > 0 && (
-          <nav className={styles.links} aria-label="Links">
-            {links.map((l) => (
-              <a key={text(l.url)} href={href(l.url)}>
-                {text(l.label)}
-              </a>
-            ))}
-          </nav>
-        )}
       </header>
 
-      {agents.length > 0 && (
-        <section aria-label="Agents">
-          <div className={styles.agents}>
-            {agents.map((a) => {
-              const key = text(a.key);
-              return (
-                <button
-                  key={key}
-                  type="button"
-                  className={styles.agent}
-                  style={{ '--agent': colour(a.colour) ?? 'var(--line)' } as CSSProperties}
-                  aria-expanded={open === key}
-                  onClick={() => setOpen(open === key ? null : key)}
-                >
-                  <b>{strings(a.names).join(' & ') || key}</b>
-                  <span>{text(a.role)}</span>
-                  {text(a.line) && <small className={a.warn ? styles.warnText : undefined}>{text(a.line)}</small>}
-                </button>
-              );
-            })}
-          </div>
-          {shown && (
-            <div className={styles.agentProjects}>
-              {text(shown.note) && <p className={styles.muted}>{text(shown.note)}</p>}
-              {projects
-                .filter((p) => text(p.agent) === text(shown.key))
-                .map((p) => {
-                  const progress = (p.progress ?? {}) as Obj;
-                  const pct = typeof progress.pct === 'number' ? Math.max(0, Math.min(100, progress.pct)) : null;
-                  return (
-                    <article key={text(p.key)} className={styles.project}>
-                      <div className={styles.projectHead}>
-                        <Maybe url={p.url}>
-                          <b>{text(p.name)}</b>
-                        </Maybe>
-                        <span className={styles[`state_${text(p.state)}`] ?? styles.muted}>{text(p.state)}</span>
-                        {pct !== null && <span className={styles.muted}>{pct}%</span>}
-                      </div>
-                      {pct !== null && (
-                        <div className={styles.bar}>
-                          <i style={{ width: `${pct}%` }} />
-                        </div>
-                      )}
-                      {text(p.now) && <p>{text(p.now)}</p>}
-                      {Array.isArray(p.left) && p.left.length > 0 && (
-                        <ul className={styles.left}>
-                          {(p.left as unknown[]).map((l, n) => (
-                            <li key={n}>{typeof l === 'string' ? l : text((l as Obj)?.what)}</li>
-                          ))}
-                        </ul>
-                      )}
-                      {text(p.meta) && <small className={styles.muted}>{text(p.meta)}</small>}
-                    </article>
-                  );
-                })}
-            </div>
-          )}
-        </section>
-      )}
+      {band}
 
       {session.length > 0 && (
         <section className={styles.card}>

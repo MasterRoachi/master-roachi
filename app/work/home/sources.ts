@@ -10,14 +10,15 @@ import { orderWaiting, type OrderState } from '@/lib/order-waiting';
 import type { ToolKey } from '@/lib/work-tools';
 import { getJson } from './live';
 
-// What the homes and the desktop sidebar read: one loader per thing that can
-// be waiting, each worked out exactly as the tool behind it works it out, so
-// the home, the sidebar's count and the page it opens never disagree.
+// What Today's Waiting on you band (today/Waiting.tsx) and the menus' counts
+// read: one loader per thing that can be waiting, each worked out exactly as
+// the tool behind it works it out, so the band, the count and the page it
+// opens never disagree.
 //
-// SHARED, AND HELD FOR A MINUTE. The sidebar is on every page and the home
-// reads the same things, so each loader's promise is kept for 60 seconds:
-// the home and the sidebar make one request between them, and moving between
-// pages does not ask GitHub again for every count. A failed read is not kept.
+// SHARED, AND HELD FOR A MINUTE. The menus are on every page and Today reads
+// the same things, so each loader's promise is kept for 60 seconds: Today and
+// the menus make one request between them, and moving between pages does not
+// ask GitHub again for every count. A failed read is not kept.
 
 const HOLD_MS = 60_000;
 const held = new Map<string, { at: number; promise: Promise<unknown> }>();
@@ -35,7 +36,7 @@ function hold<T>(key: string, load: () => Promise<T | null>): () => Promise<T | 
   };
 }
 
-/** Forget what is held, after a change made from a home (a habit ticked). */
+/** Forget what is held, after a change made from Today (a habit ticked). */
 export function release(key: string) {
   held.delete(key);
 }
@@ -177,26 +178,12 @@ export const habits = hold('habits', async () => {
   return data?.configured ? data : null;
 });
 
-export interface Sketch {
-  path: string;
-  sha: string;
-  updated?: string | null;
-}
-
-/** The sketches, newest first (?dates=1). */
-export const sketches = hold('sketches', async () => {
-  const data = await getJson<{ configured: boolean; files: Sketch[] }>(
-    '/work/api/content?collection=notes&dates=1',
-  );
-  if (!data?.configured) return null;
-  return [...(data.files ?? [])].sort((a, b) => (b.updated ?? '').localeCompare(a.updated ?? ''));
-});
-
-/* --- the sidebar's counts -------------------------------------------------- */
+/* --- the menus' counts ---------------------------------------------------- */
 
 /**
- * The number beside a tool in the desktop sidebar: what is waiting behind it,
- * or null for nothing to show. Only tools with a "needs you" number have one.
+ * The number beside a tool in the sidebar and the phone menu: what is waiting
+ * behind it, or null for nothing to show. Only tools with a "needs you" number
+ * have one.
  */
 export const COUNTS: Partial<Record<ToolKey, () => Promise<number | null>>> = {
   shop: async () => (await waitingOrders())?.length ?? null,

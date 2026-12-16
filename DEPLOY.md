@@ -424,10 +424,21 @@ swaps them for the token the Worker checks.
 
 His go on command#26, 16 Dec 2026: admin., learn. and tools. merge into one
 installed app, **Work**, at `work.masterroachi.com`, wearing Admin's ring of
-keys. Its three sections keep their colours, tools and homes; `/work/` is one
-doors page with a row per section; its `/` forwards (302) to the work
-dashboard at `/work/dashboard/`. One `/manifest.webmanifest`, and the icons at
-`/icon.png` and `/apple-icon.png` are Admin's. See `worker/apps.ts`.
+keys. Its three sections keep their colours and tools. Since his work review
+of 16 Dec 2026 the front page is **Today**, at `/work/`, and `/` forwards
+(302) there; the section homes and the work dashboard folded into it. One
+`/manifest.webmanifest` (`start_url: '/'`), and the icons at `/icon.png` and
+`/apple-icon.png` are Admin's. See `worker/apps.ts`.
+
+- **Old addresses forward** (301, `MOVED` in `worker/apps.ts`, work review
+  p9): `/work/dashboard/`, `/work/learn/`, `/work/tools/` and `/work/boards/`
+  to Today, `/work/scratchpad/` to `/work/sketchpad/`, `/work/store/` to
+  `/work/shop/`. An installed Learn or Tools icon from before 16 Dec opens its
+  old home, so lands on Today.
+- **Deep links** Today's band uses (work review p8): `/work/shop/?order=<ref>`,
+  `/work/writing/?open=<path>` and `/work/projects/?open=<path>`, alongside
+  Curriculums' `?open=<id>`, Cards' `?deck=all` and Reading's `?book=<id>`.
+  Each is read once and taken out of the address.
 
 - **Access:** he added `work.masterroachi.com` to the Access application that
   covers admin., learn. and tools. on 16 Dec, before its route was declared,
@@ -481,8 +492,11 @@ dashboard at `/work/dashboard/`. One `/manifest.webmanifest`, and the icons at
   `briefing`, on the same route and token. The morning check-in POSTs
   checkin-build's `window.BRIEFING` as the one item (with its `date`,
   YYYY-MM-DD); it replaces `feed_briefing` (migration 0028), and
-  `/work/api/briefing` serves it to work.'s front page, above the
-  dashboard. A blocked word anywhere refuses the whole morning, and the page
+  `/work/api/briefing` serves it to Today, above the board. Not drawn, by
+  his work review: its links row, its agent cards (now the board's group
+  chips; each project's progress, now and left sit in its poster's drawer,
+  matched by the project's GitHub link) and its "Behind and overdue" panel
+  (stale work is marked on the posters instead). A blocked word anywhere refuses the whole morning, and the page
   keeps the last one, marked stale past 36 hours, so the check-in blanks
   such rows before sending.
 - **The decision buttons** (command#30, his ruling "Narrow + rig moves it"):

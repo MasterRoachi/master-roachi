@@ -69,7 +69,7 @@
   background: oklch(0% 0 0 / 0.55);
 }
 
-/* --- the doors: a dropdown on a computer -------------------------------- */
+/* --- the menu: a dropdown under the title, a sheet on a phone ----------- */
 
 .panel {
   position: absolute;
@@ -101,20 +101,18 @@
 }
 
 .appHome {
+  margin: 0;
   font-size: 0.7rem;
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--muted);
-  text-decoration: none;
   justify-self: start;
 }
 
-.appHome:hover {
-  color: var(--ink);
-}
-
-/* The phone sheet holds everything on work. (16 Dec 2026): the dashboard and
-   the doors on top, then each section, its name in its own colour. */
+/* The menu holds everything on work., as the sidebar does (work review p16,
+   16 Dec 2026): Today on top, then each section, its name in its own colour,
+   each tool a row with its line and its count, and masterroachi.com at the
+   foot. */
 .panelTop {
   display: flex;
   gap: 1.25rem;
@@ -144,32 +142,56 @@
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 0.6rem;
 }
 
 .door {
-  aspect-ratio: 5 / 6;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 0.65rem;
+  display: grid;
+  grid-template-columns: 1.4rem 1fr auto;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.35rem;
   /* No box: the sheet is the card, and items in a card are separated by
      space (DESIGN.md, No cards inside cards). The radius is for focus. */
   border-radius: 10px;
   color: var(--ink);
   text-decoration: none;
-  font-size: 0.85rem;
-  font-weight: 700;
 }
 
 .door svg {
-  width: 1.5rem;
-  height: 1.5rem;
+  width: 1.4rem;
+  height: 1.4rem;
   color: var(--accent);
 }
 
-.door:hover {
+.doorText {
+  display: grid;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.doorName {
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.doorWhat {
+  font-size: 0.8rem;
+  line-height: 1.35;
+  color: var(--muted);
+}
+
+/* The count of what is waiting, as the sidebar has it: coloured numbers, no
+   pill (DESIGN.md: state is the words). */
+.panelCount {
+  min-width: 1.4rem;
+  text-align: right;
+  font-size: 0.85rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+}
+
+.door:hover .doorName {
   color: var(--accent);
 }
 
@@ -178,38 +200,23 @@
   outline-offset: 2px;
 }
 
-/* Where you are: the name in the app's colour and the edge with it, never a
-   filled face (DESIGN.md: state is the colour of the words). */
-.door[aria-current='page'] {
-  border-color: var(--accent);
+/* Where you are: the name in the app's colour, never a filled face
+   (DESIGN.md: state is the colour of the words). */
+.door[aria-current='page'] .doorName {
   color: var(--accent);
 }
 
-.apps {
-  list-style: none;
-  margin: 0;
-  padding: 0.75rem 0 0;
+/* Back to the public site: the sidebar's brand block does it on a computer. */
+.panelSite {
+  padding-top: 0.75rem;
   border-top: 1px solid var(--line);
-  display: flex;
-  gap: 1.25rem;
-}
-
-.apps a {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
   color: var(--muted);
   font-size: 0.875rem;
   text-decoration: none;
 }
 
-.apps a:hover {
+.panelSite:hover {
   color: var(--ink);
-}
-
-.apps svg {
-  width: 1.1rem;
-  height: 1.1rem;
 }
 
 /* --- a sheet from the bottom on a phone --------------------------------- */
@@ -234,10 +241,6 @@
     border-radius: 9px;
     background: var(--line-bright);
     justify-self: center;
-  }
-
-  .apps {
-    justify-content: space-between;
   }
 }
 
@@ -321,8 +324,7 @@
   }
 
   .brand:focus-visible,
-  .sideList a:focus-visible,
-  .sideApps a:focus-visible {
+  .sideList a:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
@@ -392,18 +394,13 @@
   }
 
   /* A count is coloured numbers, no pill (DESIGN.md: state is the words). */
-  .count,
-  .countBad {
+  .count {
     min-width: 1.4rem;
     text-align: right;
     font-size: 0.8rem;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     color: var(--accent);
-  }
-
-  .countBad {
-    color: var(--bad);
   }
 
   /* The sidebar holds every section's tools (16 Dec 2026), so it scrolls
@@ -422,6 +419,7 @@
   }
 
   .sideHead {
+    margin: 0;
     display: flex;
     align-items: center;
     gap: 0.5rem;
@@ -437,40 +435,6 @@
   .sideHead svg {
     width: 0.95rem;
     height: 0.95rem;
-  }
-
-  .sideHead:hover {
-    color: var(--ink);
-  }
-
-  .sideApps {
-    list-style: none;
-    margin: auto 0 0;
-    padding: 0.75rem 0 0;
-    display: grid;
-    gap: 2px;
-    box-shadow: 0 -1px 0 color-mix(in oklch, var(--line) 60%, transparent);
-  }
-
-  .sideApps a {
-    display: flex;
-    align-items: center;
-    gap: 0.55rem;
-    min-height: 34px;
-    padding: 0 0.6rem;
-    border-radius: 10px;
-    color: var(--muted);
-    font-size: 0.85rem;
-    text-decoration: none;
-  }
-
-  .sideApps a:hover {
-    color: var(--ink);
-  }
-
-  .sideApps svg {
-    width: 1rem;
-    height: 1rem;
   }
 
   .desk {
@@ -498,18 +462,13 @@
     color: var(--ink);
   }
 
-  .deskLine,
-  .deskWaiting {
+  .deskLine {
     margin: 0.7rem 0 0;
     max-width: var(--measure);
     font-size: 1.05rem;
     line-height: 1.45;
     letter-spacing: -0.01em;
     color: var(--muted);
-  }
-
-  .deskWaiting {
-    color: var(--accent);
   }
 
   .deskDate {

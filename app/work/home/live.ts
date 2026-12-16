@@ -2,17 +2,17 @@
 
 import { useCallback, useEffect, useState } from 'react';
 
-// How the three homes read their live numbers.
+// How Today and the menus read their live numbers. The folder is still called
+// home/ after the three section homes that used it until 16 Dec 2026.
 //
 // A HOME NEVER SHOWS AN ERROR (his rule for the redesign, 2026-11-10). Every
 // read here answers null on any failure — a refused request, Access's login
 // page where JSON was expected, a network drop — and the page that asked
-// simply draws the plain door or leaves the card out. The tool behind the door
-// is where a problem is reported, because that is where it can be fixed.
+// simply leaves that line or count out. The tool itself is where a problem is
+// reported, because that is where it can be fixed.
 //
-// Each home calls only the APIs its own app is served (`apis` in
-// lib/work-tools.ts), the same endpoints the tools themselves call; nothing
-// here needs an endpoint of its own.
+// Every read is of an endpoint the tools themselves call (`apis` in
+// lib/work-tools.ts); nothing here needs an endpoint of its own.
 
 /** JSON from one of the app's own endpoints, or null. Never throws. */
 export async function getJson<T>(url: string): Promise<T | null> {

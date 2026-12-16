@@ -7,8 +7,7 @@ import type { ToolKey, WorkAppKey } from '@/lib/work-tools';
 // Drawn rather than fetched for the reason given on the other two: the icon set
 // the site carries is simple-icons, which is brands and nothing else.
 //
-// Since 2026-11-10 a door is a tool rather than a group of them, so there is a
-// mark per tool, plus one per app for the row that switches between apps.
+// A mark per tool, plus one per section for its name in the sidebar.
 
 const TOOLS: Record<ToolKey, React.ReactNode> = {
   // A T-shirt: the shop sells shirts.
@@ -107,7 +106,7 @@ const TOOLS: Record<ToolKey, React.ReactNode> = {
   ),
 };
 
-/** The app marks, after their phone icons: keys, an open book, an hourglass. */
+/** The section marks: keys, a mortarboard, an hourglass. */
 const APPS: Record<WorkAppKey, React.ReactNode> = {
   admin: (
     <>
@@ -115,7 +114,15 @@ const APPS: Record<WorkAppKey, React.ReactNode> = {
       <path d="M11 11l8.5 8.5M16 16.5l1.8-1.8M18.2 18.7l1.6-1.6" />
     </>
   ),
-  learn: TOOLS.curriculums,
+  // Its own mark, not Curriculums' open book (his pick, 16 Dec 2026, work
+  // review p15): a mortarboard, so the section and its first tool differ.
+  learn: (
+    <>
+      <path d="M2.5 9.5L12 5l9.5 4.5L12 14z" />
+      <path d="M6.5 11.6v4.4c0 1.4 2.5 2.9 5.5 2.9s5.5-1.5 5.5-2.9v-4.4" />
+      <path d="M21.5 9.5v5.5" />
+    </>
+  ),
   tools: (
     <>
       <path d="M6.5 3.5h11M6.5 20.5h11" />

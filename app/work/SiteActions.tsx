@@ -3,12 +3,12 @@
 import { useEffect, useState } from 'react';
 import styles from './nav.module.css';
 
-// The two things that are about the site rather than about any one tool, so
-// they live on the admin home rather than being repeated on every page.
-//
-// ONE SMALL CARD AT THE FOOT (his pick, 2026-11-10, redesign page, Admin
-// doors: A): what is live on top, Rebuild under it as one wide button. It is
-// a footnote to the doors, so it is outlined, never gold.
+// The two things that are about the site rather than about any one tool: what
+// is live against main, and Rebuild. In Today's "The rig" panel, under the
+// rig's report, since 16 Dec 2026 (his pick, work review p3); before that a
+// small card at the foot of the admin home (his pick of 10 Nov, Admin doors:
+// A), which folded into Today. Outlined, never gold: it is not what the page
+// is for.
 
 /**
  * Whether what is deployed is the newest commit.
@@ -71,7 +71,7 @@ function Version() {
  * a build, and because the one thing worse than forgetting to rebuild is
  * rebuilding four times by double-clicking.
  */
-/** `plain`: no card of its own, for inside a dashboard panel that is one. */
+/** `plain`: no card of its own, for inside a panel that is one (Today's rig). */
 export default function SiteActions({ plain = false }: { plain?: boolean }) {
   const [state, setState] = useState<'idle' | 'working' | string>('idle');
 

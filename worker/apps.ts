@@ -3,8 +3,8 @@
 // One Worker and one static build serve it, as they served the three apps on
 // admin., learn. and tools. before it. work. is served only the pages and APIs
 // that lib/work-tools.ts lists for its sections, it has one install file and
-// icon (Work, Admin's keys), and its "/" opens the work dashboard
-// (command#26). The old addresses forward to the
+// icon (Work, Admin's keys), and its "/" opens Today, the front page at /work/
+// (work review p2, 16 Dec 2026). The old addresses forward to the
 // same path on work. for good, all but learn.'s /share/ohana subtree, which
 // Ohana's Worker fetches with redirect: "manual" and must keep answering where
 // it is (agreed with Homie, 16 Dec).
@@ -42,10 +42,22 @@ function isAsset(path: string): boolean {
   return ext !== 'html' && ext !== 'txt';
 }
 
-/** Old backend addresses that moved, kept so a bookmark still lands. */
+/**
+ * Old backend addresses that moved, kept so a bookmark, an old installed icon
+ * or an old link still lands (his pick, 16 Dec 2026, work review p9).
+ */
 const MOVED: Record<string, string> = {
   // Products became Shop on 2026-10-19.
   '/work/store/': '/work/shop/',
+  // The Scratchpad became the Sketchpad on 2026-10-08.
+  '/work/scratchpad/': '/work/sketchpad/',
+  // Boards went on 16 Dec 2026, and the three section homes and the work
+  // dashboard folded into Today the same day (work review p1). An installed
+  // Learn or Tools icon from before 16 Dec opens its old home, so lands here.
+  '/work/boards/': '/work/',
+  '/work/dashboard/': '/work/',
+  '/work/learn/': '/work/',
+  '/work/tools/': '/work/',
 };
 
 function moved(path: string): string | null {
@@ -53,10 +65,9 @@ function moved(path: string): string | null {
   return MOVED[key] ?? null;
 }
 
-/** Whether a page path belongs to an app: its doors page, or one of its tools. */
+/** Whether a page path is one of a section's tools, or a folder under one. */
 function owns(app: WorkApp, path: string): boolean {
   const folder = folderOf(path);
-  if (folder === app.home) return true;
   return app.tools.some((tool) => !tool.outside && folder.startsWith(tool.href));
 }
 
@@ -74,7 +85,7 @@ function isApi(route: string): boolean {
   return route.startsWith('/work/api/') || isOhana(route);
 }
 
-/** The section that owns a page, or null. The dashboard is the whole backend's, drawn as Admin's. */
+/** The section that owns a page, or null. Today is the whole backend's, drawn as Admin's. */
 function ownerOf(path: string): WorkApp | null {
   if (folderOf(path) === WORK_FRONT) return WORK_APPS[0];
   return WORK_APPS.find((candidate) => owns(candidate, path)) ?? null;
@@ -97,7 +108,7 @@ export function routeApp(url: URL): AppDecision | null {
   }
   if (url.hostname !== WORK_HOST) return null;
 
-  // The front page is the work dashboard. A redirect rather than serving it at
+  // The front page is Today, at /work/. A redirect rather than serving it at
   // "/", because the static build's router expects each page at its own path.
   if (path === '/' || path === '') return { kind: 'redirect', location: `https://${WORK_HOST}${WORK_FRONT}`, permanent: false };
   if (path === '/manifest.webmanifest') return { kind: 'manifest' };
@@ -128,6 +139,8 @@ export function routeApp(url: URL): AppDecision | null {
   // Scripts, styles, fonts and images are the public site's own and harmless.
   if (isAsset(path)) return { kind: 'pass' };
 
+  // Before ownerOf: /work/learn/ and the rest are not anyone's page now, and
+  // an old folder's payload (index.txt) is not a page to forward.
   const renamed = moved(path);
   if (renamed && ownerOf(renamed)) return { kind: 'redirect', location: `https://${WORK_HOST}${renamed}${url.search}`, permanent: true };
 

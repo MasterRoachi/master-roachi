@@ -1,41 +1,36 @@
 import type { Metadata } from 'next';
 import { pageMeta } from '@/lib/seo';
-import AdminHome from './home/AdminHome';
-import SiteActions from './SiteActions';
-import styles from './nav.module.css';
+import { WORK_FRONT_NAME } from '@/lib/work-tools';
+import Today from './today/Today';
 
-// The backend's front door.
+// Today: the backend's front page, on work.masterroachi.com/work/ (his picks,
+// 16 Dec 2026, work review p1 and p2). "/" and the installed app open it.
 //
 // Everything here is private, and all of it is covered by one Cloudflare
 // Access application: its policy matches the path `work` as a PREFIX, so each
-// tool added below inherits the gate without a new rule. That is the reason
-// every backend page and every backend endpoint lives under /work.
+// tool added inherits the gate without a new rule. That is the reason every
+// backend page and every backend endpoint lives under /work.
 //
-// This page is the way in on work.masterroachi.com: the one doors page (his
-// pick, 16 Dec 2026). Admin's doors, each saying what is waiting behind it,
-// then Learn's and Tools' as rows in their own colours, and the site card at
-// the foot. Learn and Tools keep their own homes, at /work/learn/ and
-// /work/tools/, which each row's label opens. WorkDoors.tsx and
-// home/AdminHome.tsx say why.
+// It replaces four pages: the doors page that was here (and was Admin's
+// home), Learn's and Tools' homes, and the work dashboard at /work/dashboard/.
+// What was worth keeping on the three homes is in Today's Waiting on you band;
+// the rest is on each tool's own page. The old addresses forward here
+// (worker/apps.ts). today/Today.tsx says how the page is put together.
+//
+// Read only at build time: nothing of his work is built into the page, because
+// this repository is public. It is all read at runtime from the Worker.
 
 export const metadata: Metadata = pageMeta({
   path: '/work/',
-  title: 'Admin',
-  description: 'The site, the shop and the business.',
+  title: WORK_FRONT_NAME,
+  description: 'The Morning Briefing, what is waiting on you, and every group’s open work.',
   noIndex: true,
 });
 
-export default function WorkPage() {
+export default function TodayPage() {
   return (
     <div className="shell">
-      <AdminHome />
-
-      {/* The site status and Rebuild, one small card at the foot: they are
-          about the site rather than about any door, and they must not be what
-          the eye lands on first. */}
-      <div className={styles.foot}>
-        <SiteActions />
-      </div>
+      <Today />
     </div>
   );
 }

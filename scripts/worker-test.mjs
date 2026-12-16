@@ -132,16 +132,6 @@ execFileSync(
 );
 const spines = await import(pathToFileURL(spineBundle).href);
 
-// The post builder writes YAML that the site's build parses. Bad quoting there
-// commits a file that fails the build — and the build is the deploy.
-const postBundle = path.join(os.tmpdir(), 'master-roachi-post-bundle.mjs');
-execFileSync(
-  'npx',
-  ['esbuild', 'lib/book-post.ts', '--bundle', '--format=esm', '--platform=neutral', `--outfile=${postBundle}`],
-  { stdio: 'pipe', shell: true },
-);
-const bookPost = await import(pathToFileURL(postBundle).href);
-
 // "What is next" is the headline of the curriculum page, so it has to be right
 // in order rather than by id — a skipped lesson leaves an earlier gap, and
 // that gap is what should come back.
@@ -2908,183 +2898,6 @@ globalThis.fetch = preGh;
   );
 }
 
-// --- a book as a post ------------------------------------------------------
-//
-// The frontmatter is parsed by the site's own build, so a quoting mistake does
-// not fail here — it fails the next deploy, and takes whatever else was in it.
-
-{
-  const base = {
-    title: 'On the Incarnation',
-    author: 'Athanasius',
-    pages: 120,
-    rating: 5,
-    started_on: '2026-09-01',
-    finished_on: '2026-09-20',
-    notes: 'Short, and not simple. Worth reading slowly. The second half earns the first.',
-  };
-
-  const mdx = bookPost.postFor(base, '2026-10-08');
-
-  check('the post opens with frontmatter', mdx.startsWith('---\n'), mdx.slice(0, 20));
-  check(
-    'it is always a draft, never published',
-    /^draft: true$/m.test(mdx),
-    mdx.split('---')[1],
-  );
-  check(
-    'the date is the day it was finished, not today',
-    /^date: 2026-09-20$/m.test(mdx),
-    mdx.match(/^date:.*$/m)?.[0],
-  );
-  check(
-    'track is absent rather than guessed',
-    !/^track:/m.test(mdx),
-    mdx.match(/^track:.*$/m)?.[0] ?? 'absent',
-  );
-  check(
-    'the facts line carries author, pages and stars',
-    mdx.includes('*Athanasius · 120 pages · ★★★★★ · finished 2026-09-20*'),
-    mdx.split('\n').find((l) => l.startsWith('*')) ?? 'missing',
-  );
-  check('the notes are the body', mdx.trimEnd().endsWith('earns the first.'), mdx.slice(-40));
-
-  // THE ONE THAT MATTERS. A colon in a title is a mapping to YAML.
-  const colon = bookPost.postFor({ ...base, title: 'Dune: Messiah' }, '2026-10-08');
-  check(
-    'a colon in the title is quoted, not left to break the build',
-    colon.includes('title: "Dune: Messiah"'),
-    colon.match(/^title:.*$/m)?.[0],
-  );
-
-  const quoted = bookPost.postFor(
-    { ...base, title: 'He said "yes" \\ loudly' },
-    '2026-10-08',
-  );
-  check(
-    'quotes and backslashes inside the title are escaped',
-    quoted.includes('title: "He said \\"yes\\" \\\\ loudly"'),
-    quoted.match(/^title:.*$/m)?.[0],
-  );
-
-  // A note with a newline in its first sentence would otherwise put a line
-  // break inside a frontmatter value, which ends the value early.
-  const multi = bookPost.postFor(
-    { ...base, notes: 'First line.\nSecond line, which is longer and continues on.' },
-    '2026-10-08',
-  );
-  const summaryLine = multi.match(/^summary:.*$/m)?.[0] ?? '';
-  check(
-    'the summary is one line whatever the note looks like',
-    multi.split('---')[1].split('\n').filter((l) => l.startsWith('summary:')).length === 1 &&
-      !summaryLine.includes('\n'),
-    summaryLine,
-  );
-
-  check(
-    'a long note is truncated rather than filling the frontmatter',
-    bookPost.summaryFrom('x'.repeat(500)).length <= 181,
-    String(bookPost.summaryFrom('x'.repeat(500)).length),
-  );
-  check(
-    'a note with a sentence uses it',
-    bookPost.summaryFrom('A clean opening sentence about it. Then more.') ===
-      'A clean opening sentence about it.',
-    bookPost.summaryFrom('A clean opening sentence about it. Then more.'),
-  );
-
-  // A book with nothing but a title still has to produce a valid file.
-  const bare = bookPost.postFor(
-    { title: 'Untitled', author: null, pages: null, rating: null, started_on: null, finished_on: null, notes: 'A thought.' },
-    '2026-10-08',
-  );
-  check(
-    'a book with no facts still makes a valid post dated today',
-    bare.includes('date: 2026-10-08') && !bare.includes('·') && bare.includes('A thought.'),
-    bare,
-  );
-
-  check(
-    'the slug is filename safe',
-    bookPost.slugFor('Dune: Messiah — Part 2!') === 'dune-messiah-part-2',
-    bookPost.slugFor('Dune: Messiah — Part 2!'),
-  );
-  check('a title that slugifies to nothing is empty', bookPost.slugFor('!!!') === '', 'expected empty');
-}
-
-// --- a book becoming a post, through the endpoint --------------------------
-
-DB = fakeD1();
-globalThis.fetch = ghFetch;
-const postEnv = { ...env, DB, GITHUB_TOKEN: 'ghtok' };
-
-res = await worker.fetch(
-  postJson('https://work.masterroachi.com/work/api/reading', { action: 'post', id: 1 }),
-  postEnv,
-);
-check(
-  'a book with no notes cannot become a post',
-  res.status === 400,
-  String(res.status),
-);
-
-DB = fakeD1();
-DB._books[0].notes = 'Short, and not simple. Worth reading slowly.';
-const postEnv2 = { ...env, DB, GITHUB_TOKEN: 'ghtok' };
-
-commits.length = 0;
-res = await worker.fetch(
-  postJson('https://work.masterroachi.com/work/api/reading', { action: 'post', id: 1 }),
-  postEnv2,
-);
-body = await res.json();
-check(
-  'a book with notes becomes a draft post named from its title',
-  body.posted === true && body.path === 'content/writing/on-the-incarnation.mdx',
-  JSON.stringify(body),
-);
-check(
-  'and the file committed is the post, as a draft',
-  commits.length === 1 &&
-    Buffer.from(commits[0].content, 'base64').toString('utf8').includes('draft: true'),
-  String(commits.length),
-);
-check(
-  'the book records which post it became',
-  DB._books[0].post_path === 'content/writing/on-the-incarnation.mdx',
-  JSON.stringify(DB._books[0].post_path),
-);
-
-// THE GUARD. Without it a second press writes a second file under a second
-// slug and the site grows a duplicate nobody asked for.
-commits.length = 0;
-res = await worker.fetch(
-  postJson('https://work.masterroachi.com/work/api/reading', { action: 'post', id: 1 }),
-  postEnv2,
-);
-body = await res.json();
-check(
-  'pressing it again opens the existing post rather than writing another',
-  body.already === true && body.path === 'content/writing/on-the-incarnation.mdx',
-  JSON.stringify(body),
-);
-check('and nothing was committed the second time', commits.length === 0, String(commits.length));
-
-res = await worker.fetch(
-  postJson('https://work.masterroachi.com/work/api/reading', { action: 'post', id: 4040 }),
-  postEnv2,
-);
-check('posting a book that is not there is a 404', res.status === 404, String(res.status));
-
-// Without the token there is nowhere to write it, and saying so beats a 502.
-res = await worker.fetch(
-  postJson('https://work.masterroachi.com/work/api/reading', { action: 'post', id: 1 }),
-  { ...env, DB: fakeD1() },
-);
-check('with no GitHub token it refuses clearly', res.status === 400, String(res.status));
-
-globalThis.fetch = preGh;
-
 // --- curriculum progress and what is next ----------------------------------
 
 {
@@ -5706,10 +5519,16 @@ check('other paths hit ASSETS', (await res.text()) === '404 page', '');
 
   const W = 'https://work.masterroachi.com';
   check('apps: the public site and localhost are not the backend', at('https://masterroachi.com/work/') === null && at('http://localhost:8788/work/') === null, '');
-  check('apps: "/" opens the work dashboard', at(`${W}/`)?.location === `${W}/work/dashboard/` && at(`${W}/`)?.permanent === false, JSON.stringify(at(`${W}/`)));
-  check('apps: which is served, payload and all', kind(`${W}/work/dashboard/`) === 'pass' && kind(`${W}/work/dashboard/index.txt`) === 'pass', '');
-  check('apex: and the old /work address of it forwards to work.', apps.routeApexWork(new URL('https://masterroachi.com/work/dashboard/'))?.location === `${W}/work/dashboard/`, '');
-  check('apps: work. serves every section\'s doors and tools', [`${W}/work/`, `${W}/work/shop/`, `${W}/work/learn/`, `${W}/work/cards/`, `${W}/work/tools/`, `${W}/work/sketchpad/`].every((u) => kind(u) === 'pass'), '');
+  check('apps: "/" opens Today, at /work/', at(`${W}/`)?.location === `${W}/work/` && at(`${W}/`)?.permanent === false, JSON.stringify(at(`${W}/`)));
+  check('apps: which is served, payload and all', kind(`${W}/work/`) === 'pass' && kind(`${W}/work/index.txt`) === 'pass', '');
+  check('apex: and the old /work address of it forwards to work.', apps.routeApexWork(new URL('https://masterroachi.com/work/dashboard/'))?.location === `${W}/work/`, JSON.stringify(apps.routeApexWork(new URL('https://masterroachi.com/work/dashboard/'))));
+  check('apps: work. serves Today and every section\'s tools', [`${W}/work/`, `${W}/work/shop/`, `${W}/work/cards/`, `${W}/work/sketchpad/`].every((u) => kind(u) === 'pass'), '');
+  // Work review p9 (16 Dec 2026): the folded homes, the old dashboard and the
+  // retired pages forward rather than answer "not found".
+  check('apps: the folded homes and the old dashboard forward to Today, for good', [`${W}/work/learn/`, `${W}/work/tools/`, `${W}/work/dashboard/`, `${W}/work/boards/`, `${W}/work/learn`].every((u) => at(u)?.location === `${W}/work/` && at(u)?.permanent === true), JSON.stringify(at(`${W}/work/learn/`)));
+  check('apps: the Scratchpad forwards to the Sketchpad, query kept', at(`${W}/work/scratchpad/?open=a`)?.location === `${W}/work/sketchpad/?open=a`, JSON.stringify(at(`${W}/work/scratchpad/?open=a`)));
+  check('apps: an old Learn icon lands on Today', at('https://learn.masterroachi.com/work/learn/')?.location === `${W}/work/learn/` && at(`${W}/work/learn/`)?.location === `${W}/work/`, '');
+  check('apps: a folded home\'s old payload is not found, not forwarded', kind(`${W}/work/learn/index.txt`) === 'notfound', '');
   check('apps: and the RSC payloads in those folders', kind(`${W}/work/cards/index.txt`) === 'pass' && kind(`${W}/work/index.txt`) === 'pass', '');
   check('apps: work. serves a public page for an editor\'s preview frame', [`${W}/projects/terrath/?preview=1`, `${W}/writing/some-post/?preview=1`, `${W}/store/roachi-shirt/?preview=1`].every((u) => kind(u) === 'pass'), '');
   check('apps: but only with ?preview=1', at(`${W}/projects/terrath/`)?.location === 'https://masterroachi.com/projects/terrath/', JSON.stringify(at(`${W}/projects/terrath/`)));
@@ -5745,7 +5564,7 @@ check('other paths hit ASSETS', (await res.text()) === '404 page', '');
   check('apps: every icon the manifest, the tab and the sidebar name exists', ['admin', 'learn', 'tools'].every((a) => ['180', '192', '512', 'maskable-512', 'favicon-32', 'favicon-48', 'mark'].every((n) => fs.existsSync(`public/app-icons/${a}-${n}.png`))), '');
   check('apps: an unknown icon size is not found', kind(`${W}/app-icon-64.png`) === 'notfound', '');
   const apex = (u) => apps.routeApexWork(new URL(u));
-  check('apex: /work forwards to the doors on work., for good', apex('https://masterroachi.com/work')?.location === `${W}/work/` && apex('https://masterroachi.com/work/')?.location === `${W}/work/` && apex('https://masterroachi.com/work/')?.permanent === true, JSON.stringify(apex('https://masterroachi.com/work')));
+  check('apex: /work forwards to Today on work., for good', apex('https://masterroachi.com/work')?.location === `${W}/work/` && apex('https://masterroachi.com/work/')?.location === `${W}/work/` && apex('https://masterroachi.com/work/')?.permanent === true, JSON.stringify(apex('https://masterroachi.com/work')));
   check('apex: each tool forwards to work., query kept', apex('https://masterroachi.com/work/cards/?deck=3')?.location === `${W}/work/cards/?deck=3` && apex('https://masterroachi.com/work/habits/')?.location === `${W}/work/habits/`, '');
   check('apex: an old bookmark forwards through its rename', apex('https://masterroachi.com/work/store/')?.location === `${W}/work/shop/`, '');
   check('apex: the private APIs no longer answer on the public site', apex('https://masterroachi.com/work/api/cards')?.kind === 'notfound', '');
@@ -6246,7 +6065,6 @@ fs.rmSync(productCopyBundle, { force: true });
 fs.rmSync(sectionsBundle, { force: true });
 fs.rmSync(iconBundle, { force: true });
 fs.rmSync(spineBundle, { force: true });
-fs.rmSync(postBundle, { force: true });
 fs.rmSync(curriculumBundle, { force: true });
 fs.rmSync(printfulBundle, { force: true });
 fs.rmSync(metaBundle, { force: true });

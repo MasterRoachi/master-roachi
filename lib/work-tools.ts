@@ -5,16 +5,23 @@
 // of keys for its icon (his pick). Its three sections are what used to be
 // three apps on admin., learn. and tools. (2026-11-10 to 16 Dec): admin runs
 // the site, the shop and the business; learn is everything being studied;
-// tools is his own productivity tools. Each section keeps its colour, its
-// tools and its home page; /work/ is one doors page with a row per section
-// (his pick, 16 Dec). The old addresses forward to work. for good, except
-// learn.'s /share/ohana subtree, which Ohana's Worker calls and must not see a
-// redirect (agreed with Homie, 16 Dec).
+// tools is his own productivity tools. Each section keeps its colour and its
+// tools. The old addresses forward to work. for good, except learn.'s
+// /share/ohana subtree, which Ohana's Worker calls and must not see a redirect
+// (agreed with Homie, 16 Dec).
 //
-// Everything that has to agree reads this list: the doors page, the backend
-// header, and the Worker (worker/apps.ts), which serves work. only the pages
-// and APIs listed here. A page or API missing from every section answers "not
-// found", so adding a tool means adding it here, or it will not open.
+// ONE FRONT PAGE, TODAY (his picks, 16 Dec 2026, work review p1 and p2): the
+// three section homes (/work/, /work/learn/, /work/tools/) folded into one
+// page at /work/, called Today, where the Morning Briefing, what is waiting on
+// him and every group's open work are. This replaces his picks of 10 Nov
+// (Admin doors A, Learn doors B, Tools doors B) and of 16 Dec (one doors
+// page). A section is now its colour and its tools, with no home of its own;
+// the old home addresses forward to Today (worker/apps.ts).
+//
+// Everything that has to agree reads this list: Today, the backend header,
+// and the Worker (worker/apps.ts), which serves work. only the pages and APIs
+// listed here. A page or API missing from every section answers "not found",
+// so adding a tool means adding it here, or it will not open.
 //
 // The pages keep their /work/... paths, so every link, editor and API is as it
 // was. masterroachi.com/work/... forwards each page to work.
@@ -29,10 +36,15 @@
 export const WORK_HOST = 'work.masterroachi.com';
 
 /**
- * The work dashboard (command#26): work.'s "/" opens it. A page of the whole
- * backend rather than of one section; the header draws it as Admin's.
+ * Today, work.'s front page (his pick, 16 Dec 2026, work review p2): "/" and
+ * the installed app open it. A page of the whole backend rather than of one
+ * section; the header draws it in Admin's colour. It was the work dashboard at
+ * /work/dashboard/ (command#26) until the three homes folded into it.
  */
-export const WORK_FRONT = '/work/dashboard/';
+export const WORK_FRONT = '/work/';
+
+/** What the front page is called everywhere (work review p2): not "Home", which is a group on the board. */
+export const WORK_FRONT_NAME = 'Today';
 
 /** The one installed app, as the phone shows it. Its icons are Admin's (app-icons/admin-*). */
 export const WORK_INSTALL = {
@@ -61,7 +73,7 @@ export interface WorkTool {
   key: ToolKey;
   href: string;
   name: string;
-  /** One line, under the door. The header shows names only. */
+  /** One line: under the tool's name in the phone menu, and its page's title line. */
   what: string;
   /** Another origin: a plain <a>, never next/link. */
   outside?: boolean;
@@ -74,8 +86,6 @@ export interface WorkApp {
   what: string;
   /** The address this section had as an app of its own; it forwards to work. now. */
   legacyHost: string;
-  /** Its doors page, where the installed app opens. */
-  home: string;
   /**
    * The app's colour, as each section of the public site has its own (his
    * call, 2026-11-10: the backend takes the site's design). It becomes the
@@ -85,9 +95,8 @@ export interface WorkApp {
   accent: string;
   tools: WorkTool[];
   /**
-   * The /work/api endpoints (and Ohana's /share/ohana, which stays on learn.) this app's
-   * pages call. Read from the pages themselves on 2026-11-10; anything not
-   * here is refused on this app's address.
+   * The /work/api endpoints this section's pages call. Read from the pages
+   * themselves on 2026-11-10; anything not here is refused on work.
    */
   apis: string[];
   /**
@@ -106,11 +115,13 @@ export const WORK_APPS: WorkApp[] = [
     name: 'Admin',
     what: 'The site, the shop and the business.',
     legacyHost: 'admin.masterroachi.com',
-    home: '/work/',
     accent: 'oklch(82% 0.16 85)',
     tools: [
       { key: 'shop', href: '/work/shop/', name: 'Shop', what: 'Orders, and what each design is in your own words.' },
-      { key: 'projects', href: '/work/projects/', name: 'Projects', what: 'The project pages behind /projects.' },
+      // "Project pages", not "Projects" (his pick, 16 Dec 2026, work review
+      // p13): Today's wall of repositories is called Projects. The address
+      // stays /work/projects/.
+      { key: 'projects', href: '/work/projects/', name: 'Project pages', what: 'The project pages behind /projects.' },
       { key: 'writing', href: '/work/writing/', name: 'Writing', what: 'Posts. Editing one commits it, and the commit publishes it.' },
       {
         key: 'clients',
@@ -129,7 +140,7 @@ export const WORK_APPS: WorkApp[] = [
       '/work/api/reorder',
       '/work/api/rebuild',
       '/work/api/version',
-      // The work dashboard on work.'s front page (command#26).
+      // Today, work.'s front page (command#26; work review p1).
       '/work/api/board',
       // The rig's feeds (command#27): the rig posts in, the dashboard reads.
       '/work/api/ingest',
@@ -146,7 +157,6 @@ export const WORK_APPS: WorkApp[] = [
     name: 'Learn',
     what: 'Everything being studied.',
     legacyHost: 'learn.masterroachi.com',
-    home: '/work/learn/',
     accent: 'oklch(74% 0.15 250)',
     tools: [
       { key: 'curriculums', href: '/work/curriculums/', name: 'Curriculums', what: 'What is being studied, and how far through it you are.' },
@@ -159,10 +169,9 @@ export const WORK_APPS: WorkApp[] = [
       '/work/api/reading',
       '/work/api/library',
       '/work/api/book-cover',
-      // A book's notes can become a post.
+      // A book's margin sketch, kept in D1 behind the content API's `notes`.
       '/work/api/content',
       '/work/api/version',
-      '/share/ohana',
     ],
   },
   {
@@ -170,18 +179,18 @@ export const WORK_APPS: WorkApp[] = [
     name: 'Tools',
     what: 'Your own tools for the day.',
     legacyHost: 'tools.masterroachi.com',
-    home: '/work/tools/',
     accent: 'oklch(80% 0.12 190)',
     tools: [
       { key: 'habits', href: '/work/habits/', name: 'Habits', what: 'What got done, and what did not.' },
       { key: 'sketchpad', href: '/work/sketchpad/', name: 'Sketchpad', what: 'Write and draw on one page. Saved as one file.' },
       // Its own Worker on its own address, behind its own Access app, as
-      // Clients is (his go, 2026-11-11).
+      // Clients is (his go, 2026-11-11). The line says what it is, not where
+      // (his pick, 16 Dec 2026, work review p14).
       {
         key: 'kame',
         href: 'https://kame.masterroachi.com/',
         name: 'Kame',
-        what: 'Focus blocks, on their own address.',
+        what: 'Focus blocks: the day in timed stretches.',
         outside: true,
       },
       // Omega's, on its own address behind its own Access app, as Kame is
@@ -191,7 +200,7 @@ export const WORK_APPS: WorkApp[] = [
         key: 'ohana',
         href: 'https://ohana.masterroachi.com/',
         name: 'Ohana',
-        what: 'For the two of you, on its own address.',
+        what: 'For the two of you.',
         outside: true,
       },
       // The shared notebooks with clients, on their own address; /admin is
@@ -207,9 +216,8 @@ export const WORK_APPS: WorkApp[] = [
     ],
     apis: [
       '/work/api/habits',
-      // Sketches are saved as files, and the sketchpad reads the shelf.
+      // The sketches, kept in D1 behind the content API's `notes` collection.
       '/work/api/content',
-      '/work/api/reading',
       '/work/api/version',
     ],
   },
@@ -217,14 +225,15 @@ export const WORK_APPS: WorkApp[] = [
 
 const trim = (path: string) => path.replace(/\/+$/, '');
 
-/** The app a backend page belongs to: its home, or one of its tools. */
+/** The section a backend page belongs to: the one whose tool it is, or null (Today). */
 export function appForPath(path: string): WorkApp | null {
   const here = trim(path);
-  return (
-    WORK_APPS.find(
-      (app) => trim(app.home) === here || app.tools.some((t) => !t.outside && trim(t.href) === here),
-    ) ?? null
-  );
+  return WORK_APPS.find((app) => app.tools.some((t) => !t.outside && trim(t.href) === here)) ?? null;
+}
+
+/** Whether a path is Today, the front page. */
+export function isFront(path: string): boolean {
+  return path.replace(/\/?$/, '/') === WORK_FRONT;
 }
 
 /** The section whose old address this is, or null for anywhere else. */

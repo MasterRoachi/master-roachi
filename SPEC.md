@@ -22,14 +22,22 @@ off.
   `/about`, `/store`, `/policies`, plus rss, sitemap and robots (archive,
   "Site Map").
 - **work.masterroachi.com** is his private back office behind Cloudflare
-  Access: one app with three sections, Admin (shop, projects, writing,
+  Access: one app with three sections, Admin (shop, project pages, writing,
   clients), Learn (curriculums, cards, reading) and Tools (habits, sketchpad,
-  Kame, Ohana, notebook). admin., learn. and tools. 301 to it, apart from
-  learn.'s `/share/ohana` (archive, "The Backend").
-- **Its front page** shows the Morning Briefing on top (posted each morning by
-  the check-in) and the live work dashboard below. The dashboard has the
-  decisions waiting on him, each with Take the recommendation / Answer…, the
-  rig panel and the poster wall (archive, "The work dashboard").
+  Kame, Ohana, notebook). Nine pages: Today and the eight tools. admin.,
+  learn. and tools. 301 to it, apart from learn.'s `/share/ohana` (archive,
+  "The Backend").
+- **Today** (`/work/`, where `/` and the installed app open) is the one front
+  page since his work review of 16 Dec 2026, which folded the doors page, the
+  Learn and Tools homes and the work dashboard into it. The Morning Briefing
+  on top (posted each morning by the check-in); its first section is
+  **Waiting on you**: the GitHub decisions, each with Take the recommendation
+  / Answer…, and one line per tool with something waiting, each opening its
+  item. Then the board: the rig with the site card, and the poster wall with
+  group chips, stale marks, each project's check and Dependabot line, and a
+  drawer with the check-in's progress, now and left. The old addresses
+  forward to Today (`worker/apps.ts`, MOVED). Reading's "note becomes a
+  post" was dropped on his word the same day (work review p11).
 
 ## How it is built
 

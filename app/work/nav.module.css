@@ -1,19 +1,6 @@
-/* The admin home's furniture: the site card at its foot (SiteActions.tsx).
-
-   The nine-link list that used to live here is gone — the home is doors now,
-   styled in doors.module.css.
-
-   His pick, 2026-11-10 (redesign page, Admin doors: A): the site status and
-   Rebuild are one small card, a footnote to the doors. */
-
-/* Holds the card against the bottom of the shell, so the doors get the whole
-   middle of the viewport and this stays a footnote. */
-.foot {
-  flex: none;
-  display: flex;
-  justify-content: center;
-  padding: 0 0 1rem;
-}
+/* The site card (SiteActions.tsx): what is live, and Rebuild. Plain inside
+   Today's rig panel (work review p3, 16 Dec 2026); `.actions` is the same as
+   a card of its own. */
 
 .actions {
   width: min(100%, 26rem);
@@ -35,13 +22,6 @@
   gap: 0.6rem;
   margin: 0;
   font-size: 0.85rem;
-}
-
-/* A computer has the site card in the dashboard's right column instead. */
-@media (min-width: 900px) {
-  .foot {
-    display: none;
-  }
 }
 
 .status {

@@ -703,3 +703,90 @@
 .checkFaded {
   opacity: 0.55;
 }
+
+/* --- Today's additions (work review, 16 Dec 2026) ----------------------- */
+
+/* The site card under the rig's report (p3): what is live, and Rebuild. */
+.site {
+  margin-top: 0.9rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--line);
+}
+
+/* A poster with work gone quiet for a week or more (p7): a red edge, and the
+   count in the words. State is the colour of the words and the hairline,
+   never a fill (DESIGN.md). */
+.posterStale {
+  border-color: color-mix(in oklch, var(--bad) 70%, var(--line));
+  box-shadow: inset 3px 0 0 var(--bad);
+}
+
+.staleLine {
+  justify-self: start;
+  margin-top: 0.15rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--bad);
+}
+
+.issueStale .meta {
+  color: var(--bad);
+}
+
+/* The check-in's word on the project, at the top of its drawer (p6). */
+.plan {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0.2rem 1.2rem 0.4rem;
+  padding: 0.75rem 0.85rem;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  font-size: 0.88rem;
+}
+
+.plan p {
+  margin: 0;
+}
+
+.plan h3 {
+  margin: 0.2rem 0 0;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.plan ul {
+  margin: 0;
+  padding-left: 1.1rem;
+  color: var(--muted);
+}
+
+.plan small {
+  color: var(--muted);
+}
+
+.planHead {
+  display: flex;
+  gap: 0.6rem;
+  color: var(--muted);
+}
+
+.planState {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.planBar {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.planBar i {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}

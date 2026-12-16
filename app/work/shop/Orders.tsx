@@ -387,6 +387,24 @@ export default function Orders() {
     };
   }, []);
 
+  // The deep link from Today's Waiting on you band (his pick, 16 Dec 2026,
+  // work review p8): ?order=<ref> opens that order. Read once, when the
+  // orders first arrive, then taken out of the address so a reload shows the
+  // list.
+  const linked = useRef(false);
+  useEffect(() => {
+    if (!orders || linked.current) return;
+    linked.current = true;
+    const url = new URL(window.location.href);
+    const wanted = url.searchParams.get('order');
+    if (wanted === null) return;
+    url.searchParams.delete('order');
+    window.history.replaceState(null, '', url.pathname + url.search + url.hash);
+    // The URL is read once, when the orders arrive, and is not state to derive from.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (orders.some((order) => order.ref === wanted)) setOpen(wanted);
+  }, [orders]);
+
   const counts = useMemo(() => {
     const out: Record<Status, number> = { received: 0, paid: 0, fulfilled: 0, dismissed: 0 };
     for (const order of orders ?? []) out[order.status] += 1;

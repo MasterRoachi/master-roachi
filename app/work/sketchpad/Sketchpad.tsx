@@ -279,11 +279,6 @@ export default function Sketchpad() {
     };
   }, [menu]);
 
-  /* The book this sketch belongs to, when the reading page sent us here.
-     Read from the query string rather than held in a store: the link is the
-     whole handover, so a reload or a shared URL carries it too. */
-  const [book, setBook] = useState<{ id: number; title: string } | null>(null);
-
   const loadList = useCallback(async () => {
     const response = await fetch('/work/api/content?collection=notes&dates=1', { cache: 'no-store' });
     if (!response.ok) {
@@ -301,30 +296,18 @@ export default function Sketchpad() {
     void loadList();
   }, [loadList]);
 
-  /* ?book=&title= — a new sketch for a book, from the reading page.
-     ?open= — an existing one, from a book's note list.
-     Read once on mount, then taken out of the URL so a reload does not
-     reopen a page that has since been saved under another name. Both go
-     straight to the sketch, past the gallery: the link was to a page. */
+  /* ?open=<path> opens an existing sketch, straight past the gallery: the
+     link was to a page. Read once on mount, then taken out of the URL so a
+     reload does not reopen a page that has since been saved under another
+     name. The ?book=&title= handover that started a sketch for a book went on
+     16 Dec 2026 (his pick, work review p12): nothing called it, because
+     Reading draws its own margin sketch (reading/BookSketch.tsx). */
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const path = params.get('open');
-    const forBook = params.get('book');
-    const forTitle = params.get('title');
-
-    if (forBook && Number.isInteger(Number(forBook))) {
-      // The URL is read once, on mount, and is not React state to derive from.
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setBook({ id: Number(forBook), title: forTitle ?? '' });
-      // A sensible default name, so saving is one click from arriving here.
-      if (forTitle) setTitle(`${forTitle} — notes`);
-      if (!path) setView('sketch');
-    }
-    if (path) void open(path);
-    if (path || forBook) {
-      window.history.replaceState(null, '', window.location.pathname);
-    }
-    // Mount only: these are a handover, not live state.
+    const path = new URLSearchParams(window.location.search).get('open');
+    if (!path) return;
+    void open(path);
+    window.history.replaceState(null, '', window.location.pathname);
+    // Mount only: this is a handover, not live state.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -474,32 +457,10 @@ export default function Sketchpad() {
 
       setDirty(false);
 
-      /* Record which book this belongs to, if it belongs to one.
-         After the file is written, never before: a link to a sketch that
-         failed to save would be a dead row pointing at nothing. Both live in
-         D1 since 2026-11-11 (worker/sketches.ts), in separate tables. */
-      let linked = true;
-      if (book) {
-        await fetch('/work/api/reading', {
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ action: 'note-add', id: book.id, path, title: name }),
-        }).catch(() => {
-          // The sketch is saved either way, which is the part that matters.
-          linked = false;
-        });
-      }
-
       await loadList();
       if (!openPath) await open(path, true);
       // Last, because open() clears the message it finds.
-      setStatus(
-        !linked
-          ? 'Saved, but it could not be linked to the book.'
-          : book
-            ? `Saved, and kept against ${book.title}.`
-            : 'Saved.',
-      );
+      setStatus('Saved.');
     } catch (error) {
       setStatus(error instanceof Error ? error.message : 'Save failed.');
     } finally {
