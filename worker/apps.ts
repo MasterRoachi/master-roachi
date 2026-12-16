@@ -1,23 +1,26 @@
-// The three backend apps on their own addresses: admin., learn. and tools.
+// The backend on its one address, work.masterroachi.com (16 Dec 2026).
 //
-// One Worker and one static build serve all of them (his ruling, 2026-11-10).
-// What makes each address its own app is this: it is served only the pages and
-// APIs that lib/work-tools.ts lists for it, its "/" opens its doors page, and
-// it gets its own install file and icon, so the phone installs it as a
-// separate app. A page that belongs to another app forwards to that app's
-// address, so a link between apps lands in the right one.
+// One Worker and one static build serve it, as they served the three apps on
+// admin., learn. and tools. before it. work. is served only the pages and APIs
+// that lib/work-tools.ts lists for its sections, it has one install file and
+// icon (Work, Admin's keys), and its "/" opens the work dashboard
+// (command#26). The old addresses forward to the
+// same path on work. for good, all but learn.'s /share/ohana subtree, which
+// Ohana's Worker fetches with redirect: "manual" and must keep answering where
+// it is (agreed with Homie, 16 Dec).
 //
 // Kept pure and apart from index.ts so the rules can be tested on their own.
-// Signing in is not decided here: Cloudflare Access sits in front of all three
-// addresses, and the APIs check its token themselves (privateAllowed).
+// Signing in is not decided here: Cloudflare Access sits in front of work. and
+// the old addresses alike (one Access application), and the APIs check its
+// token themselves (privateAllowed).
 
-import { appForHost, WORK_APPS, type WorkApp } from '../lib/work-tools';
+import { legacyAppForHost, WORK_APPS, WORK_FRONT, WORK_HOST, WORK_INSTALL, type WorkApp } from '../lib/work-tools';
 
 export type AppDecision =
   | { kind: 'pass' }
-  | { kind: 'redirect'; location: string }
+  | { kind: 'redirect'; location: string; permanent: boolean }
   | { kind: 'notfound' }
-  | { kind: 'manifest'; app: WorkApp }
+  | { kind: 'manifest' }
   | { kind: 'asset'; path: string };
 
 const APEX = 'masterroachi.com';
@@ -57,80 +60,95 @@ function owns(app: WorkApp, path: string): boolean {
   return app.tools.some((tool) => !tool.outside && folder.startsWith(tool.href));
 }
 
-function apiOwned(app: WorkApp, route: string): boolean {
-  return app.apis.some((api) => route === api || (api === '/share/ohana' && route.startsWith('/share/ohana/')));
+/** Ohana's shared curriculums: the path and everything under it. */
+function isOhana(route: string): boolean {
+  return route === '/share/ohana' || route.startsWith('/share/ohana/');
+}
+
+/** Whether any section's pages call this API. Ohana's is not one: it stays on learn. */
+function apiOwned(route: string): boolean {
+  return !isOhana(route) && WORK_APPS.some((app) => app.apis.includes(route));
 }
 
 function isApi(route: string): boolean {
-  return route.startsWith('/work/api/') || route === '/api/work' || route === '/share/ohana' || route.startsWith('/share/ohana/');
+  return route.startsWith('/work/api/') || route === '/api/work' || isOhana(route);
+}
+
+/** The section that owns a page, or null. The dashboard is the whole backend's, drawn as Admin's. */
+function ownerOf(path: string): WorkApp | null {
+  if (folderOf(path) === WORK_FRONT) return WORK_APPS[0];
+  return WORK_APPS.find((candidate) => owns(candidate, path)) ?? null;
 }
 
 /**
- * What to do with a request on an app's address, or null when the address is
- * not one of the apps (the public site, www, localhost), which go on as before.
+ * What to do with a request on work. or one of the old addresses, or null when
+ * the address is neither (the public site, www, localhost), which go on as before.
  */
 export function routeApp(url: URL): AppDecision | null {
-  const app = appForHost(url.hostname);
-  if (!app) return null;
-
   const path = url.pathname;
   const route = path.replace(/\/+$/, '');
 
-  if (path === '/' || path === '') return { kind: 'redirect', location: `https://${app.host}${app.home}` };
-  if (path === '/manifest.webmanifest') return { kind: 'manifest', app };
+  const legacy = legacyAppForHost(url.hostname);
+  if (legacy) {
+    // Ohana's whole subtree answers on learn exactly as before; a 3xx there
+    // reads to Ohana as Access refusing its token.
+    if (legacy.key === 'learn' && isOhana(route)) return { kind: 'pass' };
+    return { kind: 'redirect', location: `https://${WORK_HOST}${path}${url.search}`, permanent: true };
+  }
+  if (url.hostname !== WORK_HOST) return null;
+
+  // The front page is the work dashboard. A redirect rather than serving it at
+  // "/", because the static build's router expects each page at its own path.
+  if (path === '/' || path === '') return { kind: 'redirect', location: `https://${WORK_HOST}${WORK_FRONT}`, permanent: false };
+  if (path === '/manifest.webmanifest') return { kind: 'manifest' };
 
   // The site's own icons, as every page links them (app/icon.png,
-  // app/apple-icon.png and app/favicon.ico), answered with this app's icon
-  // instead: the ring of keys, the book and candle, the compass (his picks,
-  // 2026-11-11, drawn in the lantern's style). The tab gets the close crop,
-  // cut so its lines survive at 32px.
-  if (path === '/apple-icon.png') return { kind: 'asset', path: `/app-icons/${app.key}-180.png` };
-  if (path === '/icon.png') return { kind: 'asset', path: `/app-icons/${app.key}-favicon-48.png` };
-  if (path === '/favicon.ico') return { kind: 'asset', path: `/app-icons/${app.key}-favicon-32.png` };
+  // app/apple-icon.png and app/favicon.ico), answered with Work's own: Admin's
+  // ring of keys (his pick, 16 Dec), drawn in the lantern's style. The tab gets
+  // the close crop, cut so its lines survive at 32px.
+  const key = WORK_INSTALL.icons;
+  if (path === '/apple-icon.png') return { kind: 'asset', path: `/app-icons/${key}-180.png` };
+  if (path === '/icon.png') return { kind: 'asset', path: `/app-icons/${key}-favicon-48.png` };
+  if (path === '/favicon.ico') return { kind: 'asset', path: `/app-icons/${key}-favicon-32.png` };
 
   // The maskable one is its own drawing, shrunk into the middle of the square,
-  // because Admin's keys reach past the safe zone in the plain 512.
-  if (path === '/app-icon-maskable-512.png') return { kind: 'asset', path: `/app-icons/${app.key}-maskable-512.png` };
+  // because the keys reach past the safe zone in the plain 512.
+  if (path === '/app-icon-maskable-512.png') return { kind: 'asset', path: `/app-icons/${key}-maskable-512.png` };
 
   // The app's own icon at one fixed path, for its manifest.
   const icon = /^\/app-icon-(\d+)\.png$/.exec(path);
   if (icon) {
     return (ICON_SIZES as readonly number[]).includes(Number(icon[1]))
-      ? { kind: 'asset', path: `/app-icons/${app.key}-${icon[1]}.png` }
+      ? { kind: 'asset', path: `/app-icons/${key}-${icon[1]}.png` }
       : { kind: 'notfound' };
   }
 
-  if (isApi(route)) return apiOwned(app, route) ? { kind: 'pass' } : { kind: 'notfound' };
+  if (isApi(route)) return apiOwned(route) ? { kind: 'pass' } : { kind: 'notfound' };
 
   // Scripts, styles, fonts and images are the public site's own and harmless.
   if (isAsset(path)) return { kind: 'pass' };
 
   const renamed = moved(path);
-  if (renamed) {
-    const to = WORK_APPS.find((candidate) => owns(candidate, renamed));
-    if (to) return { kind: 'redirect', location: `https://${to.host}${renamed}` };
-  }
+  if (renamed && ownerOf(renamed)) return { kind: 'redirect', location: `https://${WORK_HOST}${renamed}${url.search}`, permanent: true };
 
-  if (owns(app, path)) return { kind: 'pass' };
-  const other = WORK_APPS.find((candidate) => candidate !== app && owns(candidate, path));
-  if (other) return { kind: 'redirect', location: `https://${other.host}${path}${url.search}` };
+  if (ownerOf(path)) return { kind: 'pass' };
 
   // A public page opened in an editor's preview frame stays on this address,
   // so the frame is same-origin with the editor (see WorkApp.previews).
-  if (url.searchParams.get('preview') === '1' && app.previews?.some((base) => path.startsWith(base))) {
+  if (url.searchParams.get('preview') === '1' && WORK_APPS.some((app) => app.previews?.some((base) => path.startsWith(base)))) {
     return { kind: 'pass' };
   }
 
   // Anything else is the public site, which lives on the apex.
-  if (!path.startsWith('/work/')) return { kind: 'redirect', location: `https://${APEX}${path}${url.search}` };
+  if (!path.startsWith('/work/')) return { kind: 'redirect', location: `https://${APEX}${path}${url.search}`, permanent: false };
   return { kind: 'notfound' };
 }
 
 /**
- * masterroachi.com/work after the move (2026-11-10): every backend page
- * forwards to the app that owns it, and the private APIs no longer answer on
- * the public site's address; nor does Ohana's /share/ohana, which is on learn.
- * Null for anything else, which carries on as before.
+ * masterroachi.com/work: every backend page forwards to work. for good, and the
+ * private APIs do not answer on the public site's address; nor does Ohana's
+ * /share/ohana, which is on learn. Null for anything else, which carries on as
+ * before.
  */
 export function routeApexWork(url: URL): AppDecision | null {
   if (url.hostname !== APEX) return null;
@@ -138,18 +156,16 @@ export function routeApexWork(url: URL): AppDecision | null {
   const route = path.replace(/\/+$/, '');
   // Ohana moved to learn.masterroachi.com/share/ohana on 2026-11-10, and the
   // apex address was retired the same day.
-  if (route === '/api/work' || route.startsWith('/work/api/') || route === '/share/ohana' || route.startsWith('/share/ohana/')) {
-    return { kind: 'notfound' };
-  }
+  if (route === '/api/work' || route.startsWith('/work/api/') || isOhana(route)) return { kind: 'notfound' };
   if (!path.startsWith('/work/')) return null;
   const target = moved(path) ?? path;
-  const owner = WORK_APPS.find((candidate) => owns(candidate, target));
-  // Permanent: the backend lives on the apps' addresses from now on.
-  return owner ? { kind: 'redirect', location: `https://${owner.host}${target}${url.search}` } : { kind: 'notfound' };
+  return ownerOf(target)
+    ? { kind: 'redirect', location: `https://${WORK_HOST}${target}${url.search}`, permanent: true }
+    : { kind: 'notfound' };
 }
 
 /**
- * A public page served into an editor's preview frame on admin, with eval
+ * A public page served into an editor's preview frame on work. (admin until 16 Dec), with eval
  * allowed (2026-11-11, his call: option 1 of the three put to him).
  *
  * The preview draws the unsaved body by compiling its MDX in the browser
@@ -157,7 +173,7 @@ export function routeApexWork(url: URL): AppDecision | null {
  * `new Function`, which the site's policy forbids. Two policies apply to every
  * page, the header from public/_headers and the <meta> that scripts/csp.mjs
  * writes, and a script runs only if both allow it, so both get 'unsafe-eval'.
- * Only here: on admin, behind Access, with ?preview=1 (routeApp), where the
+ * Only here: on work., behind Access, with ?preview=1 (routeApp), where the
  * code being run is his own draft. Every other page keeps the strict policy.
  */
 export async function previewPage(response: Response): Promise<Response> {
@@ -173,14 +189,14 @@ export async function previewPage(response: Response): Promise<Response> {
   return out;
 }
 
-/** The web app manifest for one app: what the phone installs. */
-export function manifestFor(app: WorkApp): string {
+/** The web app manifest for Work: what the phone installs. */
+export function manifestFor(): string {
   return JSON.stringify({
-    id: `${app.home}`,
-    name: app.name,
-    short_name: app.name,
-    description: app.what,
-    start_url: app.home,
+    id: '/',
+    name: WORK_INSTALL.name,
+    short_name: WORK_INSTALL.name,
+    description: WORK_INSTALL.what,
+    start_url: '/',
     scope: '/',
     display: 'standalone',
     background_color: '#000000',

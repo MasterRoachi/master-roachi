@@ -7,7 +7,6 @@ import { fieldsFor, warningsFor } from '@/lib/editor-fields';
 import { readScalar, splitFile } from '@/lib/frontmatter';
 import { isOklch } from '@/lib/oklch';
 import { orderWaiting, type OrderState } from '@/lib/order-waiting';
-import { HIDDEN_LISTS, type WorkHubPayload } from '@/lib/work-hub';
 import type { ToolKey } from '@/lib/work-tools';
 import { getJson } from './live';
 
@@ -101,27 +100,6 @@ export const projectsToFix = hold('projects', async () => {
 export const writingDrafts = hold('writing', async () => {
   const all = await entries('writing');
   return all ? all.filter((entry) => entry.draft) : null;
-});
-
-export interface LateCard {
-  id: string;
-  name: string;
-  url: string;
-  board: string;
-  due: string;
-}
-
-/** Cards past their due date on every board, skipping the lists Boards hides. */
-export const lateCards = hold('boards', async () => {
-  const data = await getJson<WorkHubPayload>('/api/work/');
-  if (!data?.configured) return null;
-  const now = Date.now();
-  return data.boards
-    .flatMap((board) => board.cards.map((card) => ({ card, board: board.name })))
-    .filter(({ card }) => !HIDDEN_LISTS.test(card.list.trim()))
-    .filter(({ card }) => card.due !== null && Date.parse(card.due) < now)
-    .map(({ card, board }) => ({ id: card.id, name: card.name, url: card.url, board, due: card.due as string }))
-    .sort((a, b) => a.due.localeCompare(b.due));
 });
 
 /* --- Learn ---------------------------------------------------------------- */
@@ -224,7 +202,6 @@ export const COUNTS: Partial<Record<ToolKey, () => Promise<number | null>>> = {
   shop: async () => (await waitingOrders())?.length ?? null,
   projects: async () => (await projectsToFix())?.length ?? null,
   writing: async () => (await writingDrafts())?.length ?? null,
-  boards: async () => (await lateCards())?.length ?? null,
   cards: async () => {
     const list = await decks();
     return list ? list.reduce((sum, deck) => sum + waitingIn(deck), 0) : null;

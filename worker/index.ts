@@ -67,7 +67,11 @@ import { handleEnquiry } from './enquiry';
 import { accessTokenValid } from './access';
 import { manifestFor, previewPage, routeApexWork, routeApp } from './apps';
 import { isolated, routeLibrary, serveRom, type RomBucket } from './library';
-import { appForHost } from '../lib/work-tools';
+import { isWorkHost } from '../lib/work-tools';
+import { pollWork, readBoard } from './work-board';
+
+/** The work dashboard's poll; wrangler.jsonc's triggers carry the same string. */
+const WORK_POLL_CRON = '*/10 * * * *';
 
 /** The one hostname the site answers on; www redirects here. */
 const APEX = 'masterroachi.com';
@@ -109,7 +113,7 @@ async function privateAllowed(request: Request, url: URL, env: Env): Promise<boo
     return false;
   }
   // Not configured: the presence check, and only where Access stands in front.
-  return (url.hostname === APEX || appForHost(url.hostname) !== null) && request.headers.has('cf-access-jwt-assertion');
+  return (url.hostname === APEX || isWorkHost(url.hostname)) && request.headers.has('cf-access-jwt-assertion');
 }
 
 // The only server-side code on the site.
@@ -272,6 +276,13 @@ interface Env {
    * Absent means the editor says it is not connected rather than breaking.
    */
   GITHUB_TOKEN?: string;
+  /**
+   * The work dashboard's GitHub token (command#26): fine-grained, all of his
+   * repositories, Issues read-only, and nothing else. Read by the ten-minute
+   * poll (worker/work-board.ts). Unset, the poll records that and the board
+   * stays as it was.
+   */
+  WORK_GITHUB_TOKEN?: string;
 
   /**
    * The backend's own data — habits now, the other trackers next.
@@ -708,20 +719,20 @@ async function handle(request: Request, env: Env): Promise<Response> {
     if (library?.kind === 'roms') return serveRom(library.key, env.ROMS, () => privateAllowed(request, url, env));
     if (library?.kind === 'pass') return isolated(request, url, await env.ASSETS.fetch(request));
 
-    // The three backend apps on their own addresses (2026-11-10). Each is
-    // served only its own pages and APIs; see worker/apps.ts. Every other
-    // hostname carries on below exactly as before.
+    // The backend on work.masterroachi.com (16 Dec 2026), and the old app
+    // addresses forwarding to it; see worker/apps.ts. Every other hostname
+    // carries on below exactly as before.
     const app = routeApp(url) ?? routeApexWork(url);
     if (app) {
-      if (app.kind === 'redirect') return Response.redirect(app.location, url.hostname === APEX ? 301 : 302);
+      if (app.kind === 'redirect') return Response.redirect(app.location, app.permanent ? 301 : 302);
       if (app.kind === 'manifest') {
-        return new Response(manifestFor(app.app), {
+        return new Response(manifestFor(), {
           headers: { 'content-type': 'application/manifest+json; charset=utf-8', 'cache-control': 'no-cache' },
         });
       }
       if (app.kind === 'asset') return env.ASSETS.fetch(new Request(new URL(app.path, url), request));
-      // A public page in an editor's preview frame on admin: see previewPage().
-      // routeApp passes such a page only on admin and only with ?preview=1.
+      // A public page in an editor's preview frame on work.: see previewPage().
+      // routeApp passes such a page only on work. and only with ?preview=1.
       if (
         app.kind === 'pass' &&
         url.hostname !== APEX &&
@@ -1475,6 +1486,21 @@ async function handle(request: Request, env: Env): Promise<Response> {
     // --- is what he is looking at live -------------------------------------
     //
     // Answers "did the last rebuild land" without a Cloudflare credential.
+    // --- the work dashboard (command#26) --------------------------------
+    //
+    // His open work, as the ten-minute poll last read it from GitHub (see
+    // worker/work-board.ts). Read only: nothing here writes to GitHub.
+    if (route === '/work/api/board') {
+      if (!(await privateAllowed(request, url, env))) return env.ASSETS.fetch(request);
+      if (request.method !== 'GET') return json({ error: 'GET only' }, 405);
+      if (!env.DB) return json({ error: 'No database' }, 503);
+      try {
+        return json(await readBoard(env.DB));
+      } catch {
+        return json({ error: 'The board could not be read' }, 500);
+      }
+    }
+
     // Every build stamps its commit into /version.json, so comparing that
     // against the newest commit on main says whether the deployed site is
     // current — and catches a FAILED build as well as one still running,
@@ -3320,7 +3346,14 @@ export default {
    * day locally, and publishing a day late is the failure that would be
    * blamed on anything but the time zone.
    */
-  async scheduled(_event: ScheduledEvent, env: Env, ctx: ExecutionContext): Promise<void> {
+  async scheduled(event: ScheduledEvent, env: Env, ctx: ExecutionContext): Promise<void> {
+    // The work dashboard's poll, every ten minutes, and nothing else on that
+    // trigger: the daily work below runs on its own cron.
+    if (event.cron === WORK_POLL_CRON) {
+      if (env.DB) ctx.waitUntil(pollWork(env.DB, env.WORK_GITHUB_TOKEN));
+      return;
+    }
+
     // Order retention, on its own so a missing GITHUB_TOKEN below does not
     // stop it. A failure is retried tomorrow and by the next read of the page.
     if (env.DB) {

@@ -1,20 +1,23 @@
-// The backend's apps and their tools, and the only list of them.
+// The backend's sections and their tools, and the only list of them.
 //
-// Since 2026-11-10 the backend is three apps, each on its own address and each
-// installed on his phone with its own icon (his ruling): admin runs the site,
-// the shop and the business; learn is everything being studied; tools is his
-// own productivity tools. Each app opens on its own page of doors, one door per
-// tool, and a new tool is a new door.
+// One address since 16 Dec 2026 (his go on command#26): work.masterroachi.com
+// serves the whole backend as one installed app, named Work, with Admin's ring
+// of keys for its icon (his pick). Its three sections are what used to be
+// three apps on admin., learn. and tools. (2026-11-10 to 16 Dec): admin runs
+// the site, the shop and the business; learn is everything being studied;
+// tools is his own productivity tools. Each section keeps its colour, its
+// tools and its home page; /work/ is one doors page with a row per section
+// (his pick, 16 Dec). The old addresses forward to work. for good, except
+// learn.'s /share/ohana subtree, which Ohana's Worker calls and must not see a
+// redirect (agreed with Homie, 16 Dec).
 //
-// Everything that has to agree reads this list: the doors pages, the backend
-// header, and the Worker (worker/apps.ts), which serves an app's address only
-// the pages and APIs listed for it here. A page or API missing from an app's
-// list answers "not found" on that address, so adding a tool means adding it
-// here, or it will not open in its app.
+// Everything that has to agree reads this list: the doors page, the backend
+// header, and the Worker (worker/apps.ts), which serves work. only the pages
+// and APIs listed here. A page or API missing from every section answers "not
+// found", so adding a tool means adding it here, or it will not open.
 //
-// The pages keep their /work/... paths. An installed app shows no address bar,
-// and keeping the paths keeps every link, editor and API as it was. Since
-// 2026-11-10 masterroachi.com/work/... forwards each page to its app.
+// The pages keep their /work/... paths, so every link, editor and API is as it
+// was. masterroachi.com/work/... forwards each page to work.
 //
 // Clients leads off the site: the CRM is its own Worker on its own subdomain
 // behind its own Access app. Outside links are plain <a>, never next/link,
@@ -22,13 +25,28 @@
 //
 // Only what exists. A door to a page that is not built is a bug report.
 
+/** The backend's one address. */
+export const WORK_HOST = 'work.masterroachi.com';
+
+/**
+ * The work dashboard (command#26): work.'s "/" opens it. A page of the whole
+ * backend rather than of one section; the header draws it as Admin's.
+ */
+export const WORK_FRONT = '/work/dashboard/';
+
+/** The one installed app, as the phone shows it. Its icons are Admin's (app-icons/admin-*). */
+export const WORK_INSTALL = {
+  name: 'Work',
+  what: 'The site and the business, what is being studied, and the day’s tools.',
+  icons: 'admin',
+} as const;
+
 export type WorkAppKey = 'admin' | 'learn' | 'tools';
 
 export type ToolKey =
   | 'shop'
   | 'projects'
   | 'writing'
-  | 'boards'
   | 'clients'
   | 'notebook'
   | 'curriculums'
@@ -54,8 +72,8 @@ export interface WorkApp {
   /** As it appears on the phone, under the icon. */
   name: string;
   what: string;
-  /** The app's own address. */
-  host: string;
+  /** The address this section had as an app of its own; it forwards to work. now. */
+  legacyHost: string;
   /** Its doors page, where the installed app opens. */
   home: string;
   /**
@@ -87,14 +105,13 @@ export const WORK_APPS: WorkApp[] = [
     key: 'admin',
     name: 'Admin',
     what: 'The site, the shop and the business.',
-    host: 'admin.masterroachi.com',
+    legacyHost: 'admin.masterroachi.com',
     home: '/work/',
     accent: 'oklch(82% 0.16 85)',
     tools: [
       { key: 'shop', href: '/work/shop/', name: 'Shop', what: 'Orders, and what each design is in your own words.' },
       { key: 'projects', href: '/work/projects/', name: 'Projects', what: 'The project pages behind /projects.' },
       { key: 'writing', href: '/work/writing/', name: 'Writing', what: 'Posts. Editing one commits it, and the commit publishes it.' },
-      { key: 'boards', href: '/work/boards/', name: 'Boards', what: 'What is next across Trello, and the day job.' },
       {
         key: 'clients',
         href: 'https://clients.masterroachi.com/',
@@ -113,6 +130,8 @@ export const WORK_APPS: WorkApp[] = [
       '/work/api/reorder',
       '/work/api/rebuild',
       '/work/api/version',
+      // The work dashboard on work.'s front page (command#26).
+      '/work/api/board',
     ],
     previews: ['/projects/', '/writing/', '/store/'],
   },
@@ -120,7 +139,7 @@ export const WORK_APPS: WorkApp[] = [
     key: 'learn',
     name: 'Learn',
     what: 'Everything being studied.',
-    host: 'learn.masterroachi.com',
+    legacyHost: 'learn.masterroachi.com',
     home: '/work/learn/',
     accent: 'oklch(74% 0.15 250)',
     tools: [
@@ -144,7 +163,7 @@ export const WORK_APPS: WorkApp[] = [
     key: 'tools',
     name: 'Tools',
     what: 'Your own tools for the day.',
-    host: 'tools.masterroachi.com',
+    legacyHost: 'tools.masterroachi.com',
     home: '/work/tools/',
     accent: 'oklch(80% 0.12 190)',
     tools: [
@@ -202,9 +221,14 @@ export function appForPath(path: string): WorkApp | null {
   );
 }
 
-/** The app served at a hostname, or null for anywhere else. */
-export function appForHost(hostname: string): WorkApp | null {
-  return WORK_APPS.find((app) => app.host === hostname) ?? null;
+/** The section whose old address this is, or null for anywhere else. */
+export function legacyAppForHost(hostname: string): WorkApp | null {
+  return WORK_APPS.find((app) => app.legacyHost === hostname) ?? null;
+}
+
+/** Whether a hostname is the backend's, its own or an old one that forwards to it. */
+export function isWorkHost(hostname: string): boolean {
+  return hostname === WORK_HOST || legacyAppForHost(hostname) !== null;
 }
 
 /** The tool a path is, for the header's "you are here". */

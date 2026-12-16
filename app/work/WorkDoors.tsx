@@ -70,7 +70,28 @@ function untrack(event: PointerEvent<HTMLElement>) {
   for (const p of ['--mx', '--my', '--rx', '--ry']) el.style.removeProperty(p);
 }
 
-/** The other two apps, as small pills. Used under every home's doors. */
+/**
+ * Another section's doors as a labelled row, in that section's own colour:
+ * the doors page on work. has a row per section (his pick, 16 Dec 2026). The
+ * label opens the section's own home (Learn's Continue, Tools' habits).
+ */
+export function SectionDoors({ app: key }: { app: WorkAppKey }) {
+  const app = WORK_APPS.find((candidate) => candidate.key === key);
+  if (!app) return null;
+  return (
+    <section className={styles.section} style={{ '--accent': app.accent } as React.CSSProperties} aria-label={app.name}>
+      <h2 className={styles.sectionHead}>
+        <Link href={app.home}>
+          <AppIcon app={app.key} />
+          <span>{app.name}</span>
+        </Link>
+      </h2>
+      <WorkDoors app={key} apps={false} />
+    </section>
+  );
+}
+
+/** The other two sections, as small pills. Used under the section homes' doors. */
 export function OtherApps({ app: key }: { app: WorkAppKey }) {
   const others = WORK_APPS.filter((candidate) => candidate.key !== key);
   return (

@@ -186,11 +186,12 @@ None of them in the repo. `npx wrangler secret list` names them:
 | | What it is for | Set it with |
 | --- | --- | --- |
 | `GITHUB_TOKEN` | the backend committing to this repo | `npm run github-auth` |
-| `TRELLO_KEY`, `TRELLO_TOKEN` | what `/work/boards` reads | `npm run trello-auth` |
+| `TRELLO_KEY`, `TRELLO_TOKEN` | what `/api/work` reads from Trello. Its page, Boards, was removed on 16 Dec 2026 (Trello is read-only since 15 Dec); the API and these two stay until he retires them | `npm run trello-auth` |
+| `WORK_GITHUB_TOKEN` | the work dashboard's ten-minute poll of his open issues (command#26). A **fine-grained** token, all repositories, **Issues read-only** and nothing else; made and held by him. Unset, the poll records that and the board stays as it was | from his own terminal: `npx wrangler secret put WORK_GITHUB_TOKEN` |
 | `PRINTFUL_TOKEN` | Sync Printful, and sending orders to Printful as drafts. A single-store private token from developers.printful.com/tokens, scopes `orders`, `sync_products` and `file_library` (widened 12 Nov 2026 so the products for Timon's art can be created by script; the same token is in `.env.local` for the scripts) | `npx wrangler secret put PRINTFUL_TOKEN` |
 | `VOTE_SALT` | salting the voter hash, which is guessable without it | `npx wrangler secret put VOTE_SALT` |
 | `OHANA_ACCESS_TEAM`, `OHANA_ACCESS_AUD` | verifying Ohana's service token on `learn.masterroachi.com/share/ohana` — see "Ohana's way in" below | `npx wrangler secret put OHANA_ACCESS_…` |
-| `WORK_ACCESS_TEAM`, `WORK_ACCESS_AUD` | verifying his Access token on every private API, on admin, learn and tools — see "The three apps" below | piped on stdin, e.g. `printf %s "$TAG" \| npx wrangler secret put WORK_ACCESS_AUD` |
+| `WORK_ACCESS_TEAM`, `WORK_ACCESS_AUD` | verifying his Access token on every private API, on work. (and the old admin, learn and tools) — see "work.masterroachi.com" below | piped on stdin, e.g. `printf %s "$TAG" \| npx wrangler secret put WORK_ACCESS_AUD` |
 | `TURNSTILE_SECRET` | the contact form's spam check — see "The contact form" below | from his own terminal: `npx wrangler secret put TURNSTILE_SECRET` |
 
 Every one of them **fails closed**: a missing secret makes its endpoint serve
@@ -417,7 +418,48 @@ npx wrangler secret put OHANA_ACCESS_AUD    # the AUD tag
 Ohana then sends `CF-Access-Client-Id` and `CF-Access-Client-Secret`; Access
 swaps them for the token the Worker checks.
 
-### The three apps: admin, learn, tools
+### work.masterroachi.com: the backend's one address
+
+His go on command#26, 16 Dec 2026: admin., learn. and tools. merge into one
+installed app, **Work**, at `work.masterroachi.com`, wearing Admin's ring of
+keys. Its three sections keep their colours, tools and homes; `/work/` is one
+doors page with a row per section; its `/` forwards (302) to the work
+dashboard at `/work/dashboard/`. One `/manifest.webmanifest`, and the icons at
+`/icon.png` and `/apple-icon.png` are Admin's. See `worker/apps.ts`.
+
+- **Access:** he added `work.masterroachi.com` to the Access application that
+  covers admin., learn. and tools. on 16 Dec, before its route was declared,
+  so it never answered without Access. Same application, so the same
+  `WORK_ACCESS_AUD`.
+- **The old addresses** stay as `custom_domain` routes and forward (301) to
+  the same path on work., **except `learn.masterroachi.com/share/ohana` and
+  everything under it**, which answers there exactly as before: Ohana's
+  Worker fetches it with `redirect: "manual"` and reads any 3xx as Access
+  refusing its token (agreed with Homie, 16 Dec). If learn. is ever retired,
+  Homie moves Ohana's `CURRICULUM_URL` first, on his yes.
+- **`masterroachi.com/work/...`** forwards (301) to work.
+- **The work dashboard** reads his open issues from GitHub's search with
+  `WORK_GITHUB_TOKEN` every ten minutes (the `*/10 * * * *` cron in
+  `wrangler.jsonc`; `scheduled()` tells it from the daily one by its string)
+  into D1 (`work_items`, `work_polls`, migration 0026), and serves them at
+  `/work/api/board` behind Access. It writes nothing to GitHub. Fine-grained
+  tokens have no permission for a user-owned Project, and a classic
+  `read:project` token sees every item REDACTED (tested 16 Dec), so the board
+  is built from the labels work-issue keeps: `group:*`, `needs-decision`
+  (Waiting on you) and `waiting` (Waiting on others); Inbox, Up next and
+  Doing show together as Open. **The work list is never written into this
+  public repository**: the page reads it at runtime only.
+- **Locally:** put the token in `.dev.vars` (gitignored) as
+  `WORK_GITHUB_TOKEN=…`, apply `migrations/0026_work_items.sql` to the local
+  D1, run `npx wrangler dev --port 8788 --test-scheduled --local
+  --local-upstream localhost:8788` (without `--local-upstream` wrangler dev
+  presents requests as the apex and the private APIs refuse them), and fire a
+  poll with `curl "http://localhost:8788/__scheduled?cron=*/10+*+*+*+*"`.
+
+### The three apps: admin, learn, tools (2026-11-10 to 16 Dec 2026)
+
+Superseded by work.masterroachi.com above; kept for how the Access
+application and Ohana's link came to be.
 
 His ruling, 2026-11-10: the backend becomes three apps on their own
 addresses, each installed on his phone with its own icon, and each opening on

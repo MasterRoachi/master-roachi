@@ -259,31 +259,68 @@ protected URL looks like a 404 rather than a locked door.
 
 ### The tools
 
-Three apps, each on its own address, each opening on a page of doors and
-nothing else (the home used to be the Trello boards, which made the page opened
-every morning also the longest in the backend). The pages keep their `/work/...`
-paths on every address; `masterroachi.com/work/...` forwards (301) to the app
-that owns the page. `lib/work-tools.ts` is the one list, and the Worker serves
-an address only what is listed for it there.
+**One app since 16 December 2026: work.masterroachi.com** (command#26, his
+go). What were three apps on admin., learn. and tools. are its three
+sections, each keeping its colour, its tools and its home. Its front page is
+the **work dashboard**; `/work/` is the one doors page, with Admin's doors and
+then Learn's and Tools' as rows in their own colours (his pick). The sidebar
+and the phone sheet hold everything: Dashboard, Doors, then each section with
+its tools. It installs as **Work**, with Admin's ring of keys (his pick). The
+old addresses and `masterroachi.com/work/...` forward (301) to the same path
+on work., except `learn.masterroachi.com/share/ohana/*`, which Ohana calls and
+which answers where it is. `lib/work-tools.ts` is the one list, and the Worker
+serves work. only what is listed there. DEPLOY.md, "work.masterroachi.com",
+has the wiring.
 
-| App | Page | What it is |
+| Section | Page | What it is |
 |---|---|---|
-| **admin**.masterroachi.com | `/work/` | The doors |
-| | `/work/shop` | Orders, and what each design is in your own words |
+| | `/work/dashboard/` (work.'s `/`) | The work dashboard: what is waiting on him, and every project's open work |
+| | `/work/` | The doors |
+| **Admin** | `/work/shop` | Orders, and what each design is in your own words |
 | | `/work/projects` | The project pages behind `/projects` |
 | | `/work/writing` | Posts. Editing one commits it, and the commit publishes it |
-| | `/work/boards` | Trello across the account, and the day job |
 | | Clients ↗ | The CRM, its own Worker at clients.masterroachi.com |
-| **learn**.masterroachi.com | `/work/learn/` | The doors |
+| **Learn** | `/work/learn/` | Its home: continue, the cards due, the books open |
 | | `/work/curriculums` | What is being studied, and how far through it you are |
 | | `/work/cards` | Flashcards. A deck is a curriculum, and two buttons |
 | | `/work/reading` | A bookcase of four shelves; a book's notes can become a post |
-| | `/share/ohana` | Ohana's way in, behind its own service-token Access app |
-| **tools**.masterroachi.com | `/work/tools/` | The doors |
+| | `/share/ohana` (on learn.) | Ohana's way in, behind its own service-token Access app |
+| **Tools** | `/work/tools/` | Its home: today's habits |
 | | `/work/habits` | A year opens into months, a month into its own days |
 | | `/work/sketchpad` | Write and draw on one page, kept in D1 (private, not in the repo) |
 | | Kame ↗ | Focus blocks, its own Worker at kame.masterroachi.com |
 | | Ohana ↗ | Omega's, for the two of them, its own Worker at ohana.masterroachi.com |
+| | Notebook ↗ | Shared notebooks with clients, at notes.masterroachi.com |
+
+**Boards, the Trello page, was removed on 16 December 2026** (his ruling):
+Trello is read-only since 15 December and the work dashboard replaces it.
+Its door, its sidebar link and the late-cards count went with it; the
+Worker's `/api/work` Trello read and its two secrets stay until he retires
+them. The Boards section below is history.
+
+### The work dashboard
+
+**Built 16 December 2026** (command#26, phase 3's first slice, read-only).
+Redone the same day on his word ("images, game posters, more
+interactivity"), as his pick **Decisions + poster wall**: a summary line; a
+chip per group and a search, which narrow everything; **Waiting on you** as a
+row of decision cards scrolling sideways, oldest first, each with its
+project's poster and the issue's `**Recommended:**` line; then a **wall of
+project posters**, one per repository, badged with what is waiting on him,
+open, and waiting on others; pressing one slides in a panel with that
+project's issues by status. A project whose page on the public site has a
+picture shows it (`lib/work-posters.ts`, which names only those); any other is
+a tile in its group's colour.
+
+The list comes from GitHub every ten minutes through a fine-grained,
+Issues-read-only token, built from the labels work-issue keeps, because no
+fine-grained token can read a user-owned Project (DEPLOY.md has why and how).
+So Inbox, Up next and Doing show together as **Open** until work-issue writes
+status labels. **The work list never goes into this public repository**: it
+is read at runtime only.
+
+Not in this slice: decision buttons, the rig's nightly feeds (Omega), the
+Morning Briefing as the front page, the other panels.
 
 Writing, Projects and Product copy edit files in this repository through the
 GitHub API, so an edit is a commit and the commit triggers the deploy — MDX for
@@ -295,7 +332,7 @@ Nothing under `/work` wears the site's nav. The nav and the footer hide
 themselves on those paths — a two-line guard in each, rather than lifting every
 public page into a route group — and the backend has a frame of its own.
 
-**Since 10–11 November it is three installable apps:** admin, learn and tools,
+**From 10–11 November to 16 December it was three installable apps (one, Work, since; see "The tools"):** admin, learn and tools,
 on their own addresses (`lib/work-tools.ts`, `worker/apps.ts`). Each has its own
 icon and manifest, and the manifest link carries
 `crossorigin="use-credentials"` so the phone fetches it past Access. On a
@@ -331,6 +368,8 @@ one, since a bar that appears and disappears as lessons change length is the
 page moving under the cursor.
 
 ### Boards
+
+*Removed 16 December 2026, with Trello; kept as history.*
 
 A pill per board, one open at a time. Every board rendered at once, stacked,
 which made this the longest page in the backend and put the board being read
@@ -1434,6 +1473,13 @@ assumes a server-rendered app, silently runs the OpenNext migration, and fails.
 
 ## Open Items
 
+- [ ] **The work dashboard, phase 3.** The first slice (work.masterroachi.com,
+      the poller, the dashboard) was built 16 Dec 2026; see "The work
+      dashboard". Left: status labels from work-issue so Inbox, Up next and
+      Doing separate (its keeper's); decision buttons; the rig's feeds
+      (Omega); the Morning Briefing as the front page; retiring the Trello
+      API and its two secrets.
+
 - [ ] **The Library of Wyggzantium, first push 18 Nov 2026, still in
       progress.** A 3D library at `/wyggzantium/`, served on
       wigga.masterroachi.com (`worker/library.ts`; the code and its act list
@@ -1533,7 +1579,8 @@ assumes a server-rendered app, silently runs the OpenNext migration, and fails.
       from Steam, Printful and YouTube. And three React Compiler rules are
       warnings because `reactCompiler: true` is not set in `next.config.mjs`,
       so the compiler they speak for does not run here — revisit when it does.
-- [ ] **Which board holds the unfamiliar Trello cards.** Not North Star and not
+- [x] Moot 2026-12-16: Boards was removed with Trello. The original item:
+      **Which board holds the unfamiliar Trello cards.** Not North Star and not
       Sales, by his own check. The folded "can see N boards" line on
       `/work/boards` names every board the token reaches, including the ones no
       panel is drawn for.

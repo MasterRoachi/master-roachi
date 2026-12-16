@@ -221,6 +221,33 @@
   font-size: 0.95rem;
 }
 
+/* --- a section's row on the doors page (16 Dec 2026) --------------------- */
+
+.section {
+  margin-top: clamp(28px, 5vw, 52px);
+}
+
+.sectionHead {
+  margin: 0 0 14px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-align: center;
+}
+
+.sectionHead a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--accent);
+}
+
+.sectionHead svg {
+  width: 16px;
+  height: 16px;
+}
+
 /* --- the other apps ---------------------------------------------------- */
 
 /* The other two apps: small and quiet, under the doors, so the doors stay the

@@ -1,0 +1,227 @@
+// The work dashboard's poller and reader (command#26, 16 Dec 2026).
+//
+// HOW IT READS HIS WORK. The Work project on GitHub is a user-owned Projects
+// v2 board, and GitHub offers fine-grained tokens no permission for those; a
+// classic read:project token sees every item as REDACTED, because the issues
+// sit in private repositories. So, his ruling of 16 Dec: a fine-grained token,
+// all repositories, Issues read-only (WORK_GITHUB_TOKEN), and the board read
+// from the issues' labels, which work-issue keeps in step:
+//
+//   group:<g>       the group, and from it the keeper (work-issue's KEEPER)
+//   needs-decision  Waiting on you
+//   waiting         Waiting on others
+//   neither         Open: Inbox, Up next and Doing, which have no labels yet
+//
+// Only issues with a group: label are work; anything else is skipped.
+//
+// It writes nothing back to GitHub. A good poll replaces work_items in one D1
+// batch; a failed one keeps the last good copy and records why.
+//
+// PUBLIC REPOSITORY. The work list itself is never written into this file or
+// anything else in the repository: it is read from GitHub at runtime only.
+
+import type { D1Database } from './db';
+
+const OWNER = 'MasterRoachi';
+
+/** Who keeps each group, as work-issue files it (~/.local/bin/work-issue, KEEPER). */
+export const KEEPERS: Record<string, string> = {
+  games: 'Aeowyn & Theodyn',
+  world: 'Bjorn',
+  orthodox: 'Orthobro',
+  site: 'Fjord',
+  tools: 'Omega',
+  home: 'Homie',
+  clients: 'Sigma-T4',
+  overseer: 'Claude',
+};
+
+/** The groups in the order the page lists them (the Work project's own order). */
+export const GROUP_ORDER = ['games', 'world', 'orthodox', 'site', 'tools', 'home', 'clients', 'overseer'];
+
+export type WorkStatus = 'Waiting on you' | 'Waiting on others' | 'Open';
+
+export interface WorkItem {
+  repo: string;
+  number: number;
+  title: string;
+  url: string;
+  status: WorkStatus;
+  group: string;
+  keeper: string | null;
+  labels: string[];
+  recommended: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+/** The parts of a GitHub search result this reads. */
+interface GitHubIssue {
+  number: number;
+  title: string;
+  html_url: string;
+  repository_url: string;
+  body: string | null;
+  labels: Array<{ name?: string } | string>;
+  created_at: string;
+  updated_at: string;
+  pull_request?: unknown;
+}
+
+/** The body's recommendation: its first line starting **Recommended:**, without the marker. */
+export function recommendation(body: string | null): string | null {
+  if (!body) return null;
+  for (const raw of body.split(/\r?\n/)) {
+    const line = raw.trim();
+    if (line.startsWith('**Recommended:**')) {
+      const text = line.slice('**Recommended:**'.length).trim();
+      return text ? text.slice(0, 500) : null;
+    }
+  }
+  return null;
+}
+
+/** One search result as a board item, or null when it is not work. */
+export function toItem(issue: GitHubIssue): WorkItem | null {
+  if (issue.pull_request) return null;
+  const repo = issue.repository_url.replace(/^https:\/\/api\.github\.com\/repos\//, '');
+  const labels = issue.labels.map((l) => (typeof l === 'string' ? l : l.name ?? '')).filter(Boolean);
+  const group = labels.find((l) => l.startsWith('group:'))?.slice('group:'.length).toLowerCase();
+  if (!group) return null;
+  const status: WorkStatus = labels.includes('needs-decision')
+    ? 'Waiting on you'
+    : labels.includes('waiting')
+      ? 'Waiting on others'
+      : 'Open';
+  return {
+    repo,
+    number: issue.number,
+    title: issue.title.slice(0, 300),
+    url: issue.html_url,
+    status,
+    group,
+    keeper: KEEPERS[group] ?? null,
+    labels,
+    recommended: recommendation(issue.body),
+    created_at: issue.created_at,
+    updated_at: issue.updated_at,
+  };
+}
+
+/**
+ * Every open issue the token can see, through the search API: two requests for
+ * a few hundred issues, where listing them repository by repository would be
+ * one or more per repository. Search caps a query at 1,000 results; past that
+ * it throws rather than return a board with work silently missing.
+ */
+export async function fetchOpenIssues(token: string, fetcher: typeof fetch = fetch): Promise<GitHubIssue[]> {
+  const out: GitHubIssue[] = [];
+  for (let page = 1; page <= 10; page += 1) {
+    const q = encodeURIComponent(`user:${OWNER} is:issue is:open`);
+    const response = await fetcher(
+      `https://api.github.com/search/issues?q=${q}&sort=created&order=asc&per_page=100&page=${page}`,
+      {
+        headers: {
+          authorization: `Bearer ${token}`,
+          accept: 'application/vnd.github+json',
+          'x-github-api-version': '2022-11-28',
+          'user-agent': 'masterroachi-work-board',
+        },
+      },
+    );
+    if (!response.ok) throw new Error(`GitHub search: ${response.status}`);
+    const body = (await response.json()) as { total_count: number; incomplete_results: boolean; items: GitHubIssue[] };
+    // An incomplete answer is a board with work missing from it: refuse it.
+    if (body.incomplete_results) throw new Error('GitHub search: incomplete results');
+    if (body.total_count > 1000) throw new Error(`GitHub search: ${body.total_count} open issues, past the 1,000 a search returns`);
+    out.push(...body.items);
+    if (out.length >= body.total_count || body.items.length < 100) return out;
+  }
+  return out;
+}
+
+/** One poll: read GitHub, replace the table, record how it went. Never throws. */
+export async function pollWork(db: D1Database, token: string | undefined, now: Date = new Date(), fetcher: typeof fetch = fetch): Promise<void> {
+  const at = now.toISOString();
+  const record = (ok: boolean, items: number | null, error: string | null) =>
+    db
+      .prepare(
+        `INSERT INTO work_polls (id, polled_at, ok, items, error, good_at) VALUES (1, ?1, ?2, ?3, ?4, CASE WHEN ?2 = 1 THEN ?1 END)
+         ON CONFLICT (id) DO UPDATE SET polled_at = ?1, ok = ?2, items = ?3, error = ?4,
+           good_at = CASE WHEN ?2 = 1 THEN ?1 ELSE work_polls.good_at END`,
+      )
+      .bind(at, ok ? 1 : 0, items, error);
+
+  if (!token) {
+    await record(false, null, 'WORK_GITHUB_TOKEN is not set').run().catch(() => undefined);
+    return;
+  }
+  try {
+    const items = (await fetchOpenIssues(token, fetcher)).map(toItem).filter((i): i is WorkItem => i !== null);
+    const insert = `INSERT INTO work_items (repo, number, title, url, status, grp, keeper, labels, recommended, created_at, updated_at)
+                    VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)`;
+    await db.batch([
+      db.prepare('DELETE FROM work_items'),
+      ...items.map((i) =>
+        db
+          .prepare(insert)
+          .bind(i.repo, i.number, i.title, i.url, i.status, i.group, i.keeper, JSON.stringify(i.labels), i.recommended, i.created_at, i.updated_at),
+      ),
+      record(true, items.length, null),
+    ]);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'unknown';
+    await record(false, null, message.slice(0, 200)).run().catch(() => undefined);
+  }
+}
+
+export interface Board {
+  /** When the table was last filled by a good poll, or null if never. */
+  goodAt: string | null;
+  /** The last poll, good or not. */
+  polledAt: string | null;
+  ok: boolean;
+  error: string | null;
+  /** Waiting on you, oldest first. */
+  waiting: WorkItem[];
+  /** Every group in GROUP_ORDER (others after), each with its items by status. */
+  groups: Array<{ group: string; keeper: string | null; items: WorkItem[] }>;
+}
+
+const STATUS_ORDER: Record<WorkStatus, number> = { 'Waiting on you': 0, Open: 1, 'Waiting on others': 2 };
+
+/** The board as the page draws it. */
+export async function readBoard(db: D1Database): Promise<Board> {
+  const poll = await db
+    .prepare('SELECT polled_at, ok, error, good_at FROM work_polls WHERE id = 1')
+    .first<{ polled_at: string; ok: number; error: string | null; good_at: string | null }>();
+  const rows = (
+    await db
+      .prepare('SELECT repo, number, title, url, status, grp, keeper, labels, recommended, created_at, updated_at FROM work_items')
+      .all<Omit<WorkItem, 'group' | 'labels'> & { grp: string; labels: string }>()
+  ).results;
+  const items: WorkItem[] = rows.map(({ grp, labels, ...rest }) => ({ ...rest, group: grp, labels: JSON.parse(labels) as string[] }));
+
+  const oldest = (a: WorkItem, b: WorkItem) => a.created_at.localeCompare(b.created_at);
+  const waiting = items.filter((i) => i.status === 'Waiting on you').sort(oldest);
+
+  const names = [...GROUP_ORDER, ...[...new Set(items.map((i) => i.group))].filter((g) => !GROUP_ORDER.includes(g)).sort()];
+  const groups = names
+    .map((group) => ({
+      group,
+      keeper: KEEPERS[group] ?? null,
+      items: items
+        .filter((i) => i.group === group)
+        .sort((a, b) => STATUS_ORDER[a.status] - STATUS_ORDER[b.status] || oldest(a, b)),
+    }))
+    .filter((g) => g.items.length > 0);
+
+  return {
+    goodAt: poll?.good_at ?? null,
+    polledAt: poll?.polled_at ?? null,
+    ok: poll ? poll.ok === 1 : false,
+    error: poll?.error ?? null,
+    waiting,
+    groups,
+  };
+}

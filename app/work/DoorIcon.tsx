@@ -30,14 +30,6 @@ const TOOLS: Record<ToolKey, React.ReactNode> = {
       <path d="M13 20.5h7" />
     </>
   ),
-  // Three columns of cards, as a board is.
-  boards: (
-    <>
-      <rect x="3" y="4" width="18" height="16" rx="2" />
-      <path d="M9 4v16M15 4v16" />
-      <path d="M5 7.5h2M11 7.5h2M17 7.5h2M5 10.5h2M11 10.5h2" />
-    </>
-  ),
   // A briefcase: the business, kept apart from the rest.
   clients: (
     <>

@@ -1,0 +1,340 @@
+'use client';
+
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { getJson, useLive } from '../home/live';
+import { GROUP_COLOURS, POSTERS, projectName, repoName } from '@/lib/work-posters';
+import styles from './dashboard.module.css';
+
+// The work dashboard (command#26), redone on his word of 16 Dec 2026: "it
+// needs images, game posters, more interactivity". His pick of the three put
+// to him, "Decisions + poster wall":
+//
+//   - WAITING ON YOU across the top, a row of decision cards that scrolls
+//     sideways, oldest first, each with its project's poster and the issue's
+//     **Recommended:** line. ‹ › step through it on a computer.
+//   - CHIPS by group, and a search, which narrow both the row and the wall.
+//   - THE WALL, one poster per project (a repository), with what is waiting
+//     on him, open, and waiting on others counted on it. A project with no
+//     picture on the public site is a tile in its group's colour.
+//   - A PANEL that slides in when a poster is pressed: that project's issues
+//     by status, each opening on GitHub. Escape or the backdrop closes it.
+//
+// Read only. The list is GitHub's, polled every ten minutes into D1 by the
+// Worker (worker/work-board.ts) and read at runtime from /work/api/board.
+// Nothing of it is built into this page, because this repository is public.
+
+type Status = 'Waiting on you' | 'Waiting on others' | 'Open';
+
+interface Item {
+  repo: string;
+  number: number;
+  title: string;
+  url: string;
+  status: Status;
+  group: string;
+  keeper: string | null;
+  recommended: string | null;
+  created_at: string;
+}
+
+interface Board {
+  goodAt: string | null;
+  ok: boolean;
+  waiting: Item[];
+  groups: Array<{ group: string; keeper: string | null; items: Item[] }>;
+}
+
+interface Project {
+  repo: string;
+  /** The group of most of its work, for its colour. */
+  group: string;
+  /** Every group it holds work for: command holds several. */
+  groups: string[];
+  keeper: string | null;
+  items: Item[];
+  you: number;
+  open: number;
+  others: number;
+}
+
+const loadBoard = () => getJson<Board>('/work/api/board');
+
+const STATUSES: Status[] = ['Waiting on you', 'Open', 'Waiting on others'];
+
+/** "Site", from "site". */
+const groupName = (group: string) => group.charAt(0).toUpperCase() + group.slice(1);
+
+/** The issue's short reference, as GitHub writes it. */
+const ref = (item: Item) => `${repoName(item.repo)}#${item.number}`;
+
+/** How long an issue has been open, in whole days. */
+function age(created: string): string {
+  const days = Math.floor((Date.now() - Date.parse(created)) / 86_400_000);
+  return days < 1 ? 'today' : days === 1 ? '1 day' : `${days} days`;
+}
+
+/** When the list was read, in his time. */
+function readAt(iso: string): string {
+  return new Date(iso).toLocaleString('en-ZA', {
+    timeZone: 'Africa/Johannesburg',
+    day: 'numeric',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}
+
+/** A project's picture: its poster where the site has one, else a tile in its group's colour. */
+function Art({ repo, group, className }: { repo: string; group: string; className: string }) {
+  const poster = POSTERS[repoName(repo)];
+  if (poster) {
+    return (
+      <span className={`${className} ${poster.square ? styles.artSquare : ''}`}>
+        <img src={poster.src} alt="" loading="lazy" decoding="async" />
+      </span>
+    );
+  }
+  const colour = GROUP_COLOURS[group] ?? '#555';
+  return (
+    <span className={`${className} ${styles.tile}`} style={{ '--tile': colour } as CSSProperties} aria-hidden="true">
+      <b>{projectName(repo).charAt(0)}</b>
+    </span>
+  );
+}
+
+export default function Dashboard() {
+  const [board] = useLive(loadBoard);
+  const [group, setGroup] = useState<string | null>(null);
+  const [query, setQuery] = useState('');
+  const [openRepo, setOpenRepo] = useState<string | null>(null);
+  const row = useRef<HTMLUListElement>(null);
+
+  const all = useMemo(() => board?.groups.flatMap((g) => g.items) ?? [], [board]);
+
+  // The chips and the search narrow everything below them.
+  const shown = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return all.filter(
+      (item) =>
+        (!group || item.group === group) &&
+        (!q || item.title.toLowerCase().includes(q) || projectName(item.repo).toLowerCase().includes(q) || ref(item).includes(q)),
+    );
+  }, [all, group, query]);
+
+  const waiting = useMemo(
+    () => shown.filter((i) => i.status === 'Waiting on you').sort((a, b) => a.created_at.localeCompare(b.created_at)),
+    [shown],
+  );
+
+  const projects = useMemo(() => {
+    const by = new Map<string, Project>();
+    for (const item of shown) {
+      const p = by.get(item.repo) ?? { repo: item.repo, group: item.group, groups: [], keeper: item.keeper, items: [], you: 0, open: 0, others: 0 };
+      p.items.push(item);
+      if (!p.groups.includes(item.group)) p.groups.push(item.group);
+      if (item.status === 'Waiting on you') p.you += 1;
+      else if (item.status === 'Open') p.open += 1;
+      else p.others += 1;
+      by.set(item.repo, p);
+    }
+    for (const p of by.values()) {
+      const tally = (g: string) => p.items.filter((i) => i.group === g).length;
+      p.groups.sort((a, b) => tally(b) - tally(a));
+      p.group = p.groups[0];
+    }
+    return [...by.values()].sort((a, b) => b.you - a.you || b.items.length - a.items.length || a.repo.localeCompare(b.repo));
+  }, [shown]);
+
+  const groups = useMemo(() => (board?.groups ?? []).map((g) => ({ group: g.group, count: g.items.length })), [board]);
+
+  const open = openRepo ? all.filter((i) => i.repo === openRepo) : [];
+
+  // The panel closes on Escape, as the header's sheet does.
+  useEffect(() => {
+    if (!openRepo) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpenRepo(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [openRepo]);
+
+  const step = (dir: 1 | -1) => {
+    const el = row.current;
+    if (el) el.scrollBy({ left: dir * el.clientWidth * 0.9, behavior: 'smooth' });
+  };
+
+  // A home never shows an error (home/live.ts): until the board arrives, or if
+  // it cannot be read, the page says only that it is reading.
+  if (!board) return <p className={styles.reading}>Reading the list…</p>;
+
+  const counts = {
+    you: all.filter((i) => i.status === 'Waiting on you').length,
+    open: all.filter((i) => i.status === 'Open').length,
+    others: all.filter((i) => i.status === 'Waiting on others').length,
+  };
+
+  return (
+    <div className={styles.page}>
+      <div className={styles.summary}>
+        <span className={styles.statYou}>
+          <b>{counts.you}</b> waiting on you
+        </span>
+        <span className={styles.stat}>
+          <b>{counts.open}</b> open
+        </span>
+        <span className={styles.stat}>
+          <b>{counts.others}</b> waiting on others
+        </span>
+        <span className={styles.asOf}>
+          {board.goodAt ? `As of ${readAt(board.goodAt)}${board.ok ? '' : ' · the latest read failed'}` : 'Not read from GitHub yet'}
+        </span>
+      </div>
+
+      <div className={styles.filters}>
+        <div className={styles.chips} role="group" aria-label="Group">
+          <button type="button" className={styles.chip} aria-pressed={group === null} onClick={() => setGroup(null)}>
+            All <span>{all.length}</span>
+          </button>
+          {groups.map((g) => (
+            <button
+              key={g.group}
+              type="button"
+              className={styles.chip}
+              style={{ '--chip': GROUP_COLOURS[g.group] ?? '#777' } as CSSProperties}
+              aria-pressed={group === g.group}
+              onClick={() => setGroup(group === g.group ? null : g.group)}
+            >
+              {groupName(g.group)} <span>{g.count}</span>
+            </button>
+          ))}
+        </div>
+        <input
+          className={styles.search}
+          type="search"
+          placeholder="Search"
+          aria-label="Search the work"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+        />
+      </div>
+
+      <section className={styles.decisions} aria-label="Waiting on you">
+        <div className={styles.sectionHead}>
+          <h2>
+            Waiting on you <span>{waiting.length}</span>
+          </h2>
+          <div className={styles.arrows}>
+            <button type="button" onClick={() => step(-1)} aria-label="Back">
+              ‹
+            </button>
+            <button type="button" onClick={() => step(1)} aria-label="On">
+              ›
+            </button>
+          </div>
+        </div>
+        {waiting.length ? (
+          <ul className={styles.row} ref={row}>
+            {waiting.map((item) => (
+              <li key={`${item.repo}#${item.number}`} className={styles.decision}>
+                <button type="button" className={styles.decisionArt} onClick={() => setOpenRepo(item.repo)} title={`${projectName(item.repo)}: all its work`}>
+                  <Art repo={item.repo} group={item.group} className={styles.art} />
+                  <span className={styles.decisionProject}>{projectName(item.repo)}</span>
+                </button>
+                <a className={`${styles.decisionBody} card-link`} href={item.url}>
+                  <b>{item.title}</b>
+                  {item.recommended ? (
+                    <span className={styles.recommended}>
+                      <i>Recommended</i> {item.recommended}
+                    </span>
+                  ) : (
+                    <span className={styles.noRec}>No recommendation written.</span>
+                  )}
+                  <span className={styles.meta}>
+                    {ref(item)} · {age(item.created_at)} <em>GitHub ↗</em>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className={styles.empty}>Nothing here is waiting on you.</p>
+        )}
+      </section>
+
+      <section aria-label="Projects">
+        <div className={styles.sectionHead}>
+          <h2>
+            Projects <span>{projects.length}</span>
+          </h2>
+        </div>
+        <ul className={styles.wall}>
+          {projects.map((p) => (
+            <li key={p.repo}>
+              <button type="button" className={`${styles.poster} card-link`} onClick={() => setOpenRepo(p.repo)} aria-haspopup="dialog">
+                <Art repo={p.repo} group={p.group} className={styles.posterArt} />
+                <span className={styles.posterText}>
+                  <b>{projectName(p.repo)}</b>
+                  <span className={styles.posterGroup} style={{ '--chip': GROUP_COLOURS[p.group] ?? '#777' } as CSSProperties}>
+                    {p.groups.map(groupName).join(' · ')}
+                  </span>
+                </span>
+                <span className={styles.counts}>
+                  {p.you > 0 && <span className={styles.countYou} title="Waiting on you">{p.you}</span>}
+                  {p.open > 0 && <span className={styles.countOpen} title="Open">{p.open}</span>}
+                  {p.others > 0 && <span className={styles.countOthers} title="Waiting on others">{p.others}</span>}
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+        {projects.length === 0 && <p className={styles.empty}>Nothing matches.</p>}
+      </section>
+
+      {openRepo && (
+        <>
+          <div className={styles.backdrop} onClick={() => setOpenRepo(null)} aria-hidden="true" />
+          <aside className={styles.drawer} role="dialog" aria-modal="true" aria-label={projectName(openRepo)}>
+            <div className={styles.drawerTop}>
+              <Art repo={openRepo} group={open[0]?.group ?? ''} className={styles.drawerArt} />
+              <button type="button" className={styles.close} onClick={() => setOpenRepo(null)} aria-label="Close" autoFocus>
+                ×
+              </button>
+            </div>
+            <div className={styles.drawerHead}>
+              <h2>{projectName(openRepo)}</h2>
+              <p>
+                {[...new Set(open.map((i) => i.group))].map(groupName).join(' · ')}
+                {new Set(open.map((i) => i.keeper)).size === 1 && open[0]?.keeper ? ` · kept by ${open[0].keeper}` : ''} · {open.length} open
+              </p>
+            </div>
+            {STATUSES.map((status) => {
+              const list = open.filter((i) => i.status === status).sort((a, b) => a.created_at.localeCompare(b.created_at));
+              if (!list.length) return null;
+              return (
+                <div key={status} className={styles.drawerGroup}>
+                  <h3 className={status === 'Waiting on you' ? styles.headYou : undefined}>
+                    {status} <span>{list.length}</span>
+                  </h3>
+                  <ul>
+                    {list.map((item) => (
+                      <li key={item.number}>
+                        <a href={item.url} className={styles.issue}>
+                          <b>{item.title}</b>
+                          {item.recommended && <span className={styles.recommended}>{item.recommended}</span>}
+                          <span className={styles.meta}>
+                            #{item.number} · {age(item.created_at)} <em>↗</em>
+                          </span>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              );
+            })}
+          </aside>
+        </>
+      )}
+    </div>
+  );
+}

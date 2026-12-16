@@ -1,0 +1,525 @@
+/* The work dashboard (command#26, redone 16 Dec 2026): decisions across the
+   top, chips and search, a wall of project posters, and a panel that slides
+   in. Dressed as the rest of the backend (DESIGN.md): translucent cards over
+   the starfield, hairlines, 16px corners, state in the colour of the words.
+   Gold (the page's --accent, Admin's) is "waiting on you". */
+
+.page {
+  display: grid;
+  gap: 1.4rem;
+  width: 100%;
+  min-width: 0;
+  align-content: start;
+}
+
+.reading,
+.empty {
+  margin: 0;
+  color: var(--muted);
+}
+
+/* --- the summary line ----------------------------------------------------- */
+
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.4rem 1.4rem;
+}
+
+.stat,
+.statYou {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.stat b,
+.statYou b {
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: var(--ink);
+  margin-right: 0.25rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.statYou b {
+  color: var(--accent);
+}
+
+.asOf {
+  margin-left: auto;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+/* --- chips and search ----------------------------------------------------- */
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  flex: 1 1 auto;
+}
+
+.chip {
+  --chip: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in oklch, var(--chip) 55%, var(--line));
+  background: oklch(16% 0 0 / 0.7);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition:
+    background 0.18s ease,
+    border-color 0.18s ease;
+}
+
+.chip span {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.chip:hover {
+  border-color: var(--chip);
+}
+
+.chip[aria-pressed='true'] {
+  background: color-mix(in oklch, var(--chip) 38%, oklch(16% 0 0));
+  border-color: var(--chip);
+}
+
+.chip[aria-pressed='true'] span {
+  color: var(--ink);
+}
+
+.search {
+  flex: 0 1 14rem;
+  min-width: 9rem;
+  padding: 0.45rem 0.8rem;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: oklch(16% 0 0 / 0.8);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.9rem;
+}
+
+.search:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* --- section heads -------------------------------------------------------- */
+
+.sectionHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.7rem;
+}
+
+.sectionHead h2 {
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.sectionHead h2 span {
+  margin-left: 0.4rem;
+  color: var(--accent);
+}
+
+.arrows {
+  display: none;
+  gap: 0.35rem;
+}
+
+.arrows button {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: oklch(16% 0 0 / 0.8);
+  color: var(--ink);
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.arrows button:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+@media (min-width: 900px) {
+  .arrows {
+    display: flex;
+  }
+}
+
+/* --- the decisions row ---------------------------------------------------- */
+
+.decisions {
+  min-width: 0;
+}
+
+.row {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0.6rem;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: min(82vw, 21rem);
+  gap: 0.9rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.decision {
+  scroll-snap-align: start;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  border-radius: 16px;
+  border: 1px solid color-mix(in oklch, var(--accent) 40%, var(--line));
+  background: oklch(16% 0 0 / 0.86);
+  overflow: hidden;
+  min-width: 0;
+}
+
+.decisionArt {
+  position: relative;
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.art {
+  display: block;
+  aspect-ratio: 16 / 7;
+  overflow: hidden;
+}
+
+.art img,
+.posterArt img,
+.drawerArt img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.artSquare img {
+  object-fit: contain;
+  background: oklch(12% 0 0);
+}
+
+.decisionProject {
+  position: absolute;
+  left: 0.7rem;
+  bottom: 0.5rem;
+  padding: 0.15rem 0.5rem;
+  border-radius: 6px;
+  background: oklch(10% 0 0 / 0.75);
+  color: var(--ink);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.decisionBody {
+  display: grid;
+  align-content: start;
+  gap: 0.5rem;
+  padding: 0.85rem 0.95rem 0.95rem;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.decisionBody b {
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.decisionBody:hover b {
+  color: var(--accent);
+}
+
+.recommended {
+  display: -webkit-box;
+  -webkit-line-clamp: 5;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: color-mix(in oklch, var(--ink) 85%, transparent);
+}
+
+.recommended i {
+  font-style: normal;
+  font-weight: 700;
+  color: var(--accent);
+  margin-right: 0.2rem;
+}
+
+.noRec {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.meta {
+  margin-top: auto;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.meta em {
+  font-style: normal;
+  float: right;
+}
+
+/* --- the poster wall ------------------------------------------------------ */
+
+.wall {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: 0.9rem;
+}
+
+.poster {
+  position: relative;
+  width: 100%;
+  display: grid;
+  padding: 0;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: oklch(16% 0 0 / 0.86);
+  overflow: hidden;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.poster:hover {
+  border-color: color-mix(in oklch, var(--accent) 50%, var(--line));
+}
+
+.posterArt {
+  display: block;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+}
+
+.posterText {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.7rem 0.85rem 0.8rem;
+}
+
+.posterText b {
+  font-weight: 700;
+}
+
+.posterGroup {
+  --chip: var(--muted);
+  font-size: 0.75rem;
+  color: color-mix(in oklch, var(--chip) 60%, white);
+}
+
+/* The counts sit on the art's top right corner, as badges on a poster. */
+.counts {
+  position: absolute;
+  top: 0.55rem;
+  right: 0.55rem;
+  display: flex;
+  gap: 0.3rem;
+}
+
+.countYou,
+.countOpen,
+.countOthers {
+  min-width: 1.7rem;
+  padding: 0.12rem 0.45rem;
+  border-radius: 999px;
+  text-align: center;
+  font-size: 0.8rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  background: oklch(10% 0 0 / 0.8);
+  color: var(--ink);
+}
+
+.countYou {
+  background: var(--accent);
+  color: oklch(15% 0 0);
+}
+
+.countOthers {
+  color: var(--muted);
+}
+
+/* A project with no picture on the site: its initial on its group's colour. */
+.tile {
+  --tile: #555;
+  display: grid !important;
+  place-items: center;
+  background:
+    radial-gradient(circle at 30% 20%, color-mix(in oklch, var(--tile) 70%, white) 0%, transparent 60%),
+    linear-gradient(135deg, color-mix(in oklch, var(--tile) 80%, black), color-mix(in oklch, var(--tile) 35%, black));
+}
+
+.tile b {
+  font-size: clamp(2.2rem, 6vw, 3.4rem);
+  font-weight: 900;
+  color: oklch(97% 0 0 / 0.9);
+  text-shadow: 0 4px 18px oklch(0% 0 0 / 0.4);
+}
+
+/* --- the panel ------------------------------------------------------------ */
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: oklch(0% 0 0 / 0.55);
+}
+
+.drawer {
+  position: fixed;
+  z-index: 61;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(30rem, 100vw);
+  overflow-y: auto;
+  background: oklch(14% 0 0 / 0.97);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border-left: 1px solid var(--line-bright);
+  box-shadow: -24px 0 48px oklch(0% 0 0 / 0.5);
+  animation: slideIn 0.22s ease-out;
+}
+
+@keyframes slideIn {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drawer {
+    animation: none;
+  }
+}
+
+.drawerTop {
+  position: relative;
+}
+
+.drawerArt {
+  display: block;
+  aspect-ratio: 16 / 8;
+  overflow: hidden;
+}
+
+.close {
+  position: absolute;
+  top: 0.7rem;
+  right: 0.7rem;
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: 999px;
+  border: 1px solid var(--line-bright);
+  background: oklch(10% 0 0 / 0.8);
+  color: var(--ink);
+  font-size: 1.3rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.drawerHead {
+  padding: 1rem 1.2rem 0.4rem;
+}
+
+.drawerHead h2 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+
+.drawerHead p {
+  margin: 0.25rem 0 0;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.drawerGroup {
+  padding: 0.6rem 1.2rem 0.4rem;
+}
+
+.drawerGroup h3 {
+  margin: 0.4rem 0 0.3rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.drawerGroup h3 span {
+  margin-left: 0.35rem;
+}
+
+.headYou,
+.headYou span {
+  color: var(--accent) !important;
+}
+
+.drawerGroup ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.drawerGroup li + li {
+  border-top: 1px solid var(--line);
+}
+
+.issue {
+  display: grid;
+  gap: 0.3rem;
+  padding: 0.7rem 0.1rem;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.issue b {
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.issue:hover b {
+  color: var(--accent);
+}

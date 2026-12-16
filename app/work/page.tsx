@@ -11,11 +11,12 @@ import styles from './nav.module.css';
 // tool added below inherits the gate without a new rule. That is the reason
 // every backend page and every backend endpoint lives under /work.
 //
-// This page is a way in: the admin app's doors (2026-11-10), each saying what
-// is waiting behind it, and the site card at the foot (his pick, 2026-11-10,
-// redesign page, Admin doors: A). learn and tools have their own homes, at
-// /work/learn/ and /work/tools/, and each app opens on its own. WorkDoors.tsx
-// and home/AdminHome.tsx say why.
+// This page is the way in on work.masterroachi.com: the one doors page (his
+// pick, 16 Dec 2026). Admin's doors, each saying what is waiting behind it,
+// then Learn's and Tools' as rows in their own colours, and the site card at
+// the foot. Learn and Tools keep their own homes, at /work/learn/ and
+// /work/tools/, which each row's label opens. WorkDoors.tsx and
+// home/AdminHome.tsx say why.
 
 export const metadata: Metadata = pageMeta({
   path: '/work/',

@@ -87,6 +87,9 @@
   border: 1px solid var(--line-bright);
   border-radius: 16px;
   box-shadow: 0 24px 48px oklch(0% 0 0 / 0.55);
+  /* Every section's tools make it tall: it scrolls inside the screen. */
+  max-height: calc(100dvh - 6rem);
+  overflow-y: auto;
 }
 
 .panel[hidden] {
@@ -108,6 +111,32 @@
 
 .appHome:hover {
   color: var(--ink);
+}
+
+/* The phone sheet holds everything on work. (16 Dec 2026): the dashboard and
+   the doors on top, then each section, its name in its own colour. */
+.panelTop {
+  display: flex;
+  gap: 1.25rem;
+}
+
+.panelLink {
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.panelLink[aria-current='page'] {
+  color: var(--accent);
+}
+
+.panelSection {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.panelSection .appHome {
+  color: var(--accent);
 }
 
 .doors {
@@ -375,6 +404,43 @@
 
   .countBad {
     color: var(--bad);
+  }
+
+  /* The sidebar holds every section's tools (16 Dec 2026), so it scrolls
+     on a short screen rather than pushing past it. */
+  .sideNav {
+    display: grid;
+    gap: 0.9rem;
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+
+  .sideSection {
+    display: grid;
+    gap: 2px;
+  }
+
+  .sideHead {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0 0.6rem 0.2rem;
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  .sideHead svg {
+    width: 0.95rem;
+    height: 0.95rem;
+  }
+
+  .sideHead:hover {
+    color: var(--ink);
   }
 
   .sideApps {

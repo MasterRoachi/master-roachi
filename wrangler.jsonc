@@ -56,8 +56,12 @@
 	// The handler reads /scheduled.json and rebuilds ONLY when a withheld date
 	// has arrived, so this costs one empty commit on the day a post is due
 	// rather than a commit a day forever. See worker/index.ts scheduled().
+	//
+	// The second, every ten minutes, is the work dashboard's poll of GitHub
+	// (command#26, worker/work-board.ts); scheduled() tells them apart by the
+	// cron string, so keep it equal to WORK_POLL_CRON there.
 	"triggers": {
-		"crons": ["10 2 * * *"]
+		"crons": ["10 2 * * *", "*/10 * * * *"]
 	},
 
 	// Routing lives here rather than in the dashboard, because deploys overwrite
@@ -81,9 +85,18 @@
 			"pattern": "www.masterroachi.com",
 			"custom_domain": true
 		},
-		// The three backend apps (2026-11-10), each served only its own pages
-		// and APIs by worker/apps.ts. Added only after the Access application
-		// covering them existed, so none ever answered without Access in front.
+		// The backend's one address (16 Dec 2026), served only its sections'
+		// pages and APIs by worker/apps.ts. Added after he put work. on the
+		// Access application that covers the three below, so it never answered
+		// without Access in front.
+		{
+			"pattern": "work.masterroachi.com",
+			"custom_domain": true
+		},
+		// The three backend apps' old addresses (2026-11-10 to 16 Dec): they
+		// forward to work. for good, except learn.'s /share/ohana subtree,
+		// which Ohana's Worker calls and which answers there as before. Kept so
+		// bookmarks, installed apps and Ohana still land.
 		{
 			"pattern": "admin.masterroachi.com",
 			"custom_domain": true

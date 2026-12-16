@@ -3,7 +3,10 @@
 import { useEffect, useId, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { appForPath, toolFor, WORK_APPS, type ToolKey, type WorkApp } from '@/lib/work-tools';
+import { appForPath, toolFor, WORK_APPS, WORK_FRONT, WORK_INSTALL, type ToolKey, type WorkApp } from '@/lib/work-tools';
+
+/** Whether this is the work dashboard, which is the whole backend's page rather than a section's. */
+const isFront = (path: string) => path.replace(/\/?$/, '/') === WORK_FRONT;
 import DoorIcon, { AppIcon } from '@/app/work/DoorIcon';
 import { COUNTS } from '@/app/work/home/sources';
 import styles from './WorkHeader.module.css';
@@ -37,7 +40,7 @@ export default function WorkHeader() {
   const path = usePathname();
   const app = appForPath(path) ?? WORK_APPS[0];
   const here = toolFor(path);
-  const others = WORK_APPS.filter((candidate) => candidate.key !== app.key);
+  const front = isFront(path);
   const [open, setOpen] = useState(false);
   const panelId = useId();
   const button = useRef<HTMLButtonElement>(null);
@@ -64,7 +67,7 @@ export default function WorkHeader() {
 
   return (
     <>
-    <SideNav app={app} here={here?.key ?? null} atHome={!here} />
+    <SideNav here={here?.key ?? null} front={front} doors={!here && !front && path.replace(/\/?$/, '/') === '/work/'} />
     <header className={styles.header}>
       <button
         ref={button}
@@ -74,59 +77,63 @@ export default function WorkHeader() {
         aria-controls={panelId}
         onClick={() => setOpen((was) => !was)}
       >
-        {/* The app's own mark leads the phone top bar (DESIGN.md, the frame):
-            the keys, the book and candle, the compass. */}
+        {/* The section's own mark leads the phone top bar (DESIGN.md, the
+            frame): the keys, the book and candle, the compass. */}
         <AppMark app={app} className={styles.mark} />
-        <span className={styles.name}>{here?.name ?? app.name}</span>
+        <span className={styles.name}>{here?.name ?? (front ? WORK_INSTALL.name : app.name)}</span>
         <span className={styles.caret} aria-hidden="true" />
       </button>
 
       {open && <div className={styles.backdrop} onClick={() => setOpen(false)} aria-hidden="true" />}
 
-      <nav id={panelId} className={styles.panel} hidden={!open} aria-label={`${app.name} and the other apps`}>
+      {/* Everything on work., as the sidebar has it (his pick, 16 Dec 2026):
+          the dashboard and the doors, then each section's tools under its
+          name, in its colour. */}
+      <nav id={panelId} className={styles.panel} hidden={!open} aria-label="Work">
         <span className={styles.grab} aria-hidden="true" />
-        <Link href={app.home} className={styles.appHome}>
-          {app.name}
-        </Link>
-        <ul className={styles.doors}>
-          {app.tools.map((tool) => {
-            const face = (
-              <>
-                <DoorIcon tool={tool.key} />
-                <span>{tool.name}</span>
-              </>
-            );
-            const current = here?.key === tool.key;
-            return (
-              <li key={tool.key}>
-                {tool.outside ? (
-                  <a className={styles.door} href={tool.href} title={tool.what}>
-                    {face}
-                  </a>
-                ) : (
-                  <Link
-                    className={styles.door}
-                    href={tool.href}
-                    title={tool.what}
-                    aria-current={current ? 'page' : undefined}
-                  >
-                    {face}
-                  </Link>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-        <ul className={styles.apps}>
-          {others.map((other) => (
-            <li key={other.key}>
-              <a href={other.home}>
-                <AppIcon app={other.key} />
-                <span>{other.name}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
+        <div className={styles.panelTop}>
+          <Link href={WORK_FRONT} className={styles.panelLink} aria-current={front ? 'page' : undefined}>
+            Dashboard
+          </Link>
+          <Link href="/work/" className={styles.panelLink}>
+            Doors
+          </Link>
+        </div>
+        {WORK_APPS.map((section) => (
+          <div key={section.key} className={styles.panelSection} style={{ '--accent': section.accent } as CSSProperties}>
+            <Link href={section.home} className={styles.appHome}>
+              {section.name}
+            </Link>
+            <ul className={styles.doors}>
+              {section.tools.map((tool) => {
+                const face = (
+                  <>
+                    <DoorIcon tool={tool.key} />
+                    <span>{tool.name}</span>
+                  </>
+                );
+                return (
+                  <li key={tool.key}>
+                    {tool.outside ? (
+                      <a className={styles.door} href={tool.href} title={tool.what}>
+                        {face}
+                      </a>
+                    ) : (
+                      <Link
+                        className={styles.door}
+                        href={tool.href}
+                        title={tool.what}
+                        aria-current={here?.key === tool.key ? 'page' : undefined}
+                      >
+                        {face}
+                      </Link>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ))}
       </nav>
     </header>
     </>
@@ -146,12 +153,15 @@ function AppMark({ app, className }: { app: WorkApp; className: string }) {
   );
 }
 
+/** Every tool on work., in the sidebar's order. */
+const ALL_TOOLS = WORK_APPS.flatMap((section) => section.tools);
+
 /** The counts beside the tools, read once per page from home/sources.ts. */
-function useCounts(app: WorkApp): Partial<Record<ToolKey, number>> {
+function useCounts(tools: WorkApp['tools']): Partial<Record<ToolKey, number>> {
   const [counts, setCounts] = useState<Partial<Record<ToolKey, number>>>({});
   useEffect(() => {
     let alive = true;
-    for (const tool of app.tools) {
+    for (const tool of tools) {
       const count = COUNTS[tool.key];
       if (!count) continue;
       void count()
@@ -163,12 +173,12 @@ function useCounts(app: WorkApp): Partial<Record<ToolKey, number>> {
     return () => {
       alive = false;
     };
-  }, [app]);
+  }, [tools]);
   return counts;
 }
 
 /** Late is red, as the Boards page has it; every other count is plain. */
-const RED: ToolKey[] = ['boards'];
+const RED: ToolKey[] = [];
 
 /**
  * The nav sheens, in DESIGN.md's order: each link in the sidebar lights in
@@ -194,65 +204,73 @@ function trackSheen(event: ReactPointerEvent<HTMLElement>) {
   el.style.setProperty('--my', `${event.clientY - r.top}px`);
 }
 
-function SideNav({ app, here, atHome }: { app: WorkApp; here: ToolKey | null; atHome: boolean }) {
-  const counts = useCounts(app);
-  const others = WORK_APPS.filter((candidate) => candidate.key !== app.key);
+function SideNav({ here, front, doors }: { here: ToolKey | null; front: boolean; doors: boolean }) {
+  const counts = useCounts(ALL_TOOLS);
   return (
     <aside className={styles.side}>
-      {/* The brand block (DESIGN.md, the frame): the mark, the app's own name
-          in the wordmark face, and "Master Roachi ↗" under it, back to the
-          public site. The same block as the CRM's and Kame's. */}
+      {/* The brand block (DESIGN.md, the frame): the mark, the app's name in
+          the wordmark face, and "Master Roachi ↗" under it, back to the
+          public site. The same block as the CRM's and Kame's. Work wears
+          Admin's keys (his pick, 16 Dec 2026). */}
       <a className={styles.brand} href="https://masterroachi.com/" title="masterroachi.com">
-        <AppMark app={app} className={styles.brandMark} />
+        <img src={`/app-icons/${WORK_INSTALL.icons}-mark.png`} alt="" className={styles.brandMark} decoding="async" />
         <span className={styles.brandText}>
-          <span className={styles.wordmark}>{app.name}</span>
+          <span className={styles.wordmark}>{WORK_INSTALL.name}</span>
           <span className={styles.brandBack}>Master Roachi ↗</span>
         </span>
       </a>
-      <nav aria-label={app.name}>
+      {/* Everything on work. (his pick, 16 Dec 2026): the dashboard and the
+          doors, then each section's tools under its name, in its colour. */}
+      <nav aria-label="Work" className={styles.sideNav}>
         <ul className={styles.sideList}>
           <li>
-            <Link href={app.home} aria-current={atHome ? 'page' : undefined} style={sheen(0)} onPointerMove={trackSheen}>
+            <Link href={WORK_FRONT} aria-current={front ? 'page' : undefined} style={sheen(0)} onPointerMove={trackSheen}>
               <span className={styles.sheen}>Dashboard</span>
             </Link>
           </li>
-          {app.tools.map((tool, at) => {
-            const n = counts[tool.key];
-            const badge = n ? (
-              <span className={RED.includes(tool.key) ? styles.countBad : styles.count}>{n}</span>
-            ) : null;
-            return (
-              <li key={tool.key}>
-                {tool.outside ? (
-                  <a href={tool.href} style={sheen(at + 1)} onPointerMove={trackSheen}>
-                    <span className={styles.sheen}>{tool.name} ↗</span>
-                  </a>
-                ) : (
-                  <Link
-                    href={tool.href}
-                    aria-current={here === tool.key ? 'page' : undefined}
-                    style={sheen(at + 1)}
-                    onPointerMove={trackSheen}
-                  >
-                    <span className={styles.sheen}>{tool.name}</span>
-                    {badge}
-                  </Link>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-      </nav>
-      <ul className={styles.sideApps}>
-        {others.map((other) => (
-          <li key={other.key}>
-            <a href={other.home}>
-              <AppIcon app={other.key} />
-              <span>{other.name}</span>
-            </a>
+          <li>
+            <Link href="/work/" aria-current={doors ? 'page' : undefined} style={sheen(1)} onPointerMove={trackSheen}>
+              <span className={styles.sheen}>Doors</span>
+            </Link>
           </li>
+        </ul>
+        {WORK_APPS.map((section) => (
+          <div key={section.key} className={styles.sideSection} style={{ '--accent': section.accent } as CSSProperties}>
+            <Link href={section.home} className={styles.sideHead}>
+              <AppIcon app={section.key} />
+              <span>{section.name}</span>
+            </Link>
+            <ul className={styles.sideList}>
+              {section.tools.map((tool) => {
+                const at = ALL_TOOLS.indexOf(tool) + 2;
+                const n = counts[tool.key];
+                const badge = n ? (
+                  <span className={RED.includes(tool.key) ? styles.countBad : styles.count}>{n}</span>
+                ) : null;
+                return (
+                  <li key={tool.key}>
+                    {tool.outside ? (
+                      <a href={tool.href} style={sheen(at)} onPointerMove={trackSheen}>
+                        <span className={styles.sheen}>{tool.name} ↗</span>
+                      </a>
+                    ) : (
+                      <Link
+                        href={tool.href}
+                        aria-current={here === tool.key ? 'page' : undefined}
+                        style={sheen(at)}
+                        onPointerMove={trackSheen}
+                      >
+                        <span className={styles.sheen}>{tool.name}</span>
+                        {badge}
+                      </Link>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
         ))}
-      </ul>
+      </nav>
     </aside>
   );
 }
@@ -267,7 +285,8 @@ export function DeskTitle() {
   const path = usePathname();
   const app = appForPath(path) ?? WORK_APPS[0];
   const here = toolFor(path);
-  const counts = useCounts(app);
+  const counts = useCounts(app.tools);
+  const atDoors = !here && path.replace(/\/?$/, '/') === '/work/';
   const [today, setToday] = useState('');
   // The date is the browser's, so it is read after mount: the page is built
   // once, ahead of time, and a date baked into it would be the build's.
@@ -276,14 +295,30 @@ export function DeskTitle() {
     setToday(new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }));
   }, []);
   const waiting = Object.values(counts).reduce((sum, n) => sum + (n ?? 0), 0);
+  // The work dashboard heads itself as Work, not as Admin, whose colour it
+  // borrows: its list is every group's, not Admin's tools.
+  if (isFront(path)) {
+    return (
+      <div className={styles.desk}>
+        <div>
+          <p className={`eyebrow ${styles.deskEyebrow}`}>{WORK_INSTALL.name}</p>
+          <h1 className={styles.deskName}>Dashboard</h1>
+          <p className={styles.deskLine}>What is waiting on you, and every group’s open work.</p>
+        </div>
+        <p className={styles.deskDate}>{today}</p>
+      </div>
+    );
+  }
   // The page head (DESIGN.md, the frame): the eyebrow in the app's colour,
   // the title in heavy Archivo and a line under it, as the CRM and Kame
   // have it. No icon above, so the three read the same.
   return (
     <div className={styles.desk}>
       <div>
-        <p className={`eyebrow ${styles.deskEyebrow}`}>{app.name}</p>
-        <h1 className={styles.deskName}>{here?.name ?? 'Dashboard'}</h1>
+        {/* "Dashboard" is the work dashboard's alone since 16 Dec 2026: the
+            doors page is titled Doors, and a section's home by its name. */}
+        <p className={`eyebrow ${styles.deskEyebrow}`}>{atDoors ? WORK_INSTALL.name : app.name}</p>
+        <h1 className={styles.deskName}>{here?.name ?? (atDoors ? 'Doors' : app.name)}</h1>
         {here ? (
           <p className={styles.deskLine}>{here.what}</p>
         ) : waiting > 0 ? (
