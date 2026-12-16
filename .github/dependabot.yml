@@ -1,0 +1,53 @@
+# Dependabot: weekly, every update in one PR (his ruling, 16 Dec 2026).
+# gate-ci checks each PR; nothing merges without him.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Africa/Johannesburg
+    open-pull-requests-limit: 3
+    groups:
+      all:
+        patterns: ["*"]
+      # Security fixes go in their own grouped PR, outside the weekly one.
+      security:
+        applies-to: security-updates
+        patterns: ["*"]
+    ignore:
+      # Next.js majors break APIs and file conventions (see AGENTS.md); a
+      # major is an upgrade done by hand with its guide, never a weekly bump.
+      - dependency-name: next
+        update-types: ["version-update:semver-major"]
+      - dependency-name: eslint-config-next
+        update-types: ["version-update:semver-major"]
+      # React follows the version Next supports, so it moves with Next.
+      - dependency-name: react
+        update-types: ["version-update:semver-major"]
+      - dependency-name: react-dom
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@types/react"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@types/react-dom"
+        update-types: ["version-update:semver-major"]
+      # eslint and TypeScript majors must match what eslint-config-next and
+      # Next support; they move with a Next upgrade too.
+      - dependency-name: eslint
+        update-types: ["version-update:semver-major"]
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Africa/Johannesburg
+    open-pull-requests-limit: 3
+    groups:
+      all:
+        patterns: ["*"]
