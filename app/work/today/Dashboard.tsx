@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useMemo, useState, type CSSProperties } from 'react';
+import Link from 'next/link';
+import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 import { GROUP_COLOURS, projectName } from '@/lib/work-posters';
 import SiteActions from '../SiteActions';
 import { age, ago, Art, groupName, ref, type Board, type Check, type DependabotPr, type Item, type Project, type Rig, type Status } from './parts';
@@ -241,11 +242,28 @@ function PlanPanel({ plan, named }: { plan: Plan; named: boolean }) {
   );
 }
 
+/** A poster: a game with a page opens it (his pick, 16 Dec 2026, g1); anything else opens the drawer. */
+function PosterLink({ game, className, onOpen, children }: { game: string | undefined; className: string; onOpen: () => void; children: ReactNode }) {
+  if (game) {
+    return (
+      <Link href={`/work/games/?g=${encodeURIComponent(game)}`} className={className}>
+        {children}
+      </Link>
+    );
+  }
+  return (
+    <button type="button" className={className} onClick={onOpen} aria-haspopup="dialog">
+      {children}
+    </button>
+  );
+}
+
 export default function Dashboard({
   board,
   all,
   rig,
   plans,
+  gamePages,
   openRepo,
   onOpen,
 }: {
@@ -255,6 +273,8 @@ export default function Dashboard({
   rig: Rig | null;
   /** The briefing's projects, for the drawer. */
   plans: Plan[];
+  /** Games with a page of their own, by repo in lower case: their posters open it (g1). */
+  gamePages: Record<string, string>;
   openRepo: string | null;
   onOpen: (repo: string | null) => void;
 }) {
@@ -393,32 +413,27 @@ export default function Dashboard({
         <ul className={styles.wall}>
           {projects.map((p) => (
             <li key={p.repo}>
-              <button
-                type="button"
-                className={`${styles.poster} ${p.stale ? styles.posterStale : ''} card-link`}
-                onClick={() => onOpen(p.repo)}
-                aria-haspopup="dialog"
-              >
-                <Art repo={p.repo} group={p.group} className={styles.posterArt} />
-                <span className={styles.posterText}>
-                  <b>{projectName(p.repo)}</b>
-                  <span className={styles.posterGroup} style={{ '--chip': GROUP_COLOURS[p.group] ?? '#777' } as CSSProperties}>
-                    {p.groups.map(groupName).join(' · ')}
-                  </span>
-                  <CheckCell check={checkFor(rig, p.repo)} />
-                  <DependabotLine prs={dependabotFor(rig, p.repo)} />
-                  {p.stale > 0 && (
-                    <span className={styles.staleLine} title={`Doing or waiting, with no change for ${STALE_DAYS} days or more`}>
-                      {p.stale} gone quiet
+              <PosterLink game={gamePages[p.repo.toLowerCase()]} className={`${styles.poster} ${p.stale ? styles.posterStale : ''} card-link`} onOpen={() => onOpen(p.repo)}>
+                  <Art repo={p.repo} group={p.group} className={styles.posterArt} />
+                  <span className={styles.posterText}>
+                    <b>{projectName(p.repo)}</b>
+                    <span className={styles.posterGroup} style={{ '--chip': GROUP_COLOURS[p.group] ?? '#777' } as CSSProperties}>
+                      {p.groups.map(groupName).join(' · ')}
                     </span>
-                  )}
-                </span>
-                <span className={styles.counts}>
-                  {p.you > 0 && <span className={styles.countYou} title="Waiting on you">{p.you}</span>}
-                  {p.open > 0 && <span className={styles.countOpen} title="Doing, up next or in the inbox">{p.open}</span>}
-                  {p.others > 0 && <span className={styles.countOthers} title="Waiting on others">{p.others}</span>}
-                </span>
-              </button>
+                    <CheckCell check={checkFor(rig, p.repo)} />
+                    <DependabotLine prs={dependabotFor(rig, p.repo)} />
+                    {p.stale > 0 && (
+                      <span className={styles.staleLine} title={`Doing or waiting, with no change for ${STALE_DAYS} days or more`}>
+                        {p.stale} gone quiet
+                      </span>
+                    )}
+                  </span>
+                  <span className={styles.counts}>
+                    {p.you > 0 && <span className={styles.countYou} title="Waiting on you">{p.you}</span>}
+                    {p.open > 0 && <span className={styles.countOpen} title="Doing, up next or in the inbox">{p.open}</span>}
+                    {p.others > 0 && <span className={styles.countOthers} title="Waiting on others">{p.others}</span>}
+                  </span>
+              </PosterLink>
             </li>
           ))}
         </ul>

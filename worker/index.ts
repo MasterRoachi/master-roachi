@@ -67,6 +67,7 @@ import { isolated, routeLibrary, serveRom, type RomBucket } from './library';
 import { isWorkHost } from '../lib/work-tools';
 import { pollWork, readBoard } from './work-board';
 import { handleIngest, readBriefing, readRig } from './feeds';
+import { readGame, readGames, serveGameMedia, type MediaBucket } from './games';
 import { handleAnswer } from './answer';
 
 /** The work dashboard's poll; wrangler.jsonc's triggers carry the same string. */
@@ -198,6 +199,8 @@ interface Env {
    * Unbound, /roms/ answers 503.
    */
   ROMS?: RomBucket;
+  /** work-game-media: the game pages' pictures. Private, no public address ever (worker/games.ts). */
+  GAME_MEDIA?: MediaBucket;
   VOTES?: KVNamespace;
   /**
    * The fallback for an order's delivery details.
@@ -1429,6 +1432,27 @@ async function handle(request: Request, env: Env): Promise<Response> {
       } catch {
         return json({ error: 'The briefing could not be read' }, 500);
       }
+    }
+
+    // The game pages (command#40): the list, or one game with ?g=<key>. Read only.
+    if (route === '/work/api/games') {
+      if (!(await privateAllowed(request, url, env))) return env.ASSETS.fetch(request);
+      if (request.method !== 'GET') return json({ error: 'GET only' }, 405);
+      if (!env.DB) return json({ error: 'No database' }, 503);
+      const key = url.searchParams.get('g');
+      try {
+        if (key === null) return json({ games: await readGames(env.DB) });
+        const game = await readGame(env.DB, key);
+        return game ? json(game) : json({ error: 'No page for that game' }, 404);
+      } catch {
+        return json({ error: 'The game pages could not be read' }, 500);
+      }
+    }
+
+    // A game page's picture, from the private bucket: ?k=<hash>.s.webp or .l.webp.
+    if (route === '/work/api/game-media') {
+      if (request.method !== 'GET' && request.method !== 'HEAD') return json({ error: 'GET only' }, 405);
+      return serveGameMedia(url.searchParams.get('k') ?? '', env.GAME_MEDIA, () => privateAllowed(request, url, env));
     }
 
     // What the rig last reported, for the dashboard. Read only.

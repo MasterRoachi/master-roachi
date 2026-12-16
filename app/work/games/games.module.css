@@ -1,0 +1,837 @@
+/* The Games section (command#40): the list, and one game's page on the shared
+   template. Dressed as the rest of the backend (DESIGN.md): translucent cards
+   over the starfield, hairlines, 16px corners, state in the colour of the
+   words. The section's accent is the games group's violet; a game's page
+   takes its own group's colour as --game. */
+
+.muted {
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+/* --- the list --------------------------------------------------------------- */
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: 1rem;
+}
+
+.listCard {
+  display: grid;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  overflow: hidden;
+  background: oklch(16% 0 0 / 0.86);
+  color: var(--ink);
+  text-decoration: none;
+  height: 100%;
+}
+
+.listCard:hover {
+  border-color: color-mix(in oklch, var(--accent) 50%, var(--line));
+}
+
+.listArt,
+.heroArt {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: oklch(20% 0 0);
+}
+
+.listArt img,
+.heroArt img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.listText {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.9rem 1rem 1rem;
+  align-content: start;
+}
+
+.listText b {
+  font-size: 1.1rem;
+}
+
+.listPremise {
+  color: var(--ink);
+  opacity: 0.85;
+  font-size: 0.92rem;
+}
+
+.stateActive,
+.statePaused {
+  justify-self: start;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+}
+
+.stateActive {
+  color: oklch(78% 0.14 150);
+}
+
+.statePaused {
+  color: oklch(78% 0.14 70);
+}
+
+/* --- one game: hero, rail, body ------------------------------------------- */
+
+.game {
+  display: grid;
+  grid-template-columns: 13rem minmax(0, 1fr);
+  grid-template-areas:
+    'hero hero'
+    'rail body';
+  gap: 1.5rem 2rem;
+  align-items: start;
+  width: 100%;
+  min-width: 0;
+}
+
+.hero {
+  grid-area: hero;
+  display: grid;
+  grid-template-columns: minmax(12rem, 22rem) minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: center;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background:
+    radial-gradient(ellipse at top right, color-mix(in oklch, var(--game) 22%, transparent), transparent 60%),
+    oklch(15% 0 0 / 0.86);
+}
+
+.heroArt {
+  border-radius: 12px;
+}
+
+.heroText {
+  display: grid;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.kicker {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.9rem;
+  align-items: center;
+  color: var(--muted);
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.name {
+  margin: 0;
+  font-size: clamp(1.8rem, 4vw, 2.8rem);
+  line-height: 1.05;
+}
+
+.premise {
+  margin: 0;
+  font-size: 1.05rem;
+  line-height: 1.5;
+  max-width: 60ch;
+}
+
+.asOf {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.dirty {
+  color: oklch(78% 0.14 70);
+}
+
+.rail {
+  grid-area: rail;
+  position: sticky;
+  top: 1rem;
+  display: grid;
+  gap: 1rem;
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+}
+
+.railGroup {
+  display: grid;
+  gap: 0.1rem;
+}
+
+.railHead {
+  margin: 0 0 0.2rem;
+  color: var(--accent);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.railLink,
+.railSub {
+  color: var(--muted);
+  text-decoration: none;
+  padding: 0.25rem 0.5rem;
+  border-radius: 8px;
+}
+
+.railLink {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.railSub {
+  font-size: 0.88rem;
+  padding-left: 1rem;
+}
+
+.railLink:hover,
+.railSub:hover {
+  background: oklch(100% 0 0 / 0.06);
+}
+
+.railLink[aria-current='page'] {
+  background: color-mix(in oklch, var(--accent) 16%, transparent);
+  color: var(--accent);
+}
+
+.body {
+  grid-area: body;
+  display: grid;
+  gap: 2rem;
+  min-width: 0;
+}
+
+/* --- sections -------------------------------------------------------------- */
+
+.section {
+  display: grid;
+  gap: 0.9rem;
+  scroll-margin-top: 1rem;
+  min-width: 0;
+}
+
+.sectionHead {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  font-size: 0.8rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.count {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.subHead {
+  margin: 0.4rem 0 0;
+  font-size: 0.9rem;
+}
+
+.prose {
+  line-height: 1.6;
+  max-width: 72ch;
+}
+
+.prose p,
+.prose ul {
+  margin: 0 0 0.7rem;
+}
+
+.prose :global(.prose-table) {
+  overflow-x: auto;
+  margin: 0 0 0.9rem;
+}
+
+.prose table {
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.prose th,
+.prose td {
+  text-align: left;
+  vertical-align: top;
+  padding: 0.4rem 0.7rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.prose th {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.prose h4 {
+  margin: 1rem 0 0.4rem;
+  font-size: 1rem;
+}
+
+.prose code,
+.commits code,
+.where code,
+.milestone code,
+.steps code {
+  font-size: 0.85em;
+  color: oklch(82% 0.08 250);
+}
+
+.figures {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem 2rem;
+}
+
+.figures li {
+  display: grid;
+}
+
+.figures b {
+  font-size: 1.6rem;
+  font-weight: 800;
+}
+
+.figures span {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.cards {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  gap: 0.9rem;
+}
+
+.card,
+.issue {
+  display: grid;
+  gap: 0.45rem;
+  align-content: start;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: oklch(16% 0 0 / 0.86);
+  min-width: 0;
+}
+
+.card p {
+  margin: 0;
+}
+
+.issue {
+  border-color: color-mix(in oklch, var(--accent) 40%, var(--line));
+}
+
+.issueTitle {
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.recommended {
+  margin: 0;
+  font-size: 0.92rem;
+}
+
+.recommended b {
+  color: oklch(82% 0.16 85);
+}
+
+.issues {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.issues li {
+  display: grid;
+  grid-template-columns: 9.5rem minmax(0, 1fr) auto;
+  gap: 0.3rem 0.8rem;
+  align-items: baseline;
+}
+
+.issues a {
+  color: var(--ink);
+}
+
+.issueStatus {
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  min-width: 6rem;
+}
+
+.plan {
+  display: grid;
+  gap: 0.4rem;
+  padding: 0.8rem 1rem;
+  border-left: 3px solid var(--game);
+  background: oklch(100% 0 0 / 0.03);
+  border-radius: 0 12px 12px 0;
+}
+
+.plan p,
+.plan ul {
+  margin: 0;
+}
+
+.planState {
+  color: var(--game);
+}
+
+.bar {
+  display: inline-block;
+  width: 8rem;
+  height: 0.35rem;
+  border-radius: 999px;
+  background: oklch(100% 0 0 / 0.1);
+  overflow: hidden;
+  vertical-align: middle;
+}
+
+.bar span {
+  display: block;
+  height: 100%;
+  background: var(--game);
+}
+
+.pass {
+  margin: 0;
+  color: oklch(78% 0.14 150);
+}
+
+.fail {
+  margin: 0;
+  color: var(--bad);
+}
+
+/* --- milestones ------------------------------------------------------------ */
+
+.milestones {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.milestone {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: oklch(16% 0 0 / 0.86);
+  padding: 0.2rem 1rem;
+}
+
+.milestone > summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.8rem;
+  align-items: center;
+  padding: 0.7rem 0;
+  cursor: pointer;
+}
+
+.milestone > p {
+  margin: 0 0 0.6rem;
+}
+
+.mileCount {
+  margin-left: auto;
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.mileFacts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.3rem 1rem;
+  margin: 0 0 0.8rem;
+  font-size: 0.92rem;
+}
+
+.mileFacts dt {
+  color: var(--muted);
+}
+
+.mileFacts dd {
+  margin: 0;
+}
+
+.steps {
+  list-style: none;
+  margin: 0 0 0.8rem;
+  padding: 0;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.steps li {
+  display: grid;
+  grid-template-columns: auto 3.6rem minmax(0, 1fr);
+  gap: 0.6rem;
+  align-items: baseline;
+  font-size: 0.94rem;
+}
+
+.steps li > span:last-child {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.5rem;
+  align-items: baseline;
+}
+
+.dot {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: var(--tone);
+  flex: none;
+  align-self: start;
+  margin-top: 0.4rem;
+}
+
+.stepStatus {
+  color: var(--tone);
+  font-size: 0.78rem;
+}
+
+.tag {
+  font-size: 0.72rem;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 0 0.45rem;
+}
+
+/* The status colours: one family per word (model.ts tone()). */
+.status {
+  justify-self: start;
+  font-size: 0.74rem;
+  padding: 0.05rem 0.5rem;
+  border-radius: 999px;
+  color: var(--tone);
+  border: 1px solid color-mix(in oklch, var(--tone) 55%, transparent);
+}
+
+.tone_done {
+  --tone: oklch(78% 0.14 150);
+}
+
+.tone_doing {
+  --tone: oklch(80% 0.14 85);
+}
+
+.tone_waiting {
+  --tone: oklch(72% 0.19 25);
+}
+
+.tone_planned {
+  --tone: oklch(76% 0.1 250);
+}
+
+.tone_off {
+  --tone: oklch(58% 0 0);
+}
+
+.tone_off > span:not(.dot) {
+  text-decoration: line-through;
+  text-decoration-color: oklch(58% 0 0);
+}
+
+.tone_plain {
+  --tone: var(--muted);
+}
+
+/* --- commits, rulings, where ------------------------------------------------ */
+
+.commits,
+.rulings,
+.where {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.commits li {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr) auto;
+  gap: 0.8rem;
+  align-items: baseline;
+}
+
+.commits time {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.rulings li {
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.replaced > b,
+.replaced > span:not(.muted) {
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+
+.quote {
+  font-style: italic;
+}
+
+blockquote.quote {
+  margin: 0;
+  padding-left: 0.8rem;
+  border-left: 2px solid var(--game);
+}
+
+.where li {
+  display: grid;
+  grid-template-columns: minmax(10rem, 1fr) minmax(0, 1.4fr);
+  gap: 1rem;
+}
+
+.where a {
+  color: var(--ink);
+}
+
+/* --- art ------------------------------------------------------------------- */
+
+.gallery {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  gap: 0.8rem;
+}
+
+.tile {
+  display: grid;
+  gap: 0.3rem;
+  align-content: start;
+  min-width: 0;
+}
+
+.tileMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.5rem;
+  align-items: center;
+}
+
+.thumb {
+  display: block;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+  background: oklch(20% 0 0);
+  cursor: zoom-in;
+  aspect-ratio: 1;
+  width: 100%;
+}
+
+.thumb {
+  position: relative;
+}
+
+/* Held by the button's square, never sized by the picture. */
+.thumb img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.card .thumb {
+  aspect-ratio: 16 / 9;
+}
+
+.imgs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(4.5rem, 1fr));
+  gap: 0.4rem;
+}
+
+.noImg {
+  aspect-ratio: 1;
+  border-radius: 12px;
+  border: 1px dashed var(--line);
+}
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 0.8rem;
+  padding: 1.5rem;
+  background: oklch(8% 0 0 / 0.92);
+  cursor: zoom-out;
+}
+
+.lightbox img {
+  max-width: 100%;
+  max-height: 85dvh;
+  border-radius: 12px;
+}
+
+.lightbox p {
+  margin: 0;
+  color: var(--muted);
+}
+
+/* --- views ----------------------------------------------------------------- */
+
+.viewHead {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.viewTitle {
+  margin: 0;
+  font-size: 1.8rem;
+}
+
+.viewHero {
+  margin: 0;
+  max-width: 40rem;
+}
+
+.viewHero .thumb {
+  aspect-ratio: 16 / 9;
+}
+
+.viewHero figcaption {
+  color: var(--muted);
+  font-size: 0.85rem;
+  margin-top: 0.3rem;
+}
+
+.tableWrap {
+  overflow-x: auto;
+}
+
+.table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.92rem;
+}
+
+.table th,
+.table td {
+  text-align: left;
+  padding: 0.45rem 0.7rem;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+.table th {
+  color: var(--muted);
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+/* --- a phone: the rail runs across the top --------------------------------- */
+
+@media (max-width: 899px) {
+  .game {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'hero'
+      'rail'
+      'body';
+    gap: 1rem;
+  }
+
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0.8rem;
+  }
+
+  .rail {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    display: flex;
+    gap: 0.3rem;
+    overflow-x: auto;
+    max-height: none;
+    padding: 0.5rem 0;
+    background: oklch(12% 0 0 / 0.92);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+  }
+
+  .railGroup {
+    display: flex;
+    gap: 0.3rem;
+    flex: none;
+  }
+
+  .railHead {
+    display: none;
+  }
+
+  .railLink,
+  .railSub {
+    white-space: nowrap;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-size: 0.85rem;
+  }
+
+  .railSub {
+    padding-left: 0.6rem;
+  }
+
+  .commits li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.1rem;
+  }
+
+  .where li,
+  .issues li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.1rem;
+  }
+}

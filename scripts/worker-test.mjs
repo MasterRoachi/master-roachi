@@ -319,6 +319,7 @@ function sqliteD1() {
   sqlite.exec(fs.readFileSync('migrations/0029_repo_checks.sql', 'utf8'));
   sqlite.exec(fs.readFileSync('migrations/0030_repo_ci.sql', 'utf8'));
   sqlite.exec(fs.readFileSync('migrations/0031_repo_dependabot.sql', 'utf8'));
+  sqlite.exec(fs.readFileSync('migrations/0032_game_pages.sql', 'utf8'));
   const d1 = {
     sqlite,
     broken: false,
@@ -5946,6 +5947,59 @@ check('other paths hit ASSETS', (await res.text()) === '404 page', '');
   const none = await fd.readBriefing(sqliteD1(), at('2026-12-16T12:00:00Z'));
   check('briefing: none yet reads as null and stale', none.briefing === null && none.date === null && none.stale === true, JSON.stringify(none));
 
+  // The game pages (command#39/#40): one game a POST, upserted by key, newer
+  // per game wins. A made-up game only.
+  const gamesFeed = (generated_at, items) => ({ feed: 'games', version: 1, generated_at, host: 'rig', items });
+  const pageA = { schema: 1, key: 'made-up-game', premise: 'A made-up premise.', milestones: [{ id: 'M1', name: 'First', steps: [] }] };
+  const pageB = { ...pageA, key: 'other-game', premise: 'A second premise.' };
+  const gameRow = (key) => db.sqlite.prepare('select generated_at, body from feed_games where key = ?').get(key);
+  r = await post(gamesFeed('2026-12-16T10:00:00Z', [pageA, pageB]));
+  check('games: more than one page a POST is a 400', r.status === 400, String(r.status));
+  r = await post(gamesFeed('2026-12-16T10:00:00Z', [{ ...pageA, key: 'Not A Slug' }]));
+  check('games: a key that is not a slug is a 400', r.status === 400, String(r.status));
+  r = await post(gamesFeed('2026-12-16T10:00:00Z', [{ key: 'made-up-game', premise: 'x' }]));
+  check('games: a page without schema 1 and milestones is a 400', r.status === 400, String(r.status));
+  r = await post(gamesFeed('2026-12-16T10:00:00Z', [pageA]));
+  check('games: a page is stored', r.status === 200 && JSON.parse(gameRow('made-up-game').body).premise === 'A made-up premise.', String(r.status));
+  r = await post(gamesFeed('2026-12-16T10:00:00Z', [pageB]));
+  check('games: a second game sent in the same second is stored beside it', r.status === 200 && gameRow('other-game') && gameRow('made-up-game'), String(r.status));
+  check('games: the feed runs once for the feed age', db.sqlite.prepare("select count(*) n from feed_runs where feed = 'games'").get().n === 1, '');
+  got = await (await post(gamesFeed('2026-12-16T10:00:00Z', [pageA]))).json();
+  check('games: the same page again is a duplicate', got.duplicate === true, JSON.stringify(got));
+  r = await post(gamesFeed('2026-12-16T09:00:00Z', [{ ...pageA, premise: 'older' }]));
+  check('games: an older page of that game is a 409, and the stored one stays', r.status === 409 && JSON.parse(gameRow('made-up-game').body).premise === 'A made-up premise.', String(r.status));
+  r = await post(gamesFeed('2026-12-16T11:00:00Z', [{ ...pageA, premise: 'newer' }]));
+  check('games: a newer page replaces only that game', r.status === 200 && JSON.parse(gameRow('made-up-game').body).premise === 'newer' && gameRow('other-game'), String(r.status));
+  r = await post(gamesFeed('2026-12-16T11:30:00Z', [{ ...pageB, note: 'a madeupsecretword' }]));
+  check('games: a blocked word refuses the page, the last one stays', r.status === 400 && JSON.parse(gameRow('other-game').body).premise === 'A second premise.', String(r.status));
+  r = await post(gamesFeed('2026-12-16T11:40:00Z', [{ key: 'other-game', remove: true }]));
+  check('games: {key, remove} drops that game alone', r.status === 200 && !gameRow('other-game') && gameRow('made-up-game'), String(r.status));
+  r = await post(gamesFeed('2026-12-16T11:45:00Z', [pageB]));
+
+  const gmBundle = path.join(os.tmpdir(), 'master-roachi-games-bundle.mjs');
+  execFileSync('npx', ['esbuild', 'worker/games.ts', '--bundle', '--format=esm', '--platform=neutral', `--outfile=${gmBundle}`], { stdio: 'pipe', shell: true });
+  const gm = await import(pathToFileURL(gmBundle).href);
+  db.sqlite.prepare("insert or replace into feed_projects (key, name, grp, state, github) values ('made-up-game', 'Made Up', 'games', 'paused', 'https://github.com/example/made-up')").run();
+  const glist = await gm.readGames(db);
+  check('games: the list joins the registry, by name', glist.length === 2 && glist[0].name === 'Made Up' && glist[0].state === 'paused' && glist[0].repo === 'example/made-up' && glist[1].name === 'other-game', JSON.stringify(glist));
+  const gone = await gm.readGame(db, 'made-up-game');
+  check('games: one game reads back whole', gone?.page?.premise === 'newer' && gone.group === 'games', JSON.stringify(gone).slice(0, 160));
+  check('games: no page is null', (await gm.readGame(db, 'nothing')) === null, '');
+  const bucket = { get: async (key) => (key === '0123456789abcdef.s.webp' ? { body: new Blob(['webp']).stream(), size: 4, httpEtag: '"e"' } : null) };
+  let m = await gm.serveGameMedia('0123456789abcdef.s.webp', bucket, async () => false);
+  check('game media: refused without Access', m.status === 404, String(m.status));
+  m = await gm.serveGameMedia('0123456789abcdef.s.webp', bucket, async () => true);
+  check('game media: a picture is served private and immutable', m.status === 200 && m.headers.get('content-type') === 'image/webp' && m.headers.get('cache-control').startsWith('private') && m.headers.get('cache-control').includes('immutable'), `${m.status} ${m.headers.get('cache-control')}`);
+  for (const bad of ['../secrets', '0123456789abcdef.webp', '0123456789ABCDEF.s.webp', '0123456789abcdef.s.webp/x', 'x.s.webp', '']) {
+    m = await gm.serveGameMedia(bad, bucket, async () => true);
+    check(`game media: "${bad}" is not a picture name`, m.status === 404, String(m.status));
+  }
+  m = await gm.serveGameMedia('0123456789abcdef.l.webp', bucket, async () => true);
+  check('game media: a missing picture is a 404', m.status === 404, String(m.status));
+  m = await gm.serveGameMedia('0123456789abcdef.s.webp', undefined, async () => true);
+  check('game media: with no bucket bound, a 503', m.status === 503, String(m.status));
+  fs.rmSync(gmBundle, { force: true });
+
   // Through the Worker: the read is behind the human Access, the ingest is not.
   const wEnv = { ...env, DB: db };
   r = await worker.fetch(new Request('https://work.masterroachi.com/work/api/feeds'), wEnv);
@@ -5960,6 +6014,23 @@ check('other paths hit ASSETS', (await res.text()) === '404 page', '');
   r = await worker.fetch(new Request('https://work.masterroachi.com/work/api/briefing', { headers: { 'cf-access-jwt-assertion': 'stub-jwt' } }), wEnv);
   got = await r.json();
   check('briefing api: serves the latest through Access', r.status === 200 && got.date === '2026-12-17', JSON.stringify(got).slice(0, 120));
+  r = await worker.fetch(new Request('https://work.masterroachi.com/work/api/games'), wEnv);
+  check('games api: refused without Access', !(r.headers.get('content-type') ?? '').includes('application/json'), String(r.status));
+  r = await worker.fetch(new Request('https://work.masterroachi.com/work/api/games', { headers: { 'cf-access-jwt-assertion': 'stub-jwt' } }), wEnv);
+  got = await r.json();
+  check('games api: lists the games through Access', r.status === 200 && got.games.length === 2, JSON.stringify(got).slice(0, 120));
+  r = await worker.fetch(new Request('https://work.masterroachi.com/work/api/games?g=made-up-game', { headers: { 'cf-access-jwt-assertion': 'stub-jwt' } }), wEnv);
+  got = await r.json();
+  check('games api: one game with ?g=', r.status === 200 && got.page.premise === 'newer', JSON.stringify(got).slice(0, 120));
+  r = await worker.fetch(new Request('https://work.masterroachi.com/work/api/games?g=nothing', { headers: { 'cf-access-jwt-assertion': 'stub-jwt' } }), wEnv);
+  check('games api: no page is a 404', r.status === 404, String(r.status));
+  const mediaEnv = { ...wEnv, GAME_MEDIA: { get: async () => ({ body: new Blob(['webp']).stream(), size: 4, httpEtag: '"e"' }) } };
+  r = await worker.fetch(new Request('https://work.masterroachi.com/work/api/game-media?k=0123456789abcdef.s.webp'), mediaEnv);
+  check('game media via the Worker: refused without Access', r.status !== 200 || r.headers.get('content-type') !== 'image/webp', String(r.status));
+  r = await worker.fetch(new Request('https://work.masterroachi.com/work/api/game-media?k=0123456789abcdef.s.webp', { headers: { 'cf-access-jwt-assertion': 'stub-jwt' } }), mediaEnv);
+  check('game media via the Worker: served through Access', r.status === 200 && r.headers.get('content-type') === 'image/webp', String(r.status));
+  r = await worker.fetch(new Request('https://masterroachi.com/work/api/game-media?k=0123456789abcdef.s.webp', { headers: { 'cf-access-jwt-assertion': 'stub-jwt' } }), mediaEnv);
+  check('game media: not on the public site', r.headers.get('content-type') !== 'image/webp', String(r.status));
   fs.rmSync(feedsBundle, { force: true });
 }
 

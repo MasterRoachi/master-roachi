@@ -13,13 +13,19 @@
 //            list is the WORK_INGEST_BLOCK secret (comma-separated), never
 //            this file: the repository is public and must not name what it
 //            keeps out. Unset, every POST is refused (503), failing closed.
-//   ENVELOPE {feed: "hosts" | "repos" | "projects" | "briefing", version: 1, generated_at
+//   ENVELOPE {feed: "hosts" | "repos" | "projects" | "briefing" | "games", version: 1, generated_at
 //            (UTC ISO), host: "rig", items: [...]}. Anything else is a 400.
 //   ORDER    Idempotent on (feed, generated_at): a repeat is 200
 //            {duplicate: true}. An older generated_at than the newest stored
 //            is a 409, so a late retry never rolls a snapshot back.
 //   STORE    A good POST replaces that feed's table in one D1 batch and
 //            records the run; the last 30 runs per feed are kept.
+//
+//   GAMES    (command#39/#40, agreed with Omega 16 Dec) one game's page a POST,
+//            items: [page] or [{key, remove: true}]. It upserts that game's
+//            row and leaves the others; idempotency and order are per game,
+//            on (key, generated_at). A feed_runs row is still written per
+//            POST, for the feed's age. See worker/games.ts for the reads.
 //
 // The board reads it back through /work/api/feeds: hosts with an alert, repos
 // dirty, ahead, behind or with a failed fetch, and each feed's age. A feed
@@ -31,7 +37,7 @@
 import { accessTokenValid } from './access';
 import type { D1Database, D1Statement } from './db';
 
-export const FEEDS = ['hosts', 'repos', 'projects', 'briefing'] as const;
+export const FEEDS = ['hosts', 'repos', 'projects', 'briefing', 'games'] as const;
 export type Feed = (typeof FEEDS)[number];
 
 export const MAX_BODY = 1_000_000;
@@ -97,7 +103,7 @@ function dependabotPrs(v: unknown): string | null {
 }
 
 /** Each feed's table, its key, and how one item becomes its columns. */
-const TABLES: Record<Feed, { table: string; key: string; columns: Array<[string, (item: Row) => unknown]> }> = {
+const TABLES: Record<Exclude<Feed, 'games'>, { table: string; key: string; columns: Array<[string, (item: Row) => unknown]> }> = {
   hosts: {
     table: 'feed_hosts',
     key: 'hostname',
@@ -225,7 +231,8 @@ export async function handleIngest(
   if (envelope.host !== 'rig') return answer({ error: 'Unknown host' }, 400);
   if (!Array.isArray(envelope.items)) return answer({ error: 'items must be a list' }, 400);
 
-  const spec = TABLES[feed as Feed];
+  if (feed === 'games') return ingestGame(env.DB, envelope.items, generatedAt, now);
+  const spec = TABLES[feed as Exclude<Feed, 'games'>];
   if (feed === 'briefing' && envelope.items.length !== 1) return answer({ error: 'The briefing is one item' }, 400);
   const rows: unknown[][] = [];
   const seen = new Set<string>();
@@ -433,6 +440,56 @@ export async function readRig(db: D1Database, now: Date = new Date()): Promise<R
     dependabot,
     counts: { hosts: await count('feed_hosts'), repos: await count('feed_repos'), projects: await count('feed_projects') },
   };
+}
+
+/** The registry key a game's page is filed under: a slug, as the registry writes it. */
+const GAME_KEY = /^[a-z0-9][a-z0-9-]{0,62}$/;
+
+/**
+ * One game's page: upsert it (or remove it) by key, newer per game wins.
+ * The page is kept whole as JSON; the reader (worker/games.ts) draws only what
+ * it knows, so the format can grow on the rig's side first.
+ */
+async function ingestGame(db: D1Database, items: unknown[], generatedAt: string, now: Date): Promise<Response> {
+  if (items.length !== 1) return answer({ error: 'One game a POST' }, 400);
+  const item = items[0];
+  if (!item || typeof item !== 'object' || Array.isArray(item)) return answer({ error: 'The page must be an object' }, 400);
+  const page = item as Row;
+  const key = page.key;
+  if (typeof key !== 'string' || !GAME_KEY.test(key)) return answer({ error: 'The page needs a key' }, 400);
+  const remove = page.remove === true;
+  if (!remove && (page.schema !== 1 || typeof page.premise !== 'string' || !Array.isArray(page.milestones))) {
+    return answer({ error: 'Not a page: schema 1, premise and milestones are needed' }, 400);
+  }
+
+  const stored = await db.prepare('SELECT generated_at FROM feed_games WHERE key = ?1').bind(key).first<{ generated_at: string }>();
+  if (stored?.generated_at === generatedAt) return answer({ duplicate: true }, 200);
+  if (stored && Date.parse(stored.generated_at) > Date.parse(generatedAt)) {
+    return answer({ error: 'Older than the stored page', stored: stored.generated_at }, 409);
+  }
+
+  const received = now.toISOString();
+  const statements: D1Statement[] = [
+    remove
+      ? db.prepare('DELETE FROM feed_games WHERE key = ?1').bind(key)
+      : db
+          .prepare(
+            `INSERT INTO feed_games (key, generated_at, received_at, body) VALUES (?1, ?2, ?3, ?4)
+             ON CONFLICT (key) DO UPDATE SET generated_at = excluded.generated_at, received_at = excluded.received_at, body = excluded.body`,
+          )
+          .bind(key, generatedAt, received, JSON.stringify(page)),
+    // Two games sent in the same second share a generated_at: the run is the feed's age, so one row will do.
+    db
+      .prepare('INSERT OR REPLACE INTO feed_runs (feed, generated_at, received_at, host, items) VALUES (?1, ?2, ?3, ?4, ?5)')
+      .bind('games', generatedAt, received, 'rig', remove ? 0 : 1),
+    db
+      .prepare(
+        `DELETE FROM feed_runs WHERE feed = 'games' AND generated_at NOT IN
+           (SELECT generated_at FROM feed_runs WHERE feed = 'games' ORDER BY generated_at DESC LIMIT ${KEEP_RUNS})`,
+      ),
+  ];
+  await db.batch(statements);
+  return answer(remove ? { removed: key, generated_at: generatedAt } : { stored: 1, key, generated_at: generatedAt }, 200);
 }
 
 export interface BriefingRead {

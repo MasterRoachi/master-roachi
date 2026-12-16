@@ -2,6 +2,7 @@
 
 import { useCallback, useMemo, useState } from 'react';
 import { useLive } from '../home/live';
+import { gameList } from '../home/sources';
 import Briefing, { loadBriefing } from './Briefing';
 import Dashboard from './Dashboard';
 import { loadBoard, loadRig, ref, type Item, type Status } from './parts';
@@ -21,6 +22,13 @@ export default function Today() {
   const [read] = useLive(loadBriefing);
   const [board, reloadBoard] = useLive(loadBoard);
   const [rig] = useLive(loadRig);
+  // A game's poster opens its page (his pick, 16 Dec 2026, g1): repo → key.
+  const [games] = useLive(gameList);
+  const gamePages = useMemo(() => {
+    const out: Record<string, string> = {};
+    for (const g of games ?? []) if (g.repo) out[g.repo.toLowerCase()] = g.key;
+    return out;
+  }, [games]);
   const [answered, setAnswered] = useState<string[]>([]);
   const [openRepo, setOpenRepo] = useState<string | null>(null);
 
@@ -61,7 +69,7 @@ export default function Today() {
   return (
     <>
       <Briefing read={read} band={band} />
-      <Dashboard board={board} all={all} rig={rig} plans={plans} openRepo={openRepo} onOpen={setOpenRepo} />
+      <Dashboard board={board} all={all} rig={rig} plans={plans} gamePages={gamePages} openRepo={openRepo} onOpen={setOpenRepo} />
     </>
   );
 }

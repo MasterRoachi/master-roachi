@@ -189,6 +189,23 @@ export const habits = hold('habits', async () => {
   return data?.configured ? data : null;
 });
 
+/* --- Games ---------------------------------------------------------------- */
+
+/** One game with a page, as /work/api/games lists it (worker/games.ts). */
+export interface GameEntry {
+  key: string;
+  name: string;
+  state: string | null;
+  group: string | null;
+  repo: string | null;
+  premise: string | null;
+  poster: string | null;
+  generatedAt: string;
+}
+
+/** Every game with a page: the menus list them, and Today's posters open them. */
+export const gameList = hold('games', async () => (await getJson<{ games: GameEntry[] }>('/work/api/games'))?.games ?? null);
+
 /* --- the menus' counts ---------------------------------------------------- */
 
 /**

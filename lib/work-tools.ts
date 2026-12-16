@@ -53,7 +53,7 @@ export const WORK_INSTALL = {
   icons: 'admin',
 } as const;
 
-export type WorkAppKey = 'admin' | 'learn' | 'tools';
+export type WorkAppKey = 'admin' | 'learn' | 'tools' | 'games';
 
 export type ToolKey =
   | 'shop'
@@ -67,7 +67,8 @@ export type ToolKey =
   | 'habits'
   | 'sketchpad'
   | 'kame'
-  | 'ohana';
+  | 'ohana'
+  | 'games';
 
 export interface WorkTool {
   key: ToolKey;
@@ -84,8 +85,10 @@ export interface WorkApp {
   /** As it appears on the phone, under the icon. */
   name: string;
   what: string;
-  /** The address this section had as an app of its own; it forwards to work. now. */
-  legacyHost: string;
+  /** The address this section had as an app of its own; it forwards to work. now. Games never had one. */
+  legacyHost: string | null;
+  /** The phone top bar's mark (public/app-icons/<mark>-mark.png): the section's own key where it has one. */
+  mark: 'admin' | 'learn' | 'tools';
   /**
    * The app's colour, as each section of the public site has its own (his
    * call, 2026-11-10: the backend takes the site's design). It becomes the
@@ -115,6 +118,7 @@ export const WORK_APPS: WorkApp[] = [
     name: 'Admin',
     what: 'The site, the shop and the business.',
     legacyHost: 'admin.masterroachi.com',
+    mark: 'admin',
     accent: 'oklch(82% 0.16 85)',
     tools: [
       { key: 'shop', href: '/work/shop/', name: 'Shop', what: 'Orders, and what each design is in your own words.' },
@@ -157,6 +161,7 @@ export const WORK_APPS: WorkApp[] = [
     name: 'Learn',
     what: 'Everything being studied.',
     legacyHost: 'learn.masterroachi.com',
+    mark: 'learn',
     accent: 'oklch(74% 0.15 250)',
     tools: [
       { key: 'curriculums', href: '/work/curriculums/', name: 'Curriculums', what: 'What is being studied, and how far through it you are.' },
@@ -179,6 +184,7 @@ export const WORK_APPS: WorkApp[] = [
     name: 'Tools',
     what: 'Your own tools for the day.',
     legacyHost: 'tools.masterroachi.com',
+    mark: 'tools',
     accent: 'oklch(80% 0.12 190)',
     tools: [
       { key: 'habits', href: '/work/habits/', name: 'Habits', what: 'What got done, and what did not.' },
@@ -222,6 +228,31 @@ export const WORK_APPS: WorkApp[] = [
     ],
   },
 ];
+
+// GAMES (his pick, 16 Dec 2026, g1): a section of its own, listing each game.
+// The games are not written here: the repository is public and two of them
+// are not. The section has one page, /work/games/, which lists them and draws
+// each with ?g=<key> from what the rig sent (worker/games.ts); the menus list
+// them from /work/api/games under the section's name. It has no mark of its
+// own yet, so the phone top bar wears Work's keys.
+WORK_APPS.push({
+  key: 'games',
+  name: 'Games',
+  what: 'Every game: where it stands, and what is waiting.',
+  legacyHost: null,
+  mark: 'admin',
+  accent: 'oklch(72% 0.17 300)',
+  tools: [{ key: 'games', href: '/work/games/', name: 'All games', what: 'Every game: where it stands, and what is waiting.' }],
+  apis: [
+    '/work/api/games',
+    '/work/api/game-media',
+    '/work/api/board',
+    '/work/api/feeds',
+    '/work/api/briefing',
+    '/work/api/answer',
+    '/work/api/version',
+  ],
+});
 
 const trim = (path: string) => path.replace(/\/+$/, '');
 

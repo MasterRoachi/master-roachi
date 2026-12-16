@@ -104,9 +104,18 @@ const TOOLS: Record<ToolKey, React.ReactNode> = {
       <path d="M12 17.5s-3-1.8-3-3.6a1.5 1.5 0 0 1 3-.4 1.5 1.5 0 0 1 3 .4c0 1.8-3 3.6-3 3.6z" />
     </>
   ),
+  // Every game: a controller.
+  games: (
+    <>
+      <path d="M7 8.5h10a4.5 4.5 0 0 1 4.3 5.8l-1 3.3a2 2 0 0 1-3.4.8L14.5 16h-5l-2.4 2.4a2 2 0 0 1-3.4-.8l-1-3.3A4.5 4.5 0 0 1 7 8.5z" />
+      <path d="M8 11v3M6.5 12.5h3" />
+      <circle cx="15.5" cy="11.5" r=".6" />
+      <circle cx="17" cy="13.5" r=".6" />
+    </>
+  ),
 };
 
-/** The section marks: keys, a mortarboard, an hourglass. */
+/** The section marks: keys, a mortarboard, an hourglass, a die. */
 const APPS: Record<WorkAppKey, React.ReactNode> = {
   admin: (
     <>
@@ -127,6 +136,14 @@ const APPS: Record<WorkAppKey, React.ReactNode> = {
     <>
       <path d="M6.5 3.5h11M6.5 20.5h11" />
       <path d="M8 3.5c0 4.5 4 5.5 4 8.5s-4 4-4 8.5M16 3.5c0 4.5-4 5.5-4 8.5s4 4 4 8.5" />
+    </>
+  ),
+  games: (
+    <>
+      <rect x="4" y="4" width="16" height="16" rx="3" />
+      <circle cx="8.5" cy="8.5" r=".8" />
+      <circle cx="12" cy="12" r=".8" />
+      <circle cx="15.5" cy="15.5" r=".8" />
     </>
   ),
 };

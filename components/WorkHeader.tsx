@@ -5,7 +5,8 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { appForPath, isFront, toolFor, WORK_APPS, WORK_FRONT, WORK_FRONT_NAME, WORK_INSTALL, type ToolKey, type WorkApp } from '@/lib/work-tools';
 import DoorIcon, { AppIcon } from '@/app/work/DoorIcon';
-import { COUNTS, onRelease } from '@/app/work/home/sources';
+import { COUNTS, gameList, onRelease, type GameEntry } from '@/app/work/home/sources';
+import { useLive } from '@/app/work/home/live';
 import styles from './WorkHeader.module.css';
 
 // The backend's own header, and all the chrome it has.
@@ -45,6 +46,8 @@ export default function WorkHeader() {
   const front = isFront(path);
   const [open, setOpen] = useState(false);
   const counts = useCounts(ALL_TOOLS);
+  // The games the Games section lists (g1): from what the rig sent, never written here.
+  const [games] = useLive(gameList);
   const panelId = useId();
   const button = useRef<HTMLButtonElement>(null);
 
@@ -70,7 +73,7 @@ export default function WorkHeader() {
 
   return (
     <>
-    <SideNav here={here?.key ?? null} front={front} counts={counts} />
+    <SideNav here={here?.key ?? null} front={front} counts={counts} games={games ?? []} />
     <header className={styles.header}>
       <button
         ref={button}
@@ -132,6 +135,18 @@ export default function WorkHeader() {
                   </li>
                 );
               })}
+              {section.key === 'games' &&
+                (games ?? []).map((game) => (
+                  <li key={game.key}>
+                    <Link className={styles.door} href={gameHref(game)}>
+                      <DoorIcon tool="games" />
+                      <span className={styles.doorText}>
+                        <span className={styles.doorName}>{game.name}</span>
+                        {game.premise && <span className={styles.doorWhat}>{game.premise}</span>}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
             </ul>
           </div>
         ))}
@@ -153,7 +168,7 @@ export default function WorkHeader() {
 function AppMark({ app, className }: { app: WorkApp; className: string }) {
   return (
     // eslint-disable-next-line @next/next/no-img-element -- a fixed local PNG; next/image needs a loader in a static export.
-    <img src={`/app-icons/${app.key}-mark.png`} alt="" className={className} decoding="async" />
+    <img src={`/app-icons/${app.mark}-mark.png`} alt="" className={className} decoding="async" />
   );
 }
 
@@ -214,7 +229,20 @@ function trackSheen(event: ReactPointerEvent<HTMLElement>) {
   el.style.setProperty('--my', `${event.clientY - r.top}px`);
 }
 
-function SideNav({ here, front, counts }: { here: ToolKey | null; front: boolean; counts: Partial<Record<ToolKey, number>> }) {
+/** A game's own page: the one Games page, told which game. */
+const gameHref = (game: GameEntry) => `/work/games/?g=${encodeURIComponent(game.key)}`;
+
+function SideNav({
+  here,
+  front,
+  counts,
+  games,
+}: {
+  here: ToolKey | null;
+  front: boolean;
+  counts: Partial<Record<ToolKey, number>>;
+  games: GameEntry[];
+}) {
   return (
     <aside className={styles.side}>
       {/* The brand block (DESIGN.md, the frame): the mark, the app's name in
@@ -270,6 +298,14 @@ function SideNav({ here, front, counts }: { here: ToolKey | null; front: boolean
                   </li>
                 );
               })}
+              {section.key === 'games' &&
+                games.map((game, n) => (
+                  <li key={game.key}>
+                    <Link href={gameHref(game)} style={sheen(ALL_TOOLS.length + 1 + n)} onPointerMove={trackSheen}>
+                      <span className={styles.sheen}>{game.name}</span>
+                    </Link>
+                  </li>
+                ))}
             </ul>
           </div>
         ))}

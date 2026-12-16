@@ -22,9 +22,10 @@ off.
   `/about`, `/store`, `/policies`, plus rss, sitemap and robots (archive,
   "Site Map").
 - **work.masterroachi.com** is his private back office behind Cloudflare
-  Access: one app with three sections, Admin (shop, project pages, writing,
-  clients), Learn (curriculums, cards, reading) and Tools (habits, sketchpad,
-  Kame, Ohana, notebook). Nine pages: Today and the eight tools. admin.,
+  Access: one app with four sections, Admin (shop, project pages, writing,
+  clients), Learn (curriculums, cards, reading), Tools (habits, sketchpad,
+  Kame, Ohana, notebook) and Games. Ten pages: Today, the eight tools and
+  Games. admin.,
   learn. and tools. 301 to it, apart from learn.'s `/share/ohana` (archive,
   "The Backend").
 - **Today** (`/work/`, where `/` and the installed app open) is the one front
@@ -38,6 +39,16 @@ off.
   drawer with the check-in's progress, now and left. The old addresses
   forward to Today (`worker/apps.ts`, MOVED). Reading's "note becomes a
   post" was dropped on his word the same day (work review p11).
+- **Games** (`/work/games/`, command#40, his picks of 16 Dec 2026, g1-g6) is
+  a section of its own: the menus list each game, and a game's poster on
+  Today opens its page. One page draws every game on one template, the twelve
+  fixed sections then the game's own views (`?g=<key>&v=<id>`), from what the
+  rig sends: Omega's game-page tool posts each game's page through the
+  ingest as the feed `games` (one game a POST, `feed_games`), and its
+  pictures go to the private R2 bucket `work-game-media`, served only by
+  `/work/api/game-media` behind Access. What changes by the day (waiting,
+  now, checks) is read live, never kept in the page. Nothing about any game
+  is in this repository.
 
 ## How it is built
 

@@ -439,6 +439,14 @@ of 16 Dec 2026 the front page is **Today**, at `/work/`, and `/` forwards
   `/work/writing/?open=<path>` and `/work/projects/?open=<path>`, alongside
   Curriculums' `?open=<id>`, Cards' `?deck=all` and Reading's `?book=<id>`.
   Each is read once and taken out of the address.
+- **Games** (command#40): `/work/games/` and `?g=<key>`. The pages come from
+  the rig through `/work/api/ingest` as feed `games` (migration 0032,
+  `feed_games`; contract in `worker/feeds.ts`). Pictures are in the R2 bucket
+  **work-game-media**, bound as `GAME_MEDIA` in `wrangler.jsonc`, created on
+  his yes on 16 Dec. It must never get an r2.dev or custom-domain address
+  (`npx wrangler r2 bucket dev-url get work-game-media` says it is
+  disabled). Only `/work/api/game-media?k=<16 hex>.<s|l>.webp` reads it,
+  behind Access and `privateAllowed()`.
 
 - **Access:** he added `work.masterroachi.com` to the Access application that
   covers admin., learn. and tools. on 16 Dec, before its route was declared,
