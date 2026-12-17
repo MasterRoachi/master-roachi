@@ -8,7 +8,7 @@ reason, is word for word in
 still the reference for anything this head only names. Where the two
 disagree, this head wins.
 
-Kept by Fjord, with Bjorn as twin; Master Roachi leads. Work is tracked as
+Kept by Fjord alone since the split of 16 Dec 2026; Master Roachi leads. Work is tracked as
 GitHub issues in the private `MasterRoachi/command` repo with `group:site`
 (`work-issue list --keeper Fjord`). This repository is public and has Issues
 off.
@@ -106,11 +106,12 @@ off.
 
 ## Not ours, kept here until it moves
 
-- **The Library of Wyggzantium** (`components/library/`, wigga.) is
-  Orthobot's since 15 Dec (named Orthobro until 16 Dec). Its code stays
-  here until it's split out, and Orthobot agrees before anything of it is
-  changed, committed or deployed.
-  The games room was deleted on 17 Dec 2026, on his word.
+- **The Library of Wyggzantium** left on 17 Dec 2026 (his word): Orthobot
+  keeps it in its own repository and Worker, served at
+  orthobro.masterroachi.com/wyggzantium/, with wigga. on orthobro. All that
+  is left here is `worker/library.ts`, which forwards the apex's old
+  `/wyggzantium/…` addresses there (302 for now). `/work/api/library` and
+  `library_books` are the reading tool's, not the Library's.
 - Outreach, the CRM at clients., pay. and notes. are Sigma-T4's (the 2027
   rebuild); their doors on work. stay.
 

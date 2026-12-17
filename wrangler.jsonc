@@ -108,13 +108,9 @@
 		{
 			"pattern": "tools.masterroachi.com",
 			"custom_domain": true
-		},
-		// The Library of Wyggzantium (2026-11-18): public, no Access in front.
-		// worker/library.ts opens the address on /wyggzantium/.
-		{
-			"pattern": "wigga.masterroachi.com",
-			"custom_domain": true
 		}
+		// wigga.masterroachi.com left with the Library of Wyggzantium (17 Dec
+		// 2026): orthobro's Worker holds it now.
 	],
 	// Where the "what should I play next" votes live. A namespace id is an
 	// identifier, not a credential, so it belongs in the repo — the Worker still

@@ -5466,7 +5466,8 @@ check('other paths hit ASSETS', (await res.text()) === '404 page', '');
 
 // --- the three apps on their own addresses (2026-11-10) -----------------------
 {
-  // The Library of Wyggzantium on wigga.masterroachi.com (2026-11-18).
+  // The Library of Wyggzantium moved out to orthobro (17 Dec 2026): its old
+  // apex addresses forward there, and nothing else is its business here.
   const libBundle = path.join(os.tmpdir(), 'master-roachi-library-bundle.mjs');
   execFileSync(
     'npx',
@@ -5475,19 +5476,12 @@ check('other paths hit ASSETS', (await res.text()) === '404 page', '');
   );
   const lib = await import(pathToFileURL(libBundle).href);
   const at = (u) => lib.routeLibrary(new URL(u));
+  const NEW = 'https://orthobro.masterroachi.com/wyggzantium/';
 
-  check('library: its address opens on the library', at('https://wigga.masterroachi.com/')?.location === 'https://wigga.masterroachi.com/wyggzantium/' && at('https://wigga.masterroachi.com/')?.permanent === false, JSON.stringify(at('https://wigga.masterroachi.com/')));
-  check('library: its page, payloads, covers and the site\'s scripts are served there', ['https://wigga.masterroachi.com/wyggzantium/', 'https://wigga.masterroachi.com/wyggzantium/hall/', 'https://wigga.masterroachi.com/wyggzantium/hall/index.txt', 'https://wigga.masterroachi.com/wyggzantium/descriptions.json', 'https://wigga.masterroachi.com/wyggzantium/index.txt', 'https://wigga.masterroachi.com/wyggzantium/covers/abc.jpg', 'https://wigga.masterroachi.com/_next/static/chunks/x.js', 'https://wigga.masterroachi.com/icon.png'].every((u) => at(u)?.kind === 'pass'), '');
-  check('library: any other page on its address goes to the public site', at('https://wigga.masterroachi.com/store/?x=1')?.location === 'https://masterroachi.com/store/?x=1', JSON.stringify(at('https://wigga.masterroachi.com/store/?x=1')));
-  check('library: on the apex its page forwards to its address, for good', at('https://masterroachi.com/wyggzantium/')?.location === 'https://wigga.masterroachi.com/wyggzantium/' && at('https://masterroachi.com/wyggzantium/')?.permanent === true, '');
-  check('library: on the apex its hall forwards to its address, for good, the find kept', ['https://masterroachi.com/wyggzantium/hall', 'https://masterroachi.com/wyggzantium/hall/', 'https://masterroachi.com/wyggzantium/hall/index.html'].every((u) => at(u)?.location === 'https://wigga.masterroachi.com/wyggzantium/hall/' && at(u)?.permanent === true) && at('https://masterroachi.com/wyggzantium/hall/?find=anf-03')?.location === 'https://wigga.masterroachi.com/wyggzantium/hall/?find=anf-03', JSON.stringify(at('https://masterroachi.com/wyggzantium/hall/?find=anf-03')));
-  check('library: the rest of the site, the apps and localhost are not its business', at('https://masterroachi.com/') === null && at('https://masterroachi.com/wyggzantium/covers/abc.jpg') === null && at('https://admin.masterroachi.com/work/') === null && at('http://localhost:3100/wyggzantium/') === null, '');
-  // The games room was deleted on Master Roachi's word (17 Dec 2026): /roms/
-  // on the library's address is an ordinary path again, a page sent on to the
-  // public site and a file looked for in the build, and the library has no
-  // private store, no cross-origin isolation and no widened policy left.
-  check('library: /roms/ on its address is nothing special any more', at('https://wigga.masterroachi.com/roms/')?.location === 'https://masterroachi.com/roms/' && at('https://wigga.masterroachi.com/roms')?.location === 'https://masterroachi.com/roms' && at('https://wigga.masterroachi.com/roms/ps1/Some%20Game.chd')?.kind === 'pass', JSON.stringify(at('https://wigga.masterroachi.com/roms/')));
-  check('library: the games room\'s game store and isolation are gone', !('serveRom' in lib) && !('isolated' in lib) && !('widenPolicy' in lib), Object.keys(lib).join(', '));
+  check('library: on the apex its page forwards to its new home, for now', ['https://masterroachi.com/wyggzantium', 'https://masterroachi.com/wyggzantium/', 'https://masterroachi.com/wyggzantium/index.html'].every((u) => at(u)?.location === NEW && at(u)?.permanent === false), JSON.stringify(at('https://masterroachi.com/wyggzantium')));
+  check('library: on the apex its hall forwards there, the find kept', ['https://masterroachi.com/wyggzantium/hall', 'https://masterroachi.com/wyggzantium/hall/index.html'].every((u) => at(u)?.location.startsWith(`${NEW}hall`)) && at('https://masterroachi.com/wyggzantium/hall/?find=anf-03')?.location === `${NEW}hall/?find=anf-03`, JSON.stringify(at('https://masterroachi.com/wyggzantium/hall/?find=anf-03')));
+  check('library: its old files forward to the same path there', at('https://masterroachi.com/wyggzantium/covers/abc.jpg')?.location === `${NEW}covers/abc.jpg`, JSON.stringify(at('https://masterroachi.com/wyggzantium/covers/abc.jpg')));
+  check('library: the rest of the site, wigga., the apps and localhost are not its business', at('https://masterroachi.com/') === null && at('https://masterroachi.com/wyggzantiumx') === null && at('https://wigga.masterroachi.com/wyggzantium/') === null && at('https://admin.masterroachi.com/work/') === null && at('http://localhost:3100/wyggzantium/') === null, '');
 }
 
 {

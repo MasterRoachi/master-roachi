@@ -725,12 +725,10 @@ async function handle(request: Request, env: Env): Promise<Response> {
       return Response.redirect(url.toString(), 301);
     }
 
-    // The Library of Wyggzantium on wigga.masterroachi.com (2026-11-18): its
-    // address opens on it, and its page on the apex forwards there. See
-    // worker/library.ts.
+    // The Library of Wyggzantium moved out (17 Dec 2026): its old apex
+    // addresses forward to its new home. See worker/library.ts.
     const library = routeLibrary(url);
-    if (library?.kind === 'redirect') return Response.redirect(library.location, library.permanent ? 301 : 302);
-    if (library?.kind === 'pass') return env.ASSETS.fetch(request);
+    if (library) return Response.redirect(library.location, library.permanent ? 301 : 302);
 
     // The backend on work.masterroachi.com (16 Dec 2026), and the old app
     // addresses forwarding to it; see worker/apps.ts. Every other hostname
