@@ -78,10 +78,6 @@ export interface YouTubeMedia extends Media {
  */
 export function youtubeMedia(id: string, autoplay: boolean, title: string, start = 0, end?: number): YouTubeMedia {
   const iframe = document.createElement('iframe');
-  // Under the games room's cross-origin isolation (worker/library.ts), a
-  // third-party frame loads only as credentialless: no cookies, which the
-  // no-cookie player does not want anyway. Ignored where isolation is off.
-  iframe.setAttribute('credentialless', '');
   const params = new URLSearchParams({
     enablejsapi: '1',
     autoplay: autoplay ? '1' : '0',

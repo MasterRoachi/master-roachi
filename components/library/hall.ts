@@ -28,8 +28,6 @@ export interface HallSpec {
   H: number;
   /** The height the shelving reaches; the cornice and the frieze are above. */
   shelfTop: number;
-  /** A doorway through the +z wall (the Books wall's): world x from x0 to x1, up to h. */
-  door?: { x0: number; x1: number; h: number };
 }
 
 export function buildShell(m: Materials, s: HallSpec) {
@@ -45,15 +43,7 @@ export function buildShell(m: Materials, s: HallSpec) {
   };
   plane(W, D, m.floor(W, D), [0, 0, 0], [-Math.PI / 2, 0, 0]);
   plane(W, H, m.wall(W, H), [0, H / 2, -D / 2], [0, 0, 0]);
-  if (s.door) {
-    // The +z wall in three pieces round the games room's door.
-    const { x0, x1, h } = s.door;
-    const left = x0 + W / 2;
-    const right = W / 2 - x1;
-    plane(left, H, m.wall(left, H), [-W / 2 + left / 2, H / 2, D / 2], [0, Math.PI, 0]);
-    plane(right, H, m.wall(right, H), [W / 2 - right / 2, H / 2, D / 2], [0, Math.PI, 0]);
-    plane(x1 - x0, H - h, m.wall(x1 - x0, H - h), [(x0 + x1) / 2, (H + h) / 2, D / 2], [0, Math.PI, 0]);
-  } else plane(W, H, m.wall(W, H), [0, H / 2, D / 2], [0, Math.PI, 0]);
+  plane(W, H, m.wall(W, H), [0, H / 2, D / 2], [0, Math.PI, 0]);
   plane(D, H, m.wall(D, H), [-W / 2, H / 2, 0], [0, Math.PI / 2, 0]);
   plane(D, H, m.wall(D, H), [W / 2, H / 2, 0], [0, -Math.PI / 2, 0]);
 

@@ -84,8 +84,6 @@ export interface WallSpec {
   boardMat: Material;
   dividerMat: Material;
   fillTex: Partial<Record<Kind, Texture>>;
-  /** How far the shelving stops short of each end; a full pilaster (0.4) by default. The games room's door leaves use less. */
-  inset?: number;
 }
 
 /** Half the width of a pilaster, which no shelving crosses. */
@@ -102,7 +100,7 @@ export function buildWall(spec: WallSpec): Wall {
   const bays: [number, number][] = [];
   for (let i = 0; i < edges.length - 1; i++) {
     // The walls' ends carry a pilaster too, a full one in from the corner.
-    const end = spec.inset ?? PILASTER * 2;
+    const end = PILASTER * 2;
     bays.push([edges[i] + (i === 0 ? end : PILASTER), edges[i + 1] - (i === edges.length - 2 ? end : PILASTER)]);
   }
 

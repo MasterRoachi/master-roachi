@@ -155,18 +155,6 @@ export const sfx = {
   roll(seconds = 0.25) {
     burst({ dur: seconds, freq: 1200, q: 0.6, gain: 0.025, attack: 0.04, type: 'lowpass' });
   },
-  /** A hidden catch: the book tips, something heavy unlatches behind the wall. */
-  lever() {
-    burst({ dur: 0.08, freq: 900, q: 0.8, gain: 0.25, type: 'lowpass' });
-    knock(0.18, 70, 0.25, 0.6);
-    burst({ at: 0.18, dur: 0.05, freq: 2400, q: 2, gain: 0.3 });
-  },
-  /** A heavy bookcase door swinging on old hinges: a low rumble and a creak. */
-  hiddenDoor(seconds = 2.2) {
-    burst({ dur: seconds, freq: 140, to: 90, q: 0.7, gain: 0.12, attack: 0.3, type: 'lowpass' });
-    burst({ at: 0.2, dur: seconds * 0.6, freq: 700, to: 1100, q: 9, gain: 0.05, attack: 0.25 });
-    knock(seconds - 0.05, 60, 0.3, 0.5);
-  },
   button() {
     burst({ dur: 0.015, freq: 5000, q: 3, gain: 0.25 });
   },

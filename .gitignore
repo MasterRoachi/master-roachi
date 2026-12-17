@@ -30,9 +30,6 @@ next-env.d.ts
 # older card already committed stays tracked.
 /public/store/og/*.png
 
-# The games room: ROMs for local testing only. Real games live in the private R2 store.
-public/wyggzantium/roms-local/
-
 # What `gate` writes (command#34): the last check's result and its figures.
 # Read by the rig's repos feed, never committed, so a check never dirties the tree.
 /state.json

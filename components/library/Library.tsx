@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { LIBRARY_NAME, type Collection } from '@/lib/library';
 import type { GameState } from './boardgame';
-import type { Game } from './gamesroom';
 import { createLibrary, type Library as LibraryApi, type LibraryState, type MediaState } from './scene';
 import styles from './Library.module.css';
 
@@ -121,30 +120,6 @@ function Panel({
   );
 }
 
-/** The games room's panel while a game is in: what it is, how it is doing, and the way out. */
-function ArcadePanel({ a, act }: { a: NonNullable<LibraryState['arcade']>; act: (id: string) => void }) {
-  return (
-    <section className={styles.panel} aria-label="Now playing">
-      <p className={styles.kind}>Now playing · {a.console}</p>
-      <p className={styles.track}>{a.title}</p>
-      <p className={styles.by} aria-live="polite">
-        {a.status}
-      </p>
-      <p className={styles.credit}>Click the screen first. Arrow keys move; Z and X are the main buttons; Enter is Start. A controller works too.</p>
-      <div className={styles.gameButtons}>
-        {!a.handheld && (
-          <button type="button" onClick={() => act('arcade-full')}>
-            Full screen
-          </button>
-        )}
-        <button type="button" onClick={() => act('arcade-stop')}>
-          Get up
-        </button>
-      </div>
-    </section>
-  );
-}
-
 /** The games table's panel: which game, how hard, and how it stands. */
 function GamePanel({ g, act }: { g: GameState; act: (id: string) => void }) {
   return (
@@ -181,7 +156,7 @@ function GamePanel({ g, act }: { g: GameState; act: (id: string) => void }) {
   );
 }
 
-export default function Library({ collection, games }: { collection: Collection; games: Game[] }) {
+export default function Library({ collection }: { collection: Collection }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const api = useRef<LibraryApi | null>(null);
   const [state, setState] = useState<LibraryState | null>(null);
@@ -189,12 +164,11 @@ export default function Library({ collection, games }: { collection: Collection;
   // Built once per mount. A new copy of the same collection (a refresh of the
   // page's data) must not tear the library down and lose what you are holding.
   const first = useRef(collection);
-  const firstGames = useRef(games);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const lib = createLibrary(canvas, first.current, setState, firstGames.current);
+    const lib = createLibrary(canvas, first.current, setState);
     api.current = lib;
     // ?find=<id>: the index page's "Find it on the shelf" (his picks, 16 Dec
     // 2026, w3). An id on no shelf leaves you at the entrance.
@@ -267,7 +241,6 @@ export default function Library({ collection, games }: { collection: Collection;
         {state?.cd && <Panel label="Now playing" m={state.cd} act={act} prefix="cd" frameHost={cdHost} />}
         {state?.dvd && <Panel label="Now showing" m={state.dvd} act={act} prefix="dvd" />}
         {state?.game && <GamePanel g={state.game} act={act} />}
-        {state?.arcade && <ArcadePanel a={state.arcade} act={act} />}
       </div>
     </div>
   );

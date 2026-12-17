@@ -63,7 +63,7 @@ import type { LeadsRpc } from './enquiry-rpc';
 import { handleEnquiry } from './enquiry';
 import { accessTokenValid } from './access';
 import { manifestFor, previewPage, routeApexWork, routeApp } from './apps';
-import { isolated, routeLibrary, serveRom, type RomBucket } from './library';
+import { routeLibrary } from './library';
 import { isWorkHost } from '../lib/work-tools';
 import { pollWork, readBoard } from './work-board';
 import { handleIngest, readBriefing, readRig } from './feeds';
@@ -191,14 +191,6 @@ interface KVNamespace {
 
 interface Env {
   ASSETS: { fetch(request: Request): Promise<Response> };
-  /**
-   * The games room's games (2026-11-18): an R2 bucket, read only through
-   * /roms/ on the library's address. That path is on the same Access
-   * application as admin, learn and tools, so privateAllowed() verifies his
-   * token against WORK_ACCESS_* exactly as it does for the private APIs.
-   * Unbound, /roms/ answers 503.
-   */
-  ROMS?: RomBucket;
   /** work-game-media: the game pages' pictures. Private, no public address ever (worker/games.ts). */
   GAME_MEDIA?: MediaBucket;
   VOTES?: KVNamespace;
@@ -738,8 +730,7 @@ async function handle(request: Request, env: Env): Promise<Response> {
     // worker/library.ts.
     const library = routeLibrary(url);
     if (library?.kind === 'redirect') return Response.redirect(library.location, library.permanent ? 301 : 302);
-    if (library?.kind === 'roms') return serveRom(library.key, env.ROMS, () => privateAllowed(request, url, env));
-    if (library?.kind === 'pass') return isolated(request, url, await env.ASSETS.fetch(request));
+    if (library?.kind === 'pass') return env.ASSETS.fetch(request);
 
     // The backend on work.masterroachi.com (16 Dec 2026), and the old app
     // addresses forwarding to it; see worker/apps.ts. Every other hostname

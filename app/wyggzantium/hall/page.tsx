@@ -2,8 +2,6 @@ import type { Metadata } from 'next';
 import { pageMeta } from '@/lib/seo';
 import { collection, LIBRARY_NAME } from '@/lib/library';
 import LibraryMount from '@/components/library/LibraryMount';
-import type { Game } from '@/components/library/gamesroom';
-import gamesData from '@/data/wyggzantium-games.json';
 import styles from '../wyggzantium.module.css';
 
 // The Library of Wyggzantium: lib/library.ts says what it is. It is meant for
@@ -31,7 +29,7 @@ export const metadata: Metadata = {
 export default function WyggzantiumHallPage() {
   return (
     <section className={styles.stage} aria-label={LIBRARY_NAME}>
-      <LibraryMount collection={collection} games={gamesData.games as Game[]} />
+      <LibraryMount collection={collection} />
     </section>
   );
 }

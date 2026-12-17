@@ -64,9 +64,6 @@ import { materials } from './style';
 import { chesterfield, coffeeTable, drinksSideboard, floorLamp, sideTable, tableLamp, wingback, wireless } from './furniture';
 import { buildGallery } from './gallery';
 import { makeGameTable, type GameState } from './boardgame';
-import { makeGamesRoom, type GameCase, type Game } from './gamesroom';
-import { makeMedium, type ConsoleModel } from './consoles';
-import { check, overlay, type Overlay } from './emulator';
 import { preload, prop } from './props';
 import { fileMedia, youtubeMedia, type Media, type YouTubeMedia } from './media';
 import { CSS3DObject, CSS3DRenderer } from 'three/examples/jsm/renderers/CSS3DRenderer.js';
@@ -94,15 +91,8 @@ const SCREEN_W = 5.6;
 const SCREEN_H = 3.15;
 /** The screen's roller. */
 const SCREEN_TOP = 5.3;
-/**
- * The games room's door: the Books wall's second bay, below its first shelf
- * above the opening. The Books wall runs from x = W/2 back to -W/2, so its
- * bay between the pilasters at 3.75 and 7.5 is world x 7.7 to 11.05.
- */
-const DOOR_BAY = 1;
-const DOOR = { x0: W / 2 - (7.5 - 0.2), x1: W / 2 - (3.75 + 0.2), h: 2.97 };
 
-export type Mode = 'walk' | 'held' | 'open' | 'booklet' | 'disc' | 'listen' | 'watch' | 'game' | 'play';
+export type Mode = 'walk' | 'held' | 'open' | 'booklet' | 'disc' | 'listen' | 'watch' | 'game';
 
 export interface MediaState {
   title?: string;
@@ -129,8 +119,6 @@ export interface LibraryState {
   dvd: MediaState | null;
   /** At the games table: the game, and how it stands. */
   game?: GameState;
-  /** In the games room, playing: the game, its console, and what the screen is doing. */
-  arcade?: { title: string; console: string; status: string; handheld: boolean };
 }
 
 export interface Library {
@@ -198,7 +186,6 @@ export function createLibrary(
   canvas: HTMLCanvasElement,
   collection: Collection,
   onState: (s: LibraryState) => void,
-  gameList: Game[] = [],
 ): Library {
   // -------------------------------------------------------------------------
   // Renderer, scene, light: warm, from the dome and the lamps.
@@ -236,7 +223,7 @@ export function createLibrary(
   // The hall.
 
   const mats = materials();
-  scene.add(buildShell(mats, { W, D, H, shelfTop: SHELF_TOP, door: DOOR }));
+  scene.add(buildShell(mats, { W, D, H, shelfTop: SHELF_TOP }));
 
   // -------------------------------------------------------------------------
   // The shelving: videos on the long wall round the screen, books on the long
@@ -255,7 +242,7 @@ export function createLibrary(
   const cdTex = fillerSpine('cd');
   const walls: Wall[] = [
     buildWall({ ...common, kind: 'dvd', length: W, position: new Vector3(-W / 2, 0, -D / 2), rotationY: 0, pilasters: longPilasters, opening: [SCREEN_BAY, SCREEN_TOP + 0.3], fillTex: { dvd: fillerSpine('dvd') } }),
-    buildWall({ ...common, kind: 'book', length: W, position: new Vector3(W / 2, 0, D / 2), rotationY: Math.PI, pilasters: [3.75, 7.5, 11.25, 15, 18.75, 22.5, 26.25], opening: [DOOR_BAY, 2.7], fillTex: { book: fillerSpine('book') } }),
+    buildWall({ ...common, kind: 'book', length: W, position: new Vector3(W / 2, 0, D / 2), rotationY: Math.PI, pilasters: [3.75, 7.5, 11.25, 15, 18.75, 22.5, 26.25], fillTex: { book: fillerSpine('book') } }),
     buildWall({ ...common, kind: 'cd', length: D, position: new Vector3(-W / 2, 0, D / 2), rotationY: Math.PI / 2, pilasters: endPilasters, opening: [MUSIC_BAY, 1.45], lowRows: ['vinyl', 'vinyl'], fillTex: { cd: cdTex, vinyl: cdTex } }),
     buildWall({ ...common, kind: 'cd', length: D, position: new Vector3(W / 2, 0, -D / 2), rotationY: -Math.PI / 2, pilasters: endPilasters, opening: [POD_BAY, 1.45], fillTex: { cd: cdTex } }),
   ];
@@ -275,19 +262,9 @@ export function createLibrary(
   walls.forEach((wall, wi) => {
     const length = wi < 2 ? W : D;
     const deep = Math.max(...wall.rows.map((r) => r.depth));
-    if (wi === 1) {
-      // The Books wall's back, round the games room's door.
-      const [a, b] = wall.bays[DOOR_BAY];
-      for (const [x0, x1, y0] of [[0, a, 0], [b, length, 0], [a, b, DOOR.h]]) {
-        const piece = new Mesh(new PlaneGeometry(x1 - x0, SHELF_TOP - y0), mats.walnut);
-        piece.position.set((x0 + x1) / 2, (SHELF_TOP + y0) / 2, 0.004);
-        wall.group.add(piece);
-      }
-    } else {
-      const back = new Mesh(new PlaneGeometry(length, SHELF_TOP), mats.walnut);
-      back.position.set(length / 2, SHELF_TOP / 2, 0.004);
-      wall.group.add(back);
-    }
+    const back = new Mesh(new PlaneGeometry(length, SHELF_TOP), mats.walnut);
+    back.position.set(length / 2, SHELF_TOP / 2, 0.004);
+    wall.group.add(back);
     const piers = wi === 0 ? longPilasters : wi === 1 ? [3.75, 7.5, 11.25, 15, 18.75, 22.5, 26.25] : endPilasters;
     for (const x of [0.2, ...piers, length - 0.2]) {
       const p = pilaster(mats, SHELF_TOP, deep);
@@ -297,7 +274,7 @@ export function createLibrary(
     wall.group.add(cornice(mats, length, SHELF_TOP, deep));
     wall.group.add(wallHeading(WALL_NAMES[wi], Math.min(length * 0.6, 9), length / 2, SHELF_TOP + 0.6 + fh / 2));
     wall.bays.forEach(([a, b], bi) => {
-      if ((wi === 0 && bi === SCREEN_BAY) || (wi === 1 && bi === DOOR_BAY) || (wi === 2 && bi === MUSIC_BAY) || (wi === 3 && bi === POD_BAY)) return;
+      if ((wi === 0 && bi === SCREEN_BAY) || (wi === 2 && bi === MUSIC_BAY) || (wi === 3 && bi === POD_BAY)) return;
       const ladder = makeLadder(ladderGeo, mats.shelf, SHELF_TOP - 0.05, wall.depth, a + 0.32, b - 0.32);
       wall.group.add(ladder.mesh);
       wall.group.add(rail(mats.brass, a + 0.02, b - 0.02, SHELF_TOP - 0.03, wall.depth + 0.03));
@@ -628,29 +605,6 @@ export function createLibrary(
   const tweens = new Tweens();
   const gameTable = makeGameTable(mats, tweens, () => emit());
   place(gameTable.root, GAME.x, GAME.z, GAME.rot, [0.33, 0.33]);
-  // In development the games room has a test cartridge of our own making
-  // (public/wyggzantium/roms-local/, never committed) to prove the TV works.
-  const allGames = process.env.NODE_ENV !== 'production' ? [...gameList, { console: 'nes' as const, title: 'Test pattern', rom: 'nes/test-blue.nes' }] : gameList;
-  const games = makeGamesRoom(
-    mats,
-    tweens,
-    {
-      z: D / 2,
-      x0: DOOR.x0,
-      x1: DOOR.x1,
-      h: DOOR.h,
-      depth: bookWall.depth,
-      shelf: { boardMat: mats.shelf, dividerMat: mats.divider, fill, bookTex: fillerSpine('book') },
-    },
-    allGames,
-  );
-  scene.add(games.root);
-  /** The door's two leaves are shelves for the hall's books too (Bjorn's Books pass fills them). */
-  const doorWalls = games.doorWalls;
-  /** What the pointer is over in the games room: a game, or the console a shelf of empty cases is for. */
-  let caseHover: ReturnType<typeof games.caseAt> = null;
-  /** The game playing in the games room, if any. */
-  let playing: { gc: GameCase; model: ConsoleModel; medium: Object3D; screen: Overlay; status: string } | null = null;
   let mode: Mode = 'walk';
   let busy = false;
   let focused: Out | null = null;
@@ -1363,130 +1317,6 @@ export function createLibrary(
     }
   };
 
-  /** Stand at a player: its case comes down off the shelf to lie open beside it. */
-  // -------------------------------------------------------------------------
-  // The games room: put a game in its console and play it.
-
-  /** Standing in front of a console, looking down at it: its front is its +z. */
-  const consoleView = (model: ConsoleModel) => {
-    model.root.updateWorldMatrix(true, false);
-    const up = model.handheld ? 0.3 : 0.55;
-    return poseFrom(model.root.localToWorld(new Vector3(0, up, 0.85)), model.root.localToWorld(new Vector3(0, model.size.h * 0.5, 0)));
-  };
-
-  /** The handheld held up in front of you, its screen (both screens, on a DS) square to your eye. */
-  const heldPose = (model: ConsoleModel, from: Pose) => {
-    const a = model.screen!;
-    const b = model.screen2 ?? a;
-    model.root.updateWorldMatrix(true, true);
-    const mid = model.root.worldToLocal(a.getWorldPosition(new Vector3()).add(b.getWorldPosition(new Vector3())).multiplyScalar(0.5));
-    const quaternion = from.quaternion.clone();
-    const position = ahead(from, model.screen2 ? 0.22 : 0.2).position.sub(mid.applyQuaternion(quaternion));
-    return { position, quaternion };
-  };
-
-  /** Where the picture goes: the television, or the handheld's screen (a DS's two as one). */
-  const screenFor = (model: ConsoleModel): { anchor: Object3D; w: number; h: number } => {
-    if (!model.handheld) return { anchor: games.television.anchor, w: games.television.w, h: games.television.h };
-    const a = model.screen!;
-    const s = model.screenSize!;
-    if (!model.screen2) return { anchor: a, w: s.w, h: s.h };
-    // One picture over both screens, as the emulator draws them: top above
-    // bottom, facing halfway between the two (the DS's lid leans forward).
-    // The screens sit at different depths in the model, so it is worked out in world space.
-    const anchor = new Object3D();
-    model.root.add(anchor);
-    model.root.updateWorldMatrix(true, true);
-    const mid = a.getWorldPosition(new Vector3()).add(model.screen2.getWorldPosition(new Vector3())).multiplyScalar(0.5);
-    anchor.position.copy(model.root.worldToLocal(mid));
-    const toRoot = model.root.getWorldQuaternion(new Quaternion()).invert();
-    const qa = a.getWorldQuaternion(new Quaternion());
-    const qb = model.screen2.getWorldQuaternion(new Quaternion());
-    anchor.quaternion.copy(toRoot.multiply(qa.slerp(qb, 0.5)));
-    return { anchor, w: s.w, h: s.h + model.screen2Size!.h };
-  };
-
-  const playGame = (gc: GameCase) =>
-    sequence(async () => {
-      const model = games.consoles.get(gc.console.id);
-      if (!model) return;
-      walkPose = { position: camera.position.clone(), yaw, pitch };
-      setHover(null);
-      caseHover = null;
-      const view = consoleView(model);
-      // The case comes off its shelf to beside the console, its cover to you.
-      const caseAt = ahead(view, 0.5, 0.22, -0.05);
-      caseAt.quaternion.multiply(new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), -Math.PI / 2));
-      sfx.slide();
-      await Promise.all([moveCamera(view, 1.0), fly(gc.mesh, caseAt, 0.9, 0.1)]);
-      // Open it up and put the game in.
-      sfx.tray();
-      await tweens.run(0.5, (t) => model.setOpen(t));
-      const medium = makeMedium(gc.console.id, gc.game.title, gc.game.cover);
-      medium.position.copy(gc.mesh.position);
-      scene.add(medium);
-      await fly(medium, worldPose(model.approach), 0.55, 0.05);
-      await flyHome(medium, model.seat, new Vector3(), new Quaternion(), 0.4);
-      sfx.tray();
-      await tweens.run(0.5, (t) => model.setOpen(1 - t));
-      model.setPower(true);
-      sfx.button();
-      void flyHome(gc.mesh, gc.home.parent, gc.home.position, gc.home.quaternion, 0.8, 0.1);
-      // A handheld comes up to your eye; for the rest, sit down at the set.
-      if (model.handheld) await fly(model.root, heldPose(model, view), 0.9, 0.05);
-      else await moveCamera(poseFrom(games.playSeat.eye, games.playSeat.target), 1.1);
-      const where = screenFor(model);
-      const state = await check(gc.game);
-      const screenNow = overlay(where.anchor, where.w, where.h, state.src, model.handheld ? 300 : 640);
-      screenNow.show(state);
-      playing = { gc, model, medium, screen: screenNow, status: state.kind === 'message' ? state.text : 'Loading…' };
-      mode = 'play';
-      screenNow.frame?.addEventListener('load', () => screenNow.frame?.focus(), { once: true });
-    });
-
-  const stopGame = () =>
-    sequence(async () => {
-      const p = playing;
-      if (!p) return;
-      playing = null;
-      p.screen.dispose();
-      p.model.setPower(false);
-      const q = new Quaternion().setFromEuler(new Euler(walkPose.pitch, walkPose.yaw, 0, 'YXZ'));
-      const back = moveCamera({ position: walkPose.position, quaternion: q }, 1.0);
-      if (p.model.handheld) {
-        const home = games.handheldHome.get(p.gc.console.id)!;
-        await fly(p.model.root, { position: home.position.clone(), quaternion: home.quaternion.clone() }, 0.8, 0.05);
-      }
-      // The game comes out and goes back in its case on the shelf.
-      await tweens.run(0.4, (t) => p.model.setOpen(t));
-      await fly(p.medium, worldPose(p.model.approach), 0.4, 0);
-      await tweens.run(0.3, (t) => p.medium.scale.setScalar(1 - t));
-      p.medium.removeFromParent();
-      p.medium.traverse((o) => {
-        const mesh = o as Mesh;
-        if (mesh.isMesh) mesh.geometry.dispose();
-      });
-      await tweens.run(0.4, (t) => p.model.setOpen(1 - t));
-      await back;
-      yaw = walkPose.yaw;
-      pitch = walkPose.pitch;
-      mode = 'walk';
-    });
-
-  // The TV page says when the game is running, or that it failed.
-  const onTv = (e: MessageEvent) => {
-    if (e.origin !== location.origin || !e.data?.tv || !playing || e.source !== playing.screen.frame?.contentWindow) return;
-    if (e.data.state === 'playing') {
-      playing.status = 'Playing';
-      playing.screen.show({ kind: 'playing' });
-    } else if (e.data.state === 'failed' || e.data.state === 'refused') {
-      playing.status = 'The emulator did not start.';
-      playing.screen.show({ kind: 'message', text: 'The emulator did not start. Try again in a moment.' });
-    }
-    emit();
-  };
-  window.addEventListener('message', onTv);
-
   /** Sits you down at the games table, looking down at the board. */
   const sitDown = () =>
     sequence(async () => {
@@ -1608,10 +1438,8 @@ export function createLibrary(
 
   /** The compartment under the pointer, unless something nearer is in the way. */
   const slotUnder = (): Slot | null => {
-    // From the games room, the hall's shelves are behind you or through the door.
-    if (games.inside(camera.position)) return null;
     let best: { slot: Slot; d: number } | null = null;
-    for (const wall of [...walls, ...doorWalls]) {
+    for (const wall of walls) {
       const p = pickWall(wall, ray.ray);
       if (p && (!best || p.distance < best.d)) best = { slot: { wall, index: p.index }, d: p.distance };
     }
@@ -1668,18 +1496,10 @@ export function createLibrary(
       if (!gameTable.click(ray.ray)) void standUp();
       return;
     }
-    // Playing: the screen takes its own clicks; a click anywhere else gets you up.
-    if (mode === 'play') return void stopGame();
 
     if (mode === 'walk') {
       const near = hit([cdPlayer.root, podPlayer.root, turntable.root, dvdPlayer.root, screen.root, gameTable.root, ...ladders.map((l) => l.ladder.mesh)]);
       if (near && gameTable.root.getObjectById(near.object.id) && !climbing) return void sitDown();
-      const lever = hit([games.lever, ...games.leaves]);
-      if (lever && lever.object === games.lever && (!near || lever.distance < near.distance)) return void sequence(() => games.toggle());
-      if (games.inside(camera.position)) {
-        const found = games.caseAt(ray);
-        if (found && 'game' in found) return void playGame(found.game);
-      }
       if (near && partOf(near.object) === 'ladder') {
         const l = ladders.find((x) => x.ladder.mesh === near.object);
         if (l) return void (climbing?.ladder === l.ladder ? stepOff() : climbOn(l));
@@ -1782,7 +1602,6 @@ export function createLibrary(
     listen: () => 'Click the case to pick it up · click outside to walk on; the music keeps playing',
     watch: () => 'Click the case to pick it up · click outside to walk on',
     game: () => 'Click one of your pieces, then where it goes · click away from the board to stand up',
-    play: () => 'Click the screen, then play with the keyboard or a controller · click away from it to get up',
   };
 
   const emit = () => {
@@ -1796,14 +1615,7 @@ export function createLibrary(
       mode,
       busy,
       hint: hints[mode](o),
-      hover:
-        mode === 'walk' && hovered
-          ? describe(hovered)
-          : mode === 'walk' && caseHover
-            ? 'game' in caseHover
-              ? { kind: caseHover.game.console.name, title: caseHover.game.game.title, subtitle: 'Click to play', place: 'Games room' }
-              : { kind: 'Games room', title: caseHover.console.name, subtitle: 'No games on this shelf yet', place: '' }
-            : undefined,
+      hover: mode === 'walk' && hovered ? describe(hovered) : undefined,
       item:
         o && d
           ? {
@@ -1861,9 +1673,6 @@ export function createLibrary(
           }
         : null,
       game: mode === 'game' ? gameTable.state() : undefined,
-      arcade: playing
-        ? { title: playing.gc.game.title, console: playing.gc.console.name, status: playing.status, handheld: playing.model.handheld }
-        : undefined,
     };
     const mmss = (s: number) => {
     // Hours once there are any: a lecture or an episode runs past sixty minutes.
@@ -1938,20 +1747,6 @@ export function createLibrary(
         return;
       case 'game-new':
         gameTable.newGame();
-        return;
-      case 'arcade-test':
-        // The last listed game (in development, the test cartridge), for driving it from a test.
-        if (mode === 'walk' && games.cases.length) void playGame(games.cases[games.cases.length - 1]);
-        return;
-      case 'arcade-stop':
-        if (mode === 'play') void stopGame();
-        return;
-      case 'arcade-full':
-        void playing?.screen.frame?.requestFullscreen?.().catch(() => undefined);
-        return;
-      case 'games-door':
-        // The lever book, for driving the library from a test.
-        if (mode === 'walk') void sequence(() => games.toggle());
         return;
       case 'game-sit':
         if (mode === 'walk' && !climbing) void sitDown();
@@ -2096,22 +1891,6 @@ export function createLibrary(
         canvas.style.cursor = 'pointer';
         return;
       }
-      const lever = hit([games.lever, ...games.leaves]);
-      if (lever && lever.object === games.lever) {
-        setHover(null);
-        canvas.style.cursor = 'pointer';
-        return;
-      }
-      const onCase = games.inside(camera.position) ? games.caseAt(ray) : null;
-      const tag = (c: typeof caseHover) => (!c ? '' : 'game' in c ? `g:${c.game.game.title}` : `c:${c.console.id}`);
-      if (tag(onCase) !== tag(caseHover)) {
-        caseHover = onCase;
-        emit();
-      }
-      if (onCase && 'game' in onCase) {
-        canvas.style.cursor = 'pointer';
-        return;
-      }
       const audioPart = near && (cdPlayer.root.getObjectById(near.object.id) || podPlayer.root.getObjectById(near.object.id) || turntable.root.getObjectById(near.object.id));
       const onPlayer = near && ((cdIn && audioPart) || (dvdIn && !audioPart && partOf(near.object) !== 'ladder'));
       if (near && (onPlayer || partOf(near.object) === 'ladder')) {
@@ -2212,24 +1991,12 @@ export function createLibrary(
         fwd.set(-Math.sin(yaw), 0, -Math.cos(yaw));
         side.set(Math.cos(yaw), 0, -Math.sin(yaw));
         const p = camera.position;
-        const was = p.clone();
         p.addScaledVector(fwd, f * speed).addScaledVector(side, s * speed);
-        // The shelving and its ladders stand out from all four walls. With the
-        // games room open, its doorway and its floor are walkable too; a step
-        // that leaves every walkable place keeps whichever of its two moves stays in one.
+        // The shelving and its ladders stand out from all four walls.
         const m = 1.45;
-        const areas: [number, number, number, number][] = [[-W / 2 + m, W / 2 - m, -D / 2 + m, D / 2 - m], ...games.regions()];
-        const ok = (x: number, z: number) => areas.some(([x0, x1, z0, z1]) => x >= x0 && x <= x1 && z >= z0 && z <= z1);
-        if (!ok(p.x, p.z)) {
-          if (ok(p.x, was.z)) p.z = was.z;
-          else if (ok(was.x, p.z)) p.x = was.x;
-          else if (ok(was.x, was.z)) p.copy(was);
-          else {
-            p.x = Math.max(-W / 2 + m, Math.min(W / 2 - m, p.x));
-            p.z = Math.max(-D / 2 + m, Math.min(D / 2 - m, p.z));
-          }
-        }
-        for (const [cx, cz, hx, hz] of [...solids, ...games.solids()]) {
+        p.x = Math.max(-W / 2 + m, Math.min(W / 2 - m, p.x));
+        p.z = Math.max(-D / 2 + m, Math.min(D / 2 - m, p.z));
+        for (const [cx, cz, hx, hz] of solids) {
           const dx = p.x - cx;
           const dz = p.z - cz;
           if (Math.abs(dx) < hx && Math.abs(dz) < hz) {
@@ -2242,7 +2009,7 @@ export function createLibrary(
     // The platter turns at 33⅓ while a record plays.
     if (cdIn?.kind === 'vinyl' && cdMedia && !cdMedia.paused) turntable.platter.rotation.y -= 3.49 * dt;
     renderer.render(scene, camera);
-    if (dvdOverlay || playing) css.render(scene, camera);
+    if (dvdOverlay) css.render(scene, camera);
     if (visible) raf = requestAnimationFrame(frame);
   };
 
@@ -2281,8 +2048,6 @@ export function createLibrary(
       visible = false;
       ro.disconnect();
       document.removeEventListener('visibilitychange', onVis);
-      window.removeEventListener('message', onTv);
-      playing?.screen.dispose();
       canvas.removeEventListener('pointerdown', onDown);
       canvas.removeEventListener('pointermove', onMove);
       canvas.removeEventListener('pointerup', onUp);

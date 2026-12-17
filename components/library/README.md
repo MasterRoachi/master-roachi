@@ -14,13 +14,16 @@ nav and footer included. Built 18 Nov 2026 with Master Roachi; Orthobot's since
   from `data/wyggzantium-catalogue.json`, the shelves' own source; the
   descriptions are a separate `descriptions.json`, fetched only when one is
   opened or searched. It replaced the hall's Index overlay and the claude.ai
-  Media Catalogue, so there is one index. Not cross-origin isolated.
+  Media Catalogue, so there is one index.
 - **The hall**, `/wyggzantium/hall/`, the 3D scene, behind the index's
   "Enter the library" door. `?find=<id>` opens it at that item: a book by its
   id, anything else by a YouTube id it holds; a disc in a box set at the box;
   an id on two shelves where it was shelved first; an unknown id at the
-  entrance. Its Index button goes back to the index page. Cross-origin
-  isolated in Chromium (`worker/library.ts`), for the games room.
+  entrance. Its Index button goes back to the index page.
+
+**The games room was deleted on 17 Dec 2026, on Master Roachi's word (first
+ruled 15 Dec):** no emulator, no game store, no play. The Books wall is
+shelved all along again, and neither page is cross-origin isolated any more.
 
 ## Where things are
 
@@ -50,12 +53,9 @@ nav and footer included. Built 18 Nov 2026 with Master Roachi; Orthobot's since
 - `walls.ts`: shelving, instanced. `placeItems` puts each section on a fresh shelf under a brass label, and groups under paper labels. Box sets span several compartments.
 - `models.ts`: jewel case, DVD keep case, the box set (`makeBoxSet`, CD or DVD), 7-inch single, book, players, turntable.
 - `textures.ts`: every printed surface: covers, spines, booklets, disc art, and the box sets' foil faces (`boxFront`, `boxSpine` draw colour, foil and roughness maps).
-- `hall.ts`, `style.ts`, `furniture.ts`, `projector.ts`, `gallery.ts`, `ladders.ts`: the room and its things. `buildShell` cuts the games room's doorway in the Books wall.
+- `hall.ts`, `style.ts`, `furniture.ts`, `projector.ts`, `gallery.ts`, `ladders.ts`: the room and its things.
 - `props.ts`: the Poly Haven models. `prop(name, fit, standIn)` gives a group holding the old built piece until the model loads, then the model; if it never loads, the old piece stays.
 - `boardgame.ts`, `boardrules.ts`: the games table. Click it to sit; play chess or checkers against the computer, Easy, Medium or Hard; the panel is `GamePanel` in `Library.tsx`. `boardrules.ts` is pure (no three.js): the rules and a negamax search. Its chess moves match the standard perft counts (start position to depth 4, Kiwipete to 3, position 3 to 4), and Hard answers in under 0.3 s.
-- `gamesroom.ts`: the games room behind the Books wall. Bay 1 of the Books wall (world x 7.7 to 11.05, below 2.97 m) is a pair of bookcase doors, each shelved as a book `Wall` of its own (`doorWalls`, filled by the Books pass), hinged so it swings; the oxblood book with the gilt border on the first leaf's fifth shelf (`leverSlot`) is the lever. Behind is a 12 × 9 m room shelved all round, a bay to each of 18 consoles (`CONSOLES`): empty cases of each console's shape and colour, and a real case for each game listed. The 13 home consoles stand on two benches either side of the television; the 5 handhelds on a stand by the sofa. `PLAY` says how each plays: its EmulatorJS core, or why it cannot.
-- `consoles.ts`: the 18 consoles and their media, modelled in code: each with its tray, lid or slot (`setOpen`), where a disc or cartridge sits (`seat`, `approach`), a power light, and a handheld's screen.
-- `emulator.ts`: lays a game over the television's screen or a handheld's (CSS3D, as the DVD is over the projector screen), or says why it cannot play. The game runs in `public/wyggzantium/tv/`, a page of its own running EmulatorJS 4.2.3 from cdn.emulatorjs.org.
 - `reader.ts`: a book's text, fetched when it is first opened and laid out to the page `textures.ts` draws (`PAGE`), and the ribbons: where each book was left, kept in this browser's localStorage. A book is six real leaves, reprinted a spread on after every turn (`settleBook` in `scene.ts`).
 - `media.ts`: plays a file or a YouTube embed (postMessage, no API script). `start` and `end` cut a track from a full-album stream.
 - `sfx.ts`: synthesised sound effects, with no files.
@@ -70,9 +70,6 @@ nav and footer included. Built 18 Nov 2026 with Master Roachi; Orthobot's since
   - Lecture series are box sets, one disc per lecture. The Lord of Spirits is one CD per episode, with no box sets.
   - Debates: each debater has his own section, with a box set per topic (not per year), oldest first and at most 12 discs to a box. Jay's call-in livestreams are a topic of their own. Nick's are formal debates only. The topic is `topic` in the catalogue (18 Nov).
 - **Hover:** shows what an item is, top left.
-- **Games room (18 Nov):** the games are Master Roachi's own and private. Each is a line in `data/wyggzantium-games.json` (`console`, `title`, `rom`, optional `cover`); the file itself goes in the R2 bucket `wyggzantium-roms` at that key, and is read only through `wigga.masterroachi.com/roms/`, behind Access. Click a case and it goes into its console and plays on the television (a handheld's, on the handheld, held up to you). Cases are public; games are not; nothing in the repo holds a game.
-- **What plays:** NES, SNES, N64, Game Boy, GBA, DS, PS1, Mega Drive and Saturn everywhere. PSP only in Chromium browsers, which alone get the page cross-origin isolated (worker/library.ts; YouTube embeds stay working there as `credentialless` frames). PS2 and Dreamcast have browser emulators (a PCSX2 port, Flycast WASM) not yet wired in. PS3, Vita, Xbox, 360, GameCube and Wii have none: their TV says so.
-- **In development** a test cartridge of our own (`public/wyggzantium/roms-local/nes/test-blue.nes`, a blue screen; ignored by git) stands on the NES shelf, and games load from `public/wyggzantium/roms-local/<rom>`.
 - **Games table:** you play ivory (white in chess), from the near side, and move first. Chess promotes to a queen; checkers is English draughts (captures forced, crowning ends the move).
 
 ## Open, as handed over
@@ -83,7 +80,7 @@ nav and footer included. Built 18 Nov 2026 with Master Roachi; Orthobot's since
   - wigga.masterroachi.com: a custom domain in `wrangler.jsonc`, and `worker/library.ts`, which opens the address on `/wyggzantium/` and forwards the apex page there (tests in `scripts/worker-test.mjs`);
   - noIndex lifted, with the canonical and share-card URL on the wigga address.
 - **Gallery:** Jay Dyer's portrait needs a photo the site is free to show. None exists on Commons. Three gallery frames are still empty.
-- **Books:** the Church Fathers are on the wall, 38 volumes (Ante-Nicene, and Nicene and Post-Nicene Series I and II) from Master Roachi's library. Each is in the catalogue's `books` with a CCEL link and its licence. They are readable: the text is CCEL's, never Master Roachi's own files. ANF X (bibliography and index) has no text, since CCEL and his copy are page scans only. A book's slot is sized by the wall's filler, not by `pages`. Until it fills, the two book-filled doors stand out on it; once Bjorn's books go in they blend.
+- **Books:** the Church Fathers are on the wall, 38 volumes (Ante-Nicene, and Nicene and Post-Nicene Series I and II) from Master Roachi's library. Each is in the catalogue's `books` with a CCEL link and its licence. They are readable: the text is CCEL's, never Master Roachi's own files. ANF X (bibliography and index) has no text, since CCEL and his copy are page scans only. A book's slot is sized by the wall's filler, not by `pages`.
 - **Size:** covers are 18 MB at 384 px (Fjord, 18 Nov; 22 MB at 512). They load only when a case or box is built, so this is the repo's and the deploy's weight, not a visit's. WebP at q72 would save about a third more, but every `cover` path would change with it.
 - **Phones:** heavy scenes; untested on a phone.
-- **Testing:** headless Chromium on the rig's GPU (`--use-angle=vulkan`) runs it at 60 fps; SwiftShader is too slow to drive. In dev, `window.__library.act(...)` takes `real:<n>`, `goto:<n>`, `find:<id>`, `view:x,y,z,tx,ty,tz`, `click-held`, `climb:<n>`, `games-door`, `game-sit`, `game-square:<rank*8+file>`, `arcade-stop` for tests.
+- **Testing:** headless Chromium on the rig's GPU (`--use-angle=vulkan`) runs it at 60 fps; SwiftShader is too slow to drive. In dev, `window.__library.act(...)` takes `real:<n>`, `goto:<n>`, `find:<id>`, `view:x,y,z,tx,ty,tz`, `click-held`, `climb:<n>`, `game-sit`, `game-square:<rank*8+file>` for tests.

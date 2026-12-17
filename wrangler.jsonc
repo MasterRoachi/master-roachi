@@ -150,14 +150,6 @@
 	// is where the config and migrations_dir are:
 	//
 	//   npx wrangler d1 migrations apply master-roachi --remote
-	// The games room's games (2026-11-18): Master Roachi's own, read only
-	// through /roms/ on wigga.masterroachi.com, behind Access (worker/library.ts).
-	// Not bound yet: the bucket does not exist, and a deploy carrying the
-	// binding fails without it. Until then /roms/ answers 503. To turn it on:
-	//   npx wrangler r2 bucket create wyggzantium-roms
-	// then uncomment:
-	// and add it beside work-game-media below:
-	// 	{ "binding": "ROMS", "bucket_name": "wyggzantium-roms" },
 	//
 	// The game pages' pictures (command#40, his pick g5, 16 Dec 2026): the
 	// bucket work-game-media, created on his yes. Private: it has no r2.dev or
