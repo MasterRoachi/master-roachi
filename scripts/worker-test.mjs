@@ -322,6 +322,7 @@ function sqliteD1() {
   sqlite.exec(fs.readFileSync('migrations/0032_game_pages.sql', 'utf8'));
   sqlite.exec(fs.readFileSync('migrations/0033_game_workshop.sql', 'utf8'));
   sqlite.exec(fs.readFileSync('migrations/0034_game_docs.sql', 'utf8'));
+  sqlite.exec(fs.readFileSync('migrations/0035_game_covers.sql', 'utf8'));
   const d1 = {
     sqlite,
     broken: false,
@@ -6048,6 +6049,18 @@ check('other paths hit ASSETS', (await res.text()) === '404 page', '');
   check('games api: one game with ?g=', r.status === 200 && got.page.premise === 'newer', JSON.stringify(got).slice(0, 120));
   r = await worker.fetch(new Request('https://work.masterroachi.com/work/api/games?g=nothing', { headers: { 'cf-access-jwt-assertion': 'stub-jwt' } }), wEnv);
   check('games api: no page is a 404', r.status === 404, String(r.status));
+  db.sqlite.prepare("insert or replace into game_covers (game, hash, set_at) values ('made-up-game', 'fedcba9876543210', '2026-12-17T00:00:00Z')").run();
+  r = await worker.fetch(new Request('https://work.masterroachi.com/work/api/games?g=made-up-game', { headers: { 'cf-access-jwt-assertion': 'stub-jwt' } }), wEnv);
+  got = await r.json();
+  check('games api: the site\'s cover is used before the page\'s poster', got.poster === 'fedcba9876543210', JSON.stringify(got).slice(0, 160));
+  r = await worker.fetch(new Request('https://work.masterroachi.com/work/api/games', { headers: { 'cf-access-jwt-assertion': 'stub-jwt' } }), wEnv);
+  got = await r.json();
+  check('games api: and on the list too', got.games.find((g) => g.key === 'made-up-game')?.poster === 'fedcba9876543210', JSON.stringify(got).slice(0, 160));
+  db.sqlite.prepare("update game_covers set hash = 'not-a-hash' where game = 'made-up-game'").run();
+  r = await worker.fetch(new Request('https://work.masterroachi.com/work/api/games?g=made-up-game', { headers: { 'cf-access-jwt-assertion': 'stub-jwt' } }), wEnv);
+  got = await r.json();
+  check('games api: a cover that is not a picture\'s name falls back to the page\'s poster', got.poster !== 'not-a-hash', JSON.stringify(got).slice(0, 160));
+  db.sqlite.prepare("delete from game_covers").run();
   const mediaEnv = { ...wEnv, GAME_MEDIA: { get: async () => ({ body: new Blob(['webp']).stream(), size: 4, httpEtag: '"e"' }) } };
   r = await worker.fetch(new Request('https://work.masterroachi.com/work/api/game-media?k=0123456789abcdef.s.webp'), mediaEnv);
   check('game media via the Worker: refused without Access', r.status !== 200 || r.headers.get('content-type') !== 'image/webp', String(r.status));

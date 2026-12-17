@@ -55,6 +55,9 @@ off.
   repo (worker/workshop.ts). The design documents come from the rig as the
   feed `game_docs`, one game's whole set a POST (8 MB cap, its own), and are
   read at `?g=<key>&doc=` (worker/game-docs.ts, command#47).
+  Each game's cover is the site's own (17 Dec 2026): `npm run game-covers --
+  <folder> --local|--remote` puts `<key>/cover.png` in R2 at both sizes and
+  names it in `game_covers`, used before a page's own poster.
 
 ## How it is built
 

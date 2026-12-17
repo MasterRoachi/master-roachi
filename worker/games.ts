@@ -47,10 +47,13 @@ interface Joined {
   state: string | null;
   github: string | null;
   repo: string | null;
+  /** The site's own cover for the game (game_covers), used before the page's poster. */
+  cover: string | null;
 }
 
-const SELECT = `SELECT g.key, g.generated_at, g.body, p.name, p.grp, p.state, p.github, r.repo
-  FROM feed_games g LEFT JOIN feed_projects p ON p.key = g.key LEFT JOIN feed_repos r ON r.project = g.key`;
+const SELECT = `SELECT g.key, g.generated_at, g.body, p.name, p.grp, p.state, p.github, r.repo, c.hash AS cover
+  FROM feed_games g LEFT JOIN feed_projects p ON p.key = g.key LEFT JOIN feed_repos r ON r.project = g.key
+  LEFT JOIN game_covers c ON c.game = g.key`;
 
 /** owner/name from the registry's github field: owner/name as it writes it, or a github.com address. */
 export function repoOf(github: string | null): string | null {
@@ -72,7 +75,8 @@ function entry(row: Joined, page: Row): GameEntry {
     group: row.grp,
     repo: row.repo ?? repoOf(row.github),
     premise: text(page.premise),
-    poster: media(page.poster),
+    // The site's cover first (his ask, 17 Dec 2026), then the page's own poster.
+    poster: media(row.cover) ?? media(page.poster),
     generatedAt: row.generated_at,
   };
 }
@@ -95,8 +99,9 @@ export async function readGames(db: D1Database): Promise<GameEntry[]> {
   const { results } = await db
     .prepare(
       `SELECT g.key, g.generated_at, json_object('premise', json_extract(g.body, '$.premise'), 'poster', json_extract(g.body, '$.poster')) AS body,
-         p.name, p.grp, p.state, p.github, r.repo
+         p.name, p.grp, p.state, p.github, r.repo, c.hash AS cover
        FROM feed_games g LEFT JOIN feed_projects p ON p.key = g.key LEFT JOIN feed_repos r ON r.project = g.key
+       LEFT JOIN game_covers c ON c.game = g.key
        WHERE json_valid(g.body)
        ORDER BY COALESCE(p.name, g.key)`,
     )
