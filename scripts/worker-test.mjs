@@ -320,6 +320,7 @@ function sqliteD1() {
   sqlite.exec(fs.readFileSync('migrations/0030_repo_ci.sql', 'utf8'));
   sqlite.exec(fs.readFileSync('migrations/0031_repo_dependabot.sql', 'utf8'));
   sqlite.exec(fs.readFileSync('migrations/0032_game_pages.sql', 'utf8'));
+  sqlite.exec(fs.readFileSync('migrations/0033_game_workshop.sql', 'utf8'));
   const d1 = {
     sqlite,
     broken: false,
@@ -6013,6 +6014,102 @@ check('other paths hit ASSETS', (await res.text()) === '404 page', '');
   r = await worker.fetch(new Request('https://masterroachi.com/work/api/game-media?k=0123456789abcdef.s.webp', { headers: { 'cf-access-jwt-assertion': 'stub-jwt' } }), mediaEnv);
   check('game media: not on the public site', r.headers.get('content-type') !== 'image/webp', String(r.status));
   fs.rmSync(feedsBundle, { force: true });
+}
+
+// The Workshop on Games (command#48): checklists with their ticks, and the
+// shared files. Made-up lists and files; nothing of any game's.
+{
+  const wsBundle = path.join(os.tmpdir(), 'master-roachi-workshop-bundle.mjs');
+  execFileSync('npx', ['esbuild', 'worker/workshop.ts', '--bundle', '--format=esm', '--platform=neutral', `--outfile=${wsBundle}`], { stdio: 'pipe', shell: true });
+  const ws = await import(pathToFileURL(wsBundle).href);
+  const db = sqliteD1();
+  const slice = (groups) => JSON.stringify(groups);
+  db.sqlite.exec(`insert into game_checklists (id, game, title, position, total, imported_at) values
+    ('made-up-art', 'made-up-game', 'Art', 1, 4, '2026-12-17T00:00:00Z'),
+    ('made-up-plan', 'made-up-game', 'Plan', 0, 1, '2026-12-17T00:00:00Z'),
+    ('other-list', 'other-game', 'Other', 0, 0, '2026-12-17T00:00:00Z')`);
+  const ins = db.sqlite.prepare('insert into game_checklist_parts (checklist_id, position, section_id, section_title, section_note, body) values (?, ?, ?, ?, ?, ?)');
+  ins.run('made-up-art', 0, 'heroes', 'Heroes', 'A note.', slice([{ id: 'a', title: 'A', items: [{ id: 'idle', label: 'Idle' }, { id: 'run', label: 'Run' }] }]));
+  ins.run('made-up-art', 1, 'heroes', 'Heroes', 'A note.', slice([{ id: 'b', title: 'B', items: [{ id: 'idle', label: 'Idle' }] }]));
+  ins.run('made-up-art', 2, 'props', 'Props', null, slice([{ id: 'cart', title: 'Cart', items: [{ id: 'done', label: 'Done' }] }]));
+  ins.run('made-up-plan', 0, 'one', 'One', null, slice([{ id: 'g', title: 'G', items: [{ id: 'x', label: 'X' }] }]));
+  db.sqlite.exec(`insert into game_checklist_ticks (checklist_id, item_id, ticked_at) values ('made-up-art', 'heroes.a.idle', '2026-09-23T00:00:00Z')`);
+
+  let got = await ws.readChecklists(db, 'made-up-game');
+  check('workshop: a game\'s lists, in order, with how far each has got', got.map((l) => `${l.id}:${l.done}/${l.total}`).join(' ') === 'made-up-plan:0/1 made-up-art:1/4', JSON.stringify(got));
+  got = await ws.checklistCounts(db);
+  check('workshop: how many lists each game has', got['made-up-game'] === 2 && got['other-game'] === 1, JSON.stringify(got));
+  got = await ws.readChecklist(db, 'made-up-art');
+  check('workshop: a list\'s sections, slices joined, with their counts', got.sections.map((s) => `${s.id}:${s.done}/${s.total}`).join(' ') === 'heroes:1/3 props:0/1' && got.sections[0].note === 'A note.', JSON.stringify(got));
+  check('workshop: no such list is null', (await ws.readChecklist(db, 'nothing')) === null, '');
+  got = await ws.readSection(db, 'made-up-art', 'heroes');
+  check('workshop: a section whole, with what is ticked in it', got.groups.map((g) => g.id).join() === 'a,b' && got.ticked.join() === 'heroes.a.idle', JSON.stringify(got));
+  check('workshop: no such section is null', (await ws.readSection(db, 'made-up-art', 'nothing')) === null, '');
+  check('workshop: a section\'s ticks are its own (no LIKE wildcards across sections)', (await ws.readSection(db, 'made-up-art', 'props')).ticked.length === 0 && (await ws.readSection(db, 'made-up-art', 'h_roes')) === null, '');
+
+  check('workshop: a tick is kept', (await ws.setTick(db, 'made-up-art', 'props.cart.done', true, '2026-12-17T01:00:00Z')) === true && (await ws.readChecklist(db, 'made-up-art')).sections[1].done === 1, '');
+  check('workshop: ticking twice keeps the first time', (await ws.setTick(db, 'made-up-art', 'props.cart.done', true, '2026-12-18T00:00:00Z')) === true && db.sqlite.prepare("select ticked_at from game_checklist_ticks where item_id = 'props.cart.done'").get().ticked_at === '2026-12-17T01:00:00Z', '');
+  check('workshop: an untick takes it away', (await ws.setTick(db, 'made-up-art', 'props.cart.done', false, 'x')) === true && db.sqlite.prepare("select count(*) as n from game_checklist_ticks where item_id = 'props.cart.done'").get().n === 0, '');
+  check('workshop: no tick on a list that is not there', (await ws.setTick(db, 'nothing', 'a.b.c', true, 'x')) === false, '');
+  const badKeys = [];
+  for (const k of ['', 'a.b', 'a b.c.d', '..', `${'x'.repeat(700)}.a.b`]) if ((await ws.setTick(db, 'made-up-art', k, true, 'x')) !== false) badKeys.push(k);
+  check('workshop: no tick on a key that is not an item\'s', !badKeys.length && ws.ITEM_KEY.test('heroes.a.idle') && db.sqlite.prepare("select count(*) as n from game_checklist_ticks").get().n === 1, badKeys.join(' | '));
+
+  db.sqlite.exec(`insert into game_files (id, name, size, mime, note, shared_at, shared_by) values
+    ('00000000-0000-4000-8000-000000000001', 'A "picture".png', 4, 'image/png', null, '2026-10-01T00:00:00Z', 'Someone'),
+    ('00000000-0000-4000-8000-000000000002', 'notes.zip', 4, 'application/zip', 'a note', '2026-11-01T00:00:00Z', null)`);
+  got = await ws.readFiles(db);
+  check('workshop: the shared files, newest first', got.map((f) => f.name).join() === 'notes.zip,A "picture".png', JSON.stringify(got));
+  const bucket = { get: async (k) => (k.startsWith('files/') ? { body: new Blob(['data']).stream(), size: 4, httpEtag: '"e"' } : null) };
+  let r = await ws.serveFile(db, '00000000-0000-4000-8000-000000000001', bucket, async () => true);
+  check('workshop: a picture is served as itself, its name made safe', r.status === 200 && r.headers.get('content-type') === 'image/png' && r.headers.get('content-disposition').startsWith('inline; filename="A _picture_.png"'), `${r.status} ${r.headers.get('content-disposition')}`);
+  r = await ws.serveFile(db, '00000000-0000-4000-8000-000000000002', bucket, async () => true);
+  check('workshop: anything else is a download of bytes', r.headers.get('content-type') === 'application/octet-stream' && r.headers.get('content-disposition').startsWith('attachment'), String(r.headers.get('content-type')));
+  r = await ws.serveFile(db, '00000000-0000-4000-8000-000000000001', bucket, async () => false);
+  check('workshop: no file without Access', r.status === 404, String(r.status));
+  r = await ws.serveFile(db, '../etc/passwd', bucket, async () => true);
+  check('workshop: a name that is not a file id is a 404', r.status === 404, String(r.status));
+  r = await ws.serveFile(db, '00000000-0000-4000-8000-000000000009', bucket, async () => true);
+  check('workshop: a file with no row is a 404', r.status === 404, String(r.status));
+  r = await ws.serveFile(db, '00000000-0000-4000-8000-000000000001', undefined, async () => true);
+  check('workshop: with no bucket bound, a 503', r.status === 503, String(r.status));
+
+  // Through the Worker.
+  const wEnv = { ...env, DB: db, GAME_MEDIA: bucket };
+  const viaAccess = (u, init = {}) => new Request(u, { ...init, headers: { 'cf-access-jwt-assertion': 'stub-jwt', ...(init.headers ?? {}) } });
+  r = await worker.fetch(new Request('https://work.masterroachi.com/work/api/checklists?g=made-up-game'), wEnv);
+  check('checklists api: refused without Access', !(r.headers.get('content-type') ?? '').includes('application/json'), String(r.status));
+  r = await worker.fetch(viaAccess('https://work.masterroachi.com/work/api/checklists?g=made-up-game'), wEnv);
+  got = await r.json();
+  check('checklists api: a game\'s lists through Access', r.status === 200 && got.lists.length === 2, JSON.stringify(got).slice(0, 120));
+  r = await worker.fetch(viaAccess('https://work.masterroachi.com/work/api/checklists?id=made-up-art&s=heroes'), wEnv);
+  got = await r.json();
+  check('checklists api: a section through Access', r.status === 200 && got.groups.length === 2, JSON.stringify(got).slice(0, 120));
+  r = await worker.fetch(viaAccess('https://work.masterroachi.com/work/api/checklists?id=nothing'), wEnv);
+  check('checklists api: no such list is a 404', r.status === 404, String(r.status));
+  const post = (u, body, headers = {}) => new Request(u, { method: 'POST', headers: { 'content-type': 'application/json', ...headers }, body: JSON.stringify(body) });
+  r = await worker.fetch(post('https://work.masterroachi.com/work/api/checklists', { id: 'made-up-art', item: 'props.cart.done', checked: true }, { 'cf-access-jwt-assertion': 'stub-jwt' }), wEnv);
+  check('checklists api: a tick is refused on the header alone (the write check verifies the token)', !(r.headers.get('content-type') ?? '').includes('application/json') && db.sqlite.prepare("select count(*) as n from game_checklist_ticks where item_id = 'props.cart.done'").get().n === 0, String(r.status));
+  r = await worker.fetch(post('http://localhost/work/api/checklists', { id: 'made-up-art', item: 'props.cart.done', checked: true }, { origin: 'https://evil.example' }), wEnv);
+  check('checklists api: a tick from another origin is refused', db.sqlite.prepare("select count(*) as n from game_checklist_ticks where item_id = 'props.cart.done'").get().n === 0, String(r.status));
+  r = await worker.fetch(post('http://localhost/work/api/checklists', { id: 'made-up-art', item: 'props.cart.done', checked: true }), wEnv);
+  check('checklists api: a tick from work. is kept', r.status === 200 && db.sqlite.prepare("select count(*) as n from game_checklist_ticks where item_id = 'props.cart.done'").get().n === 1, String(r.status));
+  r = await worker.fetch(post('http://localhost/work/api/checklists', { id: 'made-up-art', item: 'props.cart.done', checked: 'yes' }), wEnv);
+  check('checklists api: a tick that is not a boolean is a 400', r.status === 400, String(r.status));
+  r = await worker.fetch(post('http://localhost/work/api/checklists', { id: 'nothing', item: 'a.b.c', checked: true }), wEnv);
+  check('checklists api: a tick on no list is a 404', r.status === 404, String(r.status));
+  r = await worker.fetch(new Request('https://work.masterroachi.com/work/api/game-files'), wEnv);
+  check('game files api: refused without Access', !(r.headers.get('content-type') ?? '').includes('application/json'), String(r.status));
+  r = await worker.fetch(viaAccess('https://work.masterroachi.com/work/api/game-files'), wEnv);
+  got = await r.json();
+  check('game files api: the list through Access', r.status === 200 && got.files.length === 2, JSON.stringify(got).slice(0, 120));
+  r = await worker.fetch(new Request('https://work.masterroachi.com/work/api/game-files?f=00000000-0000-4000-8000-000000000001'), wEnv);
+  check('game files api: no file without Access', r.headers.get('content-type') !== 'image/png', String(r.status));
+  r = await worker.fetch(viaAccess('https://work.masterroachi.com/work/api/game-files?f=00000000-0000-4000-8000-000000000001'), wEnv);
+  check('game files api: a file through Access', r.status === 200 && r.headers.get('content-type') === 'image/png', String(r.status));
+  r = await worker.fetch(viaAccess('https://masterroachi.com/work/api/game-files?f=00000000-0000-4000-8000-000000000001'), wEnv);
+  check('game files: not on the public site', r.headers.get('content-type') !== 'image/png', String(r.status));
+  fs.rmSync(wsBundle, { force: true });
 }
 
 // The decision buttons (command#30): an answer from the dashboard posts one

@@ -24,6 +24,7 @@
     "countries": "node scripts/countries.mjs",
     "library": "node scripts/library.mjs",
     "book-covers": "node scripts/book-covers.mjs",
+    "workshop": "node scripts/workshop.mjs",
     "tool-icons": "node scripts/tool-icons.mjs",
     "test:worker": "node scripts/worker-test.mjs",
     "check": "npm run lint && npm run typecheck && npm run test:worker && next build",

@@ -68,6 +68,7 @@ import { isWorkHost } from '../lib/work-tools';
 import { pollWork, readBoard } from './work-board';
 import { handleIngest, readBriefing, readRig } from './feeds';
 import { readGame, readGames, serveGameMedia, type MediaBucket } from './games';
+import { checklistCounts, readChecklist, readChecklists, readFiles, readSection, serveFile, setTick } from './workshop';
 import { handleAnswer } from './answer';
 
 /** The work dashboard's poll; wrangler.jsonc's triggers carry the same string. */
@@ -1442,6 +1443,55 @@ async function handle(request: Request, env: Env): Promise<Response> {
     if (route === '/work/api/game-media') {
       if (request.method !== 'GET' && request.method !== 'HEAD') return json({ error: 'GET only' }, 405);
       return serveGameMedia(url.searchParams.get('k') ?? '', env.GAME_MEDIA, () => privateAllowed(request, url, env));
+    }
+
+    // The Workshop on Games (command#48): a game's checklists and their ticks.
+    //   GET ?g=<game>               its lists, with how far each has got
+    //   GET ?g=                     how many lists each game has
+    //   GET ?id=<list>              a list's sections, with their counts
+    //   GET ?id=<list>&s=<section>  one section whole, with what is ticked in it
+    //   POST { id, item, checked }  tick or untick one item (work.'s own origin only)
+    if (route === '/work/api/checklists') {
+      if (request.method === 'POST') {
+        if (!(await writeAllowed(request, url, env))) return env.ASSETS.fetch(request);
+      } else if (!(await privateAllowed(request, url, env))) return env.ASSETS.fetch(request);
+      if (!env.DB) return json({ error: 'No database' }, 503);
+      try {
+        if (request.method === 'POST') {
+          const body = (await request.json().catch(() => null)) as { id?: unknown; item?: unknown; checked?: unknown } | null;
+          if (!body || typeof body.id !== 'string' || typeof body.item !== 'string' || typeof body.checked !== 'boolean') {
+            return json({ error: 'Send { id, item, checked }' }, 400);
+          }
+          const ok = await setTick(env.DB, body.id, body.item, body.checked, new Date().toISOString());
+          return ok ? json({ ok: true }) : json({ error: 'No such list or item' }, 404);
+        }
+        if (request.method !== 'GET') return json({ error: 'GET or POST only' }, 405);
+        const id = url.searchParams.get('id');
+        const game = url.searchParams.get('g');
+        if (id !== null) {
+          const section = url.searchParams.get('s');
+          const got = section !== null ? await readSection(env.DB, id, section) : await readChecklist(env.DB, id);
+          return got ? json(got) : json({ error: 'No such list' }, 404);
+        }
+        if (game) return json({ lists: await readChecklists(env.DB, game) });
+        return json({ counts: await checklistCounts(env.DB) });
+      } catch {
+        return json({ error: 'The checklists could not be read' }, 500);
+      }
+    }
+
+    // The files once shared on the Workshop: the list, or one file with ?f=<id>.
+    if (route === '/work/api/game-files') {
+      if (request.method !== 'GET' && request.method !== 'HEAD') return json({ error: 'GET only' }, 405);
+      const id = url.searchParams.get('f');
+      if (id !== null) return serveFile(env.DB, id, env.GAME_MEDIA, () => privateAllowed(request, url, env));
+      if (!(await privateAllowed(request, url, env))) return env.ASSETS.fetch(request);
+      if (!env.DB) return json({ error: 'No database' }, 503);
+      try {
+        return json({ files: await readFiles(env.DB) });
+      } catch {
+        return json({ error: 'The files could not be read' }, 500);
+      }
     }
 
     // What the rig last reported, for the dashboard. Read only.

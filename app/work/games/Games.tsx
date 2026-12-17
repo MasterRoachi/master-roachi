@@ -11,6 +11,7 @@ import { plansFor, plansFrom } from '../today/plans';
 import { GROUP_COLOURS } from '@/lib/work-posters';
 import { mediaUrl, readPage, str, tone, type Page, type View, type ViewItem, type ViewSection } from './model';
 import { Inline, Prose } from './text';
+import { Checklist, SharedFiles, useChecklists } from './Workshop';
 import styles from './games.module.css';
 
 // The Games section's one page (his picks, 16 Dec 2026, g1-g3): with no
@@ -43,7 +44,15 @@ export default function Games() {
   const params = useSearchParams();
   const key = params.get('g');
   const view = params.get('v');
-  return key ? <Game key={key} gameKey={key} viewId={view} /> : <GameList />;
+  const list = params.get('c');
+  return key ? (
+    <Game key={key} gameKey={key} viewId={view} listId={list} />
+  ) : (
+    <>
+      <GameList />
+      <SharedFiles />
+    </>
+  );
 }
 
 /* --- the list -------------------------------------------------------------- */
@@ -116,7 +125,7 @@ const FIXED: Array<[string, string]> = [
   ['where', 'Where things live'],
 ];
 
-function Game({ gameKey, viewId }: { gameKey: string; viewId: string | null }) {
+function Game({ gameKey, viewId, listId }: { gameKey: string; viewId: string | null; listId: string | null }) {
   const [read, setRead] = useState<GameRead | null | 'none' | 'failed'>(null);
   // Answered here: shown as answered at once, before the board catches up (as Today does).
   const [answered, setAnswered] = useState<number[]>([]);
@@ -124,6 +133,8 @@ function Game({ gameKey, viewId }: { gameKey: string; viewId: string | null }) {
   const [rig] = useLive(loadRig);
   const [briefing] = useLive(loadBriefing);
   const [big, setBig] = useState<{ img: string; title: string } | null>(null);
+  // The Workshop's checklists for this game (command#48); none, and the rail shows no Workshop.
+  const lists = useChecklists(gameKey);
 
   useEffect(() => {
     let alive = true;
@@ -176,8 +187,10 @@ function Game({ gameKey, viewId }: { gameKey: string; viewId: string | null }) {
   }
 
   const check = rig?.checks?.find((c) => c.project === read.key) ?? null;
-  const view = viewId ? (page.views.find((v) => v.id === viewId) ?? null) : null;
+  const list = listId ? (lists.find((l) => l.id === listId) ?? null) : null;
+  const view = !list && viewId ? (page.views.find((v) => v.id === viewId) ?? null) : null;
   const href = (v: string | null) => `/work/games/?g=${encodeURIComponent(read.key)}${v ? `&v=${encodeURIComponent(v)}` : ''}`;
+  const listHref = (c: string) => `/work/games/?g=${encodeURIComponent(read.key)}&c=${encodeURIComponent(c)}`;
   const groups = groupViews(page.views);
   const accent = GROUP_COLOURS[read.group ?? 'games'] ?? GROUP_COLOURS.games;
 
@@ -218,10 +231,10 @@ function Game({ gameKey, viewId }: { gameKey: string; viewId: string | null }) {
 
       <nav className={styles.rail} aria-label={`${read.name}: views`}>
         <div className={styles.railGroup}>
-          <Link href={href(null)} className={styles.railLink} aria-current={!view ? 'page' : undefined}>
+          <Link href={href(null)} className={styles.railLink} aria-current={!view && !list ? 'page' : undefined}>
             The game
           </Link>
-          {!view &&
+          {!view && !list &&
             FIXED.map(([id, title]) => (
               <a key={id} href={`#${id}`} className={styles.railSub}>
                 {title}
@@ -238,10 +251,22 @@ function Game({ gameKey, viewId }: { gameKey: string; viewId: string | null }) {
             ))}
           </div>
         ))}
+        {lists.length > 0 && (
+          <div className={styles.railGroup}>
+            <p className={styles.railHead}>Checklists</p>
+            {lists.map((l) => (
+              <Link key={l.id} href={listHref(l.id)} className={styles.railLink} aria-current={list?.id === l.id ? 'page' : undefined}>
+                {l.title}
+              </Link>
+            ))}
+          </div>
+        )}
       </nav>
 
       <div className={styles.body}>
-        {view ? (
+        {list ? (
+          <Checklist key={list.id} id={list.id} />
+        ) : view ? (
           <ViewBody view={view} open={open} />
         ) : (
           <Fixed page={page} items={items} plans={plans} check={check} repo={read.repo} open={open} onAnswered={(n) => {

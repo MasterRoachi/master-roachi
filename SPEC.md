@@ -48,7 +48,12 @@ off.
   pictures go to the private R2 bucket `work-game-media`, served only by
   `/work/api/game-media` behind Access. What changes by the day (waiting,
   now, checks) is read live, never kept in the page. Nothing about any game
-  is in this repository.
+  is in this repository. Since command#48 (17 Dec 2026) Games also holds
+  what came from the guide's Workshop: each game's checklists with their
+  ticks (`?g=<key>&c=<list>`) and the shared files, in D1 and R2, loaded by
+  `npm run workshop -- <folder> --local|--remote` from a folder outside the
+  repo (worker/workshop.ts). The design documents follow once the rig sends
+  them (command#47).
 
 ## How it is built
 
