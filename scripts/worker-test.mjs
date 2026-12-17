@@ -6012,6 +6012,11 @@ check('other paths hit ASSETS', (await res.text()) === '404 page', '');
     r = await post(docsFeed('2026-12-16T12:00:00Z', bad));
     check(`game docs: ${label} is a 400`, r.status === 400, String(r.status));
   }
+  r = await post(docsFeed('2026-12-16T11:40:00Z', { key: 'made-up-game', remove: true }));
+  got = await r.json();
+  check('game docs: a remove drops the game\'s documents', r.status === 200 && got.removed === 'made-up-game' && db.sqlite.prepare("select count(*) n from game_docs").get().n === 0, JSON.stringify(got));
+  r = await post(docsFeed('2026-12-16T11:35:00Z', docSet([docA])));
+  check('game docs: a late, older set cannot bring them back', r.status === 409 && db.sqlite.prepare("select count(*) n from game_docs").get().n === 0, String(r.status));
   r = await post(null, { raw: JSON.stringify(docsFeed('2026-12-16T12:00:00Z', docSet([{ ...docB, markdown: 'x'.repeat(3_500_000) }]))) });
   check('game docs: a 3.5 MB set is taken (its own cap)', r.status === 200, String(r.status));
   r = await post(null, { raw: JSON.stringify(docsFeed('2026-12-16T12:30:00Z', docSet([{ ...docB, markdown: 'x'.repeat(8_000_001) }]))) });

@@ -62,6 +62,9 @@ export async function ingestGameDocs(
   const set = item as Row;
   const game = set.key;
   if (typeof game !== 'string' || !GAME_KEY.test(game)) return answer({ error: 'The set needs a key' }, 400);
+  // {key, remove: true}: the game's documents go, as a removed game's page does.
+  const remove = set.remove === true;
+  if (remove) set.docs = [];
   if (!Array.isArray(set.docs)) return answer({ error: 'docs must be a list' }, 400);
   if (set.docs.length > MAX_DOCS) return answer({ error: `At most ${MAX_DOCS} documents` }, 400);
 
@@ -107,6 +110,9 @@ export async function ingestGameDocs(
   }
 
   const received = now.toISOString();
+  // A removed game keeps its set's row, with nothing on it: its generated_at
+  // still answers a repeat as a duplicate and refuses an older set, so a late
+  // retry cannot bring the documents back. The reads treat no documents as none.
   const statements: D1Statement[] = [
     db.prepare('DELETE FROM game_docs WHERE game = ?1').bind(game),
     ...docs.map((d) =>
@@ -141,7 +147,7 @@ export async function ingestGameDocs(
     ),
   ];
   await db.batch(statements);
-  return answer({ stored: docs.length, key: game, generated_at: generatedAt }, 200);
+  return answer(remove ? { removed: game, generated_at: generatedAt } : { stored: docs.length, key: game, generated_at: generatedAt }, 200);
 }
 
 /* --- the reads ------------------------------------------------------------- */
@@ -188,6 +194,8 @@ export async function readDocSet(db: D1Database, game: string): Promise<DocSet |
     .prepare('SELECT slug, file, folder, title, says FROM game_docs WHERE game = ?1 ORDER BY folder, slug')
     .bind(game)
     .all<DocEntry>();
+  // A removed game's set has no documents left: the same as none.
+  if (!results?.length) return null;
   return {
     generatedAt: set.generated_at,
     source: parse(set.source, { commit: null, dirty: false }),

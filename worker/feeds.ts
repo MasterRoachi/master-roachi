@@ -29,8 +29,9 @@
 //
 //   DOCS     (command#47/#48, agreed with Omega 17 Dec) one game's design
 //            documents a POST, items: [{key, commit, dirty, docs, shelves,
-//            unsorted, problems}], the whole set: it replaces that game's
-//            documents, newer per game wins. See worker/game-docs.ts.
+//            unsorted, problems}] or [{key, remove: true}], the whole set: it
+//            replaces that game's documents, newer per game wins. See
+//            worker/game-docs.ts.
 //
 // The board reads it back through /work/api/feeds: hosts with an alert, repos
 // dirty, ahead, behind or with a failed fetch, and each feed's age. A feed
