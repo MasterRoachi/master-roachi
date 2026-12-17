@@ -6,9 +6,9 @@ import { useCallback, useEffect, useMemo, useState, type CSSProperties, type Rea
 import { useLive } from '../home/live';
 import { gameList, type GameEntry } from '../home/sources';
 import { loadBriefing } from '../today/Briefing';
-import { Answer, Art, ago, loadBoard, loadRig, type Check, type Item } from '../today/parts';
+import { Answer, ago, loadBoard, loadRig, type Check, type Item } from '../today/parts';
 import { plansFor, plansFrom } from '../today/plans';
-import { GROUP_COLOURS } from '@/lib/work-posters';
+import { GROUP_COLOURS, POSTERS, repoName } from '@/lib/work-posters';
 import { mediaUrl, readPage, str, tone, type Page, type View, type ViewItem, type ViewSection } from './model';
 import { Inline, Prose } from './text';
 import { Checklist, SharedFiles, useChecklists } from './Workshop';
@@ -60,6 +60,10 @@ export default function Games() {
 
 /* --- the list -------------------------------------------------------------- */
 
+function gameStyle(game: GameEntry) {
+  return { '--game': GROUP_COLOURS[game.group ?? 'games'] ?? GROUP_COLOURS.games } as CSSProperties;
+}
+
 function GameList() {
   // undefined while reading, null when it could not be read.
   const [games, setGames] = useState<GameEntry[] | null | undefined>(undefined);
@@ -76,18 +80,21 @@ function GameList() {
   return (
     <ul className={styles.list}>
       {games.map((game) => (
-        <li key={game.key}>
+        <li key={game.key} style={gameStyle(game)}>
           <Link href={`/work/games/?g=${encodeURIComponent(game.key)}`} className={`${styles.listCard} card-link`}>
-            <Poster game={game} className={styles.listArt} />
+            <Poster game={game} />
             <span className={styles.listText}>
-              <b>{game.name}</b>
-              {game.state && game.state !== 'active' && <span className={styles.statePaused}>{game.state}</span>}
+              <span className={styles.listHeading}>
+                <b>{game.name}</b>
+                {game.state && game.state !== 'active' && <span className={styles.statePaused}>{game.state}</span>}
+              </span>
               {game.premise && (
                 <span className={styles.listPremise}>
-                  <Inline text={game.premise} />
+                  {/* Keep link labels, since the whole card is already a link. */}
+                  <Inline text={game.premise.replace(/\[([^\]]+)\]\([^)\s]+\)/g, '$1')} />
                 </span>
               )}
-              <span className={styles.muted}>page from {ago(game.generatedAt)}</span>
+              <span className={styles.listFoot}>page from {ago(game.generatedAt)}</span>
             </span>
           </Link>
         </li>
@@ -96,16 +103,24 @@ function GameList() {
   );
 }
 
-/** The game's own poster where the page has one, else Today's. */
-function Poster({ game, className }: { game: GameEntry; className: string }) {
-  if (game.poster) {
-    return (
-      <span className={className}>
-        <img src={mediaUrl(game.poster, 's')} alt="" loading="lazy" decoding="async" />
-      </span>
-    );
-  }
-  return <Art repo={game.repo ?? game.key} group={game.group ?? 'games'} className={className} />;
+/** Use the page's poster or the same public artwork as Today. */
+function Poster({ game, hero = false }: { game: GameEntry; hero?: boolean }) {
+  const [failed, setFailed] = useState(false);
+  const src = game.poster ? mediaUrl(game.poster, hero ? 'l' : 's') : POSTERS[repoName(game.repo ?? game.key)]?.src;
+  const loading = hero ? 'eager' : 'lazy';
+  return (
+    <span className={styles.cover} aria-hidden="true">
+      {src && !failed ? (
+        <>
+          <img className={styles.backdrop} src={src} alt="" loading={loading} decoding="async" />
+          <img src={src} alt="" loading={loading} decoding="async" onError={() => setFailed(true)} />
+        </>
+      ) : (
+        // On a game's own page the name is the heading right beside it, so its cover keeps only the pattern.
+        <span className={styles.coverTitle}>{!hero && <b className={game.name.length > 32 ? styles.longTitle : undefined}>{game.name}</b>}</span>
+      )}
+    </span>
+  );
 }
 
 /* --- one game -------------------------------------------------------------- */
@@ -197,18 +212,20 @@ function Game({ gameKey, viewId, listId, docSlug }: { gameKey: string; viewId: s
   const href = (v: string | null) => `/work/games/?g=${encodeURIComponent(read.key)}${v ? `&v=${encodeURIComponent(v)}` : ''}`;
   const listHref = (c: string) => `/work/games/?g=${encodeURIComponent(read.key)}&c=${encodeURIComponent(c)}`;
   const groups = groupViews(page.views);
-  const accent = GROUP_COLOURS[read.group ?? 'games'] ?? GROUP_COLOURS.games;
+  const keepers = keepersOf(items);
 
   return (
-    <div className={styles.game} style={{ '--game': accent } as CSSProperties}>
+    <div className={styles.game} style={gameStyle(read)}>
       <header className={styles.hero}>
-        <Poster game={read} className={styles.heroArt} />
+        <Poster game={read} hero />
         <div className={styles.heroText}>
-          <p className={styles.kicker}>
-            {read.state && <span className={read.state === 'active' ? styles.stateActive : styles.statePaused}>{read.state}</span>}
-            {read.group && <span>{read.group}</span>}
-            {keepersOf(items) && <span>kept by {keepersOf(items)}</span>}
-          </p>
+          {(read.state || read.group || keepers) && (
+            <p className={styles.kicker}>
+              {read.state && <span className={read.state === 'active' ? styles.stateActive : styles.statePaused}>{read.state}</span>}
+              {read.group && <span className={styles.group}>{read.group}</span>}
+              {keepers && <span>kept by {keepers}</span>}
+            </p>
+          )}
           <h2 className={styles.name}>{read.name}</h2>
           {page.premise && (
             <p className={styles.premise}>

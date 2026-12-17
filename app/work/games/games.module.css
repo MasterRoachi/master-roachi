@@ -16,80 +16,158 @@
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
   gap: 1rem;
 }
 
+.list > li {
+  display: flex;
+}
+
 .listCard {
-  display: grid;
+  --accent-a: var(--game);
+  display: flex;
+  flex-direction: column;
+  width: 100%;
   border: 1px solid var(--line);
   border-radius: 16px;
   overflow: hidden;
-  background: oklch(16% 0 0 / 0.86);
+  background: oklch(16% 0 0 / 0.84);
   color: var(--ink);
   text-decoration: none;
-  height: 100%;
 }
 
-.listCard:hover {
-  border-color: color-mix(in oklch, var(--accent) 50%, var(--line));
-}
-
-.listArt,
-.heroArt {
-  display: grid;
-  place-items: center;
+.cover {
+  position: relative;
+  container-type: inline-size;
+  flex: none;
+  width: 100%;
   aspect-ratio: 16 / 9;
   overflow: hidden;
-  background: oklch(20% 0 0);
+  background: color-mix(in oklch, var(--game) 20%, var(--bg));
 }
 
-.listArt img,
-.heroArt img {
+/* The soft copy fills any space around the complete picture. */
+.cover img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
+  object-fit: contain;
+}
+
+.cover .backdrop {
   object-fit: cover;
+  transform: scale(1.2);
+  filter: blur(16px) brightness(0.45);
+}
+
+/* A low, lit horizon leaves the middle dark for the title. */
+.coverTitle {
+  --horizon: ellipse 95% 85% at 70% 165%;
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 0 7%;
+  background:
+    radial-gradient(circle at 16% 23%, var(--ink) 0.8px, transparent 1.5px),
+    radial-gradient(circle at 82% 15%, var(--ink) 0.5px, transparent 1px),
+    radial-gradient(circle at 91% 64%, var(--ink) 0.6px, transparent 1.2px),
+    radial-gradient(
+      var(--horizon),
+      var(--bg) 86%,
+      color-mix(in oklch, var(--game) 45%, var(--bg)) 99%,
+      color-mix(in oklch, var(--game) 50%, white) 100%,
+      var(--game) 101%,
+      transparent 134%
+    ),
+    repeating-radial-gradient(var(--horizon), transparent 0 8%, oklch(100% 0 0 / 0.08) 8.2%, transparent 8.8%),
+    linear-gradient(145deg, color-mix(in oklch, var(--game) 65%, var(--bg)), var(--bg) 60%);
+}
+
+.coverTitle b {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  overflow: hidden;
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  font-size: 10cqi;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.02;
+  text-shadow: 0 2px 12px oklch(0% 0 0 / 0.6);
+}
+
+.coverTitle .longTitle {
+  font-size: 7.5cqi;
 }
 
 .listText {
-  display: grid;
-  gap: 0.35rem;
-  padding: 0.9rem 1rem 1rem;
-  align-content: start;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1rem 1.15rem;
+  overflow-wrap: anywhere;
+  border-top: 1px solid var(--line);
 }
 
-.listText b {
-  font-size: 1.1rem;
+.listHeading {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.65rem;
+  align-items: center;
+}
+
+.listHeading b {
+  font-size: 1.2rem;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
 }
 
 .listPremise {
-  color: var(--ink);
-  opacity: 0.85;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  color: color-mix(in oklch, var(--ink) 65%, var(--muted));
   font-size: 0.92rem;
+  line-height: 1.45;
+}
+
+.listFoot {
+  margin-top: auto;
+  padding-top: 0.45rem;
+  color: var(--muted);
+  font-size: 0.82rem;
 }
 
 .stateActive,
 .statePaused {
-  justify-self: start;
-  font-size: 0.72rem;
-  letter-spacing: 0.08em;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   padding: 0.1rem 0.5rem;
-  border-radius: 999px;
+  border-radius: 10px;
   border: 1px solid currentColor;
 }
 
 .stateActive {
-  color: oklch(78% 0.14 150);
+  color: var(--ok);
 }
 
 .statePaused {
-  color: oklch(78% 0.14 70);
+  color: var(--warn);
 }
 
 /* --- one game: hero, rail, body ------------------------------------------- */
 
 .game {
+  container-type: inline-size;
   display: grid;
   grid-template-columns: 13rem minmax(0, 1fr);
   grid-template-areas:
@@ -104,25 +182,26 @@
 .hero {
   grid-area: hero;
   display: grid;
-  grid-template-columns: minmax(12rem, 22rem) minmax(0, 1fr);
-  gap: 1.5rem;
-  align-items: center;
-  padding: 1rem;
+  grid-template-columns: 44% minmax(0, 1fr);
+  overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 16px;
   background:
-    radial-gradient(ellipse at top right, color-mix(in oklch, var(--game) 22%, transparent), transparent 60%),
-    oklch(15% 0 0 / 0.86);
+    radial-gradient(ellipse at top right, color-mix(in oklch, var(--game) 16%, transparent), transparent 55%),
+    oklch(16% 0 0 / 0.84);
 }
 
-.heroArt {
-  border-radius: 12px;
+.hero .cover {
+  align-self: stretch;
 }
 
 .heroText {
   display: grid;
-  gap: 0.5rem;
+  align-content: center;
+  gap: 0.75rem;
+  padding: clamp(1.15rem, 3cqi, 2rem);
   min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .kicker {
@@ -137,27 +216,36 @@
   text-transform: uppercase;
 }
 
+.group {
+  color: color-mix(in oklch, var(--game) 45%, var(--ink));
+  font-weight: 600;
+  letter-spacing: 0.16em;
+}
+
 .name {
   margin: 0;
-  font-size: clamp(1.8rem, 4vw, 2.8rem);
+  font-size: clamp(1.8rem, 4.5cqi, 3rem);
+  font-weight: 800;
   line-height: 1.05;
 }
 
 .premise {
   margin: 0;
-  font-size: 1.05rem;
+  font-size: var(--step-body);
   line-height: 1.5;
   max-width: 60ch;
 }
 
 .asOf {
-  margin: 0;
+  margin: 0.25rem 0 0;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--line);
   color: var(--muted);
   font-size: 0.82rem;
 }
 
 .dirty {
-  color: oklch(78% 0.14 70);
+  color: var(--warn);
 }
 
 .rail {
@@ -773,6 +861,12 @@ blockquote.quote {
 
 /* --- a phone: the rail runs across the top --------------------------------- */
 
+@container (max-width: 40rem) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 @media (max-width: 899px) {
   .game {
     grid-template-columns: minmax(0, 1fr);
@@ -781,11 +875,6 @@ blockquote.quote {
       'rail'
       'body';
     gap: 1rem;
-  }
-
-  .hero {
-    grid-template-columns: minmax(0, 1fr);
-    padding: 0.8rem;
   }
 
   .rail {
