@@ -249,6 +249,7 @@ WORK_APPS.push({
     // The Workshop's checklists and shared files (command#48).
     '/work/api/checklists',
     '/work/api/game-files',
+    '/work/api/game-docs',
     '/work/api/board',
     '/work/api/feeds',
     '/work/api/briefing',

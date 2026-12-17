@@ -52,8 +52,9 @@ off.
   what came from the guide's Workshop: each game's checklists with their
   ticks (`?g=<key>&c=<list>`) and the shared files, in D1 and R2, loaded by
   `npm run workshop -- <folder> --local|--remote` from a folder outside the
-  repo (worker/workshop.ts). The design documents follow once the rig sends
-  them (command#47).
+  repo (worker/workshop.ts). The design documents come from the rig as the
+  feed `game_docs`, one game's whole set a POST (8 MB cap, its own), and are
+  read at `?g=<key>&doc=` (worker/game-docs.ts, command#47).
 
 ## How it is built
 

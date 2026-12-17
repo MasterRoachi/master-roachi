@@ -8,12 +8,12 @@
 //            for real against WORK_INGEST_AUD, on this route only; the human
 //            apps' Audience does not pass here, and this one passes nowhere
 //            else.
-//   BODY     At most 1 MB, else 413. Any word on the block list, anywhere in
+//   BODY     At most 1 MB (8 MB for game_docs), else 413. Any word on the block list, anywhere in
 //            the raw body and in any case, is a 400 with nothing stored. The
 //            list is the WORK_INGEST_BLOCK secret (comma-separated), never
 //            this file: the repository is public and must not name what it
 //            keeps out. Unset, every POST is refused (503), failing closed.
-//   ENVELOPE {feed: "hosts" | "repos" | "projects" | "briefing" | "games", version: 1, generated_at
+//   ENVELOPE {feed: "hosts" | "repos" | "projects" | "briefing" | "games" | "game_docs", version: 1, generated_at
 //            (UTC ISO), host: "rig", items: [...]}. Anything else is a 400.
 //   ORDER    Idempotent on (feed, generated_at): a repeat is 200
 //            {duplicate: true}. An older generated_at than the newest stored
@@ -27,6 +27,11 @@
 //            on (key, generated_at). A feed_runs row is still written per
 //            POST, for the feed's age. See worker/games.ts for the reads.
 //
+//   DOCS     (command#47/#48, agreed with Omega 17 Dec) one game's design
+//            documents a POST, items: [{key, commit, dirty, docs, shelves,
+//            unsorted, problems}], the whole set: it replaces that game's
+//            documents, newer per game wins. See worker/game-docs.ts.
+//
 // The board reads it back through /work/api/feeds: hosts with an alert, repos
 // dirty, ahead, behind or with a failed fetch, and each feed's age. A feed
 // whose last snapshot is over 36 hours old is stale.
@@ -36,11 +41,14 @@
 
 import { accessTokenValid } from './access';
 import type { D1Database, D1Statement } from './db';
+import { ingestGameDocs } from './game-docs';
 
-export const FEEDS = ['hosts', 'repos', 'projects', 'briefing', 'games'] as const;
+export const FEEDS = ['hosts', 'repos', 'projects', 'briefing', 'games', 'game_docs'] as const;
 export type Feed = (typeof FEEDS)[number];
 
 export const MAX_BODY = 1_000_000;
+/** A game's design documents come whole, one game a POST: Shepherds' are 3.5 MB (17 Dec 2026). */
+export const MAX_DOCS_BODY = 8_000_000;
 export const STALE_HOURS = 36;
 const KEEP_RUNS = 30;
 
@@ -103,7 +111,7 @@ function dependabotPrs(v: unknown): string | null {
 }
 
 /** Each feed's table, its key, and how one item becomes its columns. */
-const TABLES: Record<Exclude<Feed, 'games'>, { table: string; key: string; columns: Array<[string, (item: Row) => unknown]> }> = {
+const TABLES: Record<Exclude<Feed, 'games' | 'game_docs'>, { table: string; key: string; columns: Array<[string, (item: Row) => unknown]> }> = {
   hosts: {
     table: 'feed_hosts',
     key: 'hostname',
@@ -208,10 +216,13 @@ export async function handleIngest(
     .filter(Boolean);
   if (!blocked.length) return answer({ error: 'The block list is not set' }, 503);
 
+  // Only game_docs may be big, and which feed it is cannot be known before
+  // reading: so the larger cap first, then the usual one for every other feed.
   const declared = Number(request.headers.get('content-length') ?? '0');
-  if (declared > MAX_BODY) return answer({ error: 'Too large' }, 413);
+  if (declared > MAX_DOCS_BODY) return answer({ error: 'Too large' }, 413);
   const raw = await request.text();
-  if (new TextEncoder().encode(raw).length > MAX_BODY) return answer({ error: 'Too large' }, 413);
+  const size = new TextEncoder().encode(raw).length;
+  if (size > MAX_DOCS_BODY) return answer({ error: 'Too large' }, 413);
   const lower = raw.toLowerCase();
   if (blocked.some((word) => lower.includes(word))) return answer({ error: 'Refused: blocked content' }, 400);
 
@@ -222,6 +233,7 @@ export async function handleIngest(
     return answer({ error: 'Not JSON' }, 400);
   }
   const feed = envelope?.feed;
+  if (size > MAX_BODY && feed !== 'game_docs') return answer({ error: 'Too large' }, 413);
   if (typeof feed !== 'string' || !(FEEDS as readonly string[]).includes(feed)) return answer({ error: 'Unknown feed' }, 400);
   if (envelope.version !== 1) return answer({ error: 'Unknown version' }, 400);
   const generatedAt = envelope.generated_at;
@@ -232,7 +244,8 @@ export async function handleIngest(
   if (!Array.isArray(envelope.items)) return answer({ error: 'items must be a list' }, 400);
 
   if (feed === 'games') return ingestGame(env.DB, envelope.items, generatedAt, now);
-  const spec = TABLES[feed as Exclude<Feed, 'games'>];
+  if (feed === 'game_docs') return ingestGameDocs(env.DB, envelope.items, generatedAt, now, answer, KEEP_RUNS);
+  const spec = TABLES[feed as Exclude<Feed, 'games' | 'game_docs'>];
   if (feed === 'briefing' && envelope.items.length !== 1) return answer({ error: 'The briefing is one item' }, 400);
   const rows: unknown[][] = [];
   const seen = new Set<string>();

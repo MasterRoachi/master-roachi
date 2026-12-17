@@ -12,6 +12,7 @@ import { GROUP_COLOURS } from '@/lib/work-posters';
 import { mediaUrl, readPage, str, tone, type Page, type View, type ViewItem, type ViewSection } from './model';
 import { Inline, Prose } from './text';
 import { Checklist, SharedFiles, useChecklists } from './Workshop';
+import { DocReader, DocShelves, useHasDocs } from './Docs';
 import styles from './games.module.css';
 
 // The Games section's one page (his picks, 16 Dec 2026, g1-g3): with no
@@ -45,8 +46,10 @@ export default function Games() {
   const key = params.get('g');
   const view = params.get('v');
   const list = params.get('c');
+  // ?doc= alone is the shelves; ?doc=<slug> is one document.
+  const doc = params.get('doc');
   return key ? (
-    <Game key={key} gameKey={key} viewId={view} listId={list} />
+    <Game key={key} gameKey={key} viewId={view} listId={list} docSlug={doc} />
   ) : (
     <>
       <GameList />
@@ -125,7 +128,7 @@ const FIXED: Array<[string, string]> = [
   ['where', 'Where things live'],
 ];
 
-function Game({ gameKey, viewId, listId }: { gameKey: string; viewId: string | null; listId: string | null }) {
+function Game({ gameKey, viewId, listId, docSlug }: { gameKey: string; viewId: string | null; listId: string | null; docSlug: string | null }) {
   const [read, setRead] = useState<GameRead | null | 'none' | 'failed'>(null);
   // Answered here: shown as answered at once, before the board catches up (as Today does).
   const [answered, setAnswered] = useState<number[]>([]);
@@ -135,6 +138,7 @@ function Game({ gameKey, viewId, listId }: { gameKey: string; viewId: string | n
   const [big, setBig] = useState<{ img: string; title: string } | null>(null);
   // The Workshop's checklists for this game (command#48); none, and the rail shows no Workshop.
   const lists = useChecklists(gameKey);
+  const hasDocs = useHasDocs(gameKey);
 
   useEffect(() => {
     let alive = true;
@@ -187,8 +191,9 @@ function Game({ gameKey, viewId, listId }: { gameKey: string; viewId: string | n
   }
 
   const check = rig?.checks?.find((c) => c.project === read.key) ?? null;
-  const list = listId ? (lists.find((l) => l.id === listId) ?? null) : null;
-  const view = !list && viewId ? (page.views.find((v) => v.id === viewId) ?? null) : null;
+  const docs = docSlug !== null;
+  const list = !docs && listId ? (lists.find((l) => l.id === listId) ?? null) : null;
+  const view = !docs && !list && viewId ? (page.views.find((v) => v.id === viewId) ?? null) : null;
   const href = (v: string | null) => `/work/games/?g=${encodeURIComponent(read.key)}${v ? `&v=${encodeURIComponent(v)}` : ''}`;
   const listHref = (c: string) => `/work/games/?g=${encodeURIComponent(read.key)}&c=${encodeURIComponent(c)}`;
   const groups = groupViews(page.views);
@@ -231,10 +236,10 @@ function Game({ gameKey, viewId, listId }: { gameKey: string; viewId: string | n
 
       <nav className={styles.rail} aria-label={`${read.name}: views`}>
         <div className={styles.railGroup}>
-          <Link href={href(null)} className={styles.railLink} aria-current={!view && !list ? 'page' : undefined}>
+          <Link href={href(null)} className={styles.railLink} aria-current={!view && !list && !docs ? 'page' : undefined}>
             The game
           </Link>
-          {!view && !list &&
+          {!view && !list && !docs &&
             FIXED.map(([id, title]) => (
               <a key={id} href={`#${id}`} className={styles.railSub}>
                 {title}
@@ -251,9 +256,14 @@ function Game({ gameKey, viewId, listId }: { gameKey: string; viewId: string | n
             ))}
           </div>
         ))}
-        {lists.length > 0 && (
+        {(hasDocs || lists.length > 0) && (
           <div className={styles.railGroup}>
-            <p className={styles.railHead}>Checklists</p>
+            <p className={styles.railHead}>Workshop</p>
+            {hasDocs && (
+              <Link href={`/work/games/?g=${encodeURIComponent(read.key)}&doc=`} className={styles.railLink} aria-current={docs ? 'page' : undefined}>
+                Documents
+              </Link>
+            )}
             {lists.map((l) => (
               <Link key={l.id} href={listHref(l.id)} className={styles.railLink} aria-current={list?.id === l.id ? 'page' : undefined}>
                 {l.title}
@@ -264,7 +274,9 @@ function Game({ gameKey, viewId, listId }: { gameKey: string; viewId: string | n
       </nav>
 
       <div className={styles.body}>
-        {list ? (
+        {docs ? (
+          docSlug ? <DocReader key={docSlug} game={read.key} slug={docSlug} /> : <DocShelves game={read.key} />
+        ) : list ? (
           <Checklist key={list.id} id={list.id} />
         ) : view ? (
           <ViewBody view={view} open={open} />

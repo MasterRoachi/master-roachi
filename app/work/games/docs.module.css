@@ -1,0 +1,214 @@
+/* A game's design documents (command#47/#48): the shelves, and a document
+   read whole beside its outline. Dressed as the game page (games.module.css). */
+
+.muted {
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.head {
+  display: grid;
+  gap: 0.2rem;
+  margin-bottom: 0.6rem;
+}
+
+.head h3 {
+  margin: 0;
+  font-size: 1.3rem;
+}
+
+.head p {
+  margin: 0;
+}
+
+.shelves {
+  display: grid;
+  gap: 0.9rem;
+  min-width: 0;
+}
+
+.shelf {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: oklch(16% 0 0 / 0.86);
+  padding: 0.9rem 1rem;
+}
+
+.shelf h4 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.says {
+  margin: 0.2rem 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+  max-width: 70ch;
+}
+
+.shelf ul {
+  margin: 0.6rem 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  gap: 0.3rem 1.2rem;
+}
+
+.shelf li a {
+  color: var(--ink);
+}
+
+.reader {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 15rem;
+  gap: 2rem;
+  align-items: start;
+}
+
+@media (max-width: 1100px) {
+  .reader {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .outline {
+    display: none;
+  }
+}
+
+.doc {
+  min-width: 0;
+  max-width: 78ch;
+  line-height: 1.6;
+}
+
+.doc h2,
+.doc h3,
+.doc h4,
+.doc h5,
+.doc h6 {
+  scroll-margin-top: 1rem;
+  line-height: 1.25;
+  margin: 1.8rem 0 0.6rem;
+}
+
+.h1 {
+  font-size: 1.7rem;
+}
+
+.h2 {
+  font-size: 1.35rem;
+}
+
+.h3 {
+  font-size: 1.12rem;
+}
+
+.h4,
+.h5,
+.h6 {
+  font-size: 1rem;
+}
+
+.doc p,
+.doc ul,
+.doc ol,
+.doc blockquote {
+  margin: 0 0 0.9rem;
+}
+
+.doc blockquote {
+  border-left: 3px solid color-mix(in oklch, var(--game, var(--accent)) 60%, transparent);
+  padding-left: 1rem;
+  color: var(--muted);
+}
+
+.doc hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 1.6rem 0;
+}
+
+.code {
+  background: oklch(12% 0 0 / 0.9);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0.8rem 1rem;
+  overflow-x: auto;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  margin: 0 0 1rem;
+}
+
+.table {
+  overflow-x: auto;
+  margin: 0 0 1rem;
+}
+
+.table table {
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.table th,
+.table td {
+  border: 1px solid var(--line);
+  padding: 0.35rem 0.6rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.img {
+  max-width: 100%;
+  border-radius: 10px;
+}
+
+.task {
+  color: var(--muted);
+}
+
+.path {
+  margin: 0 0 1rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.opener {
+  margin: 0 0 1rem;
+  font-size: 1.05rem;
+  color: var(--muted);
+}
+
+.outline {
+  position: sticky;
+  top: 1rem;
+  max-height: calc(100vh - 2rem);
+  overflow-y: auto;
+  font-size: 0.85rem;
+  border-left: 1px solid var(--line);
+  padding-left: 0.9rem;
+}
+
+.outlineHead {
+  margin: 0 0 0.4rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.outline ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.25rem;
+}
+
+.outline a {
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.outline a:hover {
+  color: var(--ink);
+}

@@ -321,6 +321,7 @@ function sqliteD1() {
   sqlite.exec(fs.readFileSync('migrations/0031_repo_dependabot.sql', 'utf8'));
   sqlite.exec(fs.readFileSync('migrations/0032_game_pages.sql', 'utf8'));
   sqlite.exec(fs.readFileSync('migrations/0033_game_workshop.sql', 'utf8'));
+  sqlite.exec(fs.readFileSync('migrations/0034_game_docs.sql', 'utf8'));
   const d1 = {
     sqlite,
     broken: false,
@@ -5982,6 +5983,42 @@ check('other paths hit ASSETS', (await res.text()) === '404 page', '');
   check('game media: with no bucket bound, a 503', m.status === 503, String(m.status));
   fs.rmSync(gmBundle, { force: true });
 
+  // A game's design documents (command#47/#48): the whole set a POST, newer wins. Made-up documents.
+  const docsFeed = (generated_at, set) => ({ feed: 'game_docs', version: 1, generated_at, host: 'rig', items: [set] });
+  const docA = { slug: 'design-alpha', file: 'design/alpha.md', folder: 'design', title: 'Alpha', opener: '', says: 'First.', outline: [{ level: 1, text: 'Alpha', id: 'alpha' }, { level: 2, text: 'Part', id: 'part' }, { level: 9, text: 'bad', id: 'x' }], markdown: '# Alpha\n\n## Part\n', media: { 'a.png': '0123456789abcdef', 'b.png': 'nope' } };
+  const docB = { slug: 'notes', file: 'notes.md', folder: '', title: 'Notes', markdown: 'Plain.' };
+  const docSet = (docs, extra = {}) => ({ key: 'made-up-game', commit: 'abc1234', dirty: false, docs, shelves: [{ name: 'One', says: 'Says.', entries: [{ name: 'Part', doc: 'design-alpha', anchor: 'part' }, { name: 'Gone', doc: 'missing', anchor: '' }] }], unsorted: ['notes', 'missing'], problems: ['drift'], ...extra });
+  r = await post(docsFeed('2026-12-16T11:00:00Z', docSet([docA, docB])));
+  got = await r.json();
+  check('game docs: a set is stored, one row a document', r.status === 200 && got.stored === 2 && db.sqlite.prepare("select count(*) n from game_docs where game = 'made-up-game'").get().n === 2, JSON.stringify(got));
+  let set = db.sqlite.prepare("select * from game_doc_sets where game = 'made-up-game'").get();
+  check('game docs: shelf entries and unsorted keep only documents in the set', JSON.parse(set.shelves)[0].entries.length === 1 && JSON.parse(set.unsorted).join() === 'notes' && JSON.parse(set.problems)[0] === 'drift', set.shelves);
+  let row = db.sqlite.prepare("select outline, media from game_docs where slug = 'design-alpha'").get();
+  check('game docs: an outline keeps only real headings, media only hashes', JSON.parse(row.outline).length === 2 && Object.keys(JSON.parse(row.media)).join() === 'a.png', row.outline + row.media);
+  r = await post(docsFeed('2026-12-16T11:00:00Z', docSet([docA])));
+  check('game docs: a repeat is a duplicate, nothing changed', (await r.json()).duplicate === true && db.sqlite.prepare("select count(*) n from game_docs").get().n === 2, '');
+  r = await post(docsFeed('2026-12-16T10:00:00Z', docSet([docA])));
+  check('game docs: an older set is a 409', r.status === 409, String(r.status));
+  r = await post(docsFeed('2026-12-16T11:30:00Z', docSet([docA])));
+  check('game docs: a newer set replaces the old whole, a missing document is gone', r.status === 200 && db.sqlite.prepare("select group_concat(slug) s from game_docs").get().s === 'design-alpha', String(r.status));
+  check('game docs: the feed\'s age is kept', db.sqlite.prepare("select items from feed_runs where feed = 'game_docs' order by generated_at desc").get().items === 1, '');
+  for (const [label, bad] of [
+    ['no key', { ...docSet([docA]), key: 'Bad Key' }],
+    ['docs not a list', { ...docSet([docA]), docs: {} }],
+    ['a document without a slug', docSet([{ ...docA, slug: '../x' }])],
+    ['two documents with one slug', docSet([docA, docA])],
+    ['a document without its markdown', docSet([{ ...docA, markdown: null }])],
+  ]) {
+    r = await post(docsFeed('2026-12-16T12:00:00Z', bad));
+    check(`game docs: ${label} is a 400`, r.status === 400, String(r.status));
+  }
+  r = await post(null, { raw: JSON.stringify(docsFeed('2026-12-16T12:00:00Z', docSet([{ ...docB, markdown: 'x'.repeat(3_500_000) }]))) });
+  check('game docs: a 3.5 MB set is taken (its own cap)', r.status === 200, String(r.status));
+  r = await post(null, { raw: JSON.stringify(docsFeed('2026-12-16T12:30:00Z', docSet([{ ...docB, markdown: 'x'.repeat(8_000_001) }]))) });
+  check('game docs: over 8 MB is a 413', r.status === 413, String(r.status));
+  r = await post(null, { raw: JSON.stringify(hosts('2026-12-16T12:00:00Z', [{ ...hostA, note: 'x'.repeat(2_000_000) }])) });
+  check('ingest: every other feed keeps the 1 MB cap', r.status === 413, String(r.status));
+
   // Through the Worker: the read is behind the human Access, the ingest is not.
   const wEnv = { ...env, DB: db };
   r = await worker.fetch(new Request('https://work.masterroachi.com/work/api/feeds'), wEnv);
@@ -6098,6 +6135,22 @@ check('other paths hit ASSETS', (await res.text()) === '404 page', '');
   check('checklists api: a tick that is not a boolean is a 400', r.status === 400, String(r.status));
   r = await worker.fetch(post('http://localhost/work/api/checklists', { id: 'nothing', item: 'a.b.c', checked: true }), wEnv);
   check('checklists api: a tick on no list is a 404', r.status === 404, String(r.status));
+  db.sqlite.exec(`insert into game_doc_sets (game, generated_at, received_at, source, shelves, unsorted, problems) values
+    ('made-up-game', '2026-12-17T00:00:00Z', '2026-12-17T00:00:00Z', '{"commit":"abc1234","dirty":false}', '[{"name":"One","says":"","entries":[{"name":"A","doc":"a","anchor":""}]}]', '[]', '[]')`);
+  db.sqlite.exec(`insert into game_docs (game, slug, file, folder, title, opener, says, outline, markdown, media) values
+    ('made-up-game', 'a', 'a.md', '', 'A', '', 'Says.', '[{"level":1,"text":"A","id":"a"}]', '# A\n', '{}')`);
+  r = await worker.fetch(new Request('https://work.masterroachi.com/work/api/game-docs?g=made-up-game'), wEnv);
+  check('game docs api: refused without Access', !(r.headers.get('content-type') ?? '').includes('application/json'), String(r.status));
+  r = await worker.fetch(viaAccess('https://work.masterroachi.com/work/api/game-docs?g=made-up-game'), wEnv);
+  got = await r.json();
+  check('game docs api: the shelves and titles through Access, without the text', r.status === 200 && got.shelves.length === 1 && got.docs.length === 1 && !('markdown' in got.docs[0]), JSON.stringify(got).slice(0, 160));
+  r = await worker.fetch(viaAccess('https://work.masterroachi.com/work/api/game-docs?g=made-up-game&d=a'), wEnv);
+  got = await r.json();
+  check('game docs api: one document whole', r.status === 200 && got.markdown === '# A\n' && got.outline[0].id === 'a', JSON.stringify(got).slice(0, 160));
+  r = await worker.fetch(viaAccess('https://work.masterroachi.com/work/api/game-docs?g=made-up-game&d=nothing'), wEnv);
+  check('game docs api: no such document is a 404', r.status === 404, String(r.status));
+  r = await worker.fetch(viaAccess('https://work.masterroachi.com/work/api/game-docs?g=other-game'), wEnv);
+  check('game docs api: a game with no set is a 404', r.status === 404, String(r.status));
   r = await worker.fetch(new Request('https://work.masterroachi.com/work/api/game-files'), wEnv);
   check('game files api: refused without Access', !(r.headers.get('content-type') ?? '').includes('application/json'), String(r.status));
   r = await worker.fetch(viaAccess('https://work.masterroachi.com/work/api/game-files'), wEnv);

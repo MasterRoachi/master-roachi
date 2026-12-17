@@ -69,6 +69,7 @@ import { pollWork, readBoard } from './work-board';
 import { handleIngest, readBriefing, readRig } from './feeds';
 import { readGame, readGames, serveGameMedia, type MediaBucket } from './games';
 import { checklistCounts, readChecklist, readChecklists, readFiles, readSection, serveFile, setTick } from './workshop';
+import { readDoc, readDocSet } from './game-docs';
 import { handleAnswer } from './answer';
 
 /** The work dashboard's poll; wrangler.jsonc's triggers carry the same string. */
@@ -1477,6 +1478,23 @@ async function handle(request: Request, env: Env): Promise<Response> {
         return json({ counts: await checklistCounts(env.DB) });
       } catch {
         return json({ error: 'The checklists could not be read' }, 500);
+      }
+    }
+
+    // A game's design documents (command#47/#48), as the rig sent them.
+    //   GET ?g=<game>            its shelves and documents' titles
+    //   GET ?g=<game>&d=<slug>   one document whole
+    if (route === '/work/api/game-docs') {
+      if (!(await privateAllowed(request, url, env))) return env.ASSETS.fetch(request);
+      if (request.method !== 'GET') return json({ error: 'GET only' }, 405);
+      if (!env.DB) return json({ error: 'No database' }, 503);
+      const game = url.searchParams.get('g') ?? '';
+      const slug = url.searchParams.get('d');
+      try {
+        const got = slug !== null ? await readDoc(env.DB, game, slug) : await readDocSet(env.DB, game);
+        return got ? json(got) : json({ error: slug !== null ? 'No such document' : 'No documents for that game' }, 404);
+      } catch {
+        return json({ error: 'The documents could not be read' }, 500);
       }
     }
 
