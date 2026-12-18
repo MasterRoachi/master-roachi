@@ -103,10 +103,12 @@ off.
 3. command#19: the first live press of the store's Sync button.
 4. command#16: Shona Stage 6, from FSI Unit 21 (Inbox).
 5. command#32: the Commands page (`/work/commands/`, his pick of 17 Dec
-   2026) takes the rig's `agents` feed: every agent, program and tool with
-   what it does, examples and who runs it (shape in worker/feeds.ts). Usage
-   was dropped (the top bar has it); gates need nothing (repos carries the
-   checks). Built; live once pushed and Omega sends the list.
+   2026) is live with the rig's `agents` feed: every agent, program and tool
+   with what it does, examples and who runs it (shape in worker/feeds.ts;
+   111 entries, 18 Dec 2026). Usage was dropped (the top bar has it); gates
+   need nothing (repos carries the checks). Left: the nightly 02:45 run, on
+   his yes to the overseer. The wording lives in the rig's commands.json,
+   Omega's.
 
 ## Waiting on him
 
