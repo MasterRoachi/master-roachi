@@ -66,6 +66,7 @@ export type ToolKey =
   | 'reading'
   | 'habits'
   | 'sketchpad'
+  | 'commands'
   | 'kame'
   | 'ohana'
   | 'games';
@@ -189,6 +190,10 @@ export const WORK_APPS: WorkApp[] = [
     tools: [
       { key: 'habits', href: '/work/habits/', name: 'Habits', what: 'What got done, and what did not.' },
       { key: 'sketchpad', href: '/work/sketchpad/', name: 'Sketchpad', what: 'Write and draw on one page. Saved as one file.' },
+      // Every agent, program and command on the rig, and what each does
+      // (command#32, his pick of 17 Dec 2026: "I'm getting lost in all these
+      // commands"). The list comes nightly from the rig's agents feed.
+      { key: 'commands', href: '/work/commands/', name: 'Commands', what: 'Every agent and command on the rig, and what each one does.' },
       // Its own Worker on its own address, behind its own Access app, as
       // Clients is (his go, 2026-11-11). The line says what it is, not where
       // (his pick, 16 Dec 2026, work review p14).
@@ -222,6 +227,7 @@ export const WORK_APPS: WorkApp[] = [
     ],
     apis: [
       '/work/api/habits',
+      '/work/api/commands',
       // The sketches, kept in D1 behind the content API's `notes` collection.
       '/work/api/content',
       '/work/api/version',

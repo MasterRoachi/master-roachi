@@ -66,7 +66,7 @@ import { manifestFor, previewPage, routeApexWork, routeApp } from './apps';
 import { routeLibrary } from './library';
 import { isWorkHost } from '../lib/work-tools';
 import { pollWork, readBoard } from './work-board';
-import { handleIngest, readBriefing, readRig } from './feeds';
+import { handleIngest, readAgents, readBriefing, readRig } from './feeds';
 import { readGame, readGames, serveGameMedia, type MediaBucket } from './games';
 import { checklistCounts, readChecklist, readChecklists, readFiles, readSection, serveFile, setTick } from './workshop';
 import { readDoc, readDocSet } from './game-docs';
@@ -1509,6 +1509,18 @@ async function handle(request: Request, env: Env): Promise<Response> {
         return json({ files: await readFiles(env.DB) });
       } catch {
         return json({ error: 'The files could not be read' }, 500);
+      }
+    }
+
+    // The Commands page (command#32): every agent, program and tool, and what each does. Read only.
+    if (route === '/work/api/commands') {
+      if (!(await privateAllowed(request, url, env))) return env.ASSETS.fetch(request);
+      if (request.method !== 'GET') return json({ error: 'GET only' }, 405);
+      if (!env.DB) return json({ error: 'No database' }, 503);
+      try {
+        return json(await readAgents(env.DB));
+      } catch {
+        return json({ error: 'The commands could not be read' }, 500);
       }
     }
 

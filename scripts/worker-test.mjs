@@ -323,6 +323,7 @@ function sqliteD1() {
   sqlite.exec(fs.readFileSync('migrations/0033_game_workshop.sql', 'utf8'));
   sqlite.exec(fs.readFileSync('migrations/0034_game_docs.sql', 'utf8'));
   sqlite.exec(fs.readFileSync('migrations/0035_game_covers.sql', 'utf8'));
+  sqlite.exec(fs.readFileSync('migrations/0036_agents_feed.sql', 'utf8'));
   const d1 = {
     sqlite,
     broken: false,
@@ -6025,6 +6026,26 @@ check('other paths hit ASSETS', (await res.text()) === '404 page', '');
   r = await post(null, { raw: JSON.stringify(hosts('2026-12-16T12:00:00Z', [{ ...hostA, note: 'x'.repeat(2_000_000) }])) });
   check('ingest: every other feed keeps the 1 MB cap', r.status === 413, String(r.status));
 
+  // The agents feed (command#32): the Commands page's list, replaced whole.
+  const agents = (generated_at, items) => ({ feed: 'agents', version: 1, generated_at, host: 'rig', items });
+  const wt = { name: 'made-up-tool', kind: 'tool', does: 'Does a made-up thing.', use: 'When you want it.', who: 'you', examples: [{ cmd: 'made-up-tool list', does: 'lists' }, { nocmd: 1 }], project: '~/made/up' };
+  const ag = { name: 'Madeup', kind: 'agent', does: 'Keeps a made-up thing.', who: 'shouting', launcher: '~/bin/madeup', resolves_to: 'roachi-agent madeup', version: '1.0' };
+  r = await post(agents('2026-12-17T10:00:00Z', [wt, { name: 'nodoes', kind: 'tool' }]));
+  check('agents: an item without what it does is a 400', r.status === 400, String(r.status));
+  r = await post(agents('2026-12-17T10:00:00Z', [{ ...wt, kind: 'widget' }]));
+  check('agents: an unknown kind is a 400', r.status === 400, String(r.status));
+  r = await post(agents('2026-12-17T10:00:00Z', [wt, { ...wt, does: 'again' }]));
+  check('agents: the same kind and name twice is a 400', r.status === 400, String(r.status));
+  r = await post(agents('2026-12-17T10:00:00Z', [wt, { ...wt, kind: 'cli' }, ag]));
+  check('agents: a good list is stored, the same name allowed under two kinds', r.status === 200 && db.sqlite.prepare('select count(*) n from feed_agents').get().n === 3, String(r.status));
+  let cmds = await fd.readAgents(db, at('2026-12-17T12:00:00Z'));
+  const tool = cmds.commands.find((c) => c.kind === 'tool');
+  check('agents: read back, tools first, examples kept and a bad one dropped', cmds.commands[0].kind === 'tool' && tool.examples.length === 1 && tool.use === 'When you want it.' && tool.who === 'you' && cmds.stale === false, JSON.stringify(cmds).slice(0, 200));
+  check('agents: an unknown who is left out', cmds.commands.find((c) => c.kind === 'agent').who === null, '');
+  r = await post(agents('2026-12-17T11:00:00Z', [ag]));
+  cmds = await fd.readAgents(db, at('2026-12-19T12:00:00Z'));
+  check('agents: the next list replaces it, and two days on it is stale', r.status === 200 && cmds.commands.length === 1 && cmds.stale === true, JSON.stringify(cmds).slice(0, 120));
+
   // Through the Worker: the read is behind the human Access, the ingest is not.
   const wEnv = { ...env, DB: db };
   r = await worker.fetch(new Request('https://work.masterroachi.com/work/api/feeds'), wEnv);
@@ -6034,6 +6055,11 @@ check('other paths hit ASSETS', (await res.text()) === '404 page', '');
   check('feeds api: serves the rig through Access', r.status === 200 && got.hosts.length === 1, JSON.stringify(got).slice(0, 120));
   r = await worker.fetch(new Request('https://work.masterroachi.com/work/api/ingest', { method: 'POST', headers: { 'cf-access-jwt-assertion': 'stub-jwt' }, body: '{}' }), wEnv);
   check('ingest via the Worker: the human header check does not open it', r.status === 404 || (await r.text()) === '404 page', String(r.status));
+  r = await worker.fetch(new Request('https://work.masterroachi.com/work/api/commands'), wEnv);
+  check('commands api: refused without Access', !(r.headers.get('content-type') ?? '').includes('application/json'), String(r.status));
+  r = await worker.fetch(new Request('https://work.masterroachi.com/work/api/commands', { headers: { 'cf-access-jwt-assertion': 'stub-jwt' } }), wEnv);
+  got = await r.json();
+  check('commands api: serves the list through Access', r.status === 200 && got.commands.length === 1 && got.commands[0].name === 'Madeup', JSON.stringify(got).slice(0, 120));
   r = await worker.fetch(new Request('https://work.masterroachi.com/work/api/briefing'), wEnv);
   check('briefing api: refused without Access', !(r.headers.get('content-type') ?? '').includes('application/json'), String(r.status));
   r = await worker.fetch(new Request('https://work.masterroachi.com/work/api/briefing', { headers: { 'cf-access-jwt-assertion': 'stub-jwt' } }), wEnv);

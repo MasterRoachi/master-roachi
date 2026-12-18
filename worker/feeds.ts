@@ -13,7 +13,7 @@
 //            list is the WORK_INGEST_BLOCK secret (comma-separated), never
 //            this file: the repository is public and must not name what it
 //            keeps out. Unset, every POST is refused (503), failing closed.
-//   ENVELOPE {feed: "hosts" | "repos" | "projects" | "briefing" | "games" | "game_docs", version: 1, generated_at
+//   ENVELOPE {feed: "hosts" | "repos" | "projects" | "briefing" | "games" | "game_docs" | "agents", version: 1, generated_at
 //            (UTC ISO), host: "rig", items: [...]}. Anything else is a 400.
 //   ORDER    Idempotent on (feed, generated_at): a repeat is 200
 //            {duplicate: true}. An older generated_at than the newest stored
@@ -33,6 +33,13 @@
 //            replaces that game's documents, newer per game wins. See
 //            worker/game-docs.ts.
 //
+//   AGENTS   (command#32, his pick 17 Dec: the Commands page) the whole set
+//            each run, as hosts: [{name, kind: agent|cli|tool, does, use?,
+//            who?: you|agents|timer, examples?: [{cmd, does}], launcher?,
+//            resolves_to?, version?, runs_on?, project?, twin?}], key (kind,
+//            name). An item without a known kind, a name or `does` is a 400.
+//            Read back by readAgents() for /work/api/commands.
+//
 // The board reads it back through /work/api/feeds: hosts with an alert, repos
 // dirty, ahead, behind or with a failed fetch, and each feed's age. A feed
 // whose last snapshot is over 36 hours old is stale.
@@ -44,7 +51,7 @@ import { accessTokenValid } from './access';
 import type { D1Database, D1Statement } from './db';
 import { ingestGameDocs } from './game-docs';
 
-export const FEEDS = ['hosts', 'repos', 'projects', 'briefing', 'games', 'game_docs'] as const;
+export const FEEDS = ['hosts', 'repos', 'projects', 'briefing', 'games', 'game_docs', 'agents'] as const;
 export type Feed = (typeof FEEDS)[number];
 
 export const MAX_BODY = 1_000_000;
@@ -111,8 +118,41 @@ function dependabotPrs(v: unknown): string | null {
   return JSON.stringify(out);
 }
 
+/** What a command does, by example: at most 10, each a command line and a few words. */
+export interface CommandExample {
+  cmd: string;
+  does: string | null;
+}
+
+function examples(v: unknown): string | null {
+  if (!Array.isArray(v)) return null;
+  const out: CommandExample[] = [];
+  for (const x of v.slice(0, 10)) {
+    if (!x || typeof x !== 'object' || Array.isArray(x)) continue;
+    const cmd = str((x as Row).cmd, 300);
+    if (cmd) out.push({ cmd, does: str((x as Row).does, 200) });
+  }
+  return out.length ? JSON.stringify(out) : null;
+}
+
+export const AGENT_KINDS = ['agent', 'cli', 'tool'] as const;
+export type AgentKind = (typeof AGENT_KINDS)[number];
+const WHO = ['you', 'agents', 'timer'] as const;
+
+/** The agents feed's key, "<kind>:<name>", or null when the item lacks a known kind, a name or what it does. */
+function agentId(i: Row): string | null {
+  const kind = i.kind;
+  const name = str(i.name, 100);
+  const does = str(i.does, 300);
+  if (typeof kind !== 'string' || !(AGENT_KINDS as readonly string[]).includes(kind) || !name || !does?.trim()) return null;
+  return `${kind}:${name}`;
+}
+
 /** Each feed's table, its key, and how one item becomes its columns. */
-const TABLES: Record<Exclude<Feed, 'games' | 'game_docs'>, { table: string; key: string; columns: Array<[string, (item: Row) => unknown]> }> = {
+const TABLES: Record<
+  Exclude<Feed, 'games' | 'game_docs'>,
+  { table: string; key: string; columns: Array<[string, (item: Row) => unknown]> }
+> = {
   hosts: {
     table: 'feed_hosts',
     key: 'hostname',
@@ -183,6 +223,26 @@ const TABLES: Record<Exclude<Feed, 'games' | 'game_docs'>, { table: string; key:
       ['body', (i) => JSON.stringify(i)],
     ],
   },
+  // The Commands page (command#32): every agent, program and tool, with what it does.
+  agents: {
+    table: 'feed_agents',
+    key: 'known kind, a name and what it does',
+    columns: [
+      ['id', agentId],
+      ['kind', (i) => str(i.kind, 10)],
+      ['name', (i) => str(i.name, 100)],
+      ['does', (i) => str(i.does, 300)],
+      ['use_when', (i) => str(i.use, 300)],
+      ['who', (i) => (typeof i.who === 'string' && (WHO as readonly string[]).includes(i.who) ? i.who : null)],
+      ['examples', (i) => examples(i.examples)],
+      ['launcher', (i) => str(i.launcher)],
+      ['resolves_to', (i) => str(i.resolves_to)],
+      ['version', (i) => str(i.version, 120)],
+      ['runs_on', (i) => str(i.runs_on, 40)],
+      ['project', (i) => str(i.project)],
+      ['twin', (i) => str(i.twin, 100)],
+    ],
+  },
 };
 
 export interface IngestEnv {
@@ -247,6 +307,7 @@ export async function handleIngest(
   if (feed === 'games') return ingestGame(env.DB, envelope.items, generatedAt, now);
   if (feed === 'game_docs') return ingestGameDocs(env.DB, envelope.items, generatedAt, now, answer, KEEP_RUNS);
   const spec = TABLES[feed as Exclude<Feed, 'games' | 'game_docs'>];
+  if (feed === 'agents' && envelope.items.length > 300) return answer({ error: 'At most 300 items' }, 400);
   if (feed === 'briefing' && envelope.items.length !== 1) return answer({ error: 'The briefing is one item' }, 400);
   const rows: unknown[][] = [];
   const seen = new Set<string>();
@@ -255,7 +316,7 @@ export async function handleIngest(
     const values = spec.columns.map(([, read]) => read(item as Row));
     const key = values[0];
     if (typeof key !== 'string' || !key) return answer({ error: `Each item needs a ${spec.key}` }, 400);
-    if (seen.has(key)) return answer({ error: `Duplicate ${spec.key}` }, 400);
+    if (seen.has(key)) return answer({ error: `Duplicate ${feed === 'agents' ? 'kind and name' : spec.key}` }, 400);
     seen.add(key);
     rows.push(values);
   }
@@ -534,5 +595,83 @@ export async function readBriefing(db: D1Database, now: Date = new Date()): Prom
     generatedAt: run?.generated_at ?? null,
     stale: !run || now.getTime() - Date.parse(run.generated_at) > STALE_HOURS * 3_600_000,
     briefing,
+  };
+}
+
+export interface Command {
+  kind: AgentKind;
+  name: string;
+  does: string;
+  use: string | null;
+  who: (typeof WHO)[number] | null;
+  examples: CommandExample[];
+  launcher: string | null;
+  resolvesTo: string | null;
+  version: string | null;
+  runsOn: string | null;
+  project: string | null;
+  twin: string | null;
+}
+
+export interface CommandsRead {
+  /** When the rig built the list, or null when none has come. */
+  generatedAt: string | null;
+  /** Past 36 hours since it was built. */
+  stale: boolean;
+  commands: Command[];
+}
+
+/** The Commands page's list, as /work/api/commands serves it: by kind, then name. */
+export async function readAgents(db: D1Database, now: Date = new Date()): Promise<CommandsRead> {
+  const run = await db
+    .prepare("SELECT generated_at FROM feed_runs WHERE feed = 'agents' ORDER BY generated_at DESC LIMIT 1")
+    .first<{ generated_at: string }>();
+  const rows = (
+    await db
+      .prepare(
+        `SELECT kind, name, does, use_when, who, examples, launcher, resolves_to, version, runs_on, project, twin FROM feed_agents
+         ORDER BY CASE kind WHEN 'tool' THEN 0 WHEN 'agent' THEN 1 ELSE 2 END, name COLLATE NOCASE`,
+      )
+      .all<{
+        kind: AgentKind;
+        name: string;
+        does: string;
+        use_when: string | null;
+        who: Command['who'];
+        examples: string | null;
+        launcher: string | null;
+        resolves_to: string | null;
+        version: string | null;
+        runs_on: string | null;
+        project: string | null;
+        twin: string | null;
+      }>()
+  ).results;
+  const commands = rows.map((r) => {
+    let ex: CommandExample[] = [];
+    try {
+      ex = r.examples ? (JSON.parse(r.examples) as CommandExample[]) : [];
+    } catch {
+      ex = [];
+    }
+    return {
+      kind: r.kind,
+      name: r.name,
+      does: r.does,
+      use: r.use_when,
+      who: r.who,
+      examples: ex,
+      launcher: r.launcher,
+      resolvesTo: r.resolves_to,
+      version: r.version,
+      runsOn: r.runs_on,
+      project: r.project,
+      twin: r.twin,
+    };
+  });
+  return {
+    generatedAt: run?.generated_at ?? null,
+    stale: !run || now.getTime() - Date.parse(run.generated_at) > STALE_HOURS * 3_600_000,
+    commands,
   };
 }

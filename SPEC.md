@@ -24,8 +24,8 @@ off.
 - **work.masterroachi.com** is his private back office behind Cloudflare
   Access: one app with four sections, Admin (shop, project pages, writing,
   clients), Learn (curriculums, cards, reading), Tools (habits, sketchpad,
-  Kame, Ohana, notebook) and Games. Ten pages: Today, the eight tools and
-  Games. admin.,
+  commands, Kame, Ohana, notebook) and Games. Eleven pages: Today, the nine
+  tools and Games. admin.,
   learn. and tools. 301 to it, apart from learn.'s `/share/ohana` (archive,
   "The Backend").
 - **Today** (`/work/`, where `/` and the installed app open) is the one front
@@ -102,7 +102,11 @@ off.
    as a preview, no push until he says yes.
 3. command#19: the first live press of the store's Sync button.
 4. command#16: Shona Stage 6, from FSI Unit 21 (Inbox).
-5. Later rig feeds (gates, usage, agents) would be a new slice with Omega.
+5. command#32: the Commands page (`/work/commands/`, his pick of 17 Dec
+   2026) takes the rig's `agents` feed: every agent, program and tool with
+   what it does, examples and who runs it (shape in worker/feeds.ts). Usage
+   was dropped (the top bar has it); gates need nothing (repos carries the
+   checks). Built; live once pushed and Omega sends the list.
 
 ## Waiting on him
 
