@@ -324,6 +324,7 @@ function sqliteD1() {
   sqlite.exec(fs.readFileSync('migrations/0034_game_docs.sql', 'utf8'));
   sqlite.exec(fs.readFileSync('migrations/0035_game_covers.sql', 'utf8'));
   sqlite.exec(fs.readFileSync('migrations/0036_agents_feed.sql', 'utf8'));
+  sqlite.exec(fs.readFileSync('migrations/0037_project_cards.sql', 'utf8'));
   const d1 = {
     sqlite,
     broken: false,
@@ -5683,6 +5684,10 @@ check('other paths hit ASSETS', (await res.text()) === '404 page', '');
   check('board: the groups in the Work project\'s order', board.groups.map((g) => g.group).join() === 'world,site', board.groups.map((g) => g.group).join());
   check('board: each group by status: waiting on you, doing, waiting on others', board.groups[1].items.map((i) => i.status).join('|') === 'Waiting on you|Doing|Waiting on others', board.groups[1].items.map((i) => i.status).join('|'));
   check('board: labels come back as a list', Array.isArray(board.groups[1].items[0].labels), '');
+  check('board: no cards yet is an empty map', JSON.stringify(board.cards) === '{}', JSON.stringify(board.cards));
+  db.sqlite.prepare("INSERT INTO project_cards (repo, hash, set_at) VALUES ('the-world-of-terrath', '0123456789abcdef', '2026-12-21T10:00:00Z')").run();
+  const carded = await wb.readBoard(db);
+  check('board: each project\'s card by its short name', carded.cards['the-world-of-terrath'] === '0123456789abcdef', JSON.stringify(carded.cards));
 
   // Through the Worker: behind Access, GET only, on work. and not on the public site.
   const boardEnv = { ...env, DB: db };

@@ -30,13 +30,19 @@ off.
   "The Backend").
 - **Today** (`/work/`, where `/` and the installed app open) is the one front
   page since his work review of 16 Dec 2026, which folded the doors page, the
-  Learn and Tools homes and the work dashboard into it. The Morning Briefing
-  on top (posted each morning by the check-in); its first section is
-  **Waiting on you**: the GitHub decisions, each with Take the recommendation
-  / Answer…, and one line per tool with something waiting, each opening its
-  item. Then the board: the rig with the site card, and the poster wall with
-  group chips, stale marks, each project's check and Dependabot line, and a
-  drawer with the check-in's progress, now and left. The old addresses
+  Learn and Tools homes and the work dashboard into it. Laid out again on
+  his ask of 21 Dec 2026 ("a very long scroll") to fit about one screen: a
+  header strip (day, greeting, saint, the quote folded, the board's counts);
+  the **projects rail**, one row of cards, each project's own art from Codex
+  (`npm run project-cards -- <folder> --local|--remote`, private R2 and
+  `project_cards`; the cards' folder is ~/Work/Site/project-cards), with
+  group chips, search, badges and red edges for failed checks and stale work;
+  then side by side **Waiting on you** as a deck, one decision at a time with
+  Take the recommendation / Answer…, the tools' tiles under it, and the
+  **desk**, tabs for Today's steps (a run ticked off per project, ticks kept
+  in the browser for the day), the week, the panels, loose ends and the rig
+  with the site card. A card opens the drawer (the check-in's progress, now
+  and left, the check, Dependabot, the issues) or a game's page. The old addresses
   forward to Today (`worker/apps.ts`, MOVED). Reading's "note becomes a
   post" was dropped on his word the same day (work review p11).
 - **Games** (`/work/games/`, command#40, his picks of 16 Dec 2026, g1-g6) is

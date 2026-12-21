@@ -26,6 +26,7 @@
     "book-covers": "node scripts/book-covers.mjs",
     "workshop": "node scripts/workshop.mjs",
     "game-covers": "node scripts/game-covers.mjs",
+    "project-cards": "node scripts/game-covers.mjs --cards",
     "tool-icons": "node scripts/tool-icons.mjs",
     "test:worker": "node scripts/worker-test.mjs",
     "check": "npm run lint && npm run typecheck && npm run test:worker && next build",

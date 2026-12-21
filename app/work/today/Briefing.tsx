@@ -1,8 +1,9 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { getJson } from '../home/live';
 import styles from './briefing.module.css';
+import t from './today.module.css';
 
 // The Morning Briefing on Today, work.'s front page (command#28, 16 Dec
 // 2026). His ruling: one page, the briefing on top, the live board below.
@@ -10,9 +11,13 @@ import styles from './briefing.module.css';
 // The morning check-in builds the briefing (brief.js, then checkin-build) and
 // POSTs checkin-build's window.BRIEFING to the Worker as the "briefing" feed
 // (worker/feeds.ts). Today.tsx reads it back from /work/api/briefing and this
-// draws it in the site's own dress: the day, the greeting, the saint and the
-// quote; then Waiting on you, its first section (work review p4, Waiting.tsx);
-// Today's steps; the agenda, the panels and the findings.
+// draws it in the site's own dress.
+//
+// Since his ask of 21 Dec 2026 (the page was "a very long scroll") it is in
+// two pieces: the HEADER, one strip with the day, the greeting, the saint,
+// the quote folded to a line, and the board's counts; and the DESK, a panel
+// of tabs beside Waiting on you: Today's steps as a run to tick through, one
+// project at a time; the week; the panels and the loose ends; and the rig.
 //
 // Left out, by his picks of 16 Dec 2026 (work review):
 //   - the links row (p5): three of its five bounced back to this page, and
@@ -76,136 +81,266 @@ function Maybe({ url, children, className }: { url: unknown; children: React.Rea
   );
 }
 
-/**
- * One titled list of plain rows, as the kit's panels are. Folded shut with
- * its count, so the long lists (ideas, loose ends) don't push the live
- * dashboard off the screen.
- */
-function Panel({ title, rows, empty }: { title: string; rows: Obj[]; empty?: string }) {
-  if (!rows.length && !empty) return null;
+/** One list of plain rows, as the kit's panels are: a tab on the desk. */
+function Rows({ rows }: { rows: Obj[] }) {
   return (
-    <details className={styles.card}>
-      <summary>
-        {title} <span>{rows.length || ''}</span>
-      </summary>
-      {rows.length ? (
-        <ul className={styles.rows}>
-          {rows.map((r, n) => (
-            <li key={n} className={r.quiet ? styles.quiet : r.warn ? styles.warn : undefined}>
-              {text(r.who) && <b style={{ color: colour(r.colour) }}>{text(r.who)}</b>}
-              <Maybe url={r.url}>{text(r.what)}</Maybe>
-              {text(r.note) && <small>{text(r.note)}</small>}
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className={styles.muted}>{empty}</p>
-      )}
-    </details>
+    <ul className={styles.rows}>
+      {rows.map((r, n) => (
+        <li key={n} className={r.quiet ? styles.quiet : r.warn ? styles.warn : undefined}>
+          {text(r.who) && <b style={{ color: colour(r.colour) }}>{text(r.who)}</b>}
+          <Maybe url={r.url}>{text(r.what)}</Maybe>
+          {text(r.note) && <small>{text(r.note)}</small>}
+        </li>
+      ))}
+    </ul>
   );
 }
 
-/** The panels the check-in sends that are not drawn: stale work is on the posters (work review p7). */
+/** The panels the check-in sends that are not drawn: stale work is on the cards (work review p7). */
 const DROPPED_PANELS = ['behind'];
 
-export default function Briefing({ read, band }: { read: BriefingRead | null; band: ReactNode }) {
-  // Waiting on you does not wait for the briefing: it is drawn alone until the
-  // briefing arrives, and if none has come in.
+export interface Stat {
+  label: string;
+  count: number;
+}
+
+/**
+ * The header strip: the day and when the briefing was built, the greeting,
+ * the saint, the quote folded to its first words, and the board's counts.
+ */
+export function Header({ read, stats, asOf }: { read: BriefingRead | null; stats: Stat[]; asOf?: string }) {
   const b = read?.briefing;
-  if (!read || !b) {
-    return (
-      <div className={styles.briefing}>
-        {read && <p className={styles.muted}>No Morning Briefing has come in yet.</p>}
-        {band}
-      </div>
-    );
-  }
-
-  const saint = (b.saint ?? {}) as Obj;
-  const quote = (b.quote ?? {}) as Obj;
-  const titles = (b.titles ?? {}) as Obj;
-  const session = list(b.session);
-  const findings = list(b.findings);
-  const panels = list(b.panels).filter((p) => !DROPPED_PANELS.includes(text(p.id)));
-  const days = list((b.agenda as Obj | undefined)?.days);
-  const agenda = days.some((d) => list(d.entries).length) ? days : [];
-
+  const saint = (b?.saint ?? {}) as Obj;
+  const quote = (b?.quote ?? {}) as Obj;
   return (
-    <div className={styles.briefing}>
-      <header className={styles.hero}>
+    <header className={t.top}>
+      <div className={t.hello}>
         <p className={styles.eyebrow}>
-          {read.date ? dayLine(read.date) : ''}
-          {typeof b.week === 'number' ? ` · week ${b.week}` : ''}
-          {read.generatedAt && (
+          {read?.date ? dayLine(read.date) : ''}
+          {typeof b?.week === 'number' ? ` · week ${b.week}` : ''}
+          {read?.generatedAt && (
             <span className={read.stale ? styles.stale : undefined}>
               {' · '}
               {read.stale ? 'not rebuilt since ' : 'built '}
               {builtAt(read.generatedAt)}
             </span>
           )}
+          {read && !b && ' · no Morning Briefing has come in yet'}
         </p>
-        <h2 className={styles.greeting}>{greeting()}, Master Roachi.</h2>
-        {text(saint.name) && (
-          <p className={styles.saint}>
-            Today: <Maybe url={saint.url}>{text(saint.name)}</Maybe>
-            {strings(saint.also).length > 0 && <small> · also {strings(saint.also).join(', ')}</small>}
-          </p>
-        )}
-        {text(quote.text) && (
-          <blockquote className={styles.quote}>
-            <p>{text(quote.text)}</p>
-            {text(quote.source) && <cite>{text(quote.source)}</cite>}
-          </blockquote>
-        )}
-      </header>
-
-      {band}
-
-      {session.length > 0 && (
-        <section className={styles.card}>
-          <h3>{text(titles.session) || 'Today'}</h3>
-          <ol className={styles.steps}>
-            {session.map((s, n) => (
-              <li key={n}>
-                {text(s.who) && <b>{text(s.who)}</b>}
-                <span>{text(s.what)}</span>
-                {text(s.note) && <small>{text(s.note)}</small>}
-              </li>
-            ))}
-          </ol>
-        </section>
-      )}
-
-      {agenda.length > 0 && (
-        <section className={styles.card}>
-          <h3>{text((b.agenda as Obj).title) || 'This week'}</h3>
-          <div className={styles.week}>
-            {agenda.map((d) => (
-              <div key={text(d.date) || text(d.label)} className={d.today ? styles.today : undefined}>
-                <b>{text(d.label)}</b>
-                {list(d.entries).map((e, n) => (
-                  <Maybe key={n} url={e.url} className={styles.entry}>
-                    {text(e.time) && `${text(e.time)} `}
-                    {text(e.what) || text(e.title)}
-                  </Maybe>
-                ))}
-              </div>
-            ))}
+        <h1 className={t.greet}>{greeting()}, Master Roachi.</h1>
+        {(text(saint.name) || text(quote.text)) && (
+          <div className={t.sub}>
+            {text(saint.name) && (
+              <span>
+                Today: <Maybe url={saint.url}>{text(saint.name)}</Maybe>
+                {strings(saint.also).length > 0 && <small> · also {strings(saint.also).join(', ')}</small>}
+              </span>
+            )}
+            {text(quote.text) && (
+              <details className={t.quote}>
+                <summary>“{text(quote.text)}”</summary>
+                <blockquote>
+                  <p>{text(quote.text)}</p>
+                  {text(quote.source) && <cite>{text(quote.source)}</cite>}
+                </blockquote>
+              </details>
+            )}
           </div>
-        </section>
-      )}
-
-      <div className={styles.pair}>
-        {panels.map((p) => (
-          <Panel key={text(p.id)} title={text(p.title)} rows={list(p.rows)} />
-        ))}
-        {findings.length > 0 && (
-          <Panel
-            title="The docs disagree, and loose ends"
-            rows={findings.map((f) => ({ who: f.project, what: f.what, note: f.note }))}
-          />
         )}
       </div>
+      {stats.length > 0 && (
+        <ul className={t.stats}>
+          {stats.map((s) => (
+            <li key={s.label}>
+              <b>{s.count}</b> {s.label}
+            </li>
+          ))}
+          {asOf && <li className={t.asOf}>{asOf}</li>}
+        </ul>
+      )}
+    </header>
+  );
+}
+
+interface Step {
+  key: string;
+  who: string;
+  what: string;
+  note: string;
+}
+
+/** Ticks on Today's steps live in this browser, a day at a time: the briefing is rebuilt each morning. */
+const TICKS = 'today-steps:';
+
+function useTicks(date: string | null) {
+  const [ticks, setTicks] = useState<string[]>([]);
+  useEffect(() => {
+    if (!date) return;
+    try {
+      const got = JSON.parse(localStorage.getItem(TICKS + date) ?? '[]') as unknown;
+      // Read from the browser once the page is there; the server's page has none.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setTicks(Array.isArray(got) ? got.filter((x): x is string => typeof x === 'string') : []);
+      // Yesterday's ticks are no use: keep only today's.
+      for (let k = localStorage.length - 1; k >= 0; k--) {
+        const name = localStorage.key(k);
+        if (name?.startsWith(TICKS) && name !== TICKS + date) localStorage.removeItem(name);
+      }
+    } catch {
+      /* no storage: ticks last as long as the page */
+    }
+  }, [date]);
+  const toggle = (key: string) =>
+    setTicks((list) => {
+      const next = list.includes(key) ? list.filter((k) => k !== key) : [...list, key];
+      try {
+        if (date) localStorage.setItem(TICKS + date, JSON.stringify(next));
+      } catch {
+        /* as above */
+      }
+      return next;
+    });
+  return [ticks, toggle] as const;
+}
+
+/**
+ * Today's steps as a run (his ask, 21 Dec 2026: "more easily accessible and
+ * more fun to go through"): one project's steps at a time, chosen from a row
+ * of chips, each ticked off for the day, with a bar for how far the day has
+ * got. A project done is marked on its chip; Next goes on to the next one
+ * with steps left.
+ */
+function Run({ steps, date }: { steps: Step[]; date: string | null }) {
+  const [ticks, toggle] = useTicks(date);
+  const whos = useMemo(() => [...new Set(steps.map((s) => s.who))], [steps]);
+  const leftIn = (who: string) => steps.filter((s) => s.who === who && !ticks.includes(s.key)).length;
+  const [picked, setPicked] = useState<string | null>(null);
+  const who = picked && whos.includes(picked) ? picked : (whos.find((w) => leftIn(w) > 0) ?? whos[0]);
+  const mine = steps.filter((s) => s.who === who);
+  const done = steps.filter((s) => ticks.includes(s.key)).length;
+  const next = whos.slice(whos.indexOf(who) + 1).concat(whos.slice(0, whos.indexOf(who))).find((w) => leftIn(w) > 0);
+
+  return (
+    <div className={t.run}>
+      <div className={t.progress} title={`${done} of ${steps.length} done today`}>
+        <i style={{ width: `${steps.length ? (done / steps.length) * 100 : 0}%` }} />
+        <span>
+          {done} of {steps.length} done
+        </span>
+      </div>
+      <div className={t.whos} role="tablist" aria-label="Whose steps">
+        {whos.map((w) => {
+          const left = leftIn(w);
+          return (
+            <button
+              key={w}
+              type="button"
+              role="tab"
+              aria-selected={w === who}
+              className={left === 0 ? `${t.who} ${t.whoDone}` : t.who}
+              onClick={() => setPicked(w)}
+            >
+              {w || 'Other'} <span>{left === 0 ? '✓' : left}</span>
+            </button>
+          );
+        })}
+      </div>
+      <ul className={t.steps}>
+        {mine.map((s) => {
+          const on = ticks.includes(s.key);
+          return (
+            <li key={s.key}>
+              <label className={on ? `${t.step} ${t.stepDone}` : t.step}>
+                <input type="checkbox" checked={on} onChange={() => toggle(s.key)} />
+                <span>
+                  {s.what}
+                  {s.note && <small>{s.note}</small>}
+                </span>
+              </label>
+            </li>
+          );
+        })}
+      </ul>
+      {next && leftIn(who) === 0 && (
+        <button type="button" className={t.next} onClick={() => setPicked(next)}>
+          On to {next} →
+        </button>
+      )}
     </div>
+  );
+}
+
+/** The desk beside Waiting on you: Today's run, the week, the panels, the loose ends and the rig, as tabs. */
+export function Desk({ read, rig, rigFlags }: { read: BriefingRead | null; rig: ReactNode; rigFlags: number }) {
+  const b = read?.briefing ?? null;
+  const steps: Step[] = list(b?.session).map((s, n) => ({
+    key: `${n}:${text(s.who)}:${text(s.what)}`,
+    who: text(s.who),
+    what: text(s.what),
+    note: text(s.note),
+  }));
+  const titles = (b?.titles ?? {}) as Obj;
+  const days = list((b?.agenda as Obj | undefined)?.days);
+  const panels = list(b?.panels).filter((p) => !DROPPED_PANELS.includes(text(p.id)) && list(p.rows).length);
+  const findings = list(b?.findings);
+
+  const tabs: Array<{ id: string; label: string; count?: number | string; body: ReactNode }> = [];
+  if (steps.length) tabs.push({ id: 'today', label: text(titles.session) || 'Today', count: steps.length, body: <Run steps={steps} date={read?.date ?? null} /> });
+  if (days.length) {
+    tabs.push({
+      id: 'week',
+      label: text((b?.agenda as Obj).title) || 'This week',
+      body: (
+        <div className={styles.week}>
+          {days.map((d) => (
+            <div key={text(d.date) || text(d.label)} className={d.today ? styles.today : undefined}>
+              <b>{text(d.label)}</b>
+              <small className={styles.muted}>{text(d.date)}</small>
+              {list(d.entries).map((e, n) => (
+                <Maybe key={n} url={e.url} className={styles.entry}>
+                  {text(e.time) && `${text(e.time)} `}
+                  {text(e.what) || text(e.title)}
+                </Maybe>
+              ))}
+            </div>
+          ))}
+        </div>
+      ),
+    });
+  }
+  for (const p of panels) tabs.push({ id: text(p.id), label: text(p.title), count: list(p.rows).length, body: <Rows rows={list(p.rows)} /> });
+  if (findings.length) {
+    tabs.push({
+      id: 'findings',
+      label: 'Loose ends',
+      count: findings.length,
+      body: <Rows rows={findings.map((f) => ({ who: f.project, what: f.what, note: f.note }))} />,
+    });
+  }
+  tabs.push({ id: 'rig', label: 'Rig', count: rigFlags ? `${rigFlags} ●` : undefined, body: rig });
+
+  const [tab, setTab] = useState<string | null>(null);
+  const shown = tabs.find((x) => x.id === tab) ?? tabs[0];
+
+  return (
+    <section className={`${t.panel} ${t.desk}`} aria-label="Today">
+      <div className={t.tabs} role="tablist">
+        {tabs.map((x) => (
+          <button
+            key={x.id}
+            type="button"
+            role="tab"
+            aria-selected={x === shown}
+            className={x.id === 'rig' && rigFlags ? `${t.tab} ${t.tabBad}` : t.tab}
+            onClick={() => setTab(x.id)}
+          >
+            {x.label} {x.count !== undefined && <span>{x.count}</span>}
+          </button>
+        ))}
+      </div>
+      <div className={t.tabBody} role="tabpanel">
+        {shown.body}
+      </div>
+    </section>
   );
 }

@@ -30,6 +30,8 @@ export interface Board {
   ok: boolean;
   waiting: Item[];
   groups: Array<{ group: string; keeper: string | null; items: Item[] }>;
+  /** Each project's card (project_cards): short repo name in lower case → picture hash. */
+  cards?: Record<string, string>;
 }
 
 export interface Project {
@@ -106,7 +108,15 @@ export function age(created: string): string {
 }
 
 /** A project's picture: its poster where the site has one, else a tile in its group's colour. */
-export function Art({ repo, group, className }: { repo: string; group: string; className: string }) {
+export function Art({ repo, group, className, card, large }: { repo: string; group: string; className: string; card?: string; large?: boolean }) {
+  // The project's own card, from the private bucket (his ask, 21 Dec 2026), before the public poster.
+  if (card && /^[0-9a-f]{16}$/.test(card)) {
+    return (
+      <span className={className}>
+        <img src={`/work/api/game-media?k=${card}.${large ? 'l' : 's'}.webp`} alt="" loading="lazy" decoding="async" />
+      </span>
+    );
+  }
   const poster = POSTERS[repoName(repo)];
   if (poster) {
     return (

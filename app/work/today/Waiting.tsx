@@ -1,9 +1,9 @@
 'use client';
 
-import { useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useState, type CSSProperties, type ReactNode } from 'react';
 import Link from 'next/link';
 import { iconFor } from '@/lib/habit-icons';
-import { projectName } from '@/lib/work-posters';
+import { projectName, repoName } from '@/lib/work-posters';
 import { WORK_APPS, type ToolKey } from '@/lib/work-tools';
 import DoorIcon from '../DoorIcon';
 import { useLive } from '../home/live';
@@ -22,21 +22,23 @@ import {
 import { age, Answer, Art, ref, type Item } from './parts';
 import board from './dashboard.module.css';
 import styles from './waiting.module.css';
+import t from './today.module.css';
 
-// WAITING ON YOU, the briefing's first section (his pick, 16 Dec 2026, work
-// review p4). One band for everything that needs him, so "needs you" means
-// one thing on the site:
+// WAITING ON YOU (his pick, 16 Dec 2026, work review p4; made a deck on his
+// ask of 21 Dec 2026). One panel for everything that needs him, so "needs
+// you" means one thing on the site:
 //
-//   - the GitHub decision cards, oldest first, each with its project's poster,
-//     the issue's **Recommended:** line and the decision buttons (command#30);
-//   - one line for each tool with something waiting: orders, drafts, project
-//     pages to fix, cards due, the next lesson, habits left today (ticked
-//     right here) and the books open. Each line's items open the exact item
-//     (work review p8): an order, a draft, a page, a lesson, a book.
+//   - the GitHub decisions as a deck, one at a time, oldest first, each with
+//     its project's card, the issue's **Recommended:** line folded to three
+//     lines and the decision buttons (command#30);
+//   - one tile for each tool with something waiting: orders, habits left
+//     today (ticked right in its tray), cards due, the next lessons, drafts,
+//     project pages to fix and the books open. A tile opens its items under
+//     the tiles, and each item opens the exact thing (work review p8).
 //
-// A tool with nothing waiting draws no line, and A HOME NEVER SHOWS AN ERROR
+// A tool with nothing waiting draws no tile, and A HOME NEVER SHOWS AN ERROR
 // (home/live.ts, his rule of 10 Nov): a source that cannot be read is left
-// out quietly. Each line reads the same loader as the sidebar's count beside
+// out quietly. Each tile reads the same loader as the sidebar's count beside
 // that tool (home/sources.ts), so the two never disagree.
 //
 // Ticking a habit here follows the Habits page's rules, which are the
@@ -50,17 +52,16 @@ const accentOf = (tool: ToolKey) => WORK_APPS.find((s) => s.tools.some((t) => t.
 const hrefOf = (tool: ToolKey) => WORK_APPS.flatMap((s) => s.tools).find((t) => t.key === tool)?.href ?? '/work/';
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
-/** One tool's line: its icon in its section's colour, what is waiting, and the items. */
-function Line({ tool, label, children }: { tool: ToolKey; label: ReactNode; children?: ReactNode }) {
-  return (
-    <li className={styles.line} style={{ '--tool': accentOf(tool) } as CSSProperties}>
-      <span className={styles.icon}>
-        <DoorIcon tool={tool} />
-      </span>
-      <span className={styles.label}>{label}</span>
-      {children && <span className={styles.items}>{children}</span>}
-    </li>
-  );
+/** One tool's tile: its icon in its section's colour, how many, and what. */
+interface Tile {
+  key: string;
+  tool: ToolKey;
+  count: number;
+  label: string;
+  /** Where the tile goes, when it has no tray of items to open. */
+  href?: string;
+  /** The items, opened under the tiles when the tile is pressed. */
+  tray?: ReactNode;
 }
 
 /** Up to SHOWN item links, then "and N more" to the tool's own list. */
@@ -87,7 +88,7 @@ function Glyph({ name }: { name: string | null }) {
   );
 }
 
-function ToolLines() {
+function ToolTiles() {
   const [orders] = useLive(waitingOrders);
   const [drafts] = useLive(writingDrafts);
   const [toFix] = useLive(projectsToFix);
@@ -96,6 +97,7 @@ function ToolLines() {
   const [habitData, reloadHabits] = useLive(habits);
   const [books] = useLive(openBooks);
   const [busy, setBusy] = useState<number | null>(null);
+  const [open, setOpen] = useState<string | null>(null);
 
   async function tick(habit: Habit, today: string) {
     if (busy !== null) return;
@@ -125,10 +127,14 @@ function ToolLines() {
     (h) => h.cadence === 'daily' && !(habitData?.history[String(h.id)] ?? []).includes(habitData?.today ?? ''),
   );
 
-  const lines: ReactNode[] = [];
+  const tiles: Tile[] = [];
   if (orders?.length) {
-    lines.push(
-      <Line key="shop" tool="shop" label={plural(orders.length, 'order waiting', 'orders waiting')}>
+    tiles.push({
+      key: 'shop',
+      tool: 'shop',
+      count: orders.length,
+      label: orders.length === 1 ? 'order' : 'orders',
+      tray: (
         <Items
           tool="shop"
           list={orders}
@@ -139,12 +145,52 @@ function ToolLines() {
             </Link>
           )}
         />
-      </Line>,
-    );
+      ),
+    });
+  }
+  if (habitData && left.length) {
+    tiles.push({
+      key: 'habits',
+      tool: 'habits',
+      count: left.length,
+      label: 'habits left',
+      tray: left.map((h) => (
+        <button
+          key={h.id}
+          type="button"
+          className={styles.habit}
+          aria-busy={busy === h.id}
+          disabled={busy !== null}
+          onClick={() => void tick(h, habitData.today)}
+          title="Tick it for today"
+        >
+          <Glyph name={h.icon} />
+          {busy === h.id ? 'Saving…' : h.name}
+        </button>
+      )),
+    });
+  }
+  if (due > 0) tiles.push({ key: 'cards', tool: 'cards', count: due, label: due === 1 ? 'card due' : 'cards due', href: '/work/cards/?deck=all' });
+  if (step) {
+    tiles.push({
+      key: 'curriculums',
+      tool: 'curriculums',
+      count: steps?.length ?? 1,
+      label: (steps?.length ?? 1) === 1 ? 'next lesson' : 'lessons next',
+      tray: (
+        <Link href={`/work/curriculums/?open=${step.curriculum.id}`}>
+          {step.curriculum.name}: {step.lesson.name}
+        </Link>
+      ),
+    });
   }
   if (drafts?.length) {
-    lines.push(
-      <Line key="writing" tool="writing" label={plural(drafts.length, 'draft', 'drafts')}>
+    tiles.push({
+      key: 'writing',
+      tool: 'writing',
+      count: drafts.length,
+      label: drafts.length === 1 ? 'draft' : 'drafts',
+      tray: (
         <Items
           tool="writing"
           list={drafts}
@@ -154,12 +200,16 @@ function ToolLines() {
             </Link>
           )}
         />
-      </Line>,
-    );
+      ),
+    });
   }
   if (toFix?.length) {
-    lines.push(
-      <Line key="projects" tool="projects" label={plural(toFix.length, 'project page to fix', 'project pages to fix')}>
+    tiles.push({
+      key: 'projects',
+      tool: 'projects',
+      count: toFix.length,
+      label: 'pages to fix',
+      tray: (
         <Items
           tool="projects"
           list={toFix}
@@ -169,48 +219,16 @@ function ToolLines() {
             </Link>
           )}
         />
-      </Line>,
-    );
-  }
-  if (due > 0) {
-    lines.push(
-      <Line key="cards" tool="cards" label={plural(due, 'card due', 'cards due')}>
-        <Link href="/work/cards/?deck=all">Review</Link>
-      </Line>,
-    );
-  }
-  if (step) {
-    lines.push(
-      <Line key="curriculums" tool="curriculums" label="Next lesson">
-        <Link href={`/work/curriculums/?open=${step.curriculum.id}`}>
-          {step.curriculum.name}: {step.lesson.name}
-        </Link>
-      </Line>,
-    );
-  }
-  if (habitData && left.length) {
-    lines.push(
-      <Line key="habits" tool="habits" label={`${plural(left.length, 'habit', 'habits')} left today`}>
-        {left.map((h) => (
-          <button
-            key={h.id}
-            type="button"
-            className={styles.habit}
-            aria-busy={busy === h.id}
-            disabled={busy !== null}
-            onClick={() => void tick(h, habitData.today)}
-            title="Tick it for today"
-          >
-            <Glyph name={h.icon} />
-            {busy === h.id ? 'Saving…' : h.name}
-          </button>
-        ))}
-      </Line>,
-    );
+      ),
+    });
   }
   if (books?.length) {
-    lines.push(
-      <Line key="reading" tool="reading" label={plural(books.length, 'book open', 'books open')}>
+    tiles.push({
+      key: 'reading',
+      tool: 'reading',
+      count: books.length,
+      label: books.length === 1 ? 'book open' : 'books open',
+      tray: (
         <Items
           tool="reading"
           list={books}
@@ -220,16 +238,56 @@ function ToolLines() {
             </Link>
           )}
         />
-      </Line>,
-    );
+      ),
+    });
   }
 
-  return lines.length ? <ul className={styles.lines}>{lines}</ul> : null;
+  if (!tiles.length) return null;
+  const shownTray = tiles.find((x) => x.key === open && x.tray);
+  return (
+    <div className={t.tilesWrap}>
+      <ul className={t.tiles}>
+        {tiles.map((x) => {
+          const inner = (
+            <>
+              <span className={styles.icon}>
+                <DoorIcon tool={x.tool} />
+              </span>
+              <b>{x.count}</b>
+              <span>{x.label}</span>
+            </>
+          );
+          return (
+            <li key={x.key} style={{ '--tool': accentOf(x.tool) } as CSSProperties}>
+              {x.tray ? (
+                <button type="button" className={t.tile} aria-expanded={open === x.key} onClick={() => setOpen(open === x.key ? null : x.key)}>
+                  {inner}
+                </button>
+              ) : (
+                <Link href={x.href ?? hrefOf(x.tool)} className={t.tile}>
+                  {inner}
+                </Link>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      {shownTray && (
+        <div className={`${t.tray} ${styles.items}`} style={{ '--tool': accentOf(shownTray.tool) } as CSSProperties}>
+          {shownTray.tray}
+          <Link href={hrefOf(shownTray.tool)} className={styles.more}>
+            open {shownTray.label.replace(/ (left|due|open|to fix)$/, '')} →
+          </Link>
+        </div>
+      )}
+    </div>
+  );
 }
 
 export default function Waiting({
   waiting,
   loaded,
+  cards,
   onAnswered,
   onOpen,
 }: {
@@ -237,69 +295,108 @@ export default function Waiting({
   waiting: Item[];
   /** Whether the board has been read, so "nothing" can be said. */
   loaded: boolean;
+  /** Each project's card hash, by short repo name in lower case. */
+  cards?: Record<string, string>;
   onAnswered: (item: Item) => void;
   onOpen: (repo: string) => void;
 }) {
-  const row = useRef<HTMLUListElement>(null);
-  const step = (dir: 1 | -1) => {
-    const el = row.current;
-    if (el) el.scrollBy({ left: dir * el.clientWidth * 0.9, behavior: 'smooth' });
-  };
+  // A deck, one decision at a time (his ask, 21 Dec 2026: the cards were too
+  // large, with a boring scroll). The arrows and the dots move through it,
+  // and an answer moves on to the next one still waiting.
+  const [at, setAt] = useState(0);
+  const [full, setFull] = useState(false);
   const decisions = waiting.filter((i) => i.status === 'Waiting on you').length;
+  const n = waiting.length;
+  const index = n ? Math.min(at, n - 1) : 0;
+  const item = waiting[index];
+  const go = (to: number) => {
+    setAt(((to % n) + n) % n);
+    setFull(false);
+  };
+  const answered = (done: Item) => {
+    onAnswered(done);
+    const next = waiting.findIndex((i, k) => k > index && i.status === 'Waiting on you');
+    if (next >= 0) go(next);
+  };
 
   return (
-    <section className={styles.band} aria-label="Waiting on you">
-      <div className={board.sectionHead}>
+    <section
+      className={`${t.panel} ${t.deck}`}
+      aria-label="Waiting on you"
+      tabIndex={-1}
+      onKeyDown={(event) => {
+        if ((event.target as HTMLElement).closest('textarea')) return;
+        if (event.key === 'ArrowRight' && n > 1) go(index + 1);
+        if (event.key === 'ArrowLeft' && n > 1) go(index - 1);
+      }}
+    >
+      <div className={t.panelHead}>
         <h2>
           Waiting on you <span>{decisions || ''}</span>
         </h2>
-        {waiting.length > 1 && (
-          <div className={board.arrows}>
-            <button type="button" onClick={() => step(-1)} aria-label="Back">
-              ‹
-            </button>
-            <button type="button" onClick={() => step(1)} aria-label="On">
-              ›
-            </button>
+        {n > 1 && (
+          <div className={t.pager}>
+            <span>
+              {index + 1} of {n}
+            </span>
+            <div className={board.arrows}>
+              <button type="button" onClick={() => go(index - 1)} aria-label="Back">
+                ‹
+              </button>
+              <button type="button" onClick={() => go(index + 1)} aria-label="On">
+                ›
+              </button>
+            </div>
           </div>
         )}
       </div>
-      {waiting.length > 0 ? (
-        <ul className={board.row} ref={row}>
-          {waiting.map((item) => (
-            <li
-              key={`${item.repo}#${item.number}`}
-              className={item.status === 'Answered' ? `${board.decision} ${board.decisionDone}` : board.decision}
-            >
-              <button type="button" className={board.decisionArt} onClick={() => onOpen(item.repo)} title={`${projectName(item.repo)}: all its work`}>
-                <Art repo={item.repo} group={item.group} className={board.art} />
-                <span className={board.decisionProject}>{projectName(item.repo)}</span>
-              </button>
-              <a className={`${board.decisionBody} card-link`} href={item.url}>
-                <b>{item.title}</b>
-                {item.recommended ? (
-                  <span className={board.recommended}>
-                    <i>Recommended</i> {item.recommended}
-                  </span>
-                ) : (
-                  <span className={board.noRec}>No recommendation written.</span>
-                )}
-                <span className={board.meta}>
-                  {ref(item)} · {age(item.created_at)} <em>GitHub ↗</em>
-                </span>
-              </a>
-              {item.status === 'Answered' ? (
-                <p className={board.answeredNote}>Answered, moving…</p>
-              ) : (
-                <Answer item={item} onAnswered={() => onAnswered(item)} />
-              )}
-            </li>
-          ))}
-        </ul>
+      {item ? (
+        <article key={`${item.repo}#${item.number}`} className={item.status === 'Answered' ? `${t.decision} ${t.decisionDone}` : t.decision}>
+          <button type="button" className={t.decisionArt} onClick={() => onOpen(item.repo)} title={`${projectName(item.repo)}: all its work`}>
+            <Art repo={item.repo} group={item.group} card={cards?.[repoName(item.repo).toLowerCase()]} className={t.decisionPic} />
+          </button>
+          <div className={t.decisionBody}>
+            <p className={t.decisionMeta}>
+              <button type="button" onClick={() => onOpen(item.repo)}>
+                {projectName(item.repo)}
+              </button>{' '}
+              · <a href={item.url}>{ref(item)} ↗</a> · {age(item.created_at)}
+            </p>
+            <h3>{item.title}</h3>
+            {item.recommended ? (
+              <p className={full ? t.rec : `${t.rec} ${t.recShort}`} onClick={() => setFull(true)} title={full ? undefined : 'Show it all'}>
+                <i>Recommended</i> {item.recommended}
+              </p>
+            ) : (
+              <p className={board.noRec}>No recommendation written.</p>
+            )}
+            {item.status === 'Answered' ? (
+              <p className={board.answeredNote}>Answered, moving…</p>
+            ) : (
+              <div className={t.answerWrap}>
+                <Answer item={item} onAnswered={() => answered(item)} />
+              </div>
+            )}
+          </div>
+        </article>
       ) : (
         loaded && <p className={board.empty}>No decisions are waiting on you.</p>
       )}
-      <ToolLines />
+      {n > 1 && (
+        <div className={t.dots} role="group" aria-label="Decisions">
+          {waiting.map((w, k) => (
+            <button
+              key={`${w.repo}#${w.number}`}
+              type="button"
+              className={[t.dot, k === index ? t.dotOn : '', w.status === 'Answered' ? t.dotDone : ''].join(' ')}
+              onClick={() => go(k)}
+              aria-label={`${ref(w)}: ${w.title}`}
+              aria-current={k === index}
+            />
+          ))}
+        </div>
+      )}
+      <ToolTiles />
     </section>
   );
 }

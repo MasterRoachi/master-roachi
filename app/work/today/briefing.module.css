@@ -3,28 +3,9 @@
    cards over the starfield, hairlines, 16px corners. Each agent card carries
    its own colour as a left rule, not a fill, so its words stay readable. */
 
-.briefing {
-  display: grid;
-  gap: 1.2rem;
-  width: 100%;
-  min-width: 0;
-  margin-bottom: 1.6rem;
-}
-
 .muted {
   margin: 0;
   color: var(--muted);
-}
-
-.hero {
-  display: grid;
-  gap: 0.55rem;
-}
-
-.greeting {
-  margin: 0;
-  font-size: clamp(1.7rem, 4vw, 2.5rem);
-  line-height: 1.1;
 }
 
 .eyebrow {
@@ -38,65 +19,8 @@
   color: var(--bad);
 }
 
-.saint {
-  margin: 0;
-}
-
-.saint small {
-  color: var(--muted);
-}
-
-.quote {
-  margin: 0.2rem 0 0;
-  padding: 0.2rem 0 0.2rem 0.9rem;
-  border-left: 2px solid var(--accent);
-  max-width: 62ch;
-}
-
-.quote p {
-  margin: 0;
-  font-style: italic;
-}
-
-.quote cite {
-  display: block;
-  margin-top: 0.25rem;
-  color: var(--muted);
-  font-size: 0.85rem;
-  font-style: normal;
-}
-
 /* --- today, the week, the panels ----------------------------------------- */
 
-.card {
-  padding: 1rem 1.15rem 1.1rem;
-  border-radius: 16px;
-  border: 1px solid var(--line);
-  background: oklch(16% 0 0 / 0.84);
-  min-width: 0;
-}
-
-details.card summary {
-  cursor: pointer;
-  font-weight: 700;
-}
-
-details.card summary span {
-  margin-left: 0.3rem;
-  color: var(--muted);
-  font-weight: 400;
-}
-
-details.card[open] summary {
-  margin-bottom: 0.6rem;
-}
-
-.card h3 {
-  margin: 0 0 0.6rem;
-  font-size: 1rem;
-}
-
-.steps,
 .rows {
   margin: 0;
   padding-left: 1.4rem;
@@ -109,19 +33,16 @@ details.card[open] summary {
   padding-left: 0;
 }
 
-.steps li,
 .rows li {
   font-size: 0.9rem;
 }
 
-.steps b,
 .rows b {
   margin-right: 0.5rem;
   color: var(--accent);
   font-size: 0.8rem;
 }
 
-.steps small,
 .rows small {
   display: block;
   color: var(--muted);
@@ -157,15 +78,4 @@ details.card[open] summary {
 
 .entry {
   color: var(--muted);
-}
-
-.pair {
-  display: grid;
-  align-items: start;
-  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
-  gap: 1.2rem;
-}
-
-.pair:empty {
-  display: none;
 }

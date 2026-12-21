@@ -204,6 +204,8 @@ export interface Board {
   waiting: WorkItem[];
   /** Every group in GROUP_ORDER (others after), each with its items by status. */
   groups: Array<{ group: string; keeper: string | null; items: WorkItem[] }>;
+  /** Each project's card on Today's rail (project_cards): short repo name in lower case → picture hash. */
+  cards: Record<string, string>;
 }
 
 const STATUS_ORDER: Record<WorkStatus, number> = { 'Waiting on you': 0, Answered: 1, Doing: 2, 'Up next': 3, Inbox: 4, Open: 5, 'Waiting on others': 6 };
@@ -234,6 +236,14 @@ export async function readBoard(db: D1Database): Promise<Board> {
     }))
     .filter((g) => g.items.length > 0);
 
+  // A card table not yet migrated is no reason to lose the board.
+  const cards: Record<string, string> = {};
+  try {
+    for (const c of (await db.prepare('SELECT repo, hash FROM project_cards').all<{ repo: string; hash: string }>()).results) cards[c.repo] = c.hash;
+  } catch {
+    /* no cards yet: the rail draws tiles */
+  }
+
   return {
     goodAt: poll?.good_at ?? null,
     polledAt: poll?.polled_at ?? null,
@@ -241,5 +251,6 @@ export async function readBoard(db: D1Database): Promise<Board> {
     error: poll?.error ?? null,
     waiting,
     groups,
+    cards,
   };
 }
