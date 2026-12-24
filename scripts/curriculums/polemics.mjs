@@ -4523,7 +4523,7 @@ const out = [
   // order IS the route through all the routes.
   `insert into curriculums (name, source, status, position, created_at, audience)\n` +
     `  select ${q(NAME)}, ${q(SOURCE)}, 'active',\n` +
-    `    (select coalesce(max(position), 0) + 1 from curriculums), ${q(NOW)}, 'his'\n` +
+    `    (select coalesce(max(position), 0) + 1 from curriculums), ${q(NOW)}, 'both'\n` +
     `  where not exists (select 1 from curriculums where name = ${q(NAME)});`,
   `update curriculums set source = ${q(SOURCE)} where name = ${q(NAME)};`,
 

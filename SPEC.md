@@ -98,7 +98,12 @@ off.
 - **Public pages:** live. Writing is scaffolding only (four articles are
   command#20). Project pages are his to rewrite (command#23).
 - **Curriculums** live in D1 and are rebuilt by `scripts/curriculums/<name>.mjs`
-  with `npm run curriculum <name>`. Never edit their rows by hand.
+  with `npm run curriculum <name>`. Never edit their rows by hand. Since 24
+  Dec 2026 every lesson has a permanent key (`<name>-keys.json`, migration
+  0038; rename a lesson there to keep its progress), every curriculum is
+  shared in Ohana (0039), Odin is gone (0040, backed up outside the repo), and
+  Ohana reads `/share/ohana/outline` and `/lesson`. The curriculum check's
+  approved fixes are batches 2 to 5.
 
 ## What's next (Fjord's issues, in order)
 
@@ -107,8 +112,7 @@ off.
 2. command#18: the store's stage and gallery follow the chosen colour, shown
    as a preview, no push until he says yes.
 3. command#19: the first live press of the store's Sync button.
-4. command#16: Shona Stage 6, from FSI Unit 21 (Inbox).
-5. command#32: the Commands page (`/work/commands/`, his pick of 17 Dec
+4. command#32: the Commands page (`/work/commands/`, his pick of 17 Dec
    2026) is live with the rig's `agents` feed: every agent, program and tool
    with what it does, examples and who runs it (shape in worker/feeds.ts;
    111 entries, 18 Dec 2026). Usage was dropped (the top bar has it); gates

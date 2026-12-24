@@ -99,15 +99,16 @@ const STATUS_WORD: Record<string, string> = {
 };
 const GROUPS = ['active', 'paused', 'done'] as const;
 
-/** Who it is for in Ohana, cycled the same way: not shared → his → hers → both. */
-const AUDIENCES = [null, 'his', 'hers', 'both'] as const;
+/** Shared in Ohana or not. His/hers was dropped on 24 Dec 2026 (migration
+ *  0039): every curriculum is one shared progress, so the button is a switch.
+ *  An old 'his' or 'hers' still reads as shared and switches off. */
+const AUDIENCES = [null, 'both'] as const;
 const AUDIENCE_LABEL: Record<string, string> = {
-  his: 'His',
-  hers: 'Hers',
-  both: 'Both',
+  his: 'Shared',
+  hers: 'Shared',
+  both: 'Shared',
 };
-const nextAudience = (now: Curriculum['audience']) =>
-  AUDIENCES[(AUDIENCES.indexOf(now ?? null) + 1) % AUDIENCES.length];
+const nextAudience = (now: Curriculum['audience']) => (now ? AUDIENCES[0] : AUDIENCES[1]);
 
 type Layer = 'stages' | 'sources' | 'grid' | 'detail';
 
@@ -592,7 +593,7 @@ export default function Curriculums() {
                     type="button"
                     className={styles.chip}
                     aria-label={`${current.name} in Ohana: ${current.audience ? AUDIENCE_LABEL[current.audience] : 'not shared'}. Press to change`}
-                    title="Who it is for in Ohana"
+                    title="Shared in Ohana, or not"
                     onClick={() =>
                       void act({
                         action: 'set-audience',

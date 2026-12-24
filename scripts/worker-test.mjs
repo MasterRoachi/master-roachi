@@ -5256,6 +5256,9 @@ check('other paths hit ASSETS', (await res.text()) === '404 page', '');
     insert into modules (id, curriculum_id, name, position) values (10, 1, 'Stage 1', 1), (20, 2, 'Stage 1', 1);
     insert into lessons (id, module_id, name, position, detail) values
       (100, 10, 'Middle C', 1, '**Find it.**'), (101, 10, 'Scales', 2, null), (200, 20, 'Hidden', 1, null);
+    update lessons set key = 'middle-c' where id = 100;
+    update lessons set key = 'scales' where id = 101;
+    update lessons set key = 'hidden' where id = 200;
     insert into sources (curriculum_id, lesson_id, title, url, position) values
       (1, null, 'Whole course', 'https://example.org', 1), (1, 100, 'Lesson only', null, 1);
     insert into cards (id, curriculum_id, lesson_id, kind, front, back, due, created_at) values
@@ -5376,6 +5379,38 @@ check('other paths hit ASSETS', (await res.text()) === '404 page', '');
   check('ohana: a review schedules the card', r.status === 200 && body.ok === true && reviewed.reps === 1 && reviewed.state !== 0, JSON.stringify(reviewed));
   check('ohana: a review is logged with the state before it', logged.length === 1 && logged[0].rating === 3 && logged[0].state === 0, JSON.stringify(logged));
 
+  // The light shape (24 Dec 2026): an outline with no lesson text, one lesson
+  // at a time, lessons named by key, and per-lesson sources everywhere.
+  r = await call('/curriculums');
+  body = await r.json();
+  check('ohana: the old shape gains key and per-lesson sources, nothing removed', body.curriculums[0].modules[0].lessons[0].key === 'middle-c' && body.curriculums[0].modules[0].lessons[0].sources[0]?.title === 'Lesson only' && body.curriculums[0].modules[0].lessons[0].detail === '**Find it.**' && body.curriculums[0].modules[0].lessons[1].sources.length === 0, JSON.stringify(body.curriculums[0].modules[0].lessons));
+
+  r = await call('/outline');
+  body = await r.json();
+  const outlined = body.curriculums?.[0];
+  const oLesson = outlined?.modules?.[0]?.lessons?.[0];
+  check('ohana: outline lists only shared curriculums', r.status === 200 && body.curriculums.length === 1 && outlined.name === 'Piano', JSON.stringify(body).slice(0, 200));
+  check('ohana: outline carries no lesson text', oLesson && !('detail' in oLesson) && oLesson.has_detail === true && outlined.modules[0].lessons[1].has_detail === false, JSON.stringify(oLesson));
+  check('ohana: outline carries keys, ticks and counts', oLesson.key === 'middle-c' && oLesson.done_on === '2026-01-01' && oLesson.source_count === 1 && outlined.lessons === 2 && outlined.done === 1 && outlined.sources[0].title === 'Whole course', JSON.stringify(outlined));
+
+  r = await call('/lesson?curriculum_id=1&key=middle-c');
+  body = await r.json();
+  check('ohana: a lesson by key, with its text and its own sources', r.status === 200 && body.name === 'Middle C' && body.module === 'Stage 1' && body.detail === '**Find it.**' && body.sources.length === 1 && body.sources[0].title === 'Lesson only' && body.sources[0].url === '', JSON.stringify(body));
+  r = await call(`/lesson?curriculum_id=1&module=${encodeURIComponent('Stage 1')}&lesson=Scales`);
+  body = await r.json();
+  check('ohana: a lesson by module and name still works', r.status === 200 && body.key === 'scales' && body.detail === null && body.sources.length === 0, JSON.stringify(body));
+  r = await call('/lesson?curriculum_id=2&key=hidden');
+  check('ohana: a lesson of an unshared curriculum is 404', r.status === 404);
+  r = await call('/lesson?curriculum_id=1&key=nope');
+  check('ohana: an unknown key is 404', r.status === 404);
+
+  r = await call('/lessons/done', { method: 'POST', body: { curriculum_id: 1, key: 'scales', done: true, shape: 'outline' } });
+  body = await r.json();
+  check('ohana: ticking by key, answered in the outline shape', r.status === 200 && body.done === 2 && /^\d{4}-/.test(body.modules[0].lessons[1].done_on ?? '') && !('detail' in body.modules[0].lessons[1]), JSON.stringify(body).slice(0, 300));
+  r = await call('/lessons/done', { method: 'POST', body: { curriculum_id: 1, key: 'scales', done: false } });
+  body = await r.json();
+  check('ohana: without shape, ticking answers in the old shape', r.status === 200 && body.modules[0].lessons[1].done_on === null && 'detail' in body.modules[0].lessons[1], JSON.stringify(body).slice(0, 300));
+
   // The /work dashboard goes through the same shared function.
   r = await worker.fetch(
     new Request('https://work.masterroachi.com/work/api/curriculums', {
@@ -5391,11 +5426,11 @@ check('other paths hit ASSETS', (await res.text()) === '404 page', '');
     new Request('https://work.masterroachi.com/work/api/curriculums', {
       method: 'POST',
       headers: { 'cf-access-jwt-assertion': 'stub-jwt', 'content-type': 'application/json' },
-      body: JSON.stringify({ action: 'set-audience', id: 2, audience: 'hers' }),
+      body: JSON.stringify({ action: 'set-audience', id: 2, audience: 'both' }),
     }),
     { ...env, DB: db },
   );
-  check('work: set-audience shares a curriculum', r.status === 200 && sqlite.prepare('select audience from curriculums where id = 2').get().audience === 'hers');
+  check('work: set-audience shares a curriculum', r.status === 200 && sqlite.prepare('select audience from curriculums where id = 2').get().audience === 'both');
 
   globalThis.fetch = realFetch;
 }

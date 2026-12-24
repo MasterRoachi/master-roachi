@@ -2878,13 +2878,13 @@ async function handle(request: Request, env: Env): Promise<Response> {
             return json({ renamed: true }, 200);
           }
 
-          // Who a curriculum is for in Ohana: his, hers or both, or null
-          // for not shared. "Both" is one shared progress (migration 0021).
+          // Shared in Ohana ('both', one shared progress) or not (null). His
+          // and hers were dropped on 24 Dec 2026 (migration 0039).
           if (action === 'set-audience') {
             const id = Number(body.id);
             const audience = body.audience === null ? null : String(body.audience);
-            if (!Number.isInteger(id) || (audience !== null && !['his', 'hers', 'both'].includes(audience))) {
-              return json({ error: 'needs an id and his, hers, both or null' }, 400);
+            if (!Number.isInteger(id) || (audience !== null && audience !== 'both')) {
+              return json({ error: 'needs an id and both or null' }, 400);
             }
             await db
               .prepare(`update curriculums set audience = ?2 where id = ?1`)

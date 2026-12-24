@@ -5,6 +5,7 @@
 //   npm run curriculum all
 //   npm run curriculum godot -- --dry-run  # write the SQL, execute nothing
 //   npm run curriculum godot -- --local    # the wrangler dev database
+//   npm run curriculum all -- --keys-only  # write lesson keys, rebuild nothing
 //
 // Every scripts/curriculums/<name>.mjs prints SQL and executes nothing, which
 // is the right call — the SQL is worth reading before it runs. But what to do
@@ -50,6 +51,18 @@
 //             means the lesson it belonged to was renamed or dropped, and
 //             nothing will ever unlock it again.
 //
+// LESSON KEYS (migration 0038, his ruling of 24 Dec 2026). Every lesson has a
+// permanent key, kept in `<name>-keys.json` as { keys: { key: lesson name },
+// retired: [key] }. This script mints a key for any lesson that has none,
+// writes the file back, and stamps every key on the rebuilt rows. A live row
+// is matched to its rebuilt lesson by key first and by module + name after, so
+// RENAMING A LESSON keeps its tick, route and cards' unlock when the new name
+// is written against the old key in the keys file. A key whose lesson is gone
+// is retired, never reused, because Ohana links things to keys. If a run finds
+// both lessons with no key and keys with no lesson, it looks like a rename the
+// file was not told about, and it stops until the file says which (or
+// `--retire` says they really are gone).
+//
 // LESSON NAMES MUST BE UNIQUE WITHIN A CURRICULUM, and this script refuses to
 // apply one where they are not. `<name>-detail.json` is keyed by lesson name
 // alone — not module plus name — so two lessons called "Review" are one entry:
@@ -80,16 +93,98 @@ const args = process.argv.slice(2);
 const flags = new Set(args.filter((a) => a.startsWith('--')));
 const targets = args.filter((a) => !a.startsWith('--'));
 const dryRun = flags.has('--dry-run');
+const keysOnly = flags.has('--keys-only');
+const retire = flags.has('--retire');
 const local = flags.has('--local');
+// --persist-to=<dir> (with --local): a throwaway local database, for trying a
+// change to this script without touching the dev database.
+const persist = args.find((a) => a.startsWith('--persist-to='));
 const where = local ? '--local' : '--remote';
+const place = persist ? [where, '--persist-to', persist.slice('--persist-to='.length)] : [where];
 
 const q = (value) => `'${String(value).replace(/'/g, "''")}'`;
-/** module name + lesson name, the only identity that survives a rebuild. */
+/** module name + lesson name: the identity a lesson had before it had a key. */
 const key = (module, lesson) => `${module}\u0000${lesson}`;
+
+/** A lesson name as a key: ASCII, lower case, at most 48 characters. */
+function slug(name) {
+  let s = String(name)
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+  if (s.length > 48) s = s.slice(0, 48).replace(/-[^-]*$/, '') || s.slice(0, 48);
+  if (s.length < 3) {
+    // A name with almost nothing in Latin letters (Greek, kana): a short hash
+    // of the name, so the key is still stable and still readable as a key.
+    let h = 2166136261;
+    for (const ch of String(name)) h = Math.imul(h ^ ch.codePointAt(0), 16777619) >>> 0;
+    s = `${s ? `${s}-` : ''}l${h.toString(36)}`;
+  }
+  return s;
+}
+
+/** Gives every built lesson its key, minting and retiring as needed. */
+function assignKeys(name, rows) {
+  const file = join(HERE, `${name}-keys.json`);
+  const store = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : { keys: {}, retired: [] };
+  store.keys ??= {};
+  store.retired ??= [];
+
+  const byName = new Map();
+  for (const [k, lesson] of Object.entries(store.keys)) {
+    if (byName.has(lesson)) {
+      console.error(`\n${name}-keys.json gives ${JSON.stringify(lesson)} two keys. Nothing applied.`);
+      process.exit(1);
+    }
+    byName.set(lesson, k);
+  }
+
+  const names = new Set(rows.map((r) => r.lesson));
+  const stale = Object.keys(store.keys).filter((k) => !names.has(store.keys[k]));
+  const unkeyed = rows.filter((r) => !byName.has(r.lesson));
+
+  if (stale.length && unkeyed.length && !retire) {
+    console.error(`\n${name}: ${unkeyed.length} lesson(s) have no key and ${stale.length} key(s) have no lesson.`);
+    for (const k of stale.slice(0, 8)) console.error(`  key ${k}  was  ${JSON.stringify(store.keys[k])}`);
+    for (const r of unkeyed.slice(0, 8)) console.error(`  new  ${JSON.stringify(r.lesson)}`);
+    console.error(
+      `\nIf a lesson was renamed, write its new name against its old key in ${name}-keys.json` +
+        `\nso its progress follows it. If they are really gone, run again with --retire. Nothing applied.`,
+    );
+    process.exit(1);
+  }
+
+  const used = new Set([...Object.keys(store.keys), ...store.retired]);
+  for (const k of stale) {
+    delete store.keys[k];
+    store.retired.push(k);
+  }
+  for (const r of unkeyed) {
+    const base = slug(r.lesson);
+    let k = base;
+    for (let n = 2; used.has(k); n += 1) k = `${base}-${n}`;
+    used.add(k);
+    store.keys[k] = r.lesson;
+    byName.set(r.lesson, k);
+  }
+  for (const r of rows) r.key = byName.get(r.lesson);
+
+  if (stale.length || unkeyed.length || !existsSync(file)) {
+    writeFileSync(file, `${JSON.stringify(store, null, 1)}\n`);
+    console.error(
+      `  keys: ${unkeyed.length} minted, ${stale.length} retired → ${name}-keys.json`,
+    );
+  }
+}
 
 const scripts = readdirSync(HERE)
   .filter((f) => f.endsWith('.mjs') && f !== 'apply.mjs')
   .map((f) => f.replace(/\.mjs$/, ''))
+  // A curriculum is a script with its plan beside it; kanji-track.mjs and
+  // the like are helpers, and `all` used to stop at them.
+  .filter((n) => existsSync(join(HERE, `${n}.md`)))
   .sort();
 
 if (targets.length === 0) {
@@ -113,7 +208,7 @@ function d1(sql) {
   try {
     out = execFileSync(
       'npx',
-      ['wrangler', 'd1', 'execute', DATABASE, where, '--json', '--command', sql],
+      ['wrangler', 'd1', 'execute', DATABASE, ...place, '--json', '--command', sql],
       { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'pipe'] },
     );
   } catch (error) {
@@ -213,20 +308,22 @@ function prepare(name) {
     seenName.set(row.lesson, (seenName.get(row.lesson) ?? 0) + 1);
   }
   const repeated = [...seenName].filter(([, n]) => n > 1);
-  if (repeated.length && existsSync(join(HERE, `${name}-detail.json`))) {
+  if (repeated.length) {
     console.error(`\n${name}.mjs uses ${repeated.length} lesson name(s) more than once:`);
     for (const [lesson, n] of repeated.slice(0, 12)) {
       console.error(`  · ${JSON.stringify(lesson)} ×${n}`);
     }
     if (repeated.length > 12) console.error(`  … and ${repeated.length - 12} more`);
     console.error(
-      `\n${name}-detail.json is keyed by lesson name, so those share one entry.` +
+      `\n${name}-detail.json and ${name}-keys.json are keyed by lesson name, so those share one entry.` +
         `\nMake the names distinct. Nothing applied.`,
     );
     process.exit(1);
   }
 
-  return { name, curriculum: curriculums[0].name, sql, built, twice, repeated };
+  assignKeys(name, rows);
+
+  return { name, curriculum: curriculums[0].name, sql, built, twice };
 }
 
 console.error(`Reading ${wanted.length === 1 ? wanted[0] : `${wanted.length} curriculums`}…\n`);
@@ -249,19 +346,8 @@ const scratch = mkdtempSync(join(tmpdir(), 'curriculum-'));
 let failed = 0;
 
 for (const plan of plans) {
-  const { name, curriculum, built, twice, repeated } = plan;
+  const { name, curriculum, built, twice } = plan;
   console.error(`\n── ${curriculum}  (${name}.mjs)`);
-
-  /* Reached only where there is no detail file — prepare() refuses outright
-   * where there is one. Still worth saying: the day this curriculum grows a
-   * detail file is the day it stops applying, and finding that out then is
-   * finding it out at the worst moment. */
-  if (repeated.length) {
-    console.error(
-      `  ! ${repeated.length} lesson name(s) used more than once. No detail file yet,` +
-        ` so nothing breaks today; one cannot be added until they are distinct.`,
-    );
-  }
 
   for (const row of twice) {
     console.error(`  ! two lessons named ${JSON.stringify(row.lesson)} in ${JSON.stringify(row.module)};`);
@@ -272,7 +358,7 @@ for (const plan of plans) {
    *    detail text is fetched afterwards, and only for the rows that need it,
    *    rather than pulling every lesson's Markdown over the wire. */
   const live = d1(
-    `select m.name as module, l.name as lesson, l.done_on,
+    `select m.name as module, l.name as lesson, l.key, l.done_on,
             l.on_route, case when l.detail is null then 0 else 1 end as detailed
        from curriculums c
        join modules m on m.curriculum_id = c.id
@@ -298,38 +384,70 @@ for (const plan of plans) {
     }
   }
 
+  /* A live row is its rebuilt lesson's by KEY first, so a lesson renamed in
+   * the keys file keeps what the database knows about it, and by module +
+   * name after, for rows written before keys existed. */
+  const builtByKey = new Map([...built.values()].map((b) => [b.key, b]));
+  const findMatch = (row) => (row.key && builtByKey.get(row.key)) || built.get(key(row.module, row.lesson));
+
   const ticks = [];
   const offRoute = [];
   const keepDetail = [];
   const orphans = [];
   const overwritten = [];
-  const seen = new Set();
-  const ambiguous = new Set();
+  const renamed = [];
+  const claimed = new Map();
 
   for (const row of live) {
-    const k = key(row.module, row.lesson);
-    if (seen.has(k)) ambiguous.add(k);
-    seen.add(k);
-
-    const match = built.get(k);
+    const match = findMatch(row);
     if (!match) {
       orphans.push(row);
       continue;
     }
-    if (row.done_on) ticks.push(row);
-    if (row.on_route === 0) offRoute.push(row);
+    const at = key(match.module, match.lesson);
+    claimed.set(at, (claimed.get(at) ?? 0) + 1);
+    const entry = { row, match };
+    if (at !== key(row.module, row.lesson)) renamed.push(entry);
+    if (row.done_on) ticks.push(entry);
+    if (row.on_route === 0) offRoute.push(entry);
     if (row.detailed) {
       // The repo wins where it has detail; the dashboard keeps the gaps.
-      if (match.detail === null) keepDetail.push(row);
-      else if (liveDetail.get(k) !== match.detail) overwritten.push(row);
+      if (match.detail === null) keepDetail.push(entry);
+      else if (liveDetail.get(key(row.module, row.lesson)) !== match.detail) overwritten.push(row);
     }
   }
 
-  // A tick on a name that appears twice cannot be put back on the right row.
-  const carried = (list) => list.filter((row) => !ambiguous.has(key(row.module, row.lesson)));
+  // Two live rows that land on one rebuilt lesson cannot both be put back.
+  const carried = (list) => list.filter(({ match }) => claimed.get(key(match.module, match.lesson)) === 1);
   const dropped = ticks.length - carried(ticks).length;
 
-  if (live.length === 0) {
+  /* Where a rebuilt lesson sits, by its new module and name. */
+  const target = (row) =>
+    `name = ${q(row.lesson)} and module_id = (select m.id from modules m ` +
+    `join curriculums c on c.id = m.curriculum_id ` +
+    `where c.name = ${q(curriculum)} and m.name = ${q(row.module)})`;
+  const stamp = (rows) => [
+    `-- Every lesson's permanent key, from ${name}-keys.json (migration 0038).`,
+    ...rows.map((b) => `update lessons set key = ${q(b.key)} where ${target(b)};`),
+  ];
+
+  /* --keys-only: stamp the keys on the rows already there and rebuild
+   * nothing. How the keys first reach the live database without a rebuild. */
+  if (keysOnly) {
+    const there = new Set(live.map((row) => key(row.module, row.lesson)));
+    const present = [...built.values()].filter((b) => there.has(key(b.module, b.lesson)));
+    const missing = built.size - present.length;
+    console.error(
+      `  keys only: ${present.length} of ${built.size} lessons are live and get a key` +
+        (missing ? `; ${missing} are not live yet and get theirs at the next rebuild` : ''),
+    );
+    if (orphans.length) console.error(`  ${orphans.length} live row(s) match no lesson in the script and keep no key`);
+    plan.body = `${stamp(present).join('\n')}\n`;
+  }
+
+  if (keysOnly) {
+    // Nothing more to work out: the rest of this block is the rebuild's.
+  } else if (live.length === 0) {
     console.error(`  new to the database — ${built.size} lessons`);
   } else {
     console.error(
@@ -343,7 +461,7 @@ for (const plan of plans) {
    *    script can put them back, so they are listed and the SQL that would
    *    re-create them is written out beside the apply file. Warn and carry on
    *    is the chosen behaviour; losing them silently is not. */
-  if (orphans.length) {
+  if (orphans.length && !keysOnly) {
     console.error(`\n  ${orphans.length} row(s) exist only in the database and will be deleted:`);
     for (const row of orphans.slice(0, 12)) {
       const marks = [row.done_on && `done ${row.done_on}`, row.on_route === 0 && 'off route', row.detailed && 'has detail']
@@ -354,7 +472,15 @@ for (const plan of plans) {
     if (orphans.length > 12) console.error(`    … and ${orphans.length - 12} more`);
   }
 
-  if (overwritten.length) {
+  if (renamed.length && !keysOnly) {
+    console.error(`\n  ${renamed.length} lesson(s) renamed or moved, carried across by key:`);
+    for (const { row, match } of renamed.slice(0, 12)) {
+      console.error(`    · ${row.module} › ${row.lesson}  →  ${match.module} › ${match.lesson}`);
+    }
+    if (renamed.length > 12) console.error(`    … and ${renamed.length - 12} more`);
+  }
+
+  if (overwritten.length && !keysOnly) {
     console.error(
       `\n  ${overwritten.length} lesson(s) carry detail that differs from the script's;` +
         ` the repo's wins. Edit ${name}-detail.json to keep a change:`,
@@ -364,21 +490,19 @@ for (const plan of plans) {
     }
     if (overwritten.length > 12) console.error(`    … and ${overwritten.length - 12} more`);
   }
-  if (dropped) {
-    console.error(`\n  ${dropped} tick(s) sit on an ambiguous name and cannot be carried over.`);
+  if (dropped && !keysOnly) {
+    console.error(`\n  ${dropped} tick(s) land on a lesson twice and cannot be carried over.`);
   }
 
-  /* 5. Compose: the rebuild, then everything being put back. */
-  const restore = [];
-  const target = (row) =>
-    `name = ${q(row.lesson)} and module_id = (select m.id from modules m ` +
-    `join curriculums c on c.id = m.curriculum_id ` +
-    `where c.name = ${q(curriculum)} and m.name = ${q(row.module)})`;
+  /* 5. Compose: the rebuild, the keys, then everything being put back. Every
+   *    statement aims at the REBUILT lesson (match), which is where a renamed
+   *    lesson's state has to land. */
+  const restore = [...stamp([...built.values()])];
 
   if (carried(ticks).length) {
     restore.push(`-- ${carried(ticks).length} tick(s), carried across the rebuild.`);
-    for (const row of carried(ticks)) {
-      restore.push(`update lessons set done_on = ${q(row.done_on)} where ${target(row)};`);
+    for (const { row, match } of carried(ticks)) {
+      restore.push(`update lessons set done_on = ${q(row.done_on)} where ${target(match)};`);
     }
     /* And the cards those lessons teach. A tick is what unlocks a card, and
      * the rebuild re-pointed every card at a brand new lesson row with
@@ -395,18 +519,18 @@ for (const plan of plans) {
   }
   if (carried(offRoute).length) {
     restore.push(`-- ${carried(offRoute).length} lesson(s) taken off the route at the dashboard.`);
-    for (const row of carried(offRoute)) {
-      restore.push(`update lessons set on_route = 0 where ${target(row)};`);
+    for (const { match } of carried(offRoute)) {
+      restore.push(`update lessons set on_route = 0 where ${target(match)};`);
     }
   }
   if (carried(keepDetail).length) {
     const rows = carried(keepDetail);
     restore.push(`-- ${rows.length} lesson(s) whose detail was typed at the dashboard, where the`);
     restore.push(`-- script supplies none. See the detail rule in migrations/0007.`);
-    for (const row of rows) {
+    for (const { row, match } of rows) {
       const text = liveDetail.get(key(row.module, row.lesson));
       if (text === undefined) continue;
-      restore.push(`update lessons set detail = ${q(text)} where ${target(row)};`);
+      restore.push(`update lessons set detail = ${q(text)} where ${target(match)};`);
     }
   }
 
@@ -418,9 +542,14 @@ for (const plan of plans) {
   ].join('\n');
 
   const file = join(scratch, `${name}.sql`);
-  writeFileSync(file, `${header}${plan.sql}\n${restore.length ? `\n${restore.join('\n')}\n` : ''}`);
+  writeFileSync(
+    file,
+    keysOnly
+      ? `-- ${curriculum}: lesson keys only, composed by scripts/curriculums/apply.mjs on ${new Date().toISOString()}.\n${plan.body}`
+      : `${header}${plan.sql}\n\n${restore.join('\n')}\n`,
+  );
 
-  if (orphans.length) {
+  if (orphans.length && !keysOnly) {
     const recovery = join(scratch, `${name}-deleted.sql`);
     writeFileSync(
       recovery,
@@ -455,7 +584,7 @@ for (const plan of plans) {
   try {
     execFileSync(
       'npx',
-      ['wrangler', 'd1', 'execute', DATABASE, where, '--yes', '--file', file],
+      ['wrangler', 'd1', 'execute', DATABASE, ...place, '--yes', '--file', file],
       { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'pipe'] },
     );
   } catch (error) {
@@ -474,6 +603,7 @@ for (const plan of plans) {
             sum(case when l.done_on is not null then 1 else 0 end) as ticked,
             sum(case when l.on_route = 0 then 1 else 0 end) as off_route,
             sum(case when l.detail is not null then 1 else 0 end) as detailed,
+            sum(case when l.key is not null then 1 else 0 end) as keyed,
             (select count(*) from sources s
               where s.curriculum_id = c.id and s.lesson_id is not null) as lesson_sources,
             (select count(*) from sources s
@@ -491,7 +621,7 @@ for (const plan of plans) {
   const ok = Number(after.lessons) === built.size;
   console.error(
     `  ${ok ? 'applied' : 'APPLIED, BUT'}: ${after.modules} modules · ${after.lessons} lessons · ` +
-      `${after.detailed ?? 0} with detail · ${after.ticked ?? 0} ticked · ` +
+      `${after.detailed ?? 0} with detail · ${after.keyed ?? 0} keyed · ${after.ticked ?? 0} ticked · ` +
       `${after.lesson_sources ?? 0} lesson sources · ${after.list ?? 0} on the curriculum's list` +
       (Number(after.cards) > 0 ? ` · ${after.cards} cards` : ''),
   );
