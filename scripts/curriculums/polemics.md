@@ -6,8 +6,9 @@ written: 2026-11-04
 
 # Polemics — the plan
 
-**Status: complete, 2026-11-04. 13 stages, 287 lessons, 814 cards, 616 lesson
-sources, all applied.** Approved the same day with every open question agreed.
+**Status: complete, 2026-11-04; revised 2026-12-24 after a soundness check.
+13 stages, 287 lessons, 814 cards, 632 lesson sources, 31 pictures, a task on
+every lesson.** Approved the same day with every open question agreed.
 Written by four writers (Stages 1–4, 5–7, 8–10, 11–13) and merged by the same
 checks as History, Philosophy and Theology. Every quotation was fetched from a
 public-domain or freely licensed text and checked word for word.
@@ -43,7 +44,7 @@ the rule here keeps the fairness and changes the ending:
    modern Orthodox writers, saying which.
 3. **Their best reply** to that answer, where there is one.
 4. **What it finally rests on**: the one or two premises the whole
-   disagreement turns on, so that he knows where a conversation will end up.
+   disagreement turns on, so that you know where a conversation will end up.
 
 **Where Orthodox writers answer differently**, both are given at their
 strongest, as in Theology. The live ones: how strictly to receive the
@@ -70,6 +71,13 @@ conversation itself.
   Quotations come only from public-domain or freely licensed translations,
   fetched and checked word for word. Anything in copyright is paraphrased and
   says so.
+- **Every lesson ends with a `**Try it.**` task**: a few minutes' work on a
+  phone. Many are for two people (one puts the other side's case, the other
+  answers, then swap) and always give a version for one person beside it;
+  Stage 13's are mostly role-plays.
+- **Pictures** (maps, manuscripts, documents, prints) appear where they teach,
+  all from Wikimedia Commons, public domain or CC-licensed, credited in the
+  caption; the app lifts them into "Visual examples".
 - **Present-day facts carry "as of November 2026"**: numbers of adherents,
   the dialogues, which church has recognised what.
 - **Theology, Philosophy and History point across**: the councils and the
@@ -178,3 +186,29 @@ applies the same checks as History, Philosophy and Theology.
    Chalcedon, with the dialogues. Agreed, or a stage?
 5. **The length.** About 286 lessons. Keep it, or trim (Stages 2 and 3 are
    the easiest to fold in elsewhere)?
+
+## Revised 2026-12-24 (his approval of the soundness check)
+
+- Corrected: the Fathers' answer on the genealogies (both lines Joseph's, by
+  levirate law, after Julius Africanus; Mary of David's house after St John of
+  Damascus; "Luke gives Mary's line" named as the later reading); purgatory
+  cited from the 1895 encyclical only, not 1848; the Jewish-history lesson now
+  tells the Khmelnytsky massacres of 1648, puts the Iași pogrom under
+  Antonescu's police, gendarmes and army, and grounds the rule against forced
+  baptism in St Gregory the Great's letter rather than an unnamed canon; the
+  Orthodox Church in Africa named rightly; *On the Incarnation* no longer
+  called anti-Arian; Islam's oneness put in its own terms; St Mark of Ephesus
+  as the one bishop who *openly* refused at Florence; the angels jibe against
+  the scholastics dropped; Krishna's death and the Vaishnava reply added to
+  the avatars lesson; the "legends need longer" point marked as contested;
+  several smaller slips (John IV, *ex cathedra* count, St Josaphat's church,
+  Pharaoh's heart, five kinds of atheist argument, Galatians 2:20).
+- Quotations from Pastor Aeternus, Trent, Westminster, the Thirty-Nine
+  Articles, Doctrine and Covenants, *Science and Health*, *The Key to
+  Theosophy*, the suttas, Anderson, Tacitus and *Dictatus Papae* checked word
+  for word; five small corrections.
+- Online sources added to 12 of the 15 lessons that had none (L130, L227 and
+  L242 still rest on printed books only), front-page links pointed
+  at the exact page, and the opponents' own texts linked where free (Nibley,
+  Bodhi, Steiner, the Gardnerian Book of Shadows).
+- Wording made to suit one reader or two.

@@ -69,6 +69,140 @@ function cardsFor(name) {
 const nameOf = (lesson) => (Array.isArray(lesson) ? lesson[0] : lesson);
 const sourcesOf = (lesson) => (Array.isArray(lesson) ? (lesson[1] ?? []) : []);
 
+/**
+ * THE CORE ROUTE (his ruling, 24 Dec 2026). 375 lessons is more than a year at
+ * one a day, so about a third are marked as the core: the lessons to do, in
+ * order, for the subject's spine. Every other lesson is built with on_route = 0
+ * and stays in the course as optional depth, unlocked and readable like any
+ * other. Lesson 1 and philosophy.md say how it works. A name here that matches
+ * no lesson stops the script, so a rename cannot quietly drop a lesson off it.
+ */
+const CORE = new Set([
+  "Context: where philosophy came from, and what it is",
+  "What an argument is: premises, conclusions and hidden premises",
+  "Validity and soundness: the two questions to ask of any argument",
+  "Deduction, induction and abduction: three ways of reasoning",
+  "Modus ponens and modus tollens, and their fallacious mirror images",
+  "Propositional logic: atoms, connectives and symbols",
+  "Truth tables: defining the connectives, and the puzzle of the material conditional",
+  "Informal fallacies I: attacking the person and other failures of relevance",
+  "Informal fallacies II: begging the question, false dilemmas and equivocation",
+  "Definitions and counterexamples: the Socratic test",
+  "The principle of charity: arguing with the strongest version",
+  "Context: the Greek world of the sixth and fifth centuries BC",
+  "Thales of Miletus: water and the first natural explanation",
+  "Heraclitus: the Logos, flux and the unity of opposites",
+  "Parmenides: the way of truth and the impossibility of not-being",
+  "Zeno of Elea: the paradoxes against plurality",
+  "Leucippus and Democritus: atoms and the void",
+  "Protagoras: man the measure, and the gods unknown",
+  "Nomos and physis: is justice natural or only custom?",
+  "Context: Athens in the age of Socrates and Plato",
+  "The elenchus: how Socrates refuted",
+  "The trial of Socrates and the Apology",
+  "Euthyphro's dilemma: is the pious loved because it is pious?",
+  "Virtue as knowledge: no one does wrong willingly",
+  "Meno's paradox and the theory of recollection",
+  "The Phaedo: four arguments for the immortality of the soul",
+  "Plato's theory of Forms",
+  "Republic II: Glaucon's challenge and the ring of Gyges",
+  "The tripartite soul and Plato's definition of justice",
+  "Reading: the allegory of the cave (Republic VII)",
+  "Aristotle's Categories: substance and the ten kinds of being",
+  "Aristotle's logic: the square of opposition and the syllogism",
+  "Aristotle's four causes and the case for purpose in nature",
+  "Aristotle on change: potentiality, actuality and the definition of motion",
+  "Aristotle's Metaphysics Zeta: substance, form, matter and essence",
+  "Aristotle's unmoved mover: Physics VIII and Metaphysics Lambda",
+  "Aristotle's On the Soul: the soul as the form of the living body",
+  "Aristotle's Nicomachean Ethics: eudaimonia and the highest good",
+  "Aristotle on virtue as a mean",
+  "Aristotle's Politics: the polis by nature, and the problem of natural slavery",
+  "Context: the Hellenistic world after Alexander",
+  "Epicurus on pleasure: the absence of pain and the limits of desire",
+  "Epicurus on death: \"nothing to us\" and the fourfold remedy",
+  "Stoic ethics: virtue the only good, and the passions as false judgements",
+  "Sextus Empiricus: the modes and the Pyrrhonist way of life",
+  "Epictetus: the slave who taught freedom",
+  "Plotinus: the One, Intellect and Soul",
+  "Augustine: si fallor, sum, and the light of truth",
+  "Augustine: evil is not a thing but a lack",
+  "Augustine: free choice of the will",
+  "Boethius: God's foreknowledge and human freedom",
+  "Anselm: the ontological argument of the Proslogion",
+  "Gaunilo's lost island and Anselm's reply",
+  "Avicenna: essence, existence and the necessary existent",
+  "Al-Ghazali: the Incoherence of the Philosophers",
+  "The problem of universals: realism, nominalism and the question in between",
+  "Aquinas: faith, reason, and what each can show",
+  "Aquinas: the Five Ways set out",
+  "Aquinas: the soul as the form of the body",
+  "Ockham: the razor and nominalism",
+  "Descartes: the method of doubt and the evil demon",
+  "Descartes: the cogito and the thinking thing",
+  "Descartes: the trademark argument for God",
+  "Descartes: mind-body dualism and the real distinction",
+  "Descartes: the pineal gland and Elisabeth of Bohemia's objection",
+  "Hobbes: the state of nature, the social contract and the Leviathan",
+  "Pascal: the wager",
+  "Spinoza: substance monism and Deus sive Natura",
+  "Leibniz: the principle of sufficient reason and the identity of indiscernibles",
+  "Locke: the attack on innate ideas",
+  "Locke: personal identity and memory",
+  "Berkeley: immaterialism and esse est percipi",
+  "Hume: impressions, ideas and the copy principle",
+  "Hume's fork: relations of ideas and matters of fact",
+  "Hume: causation, constant conjunction and necessary connection",
+  "Reading: Hume's Enquiry, section IV, on induction",
+  "Hume: the self as a bundle of perceptions",
+  "Hume: reason the slave of the passions, is and ought, and the moral sentiments",
+  "Hume on miracles",
+  "Hume's Dialogues: the argument from design under fire",
+  "Kant's Copernican turn in the Critique of Pure Reason",
+  "Kant's judgments: analytic and synthetic, a priori and a posteriori",
+  "Kant's Transcendental Aesthetic: space and time as forms of intuition",
+  "Kant's categories and the Transcendental Deduction",
+  "Kant on phenomena, noumena and the thing in itself",
+  "Kant's categorical imperative: the formula of universal law",
+  "Kant on humanity, autonomy and the kingdom of ends",
+  "Hegel: the Phenomenology of Spirit and the master and slave",
+  "Schopenhauer: the world as will and representation",
+  "Kierkegaard: Fear and Trembling and the teleological suspension of the ethical",
+  "Marx: alienated labour in the 1844 Manuscripts",
+  "Marx: historical materialism, base and superstructure",
+  "Mill: Utilitarianism and the higher pleasures",
+  "Mill: On Liberty and the harm principle",
+  "Nietzsche: the madman and the death of God",
+  "Nietzsche: master morality and slave morality",
+  "William James: The Will to Believe and the pragmatist theory of truth",
+  "Frege: sense and reference",
+  "Russell: the theory of descriptions",
+  "Moore: the open-question argument and the naturalistic fallacy",
+  "The Vienna Circle and the verification principle",
+  "Popper: falsification and the problem of demarcation",
+  "Wittgenstein's Investigations: meaning as use and language-games",
+  "Quine: Two Dogmas of Empiricism and the web of belief",
+  "Gettier: is knowledge justified true belief?",
+  "Kripke: naming, necessity and rigid designation",
+  "Philosophy of mind: behaviourism, identity theory and functionalism",
+  "Turing's imitation game and Searle's Chinese room",
+  "Husserl: intentionality and the founding of phenomenology",
+  "Heidegger: Being and Time and the question of Being",
+  "Heidegger: das Man, anxiety, being-towards-death and authenticity",
+  "Sartre: existence precedes essence and radical freedom",
+  "Sartre: bad faith and the look",
+  "Camus: the absurd and The Myth of Sisyphus",
+  "Rawls: the original position and the veil of ignorance",
+  "Nozick: the Wilt Chamberlain argument and the experience machine",
+  "Foot and Thomson: the trolley problem and the doctrine of double effect",
+  "Parfit on personal identity: why identity is not what matters",
+  "Singer: 'Famine, Affluence, and Morality' and the drowning child",
+  "The problem of evil: Mackie, Plantinga's free will defence and Rowe",
+  "Consciousness: Nagel's bat, Jackson's Mary and Chalmers's hard problem",
+  "Free will now: Frankfurt cases, compatibilism and the neuroscience",
+  "Metaethics: moral realism, Mackie's error theory and expressivism"
+]);
+
 // The stages, each lesson with its own sources. Generated from the stage
 // files when the curriculum is written; edit the lesson there, not here.
 const stages = [
@@ -145,8 +279,8 @@ const stages = [
           },
           {
             "title": "P. D. Magnus, Tim Button et al., forall x: Calgary — A Free and Open Introduction to Formal Logic",
-            "url": "https://forallx.openlogicproject.org/",
-            "note": "Open textbook (Open Logic Project), free PDF and HTML."
+            "url": "https://forallx.openlogicproject.org/html/Ch1.html",
+            "note": "Open textbook (Open Logic Project), free: chapter 1, Arguments, with practice exercises and selected solutions."
           }
         ]
       ],
@@ -160,8 +294,8 @@ const stages = [
           },
           {
             "title": "P. D. Magnus, Tim Button et al., forall x: Calgary — A Free and Open Introduction to Formal Logic",
-            "url": "https://forallx.openlogicproject.org/",
-            "note": "Open textbook (Open Logic Project), free PDF and HTML."
+            "url": "https://forallx.openlogicproject.org/html/Ch2.html",
+            "note": "Open textbook (Open Logic Project), free: chapter 2, The scope of logic: validity, soundness, induction, with practice exercises and selected solutions."
           },
           {
             "title": "Stanford Encyclopedia of Philosophy: Logical Consequence",
@@ -195,8 +329,8 @@ const stages = [
         [
           {
             "title": "P. D. Magnus, Tim Button et al., forall x: Calgary — A Free and Open Introduction to Formal Logic",
-            "url": "https://forallx.openlogicproject.org/",
-            "note": "Open textbook (Open Logic Project), free PDF and HTML."
+            "url": "https://forallx.openlogicproject.org/html/Ch5.html",
+            "note": "Open textbook (Open Logic Project), free: chapter 5, Connectives: section 5.4 on the conditional, with practice exercises and selected solutions."
           },
           {
             "title": "Richard Zach, Boxes and Diamonds: An Open Introduction to Modal Logic",
@@ -215,8 +349,8 @@ const stages = [
         [
           {
             "title": "P. D. Magnus, Tim Button et al., forall x: Calgary — A Free and Open Introduction to Formal Logic",
-            "url": "https://forallx.openlogicproject.org/",
-            "note": "Open textbook (Open Logic Project), free PDF and HTML."
+            "url": "https://forallx.openlogicproject.org/html/Ch19.html",
+            "note": "Open textbook (Open Logic Project), free: chapter 19, Additional rules: section 19.2, modus tollens (modus ponens is the conditional rule in 17.4), with practice exercises and selected solutions."
           },
           {
             "title": "Stanford Encyclopedia of Philosophy: Ancient Logic",
@@ -230,8 +364,8 @@ const stages = [
         [
           {
             "title": "P. D. Magnus, Tim Button et al., forall x: Calgary — A Free and Open Introduction to Formal Logic",
-            "url": "https://forallx.openlogicproject.org/",
-            "note": "Open textbook (Open Logic Project), free PDF and HTML."
+            "url": "https://forallx.openlogicproject.org/html/Ch19.html",
+            "note": "Open textbook (Open Logic Project), free: chapter 19, Additional rules: section 19.1, disjunctive syllogism, with practice exercises and selected solutions."
           },
           {
             "title": "Internet Encyclopedia of Philosophy: Socrates",
@@ -245,8 +379,8 @@ const stages = [
         [
           {
             "title": "P. D. Magnus, Tim Button et al., forall x: Calgary — A Free and Open Introduction to Formal Logic",
-            "url": "https://forallx.openlogicproject.org/",
-            "note": "Open textbook (Open Logic Project), free PDF and HTML."
+            "url": "https://forallx.openlogicproject.org/html/Ch5.html",
+            "note": "Open textbook (Open Logic Project), free: chapter 5, Connectives, with practice exercises and selected solutions."
           },
           {
             "title": "Internet Encyclopedia of Philosophy: Propositional Logic",
@@ -260,8 +394,8 @@ const stages = [
         [
           {
             "title": "P. D. Magnus, Tim Button et al., forall x: Calgary — A Free and Open Introduction to Formal Logic",
-            "url": "https://forallx.openlogicproject.org/",
-            "note": "Open textbook (Open Logic Project), free PDF and HTML."
+            "url": "https://forallx.openlogicproject.org/html/Ch9.html",
+            "note": "Open textbook (Open Logic Project), free: chapter 9, Characteristic truth tables (exercises follow in chapter 11)."
           },
           {
             "title": "Stanford Encyclopedia of Philosophy: Indicative Conditionals",
@@ -280,8 +414,8 @@ const stages = [
         [
           {
             "title": "P. D. Magnus, Tim Button et al., forall x: Calgary — A Free and Open Introduction to Formal Logic",
-            "url": "https://forallx.openlogicproject.org/",
-            "note": "Open textbook (Open Logic Project), free PDF and HTML."
+            "url": "https://forallx.openlogicproject.org/html/Ch12.html",
+            "note": "Open textbook (Open Logic Project), free: chapter 12, Semantic concepts: section 12.4, entailment and validity, with practice exercises and selected solutions."
           },
           {
             "title": "Stanford Encyclopedia of Philosophy: Classical Logic",
@@ -295,8 +429,8 @@ const stages = [
         [
           {
             "title": "P. D. Magnus, Tim Button et al., forall x: Calgary — A Free and Open Introduction to Formal Logic",
-            "url": "https://forallx.openlogicproject.org/",
-            "note": "Open textbook (Open Logic Project), free PDF and HTML."
+            "url": "https://forallx.openlogicproject.org/html/Ch24.html",
+            "note": "Open textbook (Open Logic Project), free: chapter 24, Sentences with one quantifier, with practice exercises and selected solutions."
           },
           {
             "title": "Richard Zach, Boxes and Diamonds: An Open Introduction to Modal Logic",
@@ -3244,8 +3378,8 @@ const stages = [
           },
           {
             "title": "Early Modern Texts (Jonathan Bennett)",
-            "url": "https://www.earlymoderntexts.com/",
-            "note": "Free modernised versions of the main texts of this stage, Descartes to Leibniz."
+            "url": "https://www.earlymoderntexts.com/texts",
+            "note": "Free modernised versions of the main texts of this stage, Descartes to Leibniz. The list of texts, by author."
           }
         ]
       ],
@@ -3754,8 +3888,8 @@ const stages = [
           },
           {
             "title": "Early Modern Texts (Jonathan Bennett)",
-            "url": "https://www.earlymoderntexts.com/",
-            "note": "Free. Continue to Locke, Berkeley and Hume for Stage 9."
+            "url": "https://www.earlymoderntexts.com/texts",
+            "note": "Free. Continue to Locke, Berkeley and Hume for Stage 9. The list of texts, by author."
           }
         ]
       ]
@@ -6536,7 +6670,7 @@ stages.forEach((stage, m) => {
     const name = nameOf(lesson);
     out.push(
       `insert into lessons (module_id, name, position, on_route, detail)\n` +
-        `  values ((select max(id) from modules), ${q(name)}, ${l + 1}, 1, ${q(detailFor(name))});`,
+        `  values ((select max(id) from modules), ${q(name)}, ${l + 1}, ${CORE.has(name) ? 1 : 0}, ${q(detailFor(name))});`,
     );
 
     sourcesOf(lesson).forEach((source, s) => {
@@ -6567,6 +6701,15 @@ stages.forEach((stage, m) => {
     }
   });
 });
+
+const allNames = new Set(stages.flatMap((stage) => stage.lessons.map(nameOf)));
+const strayCore = [...CORE].filter((name) => !allNames.has(name));
+if (strayCore.length) {
+  console.error(`\n${strayCore.length} core-route name(s) match no lesson:`);
+  for (const name of strayCore) console.error(`  · ${name}`);
+  console.error("\nFix CORE to the lesson's new name. Nothing printed.");
+  process.exit(1);
+}
 
 const strayDetail = Object.keys(detail).filter((key) => !askedDetail.has(key));
 const strayCards = Object.keys(cards).filter((key) => !askedCards.has(key));
@@ -6601,5 +6744,5 @@ const cardCount = stages.reduce(
   0,
 );
 console.error(
-  `modules: ${stages.length}  lessons: ${lessons}  cards: ${cardCount}  lesson sources: ${sources}`,
+  `modules: ${stages.length}  lessons: ${lessons} (core ${CORE.size})  cards: ${cardCount}  lesson sources: ${sources}`,
 );

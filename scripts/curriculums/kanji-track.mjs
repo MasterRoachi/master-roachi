@@ -13,13 +13,25 @@
 // character's readings, meanings, stroke count, frequency and radical, and
 // every example word with its reading and gloss, come from:
 //
-//   KANJIDIC2   readings, meanings, strokes, newspaper frequency, radical
+//   KANJIDIC2   meanings, strokes, newspaper frequency, radical
 //   JMdict      the common-word list, for the words a reading appears in
+//   常用漢字表   the readings: the official table (文化庁, 2010), as
+//               transcribed in Wiktionary's Module:ja/data/jouyou-yomi
 //
 // both © the Electronic Dictionary Research and Development Group, CC BY-SA
 // 4.0 (https://www.edrdg.org/edrdg/licence.html), here as the JSON builds from
 // scriptin/jmdict-simplified (kanjidic2-en, jmdict-eng-common). The generated
 // file carries that attribution, and its share-alike licence, with it.
+//
+// THE READINGS ARE THE OFFICIAL ONES (curriculum check, 24 Dec 2026). They
+// were KANJIDIC2's first two of each kind, and KANJIDIC2 lists every reading a
+// character has ever had: 944 of the 1,977 cards showed one outside the jōyō
+// table (発 あば-く, 号 さけ-ぶ) and 215 lacked an official one (開 without
+// あ-く). Now every reading on a card is one the 常用漢字表 gives, all of them,
+// in the table's order; the ones the table marks for limited use are in
+// brackets. Download the module's source into the same directory:
+//   curl -o jouyou-yomi.lua 'https://en.wiktionary.org/wiki/Module:ja/data/jouyou-yomi?action=raw'
+// It was checked against the table's PDF on sample characters.
 //
 // THE ORDER is newspaper frequency (KANJIDIC2's rank, 1–2,500), then the jōyō
 // characters with no rank by school grade. The track's own plan: the first 500
@@ -48,6 +60,20 @@ const find = (prefix) => {
 };
 const kanjidic = find('kanjidic2-en');
 const jmdict = find('jmdict-eng-common');
+
+/* The 常用漢字表's readings, by character: [reading, kind], kind 1 on, 2 kun,
+   3 and 4 the same marked for limited use. A kun reading's okurigana follows a
+   hyphen; a trailing hyphen means the reading has none. The module writes 叱
+   for the table's 𠮟. */
+const joyoFile = fs.readdirSync(dir).find((f) => f.startsWith('jouyou-yomi'));
+if (!joyoFile) throw new Error(`no jouyou-yomi.lua in ${dir}`);
+const JOYO_READINGS = new Map();
+for (const m of fs.readFileSync(path.join(dir, joyoFile), 'utf8').matchAll(/\['(.)'\]=\{(.*?)\}/gu)) {
+  const list = [...m[2].matchAll(/\['([^']+)'\]=(\d)/g)].map(([, r, k]) => [r.replace(/-$/, ''), Number(k)]);
+  JOYO_READINGS.set(m[1], list);
+}
+JOYO_READINGS.set('𠮟', JOYO_READINGS.get('叱'));
+const toHira = (s) => s.replace(/[\u30a1-\u30f6]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60));
 
 /* Radicals by their classical (Kangxi) number, as KANJIDIC2 files each kanji.
    The form a radical takes inside a character where it differs, and what it
@@ -99,6 +125,7 @@ for (const c of kanjidic.characters) {
     radical: c.radicals.find((r) => r.type === 'classical')?.value ?? null,
     on: readings.filter((r) => r.type === 'ja_on').map((r) => r.value),
     kun: readings.filter((r) => r.type === 'ja_kun').map((r) => r.value),
+    joyo: JOYO_READINGS.get(c.literal) ?? null,
     meanings: meanings.map((m) => m.value),
   });
 }
@@ -172,6 +199,15 @@ const index = (list) => {
 const wordsByChar = index(words);
 const fallbackByChar = index(fallback);
 
+/** The kana an official reading leaves in a word: an on reading in hiragana
+ *  (its last kana may change, as in がっこう), a kun reading's stem. */
+function officialStems(ch) {
+  return (chars.get(ch)?.joyo ?? []).map(([r, kind]) => {
+    const kana = toHira(r.split('-')[0]);
+    return kind === 1 || kind === 3 ? (kana.length > 1 ? kana.slice(0, -1) : kana) : kana;
+  });
+}
+
 /** Up to three words for one character, given what is already known. */
 function wordsFor(ch, known) {
   let candidates = (wordsByChar.get(ch) ?? []).filter((w) => w.text.length <= 4);
@@ -183,7 +219,11 @@ function wordsFor(ch, known) {
     // common in newspapers, a poor example for learning the kanji.
     const katakana = /[\u30a0-\u30ff]/.test(w.text) ? 5000 : 0;
     const rarity = others.reduce((sum, c) => sum + (chars.get(c)?.frequency ?? 3000), 0);
-    return unknown * 10000 + katakana + rarity + w.text.length * 50;
+    // A word that shows the character in a reading the 常用漢字表 does not
+    // give teaches a reading the card does not have.
+    const official = officialStems(ch);
+    const fits = official.length === 0 || official.some((stem) => w.reading.includes(stem));
+    return unknown * 10000 + (fits ? 0 : 20000) + katakana + rarity + w.text.length * 50;
   };
   const sorted = [...candidates].sort((a, b) => score(a) - score(b));
   const chosen = [];
@@ -223,9 +263,23 @@ const MODULES = [
   { to: Infinity, name: 'Kanji 9 · The tail, to all 2,136', intro: 'The rest of the jōyō list: characters with no newspaper rank, ordered by school grade. Finishing this module is every jōyō kanji.' },
 ];
 
-const SOURCE = [
-  { title: 'Jisho — stroke order animations', url: 'https://jisho.org', note: 'Search a character; the stroke order plays on its page.' },
+/** The lesson's own characters on Jisho, each with its stroke order. */
+const source = (set) => [
+  {
+    title: 'Jisho — these characters, with stroke order',
+    url: `https://jisho.org/search/${encodeURIComponent(`${set.map((c) => c.literal).join('')} #kanji`)}`,
+    note: "Each character's page plays its stroke order.",
+  },
 ];
+
+/** The official readings as the card and the table show them. */
+function joyoReadings(c) {
+  if (!c.joyo) throw new Error(`no 常用漢字表 readings for ${c.literal}`);
+  const show = ([r, kind]) => (kind >= 3 ? `(${r})` : r);
+  const on = c.joyo.filter(([, k]) => k === 1 || k === 3).map(show);
+  const kun = c.joyo.filter(([, k]) => k === 2 || k === 4).map(show);
+  return [on.join('・'), kun.join('・')].filter(Boolean).join(' / ');
+}
 
 const known = new Set(taught);
 let count = taught.size;
@@ -240,10 +294,7 @@ for (const set of sets) {
   for (const c of set) known.add(c.literal);
 
   const rows = set.map((c) => {
-    const on = c.on.slice(0, 2);
-    // Two of each: KANJIDIC2 lists rare readings too, and the first are the common ones.
-    const kun = c.kun.slice(0, 2).map((k) => k.replace(/\./g, '-'));
-    const readings = [on.join('・'), kun.join('・')].filter(Boolean).join(' / ');
+    const readings = joyoReadings(c);
     const meaning = c.meanings.slice(0, 2).join(', ');
     const examples = wordsFor(c.literal, known);
     return { c, readings, meaning, examples };
@@ -264,14 +315,14 @@ for (const set of sets) {
   const lines = [
     first ? `**Kanji track, ${module.name.replace(/^Kanji \d+ · /, '').toLowerCase()}.** ${module.intro}` : null,
     first ? '' : null,
-    `Characters ${firstRank} to ${lastRank} of the jōyō list, by how often they appear in text — with the readings they take and the words those readings appear in. Readings: on'yomi in katakana / kun'yomi in hiragana, with the okurigana after a hyphen.`,
+    `Characters ${firstRank} to ${lastRank} of the jōyō list, by how often they appear in text — with the readings they take and the words those readings appear in. Readings are the official ones from the 常用漢字表: on'yomi in katakana / kun'yomi in hiragana, with the okurigana after a hyphen; a reading in brackets is one the table marks for limited use.`,
     '',
     '| Kanji | Strokes | Meaning | Readings | In words |',
     '| --- | --- | --- | --- | --- |',
     ...rows.map(
       ({ c, readings, meaning, examples }) =>
         `| ${c.literal} | ${c.strokes} | ${meaning.replace(/\|/g, '/')} | ${readings || '—'} | ${
-          examples.map((w) => `${w.text} ${w.reading} — ${w.gloss}`).join(' · ') || '—'
+          examples.map((w) => `[${w.text}]{${w.reading}} — ${w.gloss}`).join(' · ') || '—'
         } |`,
     ),
     '',
@@ -306,7 +357,7 @@ for (const set of sets) {
 
   module.lessons.push({
     name: `Kanji ${lessonNumber} · ${set.map((c) => c.literal).join(' ')}`,
-    sources: SOURCE,
+    sources: source(set),
     detail: lines.join('\n'),
     cards,
   });
@@ -317,8 +368,9 @@ const output = {
   $comment: [
     'GENERATED by scripts/curriculums/kanji-track.mjs — do not edit by hand; edit the generator and rerun.',
     'Character data from KANJIDIC2 and example words from JMdict, both © the Electronic Dictionary Research',
-    'and Development Group, licensed CC BY-SA 4.0 (https://www.edrdg.org/edrdg/licence.html). This file is',
-    'derived from them and is shared under the same licence.',
+    'and Development Group, licensed CC BY-SA 4.0 (https://www.edrdg.org/edrdg/licence.html). Readings from',
+    'the 常用漢字表 (文化庁, 2010) as transcribed in Wiktionary, Module:ja/data/jouyou-yomi (CC BY-SA). This file',
+    'is derived from them and is shared under the same licence.',
   ],
   modules: modules.filter((m) => m.lessons.length).map(({ name, lessons }) => ({ name, lessons })),
 };

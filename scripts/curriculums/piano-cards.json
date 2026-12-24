@@ -840,7 +840,7 @@
     {
       "kind": "grammar",
       "front": "F♯ major — RH fingering",
-      "back": "2 3 4 1 2 3 4 2"
+      "back": "2 3 4 1 2 3 1 2"
     },
     {
       "kind": "grammar",
@@ -1054,7 +1054,8 @@
     {
       "kind": "grammar",
       "front": "C major arpeggio — LH, two octaves",
-      "back": "5 3 2 1 3 2 1"
+      "back": "5 4 2 1 4 2 1",
+      "extra": "4 on E, because only one white key lies between C and E. D, A and E majors use 5 3 2 1 3 2 1."
     },
     {
       "kind": "word",
@@ -1067,7 +1068,7 @@
     {
       "kind": "grammar",
       "front": "Chromatic scale — the fingering rule",
-      "back": "3 on every black key, 1 on every white, and 2 on the white key with no black key before it in the direction of travel"
+      "back": "3 on every black key, 1 on every white — except the right hand puts 2 on F and C, the left hand 2 on E and B, in both directions"
     },
     {
       "kind": "grammar",
@@ -1426,8 +1427,8 @@
     {
       "kind": "grammar",
       "front": "The seven chords of A harmonic minor",
-      "back": "Am, Bdim, C, Dm, E, F, G♯dim",
-      "extra": "With the natural seventh instead you also get Em and G."
+      "back": "Am, Bdim, C+ (C augmented: C E G♯), Dm, E, F, G♯dim",
+      "extra": "In practice III nearly always takes the natural G and is plain C major; with the natural seventh you also get Em and G."
     }
   ],
   "Function: tonic, dominant, subdominant": [
@@ -1837,7 +1838,7 @@
     },
     {
       "kind": "grammar",
-      "front": "Senza repetizione",
+      "front": "Senza ripetizione",
       "back": "Without the repeats — what a da capo in a minuet and trio usually means"
     },
     {
@@ -2015,7 +2016,8 @@
     {
       "kind": "grammar",
       "front": "Rounded binary",
-      "back": "AABA′ — folk tunes, standards, and a great many pop songs"
+      "back": "‖: A :‖: B A′ :‖ — the second half ends by bringing back the opening. Minuets and most short Classical pieces",
+      "extra": "Not the same as AABA, the 32-bar song form of standards and older pop songs."
     }
   ],
   "Modes and scales as colour": [
@@ -2413,7 +2415,7 @@
       "kind": "grammar",
       "front": "The three augmented sixths",
       "back": "Italian A♭ C F♯ · French A♭ C D F♯ · German A♭ C E♭ F♯ (in C minor)",
-      "extra": "The German one is spelled like a dominant seventh, which is the enharmonic pivot."
+      "extra": "The German one sounds like a dominant seventh (A♭ C E♭ G♭) but is spelled with F♯ — that respelling is the pivot."
     },
     {
       "kind": "grammar",
@@ -2496,9 +2498,9 @@
     },
     {
       "kind": "grammar",
-      "front": "The Baroque sonata cycle",
+      "front": "The Classical sonata cycle",
       "back": "Fast, slow, dance, fast",
-      "extra": "A suite is a set of dances in one key instead."
+      "extra": "Three or four movements, the dance (a minuet, later a scherzo) being the optional one. A Baroque suite is a set of dances in one key instead."
     }
   ],
   "Score reading": [
@@ -2582,6 +2584,14 @@
       "kind": "grammar",
       "front": "A440 and Baroque pitch",
       "back": "Modern standard pitch is A440; Baroque pitch was commonly around A415, about a semitone lower"
+    }
+  ],
+  "Three against two": [
+    {
+      "kind": "grammar",
+      "front": "Three against two — the combined rhythm",
+      "back": "nice (both hands) · cup (three-hand) · of (two-hand) · tea (three-hand)",
+      "extra": "Split the beat into six: the three-hand plays on 1, 3 and 5, the two-hand on 1 and 4."
     }
   ]
 }

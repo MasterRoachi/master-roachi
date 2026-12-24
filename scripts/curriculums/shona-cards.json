@@ -111,7 +111,7 @@
   {
    "kind": "word",
    "front": "senyi",
-   "back": "how (FSI's form)",
+   "back": "how (FSI's form; sei in most print today)",
    "reading": "sẹ́nyi",
    "extra": "FSI Units 1–3. The dot under the n: some speakers leave it out."
   },
@@ -596,7 +596,7 @@
   {
    "kind": "word",
    "front": "-sanda",
-   "back": "to work",
+   "back": "to work (FSI's eastern form; the standard is -shanda)",
    "reading": "-sándá",
    "extra": "FSI Unit 5. A high verb."
   },
@@ -606,6 +606,13 @@
    "back": "Where do you live?",
    "reading": "Munógǎra pápǐ? · Munógǎrepí?",
    "extra": "FSI Unit 5."
+  },
+  {
+   "kind": "word",
+   "front": "-shanda",
+   "back": "to work (Standard Shona; FSI's eastern form is -sanda)",
+   "reading": null,
+   "extra": "VaShona dictionary (vashona.com), \"sanda\". Manyika; synonym shanda."
   }
  ],
  "The -no- tense: now, usually, or later": [
@@ -614,7 +621,7 @@
    "front": "-no-",
    "back": "tense prefix: general present or future",
    "reading": null,
-   "extra": "FSI Unit 5, Note 1. Ndinósándá: I work."
+   "extra": "FSI Unit 5, Note 1. Ndinósándá: I work (standard: ndinoshanda)."
   },
   {
    "kind": "grammar",
@@ -887,7 +894,7 @@
   {
    "kind": "word",
    "front": "Musumbunuko",
-   "back": "Monday",
+   "back": "Monday (FSI's word; usually Muvhuro today)",
    "reading": "Músūmbunuko",
    "extra": "FSI Unit 6."
   },
@@ -922,7 +929,7 @@
   {
    "kind": "word",
    "front": "Mugobera",
-   "back": "Saturday",
+   "back": "Saturday (FSI's spelling; Mugovera today)",
    "reading": "Mugobéra",
    "extra": "FSI Unit 6."
   },
@@ -939,6 +946,20 @@
    "back": "day",
    "reading": "musí",
    "extra": "FSI Unit 6. Classes 3, 4. musí weChína: on Thursday."
+  },
+  {
+   "kind": "word",
+   "front": "Muvhuro",
+   "back": "Monday",
+   "reading": null,
+   "extra": "The usual name today (Unicode's Shona locale data). FSI has Musumbunuko."
+  },
+  {
+   "kind": "word",
+   "front": "Mugovera",
+   "back": "Saturday",
+   "reading": null,
+   "extra": "The spelling today (Unicode's Shona locale data). FSI has Mugobera."
   }
  ],
  "Numbers from one to ten": [
@@ -1379,7 +1400,7 @@
    "front": "tsime",
    "back": "well (for water)",
    "reading": "tsíme",
-   "extra": "FSI Unit 8. Classes 9, 10."
+   "extra": "FSI Unit 8 prints classes 9, 10, but its later drills (tsime redu, tsime rechipiri) and the dictionaries say 5, 6: plural matsime."
   },
   {
    "kind": "word",
@@ -1855,7 +1876,7 @@
    "front": "Ndiani anosanda muofisi?",
    "back": "Who works in an office?",
    "reading": "Ndíaní ànósándá muófisi?",
-   "extra": "FSI Unit 11. Relative: low à-."
+   "extra": "FSI Unit 11. Relative: low à-. Standard: anoshanda, for FSI's eastern -sanda."
   }
  ],
  "Adjectives that are verbs": [
@@ -2312,6 +2333,13 @@
    "back": "orange",
    "reading": "ráranji",
    "extra": "FSI Unit 14. Class 5; plural maráranji (6)."
+  },
+  {
+   "kind": "word",
+   "front": "chibage",
+   "back": "maize, the usual word",
+   "reading": null,
+   "extra": "Class 7. VaShona dictionary (vashona.com), \"chibage\". FSI's gwere/magwere is Manyika, chibarwe a variant."
   }
  ],
  "And, with: na": [
@@ -2702,9 +2730,16 @@
   {
    "kind": "word",
    "front": "runzere",
-   "back": "left (hand)",
+   "back": "left (hand) (FSI's eastern word; the standard is ruboshwe)",
    "reading": "runzeré",
    "extra": "FSI Unit 17. Class 11; also munzeré (3). kurunzeré: to the left."
+  },
+  {
+   "kind": "word",
+   "front": "ruboshwe",
+   "back": "left (hand), the standard word",
+   "reading": null,
+   "extra": "Class 11; kuruboshwe, to the left. VaShona dictionary (vashona.com), \"runzere\". Manyika; synonym ruboshwe."
   }
  ],
  "Pa-, ku-, mu-: the place classes": [
@@ -3985,7 +4020,7 @@
    "front": "Ndiri kusandisa mupombi.",
    "back": "I use a pipe.",
    "reading": "Ndirí kusándísá mupombí.",
-   "extra": "FSI Unit 24. -sandisa: make work, use."
+   "extra": "FSI Unit 24. -sandisa: make work, use. Standard: -shandisa, for FSI's eastern -sandisa."
   },
   {
    "kind": "word",
@@ -4029,7 +4064,7 @@
    "front": "ngenyi + -chi- form",
    "back": "why?: Ngenyi vachiada? Why do they like them? After a verb, ngenyi is \"with what?\"",
    "reading": null,
-   "extra": "FSI Unit 24, Note 1. The -chi- form, not the indicative, after ngenyi \"why\"."
+   "extra": "FSI Unit 24, Note 1. In most print today \"why?\" is nei."
   },
   {
    "kind": "word",
@@ -4058,6 +4093,20 @@
    "back": "Because they want crops.",
    "reading": "Nokúti vánodá mbésa.",
    "extra": "FSI Unit 24, Group 5. mbésa: crops, food."
+  },
+  {
+   "kind": "word",
+   "front": "nei",
+   "back": "why? (the usual written form; FSI's ngenyi)",
+   "reading": null,
+   "extra": "Used throughout a Catholic Relief Services manual in Shona. Takes the -chi- form after it, as ngenyi does."
+  },
+  {
+   "kind": "word",
+   "front": "sei",
+   "back": "how? (the usual written form; FSI's senyi)",
+   "reading": null,
+   "extra": "The Shona Bible's form (Stage 11)."
   }
  ],
  "Visible, edible, drinkable: -ik-, -ek-": [
@@ -4441,7 +4490,7 @@
    "front": "Ari kusandapo.",
    "back": "He's working there.",
    "reading": "Árí kusándápó.",
-   "extra": "FSI Unit 26, Note 2. Class 16: a pa- place."
+   "extra": "FSI Unit 26, Note 2. Class 16: a pa- place. Standard: kushanda, for FSI's eastern -sanda."
   },
   {
    "kind": "sentence",
@@ -4730,7 +4779,7 @@
   {
    "kind": "word",
    "front": "chibarwe",
-   "back": "maize",
+   "back": "maize (a variant; the usual word is chibage)",
    "reading": "chibarwé",
    "extra": "FSI Unit 28. Class 7."
   },
@@ -4783,7 +4832,7 @@
    "front": "Munoramba muine wokurunzere.",
    "back": "You bear left. ('You keep having the left')",
    "reading": "Munórǎmba mũiné (mũne) wọkúrunzeré.",
-   "extra": "FSI Unit 28, the dialogue."
+   "extra": "FSI Unit 28, the dialogue. Standard: ruboshwe, for FSI's eastern runzere."
   },
   {
    "kind": "sentence",
@@ -5074,7 +5123,7 @@
    "front": "Dzose dzinoenda kurunzere.",
    "back": "They all go to the left.",
    "reading": "Dzọ́sé dzínóenda kurunzeré.",
-   "extra": "FSI Unit 29. Class 10: the roads."
+   "extra": "FSI Unit 29. Class 10: the roads. Standard: kuruboshwe, for FSI's eastern kurunzere."
   }
  ],
  "I lost my money": [
@@ -5347,7 +5396,14 @@
    "front": "Vataura ngechibharo chemombe.",
    "back": "They talked about the cattle tax.",
    "reading": "Vátáura ng̣êchǐbháró chẹṃómbe.",
-   "extra": "FSI Unit 31, the dialogue."
+   "extra": "FSI Unit 31, the dialogue. FSI's 1965 word: chibharo now means rape or forced labour; say mutero for tax."
+  },
+  {
+   "kind": "word",
+   "front": "mutero",
+   "back": "tax (the word to use; FSI's chibharo now means rape or forced labour)",
+   "reading": null,
+   "extra": "Class 3. Shona Wikipedia's article on tax is \"Mutero\"."
   }
  ],
  "We left him without speaking": [
@@ -5467,7 +5523,7 @@
    "front": "Wati vanhu vose ngavaunze chibharo uko ari.",
    "back": "He said everyone should bring the tax to him ('to where he is').",
    "reading": "Ẉati vanhu vọse ngavaunze chibharo uko ãri.",
-   "extra": "FSI Unit 31. ngavaunze: hortative. Standard drops the w."
+   "extra": "FSI Unit 31. ngavaunze: hortative. Standard drops the w. FSI's chibharo now means rape or forced labour; say mutero for tax."
   },
   {
    "kind": "word",
@@ -5555,7 +5611,7 @@
    "front": "mupetesi",
    "back": "tax-collector",
    "reading": "mupetesi",
-   "extra": "FSI Unit 32. Ánópetesa chibháro: he collects tax (-petesa, to tax)."
+   "extra": "FSI Unit 32. Ánópetesa chibháro: he collects tax (-petesa, to tax). FSI's chibharo now means rape or forced labour; say mutero for tax."
   },
   {
    "kind": "word",
@@ -6549,7 +6605,7 @@
    "front": "Simbi hairi kusanda zvakanaka.",
    "back": "The iron isn't working right.",
    "reading": "Simbí haíri kusándá zvàkánáka.",
-   "extra": "FSI Unit 38. ha- + -ri + infinitive."
+   "extra": "FSI Unit 38. ha- + -ri + infinitive. Standard: kushanda, for FSI's eastern -sanda."
   },
   {
    "kind": "word",
@@ -7044,7 +7100,7 @@
   {
    "kind": "word",
    "front": "magwere",
-   "back": "maize",
+   "back": "maize (FSI's eastern word; the usual word is chibage)",
    "reading": "magwére",
    "extra": "FSI Unit 39; Glossary: gwere (5, 6) maize."
   }
@@ -7298,7 +7354,7 @@
   {
    "kind": "word",
    "front": "magondo",
-   "back": "hyena",
+   "back": "hyena (the story's name for him; the everyday word is bere, plural mapere)",
    "reading": null,
    "extra": "FSI Unit 42, untoned. A character's name in the story: Magondo, Hyena."
   },
@@ -7336,6 +7392,13 @@
    "back": "They saw him limping. (our gloss)",
    "reading": null,
    "extra": "FSI Unit 42, untoned. FSI writes ãri: participial after -ona."
+  },
+  {
+   "kind": "word",
+   "front": "bere",
+   "back": "hyena (plural mapere)",
+   "reading": null,
+   "extra": "Class 5, 6. VaShona dictionary (vashona.com), \"bere\". Magondo is a synonym, and the Hyena's name in FSI's stories."
   }
  ],
  "Chuma and Chibharo, and the manyana": [
@@ -8019,16 +8082,16 @@
   {
    "kind": "word",
    "front": "upfuto",
-   "back": "wealth",
+   "back": "wealth (FSI's eastern word; the standard is hupfumi)",
    "reading": null,
    "extra": "FSI Unit 47 (unglossed there); Glossary u-pfuto, class 14. Untoned in FSI."
   },
   {
    "kind": "word",
    "front": "maratya",
-   "back": "coal",
+   "back": "coal (FSI's form; marasha is the usual one)",
    "reading": "maràtya",
-   "extra": "FSI Unit 47. Class 6. migodhi yemaratya: coal mines."
+   "extra": "FSI Unit 47. Class 6. migodhi yemaratya: coal mines. Duramazwi Guru reChiShona enters -dya marasha with -dya maratya as its variant (Mpofu, Lexikos 17, 2007)."
   },
   {
    "kind": "word",
@@ -8064,6 +8127,13 @@
    "back": "There are many crops being grown, such as tobacco, maize, groundnuts, fruit and sugar cane.",
    "reading": null,
    "extra": "FSI Unit 47, Part I, line 8. Gloss ours."
+  },
+  {
+   "kind": "word",
+   "front": "hupfumi",
+   "back": "wealth, the standard word",
+   "reading": null,
+   "extra": "Class 14. VaShona dictionary (vashona.com), \"wealth\". FSI's upfuto is Manyika."
   }
  ],
  "Bounded by rivers: north, south, east and west": [
@@ -9194,6 +9264,417 @@
    "back": "to anoint",
    "reading": null,
    "extra": "BSB gloss; beside FSI -zòra \"to smear with liquid, anoint\". Ps 23:5 munozodza musoro wangu."
+  }
+ ],
+ "Shona today: the words that changed": [
+  {
+   "kind": "word",
+   "front": "foni",
+   "back": "phone",
+   "reading": null,
+   "extra": "Class 9. VaShona dictionary (vashona.com), \"foni\". Verb: -fonera, to phone."
+  },
+  {
+   "kind": "word",
+   "front": "dhora",
+   "back": "dollar (plural madhora)",
+   "reading": null,
+   "extra": "Class 5, 6. VaShona dictionary (vashona.com), \"dhora\"."
+  }
+ ],
+ "Clapping, kneeling and who greets first": [
+  {
+   "kind": "word",
+   "front": "-ombera",
+   "back": "to clap (in greeting and thanks)",
+   "reading": null,
+   "extra": "Carter; VaShona dictionary, \"clap\". Also -embera."
+  },
+  {
+   "kind": "sentence",
+   "front": "Makadii zvenyu?",
+   "back": "How are you? (to an adult, plural)",
+   "reading": null,
+   "extra": "LangMedia CultureTalk Zimbabwe (Five College Center for World Languages), \"Asking After a Friend's Family\"."
+  },
+  {
+   "kind": "sentence",
+   "front": "Tiripo, makadini henyu?",
+   "back": "We are well ('we are here'), how are you?",
+   "reading": null,
+   "extra": "LangMedia CultureTalk Zimbabwe (Five College Center for World Languages), \"Asking After a Friend's Family\"."
+  }
+ ],
+ "Greeting and thanking by totem": [
+  {
+   "kind": "sentence",
+   "front": "Nyamazve shewe shumba!",
+   "back": "A woman's courteous greeting to someone of the lion totem",
+   "reading": null,
+   "extra": "FSI Unit 38."
+  },
+  {
+   "kind": "word",
+   "front": "Museyamwa",
+   "back": "a praise name of the Shava (eland) totem: \"one who can be leant on\"",
+   "reading": null,
+   "extra": "Musiyiwa, \"Shona Praise Poetry\", Poetry International (2003); LangMedia."
+  },
+  {
+   "kind": "word",
+   "front": "Mhukahuru",
+   "back": "a praise name of the Nzou (elephant) totem",
+   "reading": null,
+   "extra": "LangMedia CultureTalk Zimbabwe (Five College Center for World Languages), \"What Is a Totem?\"."
+  }
+ ],
+ "In-laws, aunts and uncles": [
+  {
+   "kind": "word",
+   "front": "tezvara",
+   "back": "father-in-law",
+   "reading": null,
+   "extra": "Carter; VaShona dictionary, \"tezvara\"."
+  },
+  {
+   "kind": "word",
+   "front": "ambuya",
+   "back": "grandmother; mother-in-law",
+   "reading": null,
+   "extra": "Carter; VaShona dictionary, \"ambuya\"."
+  },
+  {
+   "kind": "word",
+   "front": "muroora",
+   "back": "bride, daughter-in-law (class 1, 2)",
+   "reading": null,
+   "extra": "Carter; VaShona dictionary, \"muroora\"."
+  },
+  {
+   "kind": "word",
+   "front": "mukuwasha",
+   "back": "son-in-law (class 1, 2)",
+   "reading": null,
+   "extra": "Carter."
+  },
+  {
+   "kind": "word",
+   "front": "tsano",
+   "back": "brother-in-law",
+   "reading": null,
+   "extra": "Mashiri, \"Terms of Address in Shona\" (Zambezia, 1999), p. 106."
+  },
+  {
+   "kind": "word",
+   "front": "babamukuru",
+   "back": "father's elder brother",
+   "reading": null,
+   "extra": "VaShona dictionary, \"babamukuru\"."
+  },
+  {
+   "kind": "word",
+   "front": "mainini",
+   "back": "mother's younger sister",
+   "reading": null,
+   "extra": "VaShona dictionary, \"mainini\". Also a title: mainini Mebho (Mashiri)."
+  }
+ ],
+ "Visiting: gogogo, the meal, and thanks": [
+  {
+   "kind": "word",
+   "front": "Pamusoroi",
+   "back": "excuse me (said, among other times, as you begin to eat)",
+   "reading": null,
+   "extra": "Cultural Atlas, Zimbabwean culture, Etiquette."
+  },
+  {
+   "kind": "word",
+   "front": "-tenda",
+   "back": "to thank",
+   "reading": null,
+   "extra": "Carter."
+  }
+ ],
+ "Condolence: nematambudziko": [
+  {
+   "kind": "word",
+   "front": "Nematambudziko",
+   "back": "my condolences (\"you whom misfortune has befallen\")",
+   "reading": null,
+   "extra": "Mberi, Masowa and Siakavuba, \"The Kubata Maoko Register\" (2022); Kaguda, \"Death and dying\" (2012); VaShona dictionary, \"condolence\"."
+  },
+  {
+   "kind": "sentence",
+   "front": "Tine urombo nematambudziko akuvirai.",
+   "back": "We are sorry about the troubles that have befallen you.",
+   "reading": null,
+   "extra": "Mberi, Masowa and Siakavuba, \"The Kubata Maoko Register\" (2022), example 2c."
+  },
+  {
+   "kind": "sentence",
+   "front": "Dzaonekwa.",
+   "back": "The family's answer to condolence: these are the troubles that have befallen us.",
+   "reading": null,
+   "extra": "Mberi, Masowa and Siakavuba, \"The Kubata Maoko Register\" (2022), example 4b."
+  },
+  {
+   "kind": "sentence",
+   "front": "Atorwa naMwari.",
+   "back": "He/she has been taken by God (said instead of \"died\").",
+   "reading": null,
+   "extra": "Kaguda, \"Death and dying\" (2012), p. 63."
+  }
+ ],
+ "How a proverb is built: tsumo": [
+  {
+   "kind": "word",
+   "front": "tsumo",
+   "back": "proverb",
+   "reading": null,
+   "extra": "Mpofu, Lexikos 17 (2007): the Shona dictionary labels proverbs ts."
+  },
+  {
+   "kind": "sentence",
+   "front": "Vakuru vedu vakati …",
+   "back": "Our elders said … (how a proverb is introduced)",
+   "reading": null,
+   "extra": "Chadamoyo and Dumbu, Research on Humanities and Social Sciences 2(6), 2012."
+  },
+  {
+   "kind": "sentence",
+   "front": "Kuziva benzi hunge waswera naro.",
+   "back": "\"Knowing a fool comes after you have spent the whole day with him.\" Don't judge in a hurry.",
+   "reading": null,
+   "extra": "Pongweni, \"Individual Agency and Responsibility in African Proverbial Discourse\" (2016), p. 231."
+  },
+  {
+   "kind": "sentence",
+   "front": "Kupa kuturika.",
+   "back": "\"Giving amounts to hanging up (food) for future use\": what you give comes back.",
+   "reading": null,
+   "extra": "Pongweni, \"Individual Agency and Responsibility in African Proverbial Discourse\" (2016), p. 240; also Mandova and Chingombe, \"The Shona Proverb as an Expression of Unhu/Ubuntu\" (2013), \"to give is to bank\"."
+  },
+  {
+   "kind": "sentence",
+   "front": "Kunonoka huvhizhura.",
+   "back": "\"To be late is a form of speed\": being late can pay.",
+   "reading": null,
+   "extra": "Mpofu, \"The Lemmatisation of Fixed Expressions in Duramazwi Guru reChiShona\" (Lexikos 17, 2007), p. 367."
+  }
+ ],
+ "Work: the bush gives to the tired": [
+  {
+   "kind": "sentence",
+   "front": "Kugara maoko hakuna mukoho.",
+   "back": "\"Sitting on one's hands does not bring any harvest.\"",
+   "reading": null,
+   "extra": "Pongweni, \"Individual Agency and Responsibility in African Proverbial Discourse\" (2016), p. 227."
+  },
+  {
+   "kind": "sentence",
+   "front": "Sango rinopa aneta.",
+   "back": "\"The bush gives to him who is tired.\" Keep trying.",
+   "reading": null,
+   "extra": "Carter, Shona Language Course, Book III, Exercises p. 20 and Key p. 43."
+  },
+  {
+   "kind": "sentence",
+   "front": "Shindi yakashaya muswe nokutumira.",
+   "back": "\"The squirrel failed to get a tail through sending others.\" Do your own errands.",
+   "reading": null,
+   "extra": "Pongweni, \"Individual Agency and Responsibility in African Proverbial Discourse\" (2016), p. 227."
+  },
+  {
+   "kind": "sentence",
+   "front": "Kuraira kwakashayisa mbira muswe.",
+   "back": "\"Giving orders cost the dassie his tail.\" Don't get others to do your work.",
+   "reading": null,
+   "extra": "Carter, Shona Language Course, Book III, Exercises p. 20 and Key p. 43."
+  },
+  {
+   "kind": "sentence",
+   "front": "Manhanga anowira kusina hari.",
+   "back": "\"Pumpkins fall where there are no pots.\" Good things come to those who cannot use them.",
+   "reading": null,
+   "extra": "Carter, Shona Language Course, Book III, Exercises p. 20 and Key p. 43; also Chadamoyo and Dumbu, Research on Humanities and Social Sciences 2(6), 2012, as Mapudzi anowira kune vasina hari."
+  }
+ ],
+ "Patience: far is where there is nothing": [
+  {
+   "kind": "sentence",
+   "front": "Kure ndokusina, kwachiri unofa wasvika.",
+   "back": "\"Far is where there is nothing; where something is, you will struggle to the death to reach.\" Where there's a will, there's a way.",
+   "reading": null,
+   "extra": "African Proverbs, Sayings and Stories, January 2002."
+  },
+  {
+   "kind": "sentence",
+   "front": "Chada mwoyo hachikoni, mwoyo ndishe.",
+   "back": "\"A thing that the heart desires will be accomplished because the heart is the king.\"",
+   "reading": null,
+   "extra": "Mpofu, \"The Lemmatisation of Fixed Expressions in Duramazwi Guru reChiShona\" (Lexikos 17, 2007), pp. 367–368."
+  },
+  {
+   "kind": "sentence",
+   "front": "Kuramba nyama yechidembo hunge uine yetsuro.",
+   "back": "\"When you spurn civet cat meat, it means you have rabbit meat.\" Only someone with something better can be choosy.",
+   "reading": null,
+   "extra": "Pongweni, \"Individual Agency and Responsibility in African Proverbial Discourse\" (2016), p. 232."
+  }
+ ],
+ "Kinship: two dogs and one piece of meat": [
+  {
+   "kind": "sentence",
+   "front": "Kandiro kanoenda kunobva kamwe.",
+   "back": "\"The little plate goes whence another comes.\" One good turn deserves another.",
+   "reading": null,
+   "extra": "Pongweni, \"Individual Agency and Responsibility in African Proverbial Discourse\" (2016), p. 226; also Chadamoyo and Dumbu, Research on Humanities and Social Sciences 2(6), 2012, as Chindiro chinoenda kunobva chimwe."
+  },
+  {
+   "kind": "sentence",
+   "front": "Imbwa mbiri hadzitorerwi nyama.",
+   "back": "\"Meat cannot be taken away from two dogs.\" Unity.",
+   "reading": null,
+   "extra": "Mandova and Chingombe, \"The Shona Proverb as an Expression of Unhu/Ubuntu\" (2013), p. 102."
+  },
+  {
+   "kind": "sentence",
+   "front": "Rume rimwe harikombi churu.",
+   "back": "\"A single man, however big, does not surround an ant-hill alone.\"",
+   "reading": null,
+   "extra": "Mandova and Chingombe, \"The Shona Proverb as an Expression of Unhu/Ubuntu\" (2013), p. 102."
+  },
+  {
+   "kind": "sentence",
+   "front": "Varume ndivamwe, kutsva kwendebvu vanodzimurana.",
+   "back": "\"Men are all the same: when their beards burn, they help each other put the fire out.\"",
+   "reading": null,
+   "extra": "Mandova and Chingombe, \"The Shona Proverb as an Expression of Unhu/Ubuntu\" (2013), p. 103."
+  },
+  {
+   "kind": "sentence",
+   "front": "Kune wako hakudi unongedzwa negumbo.",
+   "back": "\"Where your relative lives is not to be pointed at with the foot.\" Visit your family yourself.",
+   "reading": null,
+   "extra": "Pongweni, \"Individual Agency and Responsibility in African Proverbial Discourse\" (2016), p. 238."
+  }
+ ],
+ "Speech: a child who does not cry": [
+  {
+   "kind": "sentence",
+   "front": "Mwana asingachemi anofira mumbereko.",
+   "back": "\"A child who does not cry dies in the baby strap.\" Say what you need.",
+   "reading": null,
+   "extra": "Pongweni, \"Individual Agency and Responsibility in African Proverbial Discourse\" (2016), p. 230; also Chadamoyo and Dumbu, Research on Humanities and Social Sciences 2(6), 2012, as asingacheme."
+  },
+  {
+   "kind": "sentence",
+   "front": "Kude chinhu kureva, kunyarara hauchiwani.",
+   "back": "\"Wanting something entails asking for it; keep quiet and you won't get it.\"",
+   "reading": null,
+   "extra": "Pongweni, \"Individual Agency and Responsibility in African Proverbial Discourse\" (2016), p. 229."
+  },
+  {
+   "kind": "sentence",
+   "front": "Kurayira kunoda pwere, mukuru ndimambo.",
+   "back": "\"Advice is best directed at the young; an elder is king.\"",
+   "reading": null,
+   "extra": "Pongweni, \"Individual Agency and Responsibility in African Proverbial Discourse\" (2016), p. 237; also Makaudze, \"Children and Childhood in Shona Proverbs\" (2021), as Kuraira."
+  },
+  {
+   "kind": "sentence",
+   "front": "Zano marairanwa, zanondoga akasiya gumbeze mumasese.",
+   "back": "\"Advice must be mutual: Mr Know-It-All left his blanket at a beer party.\"",
+   "reading": null,
+   "extra": "Pongweni, \"Individual Agency and Responsibility in African Proverbial Discourse\" (2016), p. 226."
+  },
+  {
+   "kind": "sentence",
+   "front": "Zano pangwa uine rako.",
+   "back": "\"Accept advice only when you have your own.\"",
+   "reading": null,
+   "extra": "Pongweni, \"Individual Agency and Responsibility in African Proverbial Discourse\" (2016), p. 227."
+  }
+ ],
+ "Caution: the ladle that looks clean": [
+  {
+   "kind": "sentence",
+   "front": "Kubata mwana wengwe, senga pfuti.",
+   "back": "\"To catch the child of a leopard, carry a gun.\" Have what the task needs first.",
+   "reading": null,
+   "extra": "Pongweni, \"Individual Agency and Responsibility in African Proverbial Discourse\" (2016), p. 228."
+  },
+  {
+   "kind": "sentence",
+   "front": "Kuona mukombe kunaka kunze, izvo mukati mune marovhu.",
+   "back": "\"The ladle may look clean outside, yet there is rotting pith inside.\" Appearances deceive.",
+   "reading": null,
+   "extra": "Pongweni, \"Individual Agency and Responsibility in African Proverbial Discourse\" (2016), p. 230."
+  },
+  {
+   "kind": "sentence",
+   "front": "Kunyanya kusevesa sadza unozopedzisira wotemura.",
+   "back": "\"Eat your relish too soon and you end up eating sadza without it.\"",
+   "reading": null,
+   "extra": "Pongweni, \"Individual Agency and Responsibility in African Proverbial Discourse\" (2016), p. 230."
+  },
+  {
+   "kind": "sentence",
+   "front": "Gudo guru peta muswe kuti vaduku vakutye.",
+   "back": "\"A big baboon should fold its tail so the young ones fear it.\" Leaders must behave well.",
+   "reading": null,
+   "extra": "Chadamoyo and Dumbu, Research on Humanities and Social Sciences 2(6), 2012; Pongweni gives it in English."
+  }
+ ],
+ "Idioms: madimikira": [
+  {
+   "kind": "word",
+   "front": "madimikira",
+   "back": "idioms",
+   "reading": null,
+   "extra": "Mpofu, Lexikos 17 (2007): the Shona dictionary labels idioms dimik."
+  },
+  {
+   "kind": "sentence",
+   "front": "kubata denga",
+   "back": "to be overjoyed (lit. to touch the sky)",
+   "reading": null,
+   "extra": "Mpofu, \"The Lemmatisation of Fixed Expressions in Duramazwi Guru reChiShona\" (Lexikos 17, 2007)."
+  },
+  {
+   "kind": "sentence",
+   "front": "kudya cheziya",
+   "back": "to get something only by hard work (lit. to eat something of sweat)",
+   "reading": null,
+   "extra": "Mpofu, \"The Lemmatisation of Fixed Expressions in Duramazwi Guru reChiShona\" (Lexikos 17, 2007)."
+  },
+  {
+   "kind": "sentence",
+   "front": "kudya moto",
+   "back": "to shout at someone in anger (lit. to eat fire)",
+   "reading": null,
+   "extra": "Mpofu, \"The Lemmatisation of Fixed Expressions in Duramazwi Guru reChiShona\" (Lexikos 17, 2007)."
+  },
+  {
+   "kind": "sentence",
+   "front": "kurumwa nechokuchera",
+   "back": "to bring trouble on yourself (lit. to be bitten by what is of digging up)",
+   "reading": null,
+   "extra": "Carter, Shona Language Course, Book III, Exercises p. 20 and Key p. 43; also Pongweni, as akarumwa nechekuchera."
+  },
+  {
+   "kind": "sentence",
+   "front": "kukanda mapfumo pasi",
+   "back": "to give up, surrender (lit. to throw down the spears)",
+   "reading": null,
+   "extra": "Carter, Shona Language Course, Book III, Exercises p. 20 and Key p. 43."
+  },
+  {
+   "kind": "sentence",
+   "front": "kurovera mwoyo padombo",
+   "back": "to take courage (lit. to strike one's heart on the rock)",
+   "reading": null,
+   "extra": "Carter, Shona Language Course, Book III, Exercises p. 20 and Key p. 43."
   }
  ]
 }

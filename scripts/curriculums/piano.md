@@ -3,17 +3,21 @@ title: Piano — Learning Path
 route: classical spine, chords alongside
 written: 2026-10-09
 rewritten: 2026-10-13
+revised: 2026-12-24
 ---
 
 # Piano — Learning Path
 
 ## Goal
 
-Play. Classical, anime openings, covers of songs he likes, and eventually his
-own music. From nothing — he has never played and does not read a staff.
+Play. Classical, anime openings, covers of favourite songs, and eventually
+music of your own. From nothing — no playing and no reading of a staff assumed.
+Written for one learner or two working through it together; where a lesson
+needs a listener or a second player, it says what two can do and what one can
+do alone.
 
-*Ad astra*, his word, as with Japanese: there is no level at which this
-declares itself finished.
+*Ad astra*, as with Japanese: there is no level at which this declares itself
+finished.
 
 ## What this replaces
 
@@ -21,27 +25,28 @@ The first version, designed on 2026-10-09: eight stages, 89 lessons, all
 carrying material. It was a good document and this is a revision of it rather
 than a replacement, because unlike Japanese it was never a transcription.
 
-Four things change, and each came from either the research or from him.
+Four things change, and each came from either the research or from a ruling.
 
 **1. Notation AND chords, balanced — not literacy-first.** The old document
-chose notation and argued that everything else stays available afterwards. His
+chose notation and argued that everything else stays available afterwards. The
 ruling is "both, rather than either or". That is also what the material wants:
 anime openings and pop covers are chord charts, classical is notation, and
 composition needs both. The two strands run together from stage 2 and converge
 in stage 7.
 
-**2. Hanon is dropped**, at his word, and the reasoning is the same as RTK's in
-Japanese. The objection is specific rather than a matter of taste: the patterns
-do not occur in real music, so they are motor-control drills with no transfer,
-and a widely-read free text calls them "essentially useless, or even harmful".
+**2. Hanon is dropped**, and the reasoning is the same as RTK's in Japanese. The
+objection is specific rather than a matter of taste: the patterns do not occur
+in real music, so the transfer is doubtful, and one widely read free book on
+practising calls them "essentially useless, or even harmful". Teachers disagree
+about this and the lessons say so.
 **Czerny stays and is not in question** — the criticism explicitly does not
 apply to him, because his etudes are music.
 
 **3. A body strand, from the first lesson.** The old document had no account of
 rotation, arm weight or tension anywhere. For a self-taught adult with nobody
 watching, that is the highest-stakes gap in it: tendinitis, carpal tunnel and
-focal dystonia are what end piano, and they are all caused by things a teacher
-would have corrected in week one.
+focal dystonia are what end piano, and tension and poor set-up — things a
+teacher would correct in week one — are among the risk factors.
 
 **4. Theory becomes its own track**, running beside the route rather than
 inside it — the same arrangement as Japanese's kanji, and now drawn as one on
@@ -49,8 +54,8 @@ the stages screen.
 
 ## The instrument
 
-**An acoustic upright Hoffmann, about a century old, slightly out of tune.**
-That is not a neutral fact and several lessons follow from it.
+**An old acoustic upright, slightly out of tune.** That is not a neutral fact
+and several lessons follow from it.
 
 **What it gives.** A real action, real dynamics, and a real pedal from the
 first lesson — all of which a digital piano approximates and none of which it
@@ -63,8 +68,8 @@ real-time sight-reading feedback, no app that marks a wrong note. **The ear and
 the metronome are the whole feedback loop**, which the curriculum has to take
 seriously rather than assume away.
 
-**And he does not record himself** — his ruling, asked directly. So no lesson
-says to. Where the old document said "record it on a phone, the recording is
+**And there is no recording** — a ruling, asked directly. So no lesson says
+to. Where the old document said "record it on a phone, the recording is
 merciless", the new one has to find another way to notice the same thing, and
 mostly that way is listening deliberately for one named fault at a time.
 
@@ -94,10 +99,9 @@ playing level, every day, separately from repertoire.
 
 **Scales are spread, not blocked.** The old stage 4 was thirteen lessons of
 scales in a row, which is the shape that gets abandoned. Each key is introduced
-when a piece needs it, with one consolidation stage that joins them up. That is
-his call delegated to me and this is the answer.
+when a piece needs it, with one consolidation stage that joins them up.
 
-**No jazz**, his ruling. Chords and harmony are still needed — for covers, for
+**No jazz**, by ruling. Chords and harmony are still needed — for covers, for
 accompaniment and for writing — and they are taught through classical harmony
 and pop progressions rather than through jazz voicings.
 
@@ -120,13 +124,13 @@ where instinct will not.
 
 | # | Stage | Roughly | Written |
 | --- | --- | --- | --- |
-| 1 | The instrument and the hands | 20 | 12 |
+| 1 | The instrument and the hands | 20 | 13 |
 | 2 | Reading, and the first chords | 30 | 24 |
 | 3 | Hands together | 25 | 19 |
 | 4 | Keys and scales | 25 | 29 |
 | 5 | First repertoire, first covers | 25 | 25 |
-| 6 | Technique and the pedal | 25 | 28 |
-| 7 | Harmony in practice | 25 | 26 |
+| 6 | Technique and the pedal | 25 | 30 |
+| 7 | Harmony in practice | 25 | 27 |
 | 8 | Intermediate repertoire | 25 | 26 |
 | 9 | Playing by ear | 20 | 21 |
 | 10 | Writing your own | 20 | 20 |
@@ -153,6 +157,15 @@ differs from the estimate the stage decided its own length: stage 1 needed
 fewer than twenty because the body strand is short and specific, stage 4 needed
 twenty-nine because the keys do not compress.
 
+**The pieces are graded against a published syllabus.** Every piece named in
+stages 3 to 8 carries a level: the RCM Piano Syllabus (2022 edition) where it
+lists the piece, Henle's 1–9 difficulty levels where it does not. Stage 3 sits
+at RCM levels 1–3, stage 5 at 1–4, stage 6 mostly at 4–7 and stage 8's core at 5–8;
+anything at RCM 9 or above is marked "late" and named again in stage 11. Two
+lessons in stage 6 (three against two, and a list of level 4–5 pieces) and one
+in stage 7 (level 6 pieces read through their harmony) bridge the gap that used
+to sit between stage 5's pieces and stage 8's.
+
 **Written a stage at a time**, and only what is written is in the database — a
 lesson with a name and no material is an index entry, which is what this is
 not.
@@ -165,11 +178,15 @@ A piano deck is genuinely useful and it is mostly not note-reading.
 and notation marks, scale fingerings, and theory definitions. All of it is
 text, which matters because of the next paragraph.
 
-**What does not: note-reading drills.** The lesson renderer has no music
-notation and building one is disproportionate — and musictheory.net already
-does exactly this drill, free, instantly, better than a deck could. Note
-reading is directed there and the deck carries everything that is expressible
-in words.
+**What does not: note-reading drills.** The cards are text, and
+musictheory.net already does exactly this drill, free, instantly, better than a
+deck could. Note reading is directed there and the deck carries everything that
+is expressible in words.
+
+**Pictures in lessons** are a few staves, diagrams and facsimiles from
+Wikimedia Commons, public domain or Creative Commons, each credited in its
+caption. No notation is drawn for the course; where a lesson teaches a piece,
+its sources link the exact IMSLP page for the score.
 
 **The kinds are Japanese-shaped** — `kanji`, `word`, `grammar`, `sentence` —
 because they live in a `CHECK` constraint and widening one in SQLite means
@@ -187,12 +204,14 @@ Free, all of them, and chosen on merit.
 | Scores, the shelf | **MuseScore** — community arrangements at several difficulties |
 | A structured course | **Hoffman Academy** — 400+ free video lessons |
 | A second one | **Andrew Furmanczyk** — a complete free piano course and a free theory course |
-| Theory | **musictheory.net** — free, complete, lessons and drills |
+| Theory | **musictheory.net** — free lessons and drills, linked lesson by lesson; **Open Music Theory** — a free open textbook for the deeper chapters |
 | Ear | **Teoria** and **Functional Ear Trainer** — the latter teaches notes by function |
+| Fingerings | **pianoscales.org** and Baylor's open textbook **Piano Basics** |
 | Chords and covers | **Bill Hilton** — the non-classical side, without the jazz |
 | Classical tutorials | **Paul Barton** — 2,000+ videos |
-| How to practise | **Fundamentals of Piano Practice** — free, and the source of the Hanon objection |
-| Ordering, second opinion | **ABRSM** and **RCM** syllabuses — consulted, not followed |
+| How to practise | **Fundamentals of Piano Practice** — Chuan C. Chang's free book, linked section by section; one author's view, and the source of the Hanon objection |
+| Piece levels | **RCM Piano Syllabus 2022**, then **Henle's levels of difficulty** — used to grade the pieces, nothing else |
+| Engraved free scores | **Mutopia Project** |
 
 **Difficulty on the shelf is a claim about an arrangement, not a piece.**
 "Merry-Go-Round of Life" exists at grade 2 and at concert level. A stage
@@ -205,6 +224,12 @@ assumes the simpler arrangement; the hard one reappears later on purpose.
 - [Hoffman Academy](https://www.hoffmanacademy.com/)
 - [Andrew Furmanczyk](https://www.youtube.com/user/Lypur)
 - [musictheory.net](https://www.musictheory.net/)
-- [Teoria](https://www.teoria.com/)
+- [Open Music Theory](https://viva.pressbooks.pub/openmusictheory/)
+- [Teoria exercises](https://www.teoria.com/en/exercises/)
+- [Bill Hilton](https://www.youtube.com/@BillHilton)
 - [Fundamentals of Piano Practice](https://fundamentals-of-piano-practice.readthedocs.io/)
-- [ABRSM piano syllabus](https://www.abrsm.org/en-gb/our-exams/piano)
+- [RCM Piano Syllabus, 2022 edition (PDF)](https://teacherportal.rcmusic.com/getattachment/57f3734d-97e5-4777-b67e-4b1111ee31a3/piano-syllabus-2022-edition.pdf)
+- [Henle levels of difficulty](https://www.henle.de/Levels-of-Difficulty/)
+- [Baylor Piano Basics](https://openbooks.library.baylor.edu/pianobasics/)
+- [pianoscales.org](https://www.pianoscales.org/major.html)
+- [Mutopia Project](https://www.mutopiaproject.org/)

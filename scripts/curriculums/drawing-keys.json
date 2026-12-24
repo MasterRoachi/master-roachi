@@ -2,7 +2,7 @@
  "keys": {
   "what-this-curriculum-is-for": "What this curriculum is for",
   "the-tablet-and-what-it-actually-is": "The tablet, and what it actually is",
-  "the-driver-problem-on-this-machine": "The driver problem on this machine",
+  "the-driver-problem-on-this-machine": "When the tablet seems not to work",
   "pressure-tilt-and-the-curve": "Pressure, tilt and the curve",
   "mapping-the-active-area": "Mapping the active area",
   "krita-and-why-it-is-the-one": "Krita, and why it is the one",
@@ -156,7 +156,25 @@
   "the-illustration-checklist": "The illustration checklist",
   "volume-forever": "Volume, forever",
   "measuring-progress": "Measuring progress",
-  "where-this-goes": "Where this goes"
+  "where-this-goes": "Where this goes",
+  "drawing-for-fun": "Drawing for fun",
+  "finished-piece-three-objects-on-a-table": "Finished piece: three objects on a table",
+  "finished-piece-a-plant-in-line": "Finished piece: a plant in line",
+  "finished-piece-a-still-life-built-from-solids": "Finished piece: a still life built from solids",
+  "finished-piece-a-street-in-perspective": "Finished piece: a street in perspective",
+  "finished-piece-a-page-of-people-in-action": "Finished piece: a page of people in action",
+  "finished-piece-one-figure-from-eight-directions": "Finished piece: one figure from eight directions",
+  "finished-piece-a-torso-from-a-three-quarter": "Finished piece: a torso from a three-quarter back view",
+  "finished-piece-a-figure-in-action-limbs-and-all": "Finished piece: a figure in action, limbs and all",
+  "finished-piece-a-sheet-of-hands-and-feet": "Finished piece: a sheet of hands and feet",
+  "finished-piece-one-head-from-eight-directions": "Finished piece: one head from eight directions",
+  "finished-piece-a-character-clothed": "Finished piece: a character, clothed",
+  "finished-piece-an-animal-character-sheet": "Finished piece: an animal character sheet",
+  "finished-piece-a-composed-picture-in-four-values": "Finished piece: a composed picture in four values",
+  "finished-piece-a-full-value-render": "Finished piece: a full value render",
+  "finished-piece-the-render-in-colour": "Finished piece: the render in colour",
+  "finished-piece-a-design-sheet": "Finished piece: a design sheet",
+  "finished-piece-something-for-its-own-sake": "Finished piece: something for its own sake"
  },
  "retired": []
 }

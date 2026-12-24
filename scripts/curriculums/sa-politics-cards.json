@@ -8,7 +8,7 @@
     {
       "kind": "grammar",
       "front": "The dated-snapshot convention",
-      "back": "Anything that can change with an election, a reshuffle or a court date is written as a **bold, dated** snapshot. The teaching around it never depends on the snapshot being current — so when it goes stale, the stale part is the one with a date on it."
+      "back": "Anything that can change with an election, a reshuffle, a court date or a new quarter's figures lives in **one dated table** (end of stage 11), stamped with the date it was checked. Lessons teach the structure and point to it, so when the table goes stale the lessons are still right."
     }
   ],
   "The schools, and what each one is for": [
@@ -71,7 +71,7 @@
     {
       "kind": "word",
       "front": "The Zondo Commission's reports",
-      "back": "**Five parts, January to June 2022.** Judicial Commission of Inquiry into Allegations of State Capture, chaired by Deputy Chief Justice Raymond Zondo, appointed 2018 after the Public Protector's *State of Capture* report recommended it. It **referred** to the NPA; it did not charge."
+      "back": "**Six parts, January to June 2022.** Judicial Commission of Inquiry into Allegations of State Capture, chaired by Deputy Chief Justice Raymond Zondo, appointed 2018 after the Public Protector's *State of Capture* report recommended it. It **referred** to the NPA; it did not charge."
     },
     {
       "kind": "word",
@@ -117,22 +117,27 @@
     {
       "kind": "grammar",
       "front": "Official vs expanded unemployment rate",
-      "back": "The whole difference is the **search requirement**. Official (strict) requires having **actively looked for work in the last four weeks**; expanded does not, and so includes **discouraged work-seekers**. The official definition is the ILO standard used in international comparison."
+      "back": "The whole difference is the **search requirement**. The official (narrow) rate requires having **actively looked for work in the last four weeks**; the broad rate does not, so it includes **discouraged work-seekers**. The official definition is the ILO standard. **From Q3 2025 StatsSA's broad rate is LU3**, replacing the expanded rate."
     },
     {
       "kind": "word",
       "front": "South Africa's unemployment rates, Q2 2026",
-      "back": "**Official 33.6%**, **expanded 43.8%**, labour underutilisation 46.3%. 8.5m unemployed, 16.7m employed. Youth (15–34) 47.4%; women 37.5% vs men 30.3%. *Go and get the current figure — the structure of the gap is the durable fact.*"
+      "back": "**Official 33.6%**, **LU3 43.8%** (QLFS Q2 2026). 8.5m unemployed, 16.7m employed; youth (15–34) 47.4%. *A dated figure: the current ones are in the dated table.*"
     },
     {
       "kind": "word",
       "front": "Absorption rate",
-      "back": "**Employed ÷ working-age population.** Immune to the strict-versus-expanded dispute, which makes it the best single number for how much of the country is working. Published in every QLFS."
+      "back": "**Employed ÷ working-age population.** Immune to the narrow-versus-broad dispute, and unchanged by the 2025 switch to LU3 — the best single number for how much of the country is working. Published in every QLFS."
     },
     {
       "kind": "word",
       "front": "QLFS",
-      "back": "**Quarterly Labour Force Survey** — StatsSA's household survey, the source of both unemployment rates, the absorption rate and the participation rate."
+      "back": "**Quarterly Labour Force Survey** — StatsSA's household survey, the source of the official rate, the broad rate (LU3 since Q3 2025), the absorption rate and the participation rate."
+    },
+    {
+      "kind": "word",
+      "front": "LU3",
+      "back": "**StatsSA's broad unemployment measure since Q3 2025**, replacing the expanded rate: the official unemployed plus the **potential labour force** — people who want work but did not search, or searched but could not start at once. Slightly wider than the old expanded rate."
     }
   ],
   "The Gazette, where the law actually appears": [
@@ -859,12 +864,12 @@
     {
       "kind": "word",
       "front": "The 1948 election result",
-      "back": "**NP 70 + Afrikaner Party 9 = 79 seats** against **UP 65 + Labour 6 = 71** — on about **41% of the vote against 53%**. **Smuts lost his own seat.** Delivered substantially by **rural weighting** (constituencies loadable by up to 15%) and by the NP–AP electoral pact. Nobody expected it."
+      "back": "**NP 70 + Afrikaner Party 9 = 79 seats** against **UP 65 + Labour 6 = 71** — on about **42% of the vote against 52%**. **Smuts lost his own seat.** Delivered substantially by **rural weighting** (constituencies loadable by up to 15%) and the NP–AP pact."
     },
     {
       "kind": "grammar",
       "front": "Three claims about 1948 to keep apart",
-      "back": "**\"White South Africa voted for apartheid in 1948\"** — false as stated; a majority voted against the governing parties. **\"Apartheid was imposed by a minority\"** — true of 1948, and **not** of what followed: the NP's support grew at every election to 1977. **\"1948 began segregation\"** — false; the whole of stage 4 refutes it."
+      "back": "**\"White South Africa voted for apartheid in 1948\"** — false as stated; a majority voted against the governing parties. **\"Apartheid was imposed by a minority\"** — true of 1948, not of what followed: the NP won majorities of the vote in most elections from 1958. **\"1948 began segregation\"** — false; stage 4 refutes it."
     },
     {
       "kind": "grammar",
@@ -963,7 +968,7 @@
     {
       "kind": "word",
       "front": "Verwoerd on Bantu Education, 1954",
-      "back": "*There is no place for him in the European community above the level of certain forms of labour… What is the use of teaching the Bantu child mathematics when it cannot use it in practice?* **In the Senate, in Hansard** — the responsible minister's own statement of the policy's purpose."
+      "back": "*\"There is no place for him in the European community above the level of certain forms of labour. Within his own community, however, all doors are open.\"* **Verwoerd's own statement of the policy, 1953–54** (sources date it differently). The second sentence is separate development's logic, and is usually cut."
     },
     {
       "kind": "grammar",
@@ -1071,7 +1076,7 @@
     {
       "kind": "word",
       "front": "Sharpeville, 21 March 1960",
-      "back": "Police fired on a PAC anti-pass crowd at the police station: **69 killed** (8 women, 10 children), **over 180 wounded**, and **most of the dead were shot in the back** — which disposes of the self-defence account. **State of emergency 30 March, about 18,000 detained; the ANC and PAC banned 8 April.** Now the International Day for the Elimination of Racial Discrimination."
+      "back": "Police fired on a PAC anti-pass crowd at the police station: **69 killed and 180 wounded by the official count; at least 91 and 281 by a 2023 count from medical records** (Clark and Worger). **Most of the dead were shot in the back.** Now the International Day for the Elimination of Racial Discrimination."
     },
     {
       "kind": "word",
@@ -1526,7 +1531,7 @@
     {
       "kind": "word",
       "front": "The TRC's numbers",
-      "back": "**About 21,000 victim statements; about 2,000 public testimonies. 7,112 amnesty applications; 849 granted — about 12%; over 5,000 refused.** Report volumes 1–5 in 1998, 6–7 in 2003. **The 12% grant rate corrects the impression that it traded blanket amnesty for truth.**"
+      "back": "**About 21,000 victim statements; about 2,000 public testimonies. 7,112 amnesty applications: 849 granted (about 12%), 5,392 refused (about three in four)**, the rest withdrawn. Report volumes 1–5 in 1998, 6–7 in 2003."
     },
     {
       "kind": "grammar",
@@ -1536,7 +1541,7 @@
     {
       "kind": "grammar",
       "front": "The TRC's two failures, and whose they were",
-      "back": "**Reparations**: recommended about R21,700 a year for six years per victim (~R3bn); **the government paid a once-off R30,000 to about 16,000 people, from 2003** — roughly a sixth, once. **Prosecutions**: about **300 referrals, very few prosecutions**. **Both were decisions by the democratic government, not by the commission** — and the bargain upheld in *AZAPO* was that victims gave up legal claims for truth **and reparation**."
+      "back": "**Reparations**: recommended about R21,700 a year for six years per victim (R130,200); **the government paid a once-off R30,000 to about 16,000 people, from 2003** — about a quarter. **Prosecutions**: about **300 referrals, very few prosecutions**. Both were the government's decisions, not the commission's."
     }
   ],
   "What was traded": [
@@ -1669,14 +1674,14 @@
     {
       "kind": "grammar",
       "front": "What the Constitutional Court has not decided about section 25",
-      "back": "**It has never decided a section 25(3) compensation case.** Land Claims Court decisions have held that just and equitable compensation can be below market value. So **the most consequential question in South African property law is open** — which is what the failed 2021 amendment would have settled."
+      "back": "**It has never ruled on whether compensation can be *nil*.** It has decided an ordinary 25(3) case, ***Du Toit v Minister of Transport* (2005)**, on gravel taken for a road: assess under the statute, then test against \"just and equitable\". So whether nil compensation is possible under 25 as it stands is **open**."
     }
   ],
   "The Expropriation Act, and the failed amendment": [
     {
       "kind": "word",
       "front": "The Expropriation Act 13 of 2024",
-      "back": "Signed **23 January 2025**, replacing the apartheid-era 1975 Act. **Section 12(3) permits nil compensation in narrow specified circumstances**, limited to land expropriated **in the public interest** — abandoned land, land held purely for speculation, land where the state already holds an interest. **As of 14 October 2026 it has not been brought into force** — no commencement proclamation. *Check before relying on it.*"
+      "back": "Replaces the 1975 Act; **published 24 January 2025**. **Section 12(3): nil compensation *may* be just and equitable for land taken in the public interest, \"including but not limited to\"** speculation, unused state land acquired free, abandoned land, and land worth no more than the state's investment. **In force only from a presidential proclamation** (s 31)."
     },
     {
       "kind": "word",
@@ -1686,7 +1691,7 @@
     {
       "kind": "grammar",
       "front": "The fact that reframes the land argument",
-      "back": "**The state has had the power to expropriate for land reform since 1994** — sections 25(2) and 25(4)(a) — **and has essentially not used it.** Land has been acquired overwhelmingly by purchase on a willing-buyer basis. So whether the constraint has been the Constitution or the state's own capacity and choices is a live question, and the record points substantially at the second."
+      "back": "**The state has had the power to expropriate for land reform since 1994** — sections 25(2) and 25(4)(a) — **and has almost never used it**; land has been bought, overwhelmingly, from willing sellers. Whether the constraint was the Constitution or the state's own capacity and choices is the live argument."
     }
   ],
   "Housing — section 26": [
@@ -1887,7 +1892,7 @@
     {
       "kind": "word",
       "front": "Corruption Watch v President (2018)",
-      "back": "Held **Nxasana's removal by a large settlement was invalid** — an NDPP cannot be bought out; **consequently Abrahams's appointment was invalid**, the vacancy having been created unlawfully; and **sections 12(4) and 12(6) of the NPA Act — indefinite suspension of an NDPP without pay — unconstitutional.** The last is the structural finding: **an NDPP who can be suspended indefinitely without pay is not independent.**"
+      "back": "Held that **Nxasana's removal by a large settlement was invalid** (an NDPP cannot be bought out); **so Abrahams's appointment was invalid**; and **the NPA Act's provisions allowing an NDPP to be suspended indefinitely without pay were unconstitutional.** An NDPP who can be suspended that way is not independent."
     },
     {
       "kind": "word",
@@ -1902,7 +1907,12 @@
     {
       "kind": "grammar",
       "front": "Two commissions, almost no prosecutions",
-      "back": "**The TRC referred about 300 cases** (stage 6) — almost no prosecutions. **Zondo referred a large volume** (2022) — few prosecutions, slowly. **The arms deal: no successful prosecution of a South African official.** The principal reason is the NPA's own record: **six NDPPs in twenty-one years, two appointments set aside by courts, one dismissed after acting against a police commissioner, one paid to leave.** An institution whose leadership is contested for twenty years does not build the capacity to prosecute complex financial crime."
+      "back": "**The TRC referred about 300 cases** (stage 6): almost no prosecutions. **Zondo referred many matters** (2022): few prosecutions, slowly. **The arms deal: no successful prosecution of a South African official.** The main reason given is the NPA's own record: **six NDPPs in the twenty-one years to 2019**, with two appointments set aside by courts, one dismissed and one paid to leave."
+    },
+    {
+      "kind": "word",
+      "front": "The Khampepe inquiry",
+      "back": "A commission appointed in **2025**, chaired by retired Justice **Sisi Khampepe**, into **whether the TRC cases referred to the NPA were stalled by political interference.** Set up after victims' families went to court. Until it reports, what it has heard is testimony, not findings."
     }
   ],
   "The police, and the Hawks": [
@@ -1914,7 +1924,7 @@
     {
       "kind": "grammar",
       "front": "Why the police problem is not the number of police",
-      "back": "**South Africa has a large police service by international comparison** — roughly 180,000–190,000 members. **The deficit is investigative capacity**: low murder detection and conviction rates, detective case loads far above any reasonable workload, **DNA backlogs running to hundreds of thousands of cases** in the 2020s, lost experienced detectives, and **crime intelligence repeatedly compromised.** The consequence is **impunity** — for ordinary crime, political violence and corruption alike."
+      "back": "**South Africa has a large police service by international comparison.** The deficit is **investigative capacity**: low murder detection and conviction rates, detective case loads far too high, **DNA backlogs**, lost experienced detectives, and **crime intelligence repeatedly compromised.** The consequence is **impunity.**"
     },
     {
       "kind": "word",
@@ -1924,12 +1934,12 @@
     {
       "kind": "word",
       "front": "Marikana",
-      "back": "**16 August 2012: police shot dead 34 striking mineworkers** at Lonmin's platinum operations in the North West; ten people, including two police and two security guards, had been killed the preceding week. **The Farlam Commission (2015)** found the operation **defective and dangerous**, the plan unlawful in material respects, and that **the police misled the commission and altered documents.** The National Commissioner was found unfit. **No police officer has been convicted of the killings.**"
+      "back": "**16 August 2012: police shot dead 34 striking mineworkers** at Lonmin's platinum mine in the North West; ten people had been killed the week before. **The Farlam Commission (2015)** found the operation defective and dangerous and that **police misled it.** Officers were later tried and acquitted over earlier deaths; **no prosecution has been brought for the 34.**"
     },
     {
       "kind": "grammar",
       "front": "Why the Hawks' location matters",
-      "back": "The **Directorate for Priority Crime Investigation**, created 2009, sits **inside the police** rather than in the NPA. ***Glenister*'s* objection: an anti-corruption unit inside an institution it may have to investigate, reporting to a commissioner appointed by the President, is not insulated. Its independence was litigated twice (2011, 2014); **its record on capture-era cases is weak**, which is why **IDAC was given its own investigators in 2024** — partially restoring the Scorpions' model."
+      "back": "The **Directorate for Priority Crime Investigation** (2009) sits **inside the police**, not the NPA. ***Glenister*'s objection: an anti-corruption unit inside an institution it may have to investigate, under a commissioner the President appoints, is not insulated.** Its weak record on capture-era cases is why **IDAC got its own investigators in 2024.**"
     }
   ],
   "Intelligence": [
@@ -1946,7 +1956,7 @@
     {
       "kind": "word",
       "front": "The 2009 SSA merger, and the 2024 split",
-      "back": "**2009: the State Security Agency was created by proclamation**, merging the domestic NIA and the foreign SASS — removing a separation that had existed since 1994 and doing it without legislation debated in public. **The General Intelligence Laws Amendment Act (2024)** gives effect to the review panel's central recommendation: **splitting the SSA back into separate domestic and foreign services**, strengthening the Inspector-General and tightening vetting. **Implementation in progress as of 14 October 2026.**"
+      "back": "**2009: the State Security Agency was created by proclamation**, merging the domestic NIA and the foreign SASS without legislation debated in public. **The General Intelligence Laws Amendment Act, signed in March 2025**, splits it back into **a Domestic Intelligence Agency and a Foreign Intelligence Service** and strengthens the Inspector-General."
     },
     {
       "kind": "grammar",
@@ -1973,7 +1983,7 @@
     {
       "kind": "grammar",
       "front": "The asymmetry of institutional time",
-      "back": "**To build SARS: about twelve years. To break it: about four. To rebuild it: about five — and the compliance culture recovers more slowly than the systems.** Under **Edward Kieswetter** from 2019 the Large Business Centre, enforcement and specialist audit were restored and revenue has exceeded estimates in several years. **The most hopeful fact in the stage: an institution can be rebuilt, with a competent appointment and nothing legislative.**"
+      "back": "**To build SARS: about twelve years. To break it: about four. To rebuild it: about five**, and the compliance culture recovers more slowly than the systems. From 2019 the Large Business Centre, enforcement and specialist audit were restored. **An institution can be rebuilt with a competent appointment and no new legislation.**"
     }
   ],
   "The Reserve Bank": [
@@ -1990,12 +2000,17 @@
     {
       "kind": "grammar",
       "front": "The mandate argument, both sides",
-      "back": "**For change:** 224(1) already names *balanced and sustainable economic growth*; unemployment above 30% is the defining problem; other central banks have dual mandates; QE could fund development. **Against:** the primary object is price stability and the growth clause states its purpose; **a central bank cannot create jobs but can create inflation, which falls hardest on the poor**; monetary financing in an open emerging economy risks a currency and debt spiral; **the Bank's independence is one of the few institutions that held.** Not settled by economics alone."
+      "back": "**For change:** s224(1) already names *balanced and sustainable economic growth*; unemployment is the defining problem. **Against:** the primary object is price stability; **a central bank cannot create jobs but can create inflation, which hurts the poor most**; and **the Bank's independence is one of the few institutions that held.** Not settled by economics alone."
     },
     {
       "kind": "word",
       "front": "The Bankorp report, and the personal costs order",
       "back": "In **2017 the Public Protector** issued a report on an apartheid-era Bankorp lifeboat whose remedial action **directed Parliament to amend section 224 of the Constitution** to change the Reserve Bank's mandate. **The courts set it aside**, finding she had acted beyond her powers, without an open mind, and had met the Presidency and the SSA without disclosing it — **with a personal costs order against her.** **A Chapter 9 institution tried to direct a constitutional amendment, and the courts stopped it.**"
+    },
+    {
+      "kind": "word",
+      "front": "The inflation target",
+      "back": "**Adopted in 2000 as a 3–6% band.** In **November 2025** it became **3%, with a tolerance of one percentage point either side**, agreed between the Minister of Finance and the Reserve Bank. The government and the Bank set the target together; the Bank alone decides how to reach it."
     }
   ],
   "Treasury, and the budget": [
@@ -2012,7 +2027,7 @@
     {
       "kind": "word",
       "front": "Nenegate",
-      "back": "**9 December 2015: Finance Minister Nhlanhla Nene dismissed and David van Rooyen, a little-known backbencher, appointed.** The rand fell sharply, bond yields spiked, bank shares collapsed. **13 December: Gordhan reappointed. Four days.** The most instructive episode in modern SA political economy — **and the reversal was secured by business, ANC figures and the markets, not by any constitutional mechanism.** In **March 2017** Gordhan and Jonas were dismissed; **S&P and Fitch downgraded to sub-investment grade that April.**"
+      "back": "**9 December 2015: Finance Minister Nhlanhla Nene dismissed and David van Rooyen, a little-known backbencher, appointed.** The rand and bank shares fell sharply. **13 December: Pravin Gordhan appointed instead. Four days.** The reversal came from business, ANC figures and the markets, **not from any constitutional mechanism.**"
     },
     {
       "kind": "grammar",
@@ -2022,7 +2037,12 @@
     {
       "kind": "word",
       "front": "Debt-service cost",
-      "back": "**As of the 2025–26 Budget: gross national debt is around 75–77% of GDP, up from about 26% in 2008**, and **debt-service costs are among the largest single items of spending**, exceeding several major functions. The primary balance has recently moved into surplus with debt projected to stabilise. **Check the current Budget Review.** From stage 6: the apartheid debt was honoured and crowded out the RDP; **this debt crowds out the same things, and was accumulated after 2008.**"
+      "back": "**The interest the state pays on its debt.** Debt has roughly **tripled as a share of GDP since 2008** (about a quarter then), and **debt-service costs are now among the largest items of spending**, crowding out others as the apartheid debt crowded out the RDP. Current figures: the dated table."
+    },
+    {
+      "kind": "grammar",
+      "front": "A debt ratio has a denominator",
+      "back": "**Debt-to-GDP moves when GDP is revised, not only when debt changes.** After StatsSA **rebased GDP in October 2026** (the economy measured about 5% larger), Treasury's peak debt ratio fell **from 78.4% to 74.6%, with no debt repaid.**"
     }
   ],
   "The Auditor-General": [
@@ -2103,7 +2123,7 @@
     {
       "kind": "word",
       "front": "New Nation Movement (2020)",
-      "back": "The Constitutional Court held the Electoral Act unconstitutional for **requiring candidates to stand only through political parties**, producing the **2023 amendment permitting independent candidates**, first used in 2024. The IEC's wider record: **seven national and six local elections since 1994, none of whose results has been successfully overturned** — a technical mandate, an auditable process, party agents at every station, and a dedicated Electoral Court. **Its weak point is the voters' roll and address data**, addressed in the *Tlokwe* litigation."
+      "back": "The Constitutional Court held the Electoral Act unconstitutional for **requiring candidates to stand only through political parties.** That produced the **2023 amendment permitting independent candidates**, first used in 2024."
     }
   ],
   "The judiciary, and the JSC": [
@@ -2157,7 +2177,7 @@
     {
       "kind": "word",
       "front": "Life Esidimeni",
-      "back": "**In 2015–16 the Gauteng health department moved about 1,700 psychiatric patients from Life Esidimeni facilities to NGOs, many unlicensed and unequipped. At least 144 died.** The **Health Ombud's 2017 report** found the decision unlawful and the deaths avoidable; **the 2018 arbitration before former Deputy Chief Justice Dikgang Moseneke awarded constitutional damages**; a years-long inquest found grounds for liability against the former MEC and a senior official and referred it for prosecution. **Nobody has been convicted.**"
+      "back": "**In 2015–16 the Gauteng health department moved about 1,700 psychiatric patients to NGOs, many unlicensed. At least 144 died.** The Health Ombud (2017) found the deaths avoidable; the **Moseneke arbitration (2018)** awarded constitutional damages; an inquest (2024) found grounds for criminal liability, and **the NPA announced prosecutions in April 2026.** No conviction yet."
     }
   ],
   "Local government: the system": [
@@ -2191,7 +2211,7 @@
     {
       "kind": "grammar",
       "front": "Why instability hurts a municipality more than a national department",
-      "back": "**A municipality's work is operational.** A water network needs a five-year capital plan, and **no plan survives a management change every nine months.** Since 2016 and far more after 2021 **many councils are hung**, mayors and councils change frequently — sometimes several times in a year — and **each change replaces the senior management.** Johannesburg is the standing example: a succession of mayors since 2016."
+      "back": "**A municipality's work is operational.** A water network needs a five-year capital plan, and **no plan survives a management change every nine months.** Since 2016, and more after each election since, **many councils are hung**, mayors change often, and **each change replaces the senior management.**"
     },
     {
       "kind": "word",
@@ -2245,7 +2265,7 @@
     {
       "kind": "grammar",
       "front": "The Eskom recovery, contested",
-      "back": "**As of 14 October 2026** load-shedding has been largely suspended since 2024 with intermittent returns, and the EAF has improved. **Three causes, and they are not the same thing:** better maintenance and management; **a large volume of private renewable and rooftop generation** after the licensing threshold was lifted; and **demand that fell because the economy and the industrial base shrank.** The reform is **unbundling** — the National Transmission Company South Africa became operational in 2024, and the **Electricity Regulation Amendment Act of 2024** created a market operator and third-party access."
+      "back": "**Since early 2024 load-shedding has been largely suspended** and the EAF has improved. **Three causes, not the same thing:** better maintenance and management; **a large volume of private and rooftop generation** after the licensing threshold was lifted; and **lower demand from a shrinking industrial base.** The reform is **unbundling**: the transmission company (2024) and the **Electricity Regulation Amendment Act of 2024**."
     },
     {
       "kind": "word",
@@ -2289,7 +2309,7 @@
     {
       "kind": "grammar",
       "front": "The ten recurring numbers, as orders of magnitude",
-      "back": "**Official unemployment: low 30s per cent. Expanded: low 40s. Absorption: about 40%. Gini: 0.63 on consumption, higher on income. Top decile income share: about two-thirds. Gross debt: mid-to-high 70s per cent of GDP. Debt service: among the largest spending items. Grants: about 19 million regular, plus an income grant. Mining: ~6% of GDP, about half of merchandise exports. Manufacturing: ~13% of GDP, from over 20% in the early 1980s.** **Know which are a third, which two-thirds, and which single digits.**"
+      "back": "**Official unemployment: about a third. Broad (LU3): low-to-mid 40s. Absorption: about 40%. Gini: 0.63 on consumption, higher on income. Top decile's income share: about two-thirds. Gross debt: about three-quarters of GDP. Debt service: among the largest items. Grants: about 19 million regular, plus the SRD. Mining: ~6% of GDP, half of merchandise exports. Manufacturing: ~13%, from over 20%.**"
     }
   ],
   "The minerals-energy complex": [
@@ -2364,7 +2384,7 @@
     {
       "kind": "grammar",
       "front": "The absorption rate, and why to use it",
-      "back": "**The share of the working-age population that is employed — roughly 40% in South Africa, against about 60% in middle-income peers.** **Use it because it does not depend on the definition of \"actively searching\"**, which is what separates the official rate (low 30s) from the expanded rate (low 40s). **Roughly four in ten working-age South Africans have a job, and the twenty-percentage-point gap to the peer figure is the thing to be explained.**"
+      "back": "**The share of the working-age population that is employed: roughly 40% in South Africa, against about 60% in middle-income peers.** Use it because **it does not depend on the definition of \"actively searching\"**, which is what separates the official rate (about a third) from the broad rate, LU3 (low-to-mid 40s)."
     },
     {
       "kind": "grammar",
@@ -2459,7 +2479,7 @@
     {
       "kind": "word",
       "front": "The SRD grant, and the hole it filled",
-      "back": "**Before 2020 South Africa paid grants to children, the elderly and the disabled — and nothing at all to an unemployed working-age adult without a disability.** In a country with 33% unemployment that was the system's largest gap. **The Social Relief of Distress grant, created as a Covid emergency measure in 2020 at R350, now reaches 8 to 9 million people and remains below the food poverty line** — and has proved impossible to withdraw. **Its future is one of stage 12's live arguments.**"
+      "back": "**Before 2020 South Africa paid grants to children, the elderly and the disabled — and nothing at all to an unemployed working-age adult without a disability.** In a country with 33% unemployment that was the system's largest gap. **The Social Relief of Distress grant, created as a Covid emergency measure in 2020 at R350, reached 8 to 9 million people by the mid-2020s, below the food poverty line** — and has proved impossible to withdraw. **Its future is one of stage 12's live arguments.**"
     },
     {
       "kind": "grammar",
@@ -2498,7 +2518,7 @@
     {
       "kind": "grammar",
       "front": "The debt path, and the number that matters",
-      "back": "**Gross national debt: about 26% of GDP in 2008–09, about 40% by 2012–13, about 50% by 2016–17, and mid-to-high 70s by the mid-2020s.** **Debt-service cost — on the order of R400bn a year, more than 20% of main budget revenue — is the number that matters, not the ratio.** A ratio is a claim about sustainability; **the interest bill is money that cannot be spent**, and it exceeds what is spent on health, or on police."
+      "back": "**Gross debt: about a quarter of GDP in 2008–09, about 40% by 2012–13, about half by 2016–17, about three-quarters by the mid-2020s.** **Debt-service cost (several hundred billion rand a year, around a fifth of main budget revenue) is the number that matters**: a ratio is a claim about sustainability, interest is money that cannot be spent. Current figures: the dated table."
     },
     {
       "kind": "grammar",
@@ -2606,14 +2626,14 @@
       "back": "Chaired by **former President Kgalema Motlanthe**, after extensive public hearings. On land it found **no evidence that section 25 was the binding constraint**, and identified instead **\"increasing evidence of corruption by officials, the diversion of the land reform budget to elites, lack of political will, and lack of training and capacity\"**, plus a budget far too small for the targets. **It recommended against amending section 25.** The **2019 Presidential Advisory Panel** reached broadly the same conclusion, with a majority against amendment and a dissenting minority for it."
     },
     {
-      "kind": "grammar",
-      "front": "Why transferred land stopped producing",
-      "back": "**Post-settlement support** — land transferred without finance, equipment, extension advice, water or market access, with a substantial proportion of redistributed farms ceasing commercial production. **The leasehold turn: the State Land Lease and Disposal Policy of 2013 stopped transferring title**, so the state retains ownership and grants leases — **the beneficiary has no collateral and no asset, and the state becomes the landlord of farmers.** Plus **elite capture**, dysfunctional **Communal Property Associations**, and poor records of who received what."
-    },
-    {
       "kind": "word",
       "front": "Mwelase (2019)",
       "back": "**The Constitutional Court appointed a special master to oversee the processing of labour tenant claims** under the Land Reform (Labour Tenants) Act of 1996 — roughly 20,000 claims lodged by the 2001 deadline, which the department had failed for two decades to process. **A court taking over the administration of a statutory programme is an extraordinary remedy, and the Court said so.** **It is the clearest judicial statement that the land reform failure is administrative.**"
+    },
+    {
+      "kind": "grammar",
+      "front": "Why land reform transfers struggled",
+      "back": "**Land was transferred without finance, equipment, extension advice, water or market access.** From 2013 the state **kept title and granted leases**, so beneficiaries had no collateral. Add **elite capture**, weak **Communal Property Associations** and poor records. **How much transferred land then stopped producing is disputed; the lack of support is not.**"
     }
   ],
   "BEE: what the law requires": [
@@ -2630,7 +2650,7 @@
     {
       "kind": "word",
       "front": "Minister of Finance v Afribusiness (2022)",
-      "back": "**The Constitutional Court held the 2017 Preferential Procurement Regulations invalid** — which had allowed an organ of state to require a minimum B-BBEE level or black ownership percentage **to bid at all** — **on the ground that the Minister exceeded the powers the PPPFA gave him**, with the declaration suspended twelve months. **Not that preference is unconstitutional: that these regulations were not authorised by the empowering statute.** The replacement is **the Public Procurement Act 28 of 2024**, with an explicit statutory basis for preference and set-asides and a single regulator."
+      "back": "**The Constitutional Court held the 2017 Preferential Procurement Regulations invalid** (they let an organ of state bar bidders below a B-BBEE level) **because the Minister exceeded his powers under the PPPFA.** It did not hold preference unconstitutional. New regulations followed in 2022; **the Public Procurement Act of 2024 is not yet in operation.**"
     },
     {
       "kind": "grammar",
@@ -2752,7 +2772,7 @@
     {
       "kind": "grammar",
       "front": "Why councils are so much less stable than Parliament",
-      "back": "**Proportional composition with no threshold plus many contesting parties means a council frequently has no majority** — after 2021, **on the order of 60 to 70 of 257.** **The council elects the mayor by majority and can remove them by simple majority at any time**, so a shift of two or three councillors changes the government of a city, **and a party with one or two seats can hold the balance.** **Parliament's five-year terms and the section 102 route make national government far more stable.**"
+      "back": "**Proportional councils with no threshold and many parties often have no majority**: about 60 to 70 of 257 after 2021, **well over a hundred after 2026.** **A council can remove its mayor by simple majority at any time**, so two or three councillors can change a city's government. Parliament's five-year terms make national government far steadier."
     }
   ],
   "The ANC as a movement": [
@@ -2808,14 +2828,14 @@
     {
       "kind": "grammar",
       "front": "Phala Phala, and the route that was used",
-      "back": "In **2022 an independent panel under section 89**, appointed by the Speaker and chaired by a former Chief Justice, found **prima facie evidence of a serious violation warranting a full inquiry** into the Phala Phala matter. **The National Assembly voted not to proceed**, with the governing party's members voting as a bloc. **So the section 89 route exists, was exercised to the point of a panel report, and was stopped by the same majority-plus-closed-list mechanism that removed two previous Presidents.** **Both outcomes were produced by party discipline, not constitutional design.**"
+      "back": "In **2022 a section 89 panel** found **prima facie evidence of a serious violation** in the Phala Phala matter. **The Assembly voted not to proceed**, its majority voting as a bloc. **In May 2026 the Constitutional Court set that vote aside**; **in November 2026 the Western Cape High Court set the panel's report aside** on review. Party discipline, then courts, decided its course."
     }
   ],
   "The Alliance": [
     {
       "kind": "grammar",
       "front": "The Tripartite Alliance",
-      "back": "**The ANC, the SACP and COSATU**, with **SANCO** often counted as a fourth — **and only one of them contests elections.** The ANC gets electoral machinery and legitimacy with labour and the left; **the SACP gets positions and policy influence without ever testing its support at the ballot box**; COSATU gets direct access to government and the Nedlac seat. **The forum is the Alliance Political Council and periodic summits — which have no minutes, no statutory basis and no public reporting, and have shaped national policy.**"
+      "back": "**The ANC, the SACP and COSATU**, with **SANCO** often counted as a fourth. For thirty years **only the ANC contested elections**: the SACP got posts and influence without testing its support. **In November 2026 the SACP stood in its own name for the first time.** The alliance's forum, the Alliance Political Council, keeps no public record."
     },
     {
       "kind": "grammar",
@@ -2854,7 +2874,7 @@
     {
       "kind": "grammar",
       "front": "The EFF's results, and the 2024 reverse",
-      "back": "**6.35% (2014), from a standing start fourteen months after founding · 8.2% (2016 local) · 10.8% (2019) · 10.3% (2021 local) · 9.5% (2024), fourth place.** **The 2024 reverse has a specific cause: MK took a substantial share of the same constituency**, particularly in KwaZulu-Natal, and the EFF's own former deputy president left to lead MK's caucus. **The defence even opponents concede: expropriation without compensation, free higher education and the nationalisation question were marginal in 2013 and central by 2017.**"
+      "back": "**6.35% (2014), from a standing start fourteen months after founding · 8.2% (2016 local) · 10.8% (2019) · 10.3% (2021 local) · 9.5% (2024), fourth place · about 6% (2026 local).** **The usual explanation of the reverse: MK took a substantial share of the same constituency**, particularly in KwaZulu-Natal, and the EFF's own former deputy president left to lead MK's caucus. **The defence even opponents concede: expropriation without compensation, free higher education and the nationalisation question were marginal in 2013 and central by 2017.**"
     }
   ],
   "The IFP, and the regional parties": [
@@ -2866,7 +2886,7 @@
     {
       "kind": "grammar",
       "front": "Why the long tail exists, and what it does",
-      "back": "**No threshold, and a seat costs roughly a quarter of one per cent** — so in 2024 more than fifty parties contested and about eighteen won seats. **For no threshold:** every vote elects somebody; minority and regional views get real representation; new entry is possible, which is how the EFF and MK grew; it is what section 46 most naturally produces. **Against:** fragmentation makes coalitions unstable; **a party with one seat held the Johannesburg mayoralty from 2023**; and COPE's collapse shows low barriers also produce parties that cannot sustain themselves."
+      "back": "**No threshold, and a seat costs roughly a quarter of one per cent** — so in 2024 more than fifty parties contested and about eighteen won seats. **For no threshold:** every vote elects somebody; minority and regional views get real representation; new entry is possible, which is how the EFF and MK grew; it is what section 46 most naturally produces. **Against:** fragmentation makes coalitions unstable; **a party with three of 270 council seats held the Johannesburg mayoralty in 2023–24**; and COPE's collapse shows low barriers also produce parties that cannot sustain themselves."
     },
     {
       "kind": "word",
@@ -2890,7 +2910,7 @@
     {
       "kind": "grammar",
       "front": "The ANC's vote share and vote count",
-      "back": "**62.65% / 12.2m (1994) · 66.35% (1999) · 69.69% (2004) · 65.90% (2009) · 62.15% (2014) · 57.50% / 10.0m (2019) · 40.18% / about 6.5m (2024).** **A gradual decline from 2004, then seventeen points in one election — and about 3.5 million voters lost between 2019 and 2024, about 5.7 million against the 2009 peak.** Turnout, as a share of registered voters, fell every election: **about 89% (1999), 77% (2004 and 2009), 73% (2014), 66% (2019), 59% (2024), and 46% at the 2021 local elections.**"
+      "back": "**62.65% / 12.2m (1994) · 66.35% (1999) · 69.69% (2004) · 65.90% (2009) · 62.15% (2014) · 57.50% / 10.0m (2019) · 40.18% / about 6.5m (2024).** **A gradual decline from 2004, then seventeen points in one election — and about 3.5 million voters lost between 2019 and 2024, about 5.7 million against the 2009 peak.** Turnout, as a share of registered voters, fell every election: **about 89% (1999), 77% (2004 and 2009), 73% (2014), 66% (2019), 59% (2024), and 46% at the 2021 local elections** — rising again to about 52% at the 2026 local elections."
     },
     {
       "kind": "grammar",
@@ -2917,7 +2937,7 @@
     {
       "kind": "grammar",
       "front": "The coalition stability reforms",
-      "back": "**A threshold for coalition participation** — ending one-seat mayoralties. **A constructive vote of no confidence** — the German model: a mayor or President may only be removed if a replacement is simultaneously elected. **Cooling-off periods** barring no-confidence motions in a term's first and last year. **Codified, enforceable coalition agreements.** **Direct election of mayors.** **Most require only ordinary legislation.** **The honest counter: stability and accountability trade off — a constructive vote makes a bad mayor harder to remove too.**"
+      "back": "**A threshold for coalition participation** — ending mayoralties held by parties with a handful of seats. **A constructive vote of no confidence** — the German model: a mayor or President may only be removed if a replacement is simultaneously elected. **Cooling-off periods** barring no-confidence motions in a term's first and last year. **Codified, enforceable coalition agreements.** **Direct election of mayors.** **Most require only ordinary legislation.** **The honest counter: stability and accountability trade off — a constructive vote makes a bad mayor harder to remove too.**"
     }
   ],
   "Party funding": [
@@ -2929,12 +2949,12 @@
     {
       "kind": "word",
       "front": "The Political Party Funding Act, 2018",
-      "back": "In force **1 April 2021**, forced by ***My Vote Counts v Minister of Justice* (2018)**, which held PAIA invalid for failing to provide for access to information on private party funding. **Disclosure of donations above R100,000 from a single donor in a financial year, published quarterly by the IEC; a cap of R15 million per donor per party per year; donations prohibited from foreign governments and agencies, organs of state and state-owned enterprises, and from anyone in exchange for a benefit.** **Before 2021 there was no disclosure at all.**"
+      "back": "In force **1 April 2021**, forced by ***My Vote Counts* (2018)**. **Donations above a threshold must be disclosed and are published quarterly by the IEC; one donor's yearly giving to a party is capped; foreign governments, organs of state and SOEs may not donate.** The threshold and cap rose from **R100,000 and R15m** to **R200,000 and R30m in August 2025.**"
     },
     {
       "kind": "grammar",
       "front": "What the funding disclosures do not cover",
-      "back": "**Donations below R100,000** — R99,000 from many sources is invisible. **In-kind support**, poorly captured. **Third-party spending** by organisations that are not parties, entirely unregulated. **Campaign spending**, which has no ceiling. **Incumbency advantage** — government advertising and state communication during a campaign. **And the largest gap: internal party leadership contests, which are outside the regime entirely — and from the recall lesson, an internal leadership contest selects the country's President.**"
+      "back": "**Donations below the disclosure threshold** — many just-under gifts are invisible. **In-kind support**, poorly captured. **Third-party spending**, unregulated. **Campaign spending**, with no ceiling. **Incumbency advantage.** **And the largest gap: internal party leadership contests, which are outside the regime entirely — and an internal contest can select the country's President.**"
     },
     {
       "kind": "grammar",
@@ -2973,7 +2993,7 @@
     {
       "kind": "word",
       "front": "The Secrecy Bill",
-      "back": "**The Protection of State Information Bill** — broad classification powers, severe penalties for possession and publication, no adequate public interest defence — was introduced in 2010, opposed by **the Right2Know campaign**, **passed by Parliament in 2013, and has never been signed by the President.** **Passed, unassented, not law — for over a decade.** So **the apartheid-era secrecy statutes remain partly in force**, the reform did not happen either, **and the Bill remains available to be signed.**"
+      "back": "**The Protection of State Information Bill** (2010): broad classification powers, heavy penalties, no adequate public interest defence; opposed by **Right2Know.** **Passed in 2013, sent back by two Presidents (2013 and 2020), revived in Parliament in 2024, and still not law.** Meanwhile **apartheid-era secrecy statutes remain partly in force.**"
     },
     {
       "kind": "word",
@@ -3051,7 +3071,7 @@
     {
       "kind": "grammar",
       "front": "The three scenarios, with their tests",
-      "back": "**1 Consolidation into two or three blocs** — coalition becomes routine and small parties are squeezed. **Test: do small parties' shares fall in 2026 and 2029, and do GNU parties campaign as a bloc?** **2 Continued fragmentation and paralysis** — no threshold, low entry barriers, 26 million non-voters as a grievance base. **Test: MK's and ActionSA's 2026 local results, and whether a new party polls above 5%.** **3 Realignment around the constitutional question** — the dividing line becomes acceptance of the 1996 settlement. **Test: whether MK's and the EFF's combined share rises and their constitutional positions become more central.**"
+      "back": "**1 Consolidation into blocs** — test: do small parties fade and GNU parties campaign together? **2 Continued fragmentation** — test: do new parties keep passing 5%? **3 Realignment around the 1996 settlement** — test: does MK's and the EFF's combined share rise? **The 2026 local results** gave scenario 2 the most (more hung councils, ActionSA past 5%), and 2029 is the real test."
     },
     {
       "kind": "word",
@@ -3061,7 +3081,7 @@
     {
       "kind": "grammar",
       "front": "The seven things to watch in a South African election",
-      "back": "**1 Turnout** — 46% at the 2021 local elections is the benchmark. **2 MK's local result against its 14.58%** — does a party built in eight months have ward structures? **3 The ANC's floor** — 45% locally in 2021, 40% nationally in 2024: which is the trend? **4 The DA's ceiling** — three elections at 21–22%. **5 Whether the SACP contests independently**, which would end the alliance as constituted since 1990. **6 Hung councils against 2021's 60–70.** **7 Independents winning wards** — the one ballot where a voter chooses a person."
+      "back": "**Turnout; MK's result against 2024; the ANC's floor; the DA's ceiling; the SACP; hung councils; independents in wards.** **In the 2026 local elections:** turnout up to about 52%; MK about 10% and largest in eThekwini; ANC about 31%; DA about 25%; SACP stood alone; well over a hundred hung councils."
     }
   ],
   "How to read the last thirty years": [
@@ -3170,7 +3190,7 @@
     {
       "kind": "grammar",
       "front": "The murder rate's two movements",
-      "back": "**About 67 per 100,000 in 1994–95; about 47 in 2002–03; about 30 in 2011–12 — the low point; about 45 by 2023–24.** In absolute terms roughly **26,000 murders in the mid-1990s, 15,600 in 2011–12, and above 27,000 by the mid-2020s.** **A halving and then a two-thirds increase — and the two movements have different explanations**, which is why this is the most informative crime statistic in the country."
+      "back": "**About 67 per 100,000 in 1994–95; about 30 in 2011–12, the low point; about 45 in 2023–24.** **In numbers: about 26,000 in the mid-1990s, 15,600 in 2011–12, a peak of 27,621 in 2023–24, then 24,692 in 2024–25 and still falling.** **Each movement has its own explanation.**"
     },
     {
       "kind": "grammar",
@@ -3187,17 +3207,22 @@
     {
       "kind": "grammar",
       "front": "What the education system achieved, and did not",
-      "back": "**Achieved: one system from nineteen; per-learner spending equalised and then reversed in favour of poorer schools; near-universal enrolment for ages 7–15 and near-universal Grade R; no-fee schooling for 75–80% of schools; a meal a day to 9–10 million learners; higher education enrolment roughly doubled — all on education spending of about 6% of GDP, among the world's highest.** **Not achieved: outcomes. PIRLS 2021 found about 81% of Grade 4s could not read for meaning in any language, the lowest of all participants.** **Access was solved.**"
+      "back": "**Achieved: one system from nineteen; spending equalised and then tilted to poorer schools; near-universal enrolment for ages 7–15; no-fee schooling for most schools; a daily meal for 9–10 million learners.** **Not achieved: outcomes — PIRLS 2021 found about 81% of Grade 4s could not read for meaning, the lowest of all participants.**"
     },
     {
       "kind": "grammar",
       "front": "Why the matric pass rate misleads",
-      "back": "**The NSC pass rate rose from around 60% in the late 2000s to the high 80s — and it is calculated on those who write.** **Of roughly 1.2 million who start Grade 1, on the order of 700,000 write matric**, so a rising pass rate with falling throughput can mean the weakest were not entered. **The pass requirement is 30% in some subjects and 40% in others.** **Use instead: bachelor passes as a share of the original Grade 1 cohort — on the order of 15% or less.**"
+      "back": "**The pass rate is calculated on those who write, and of roughly 1.2 million who start Grade 1, about 700,000 write matric.** **So a rising pass rate can hide falling throughput.** **The more honest number: bachelor passes as a share of the original Grade 1 group — on the order of 15% or less.**"
     },
     {
       "kind": "word",
       "front": "\"Jobs for cash\"",
       "back": "**The Ministerial Task Team report of 2016 found the sale of teaching and principal posts in six provinces**, involving union and departmental officials. **Stage 8's appointment thesis, in schools.** Alongside the other diagnosis items: **early grade reading instruction** (the consensus cause), **teacher subject knowledge** after the teacher training colleges closed, **measured teaching time below the curriculum's requirement**, **pit latrines and the *Komape* litigation**, and **the Grade 4 transition to English**."
+    },
+    {
+      "kind": "word",
+      "front": "The BELA Act's language and admissions sections",
+      "back": "**Sections 4 and 5 of the Basic Education Laws Amendment Act give provincial heads of department the final say over school language and admissions policies.** **Signed 13 September 2024 with those sections delayed three months; after the coalition's clearing house advised against reopening the Act, the whole Act came into force on 20 December 2024**, with the detail left to regulations."
     }
   ],
   "Gender, and gender-based violence": [
@@ -3287,12 +3312,12 @@
     {
       "kind": "grammar",
       "front": "Zondo's scale and its parts",
-      "back": "**Hearings from August 2018 to mid-2021 — on the order of 300 days, broadcast live; about 300 oral witnesses and several hundred more affidavits; on the order of 1.7 million pages of evidence; a cost of about a billion rand; and roughly 5,500 pages of report delivered in five parts between January and June 2022.** **Part One: SAA, SARS, the New Age and government advertising. Two: Transnet and Denel. Three: Bosasa and Transnet. Four: Eskom. Five: the SSA, Parliament, cadre deployment, the ANC, and the recommendations.**"
+      "back": "**Hearings from August 2018 to 2021, about 300 days, broadcast live; some 1.7 million pages of evidence; about a billion rand.** **Roughly 5,500 pages of report in six parts, January to June 2022.** **Parts One to Four: SAA, SARS and the New Age; Transnet and Denel; Bosasa; Eskom. Five: the SSA and crime intelligence, the SABC, PRASA. Six: the ANC, Parliament and the recommendations.**"
     },
     {
       "kind": "grammar",
       "front": "Zondo's achievement, and its limit",
-      "back": "**Achieved: the record — 5,500 pages of tested, free, publicly available evidence, which is why findings can be cited rather than allegations; it survived, with no part set aside by a court, unlike Seriti; a coherent institutional reform agenda, parts of which were implemented (IDAC, the Public Procurement Act); and it made defiance costly.** **Did not: prosecutions, recovery, or the appointment reforms — the highest-leverage recommendations.** **A commission establishes what happened; a prosecution requires a prosecutor, an investigator and a court.**"
+      "back": "**Achieved: a tested public record, which is why findings can be cited; no part set aside by a court, unlike Seriti; a reform agenda partly acted on (IDAC made permanent; the Public Procurement Act passed, not yet in force); defiance made costly.** **Did not: prosecutions, recovery, or the appointment reforms.**"
     },
     {
       "kind": "word",
@@ -3304,7 +3329,7 @@
     {
       "kind": "grammar",
       "front": "Zondo on Parliament",
-      "back": "**It found Parliament failed in its constitutional duty to hold the executive accountable** — committees did not pursue warnings put to them, SCOPA's work was not acted on, and **the governing party's caucus acted to shield the executive**, including by adopting the Nkandla absolution resolution. **The Eskom inquiry of 2017–18 was used to show the failure was a choice, not an incapacity.** **Recommendations: a dedicated mechanism for overseeing the Presidency; committee research capacity; that oversight duty prevail over party instruction; and a constituency element in the electoral system.**"
+      "back": "**Parliament failed in its duty to hold the executive accountable**: committees ignored warnings, SCOPA's work was not acted on, and **the governing party's caucus shielded the executive**, including over Nkandla. **The 2017–18 Eskom inquiry showed the failure was a choice.** **Recommendations included that Parliament consider a constituency element in the electoral system.**"
     },
     {
       "kind": "grammar",
@@ -3313,8 +3338,8 @@
     },
     {
       "kind": "grammar",
-      "front": "Why Zondo's Part Five matters most",
-      "back": "**The transactions are history — the locomotives were bought, the money is gone. The mechanisms are current: cadre deployment, the closed list, committee under-resourcing, party funding thresholds and whistleblower exposure all still exist.** **So the implementation record is the real measure** — IDAC and the Public Procurement Act were real; **the appointment reforms, electoral reform and the whistleblower regime were not.** **And the highest-leverage recommendations are precisely the ones that reduce patronage.**"
+      "front": "Why Zondo's findings on Parliament and the ANC matter most",
+      "back": "**The transactions are history; the mechanisms are current — cadre deployment, the closed list, weak committees, party funding thresholds and exposed whistleblowers all still exist.** **So implementation is the real measure: IDAC was made permanent and the Public Procurement Act passed (not yet in force); the appointment reforms, electoral reform and a whistleblower regime were not.**"
     }
   ],
   "The state capture arithmetic": [
@@ -3343,12 +3368,12 @@
     {
       "kind": "grammar",
       "front": "What the Farlam Commission found",
-      "back": "**The police plan was defective and dangerous, adopted late, and unlawful in material respects.** **The police misled the commission and altered and withheld documents.** **The National Commissioner was found not fit and proper.** Lonmin was criticised for its unfulfilled living-conditions undertakings; findings were made against both unions over the preceding week. **On political responsibility it found no improper influence on the police operation, having considered Ramaphosa's \"concomitant action\" email and his ministerial contacts** — a contested finding. **No police officer has been convicted.**"
+      "back": "**The police plan was defective, dangerous and unlawful in material respects; the police misled the commission and altered documents; the National Commissioner was found not fit and proper.** **It found no improper political influence on the operation, having considered Ramaphosa's \"concomitant action\" email — a contested finding.** **Nobody has been convicted; for 16 August, nobody was charged.**"
     },
     {
       "kind": "grammar",
       "front": "Marikana as stage 8's thesis",
-      "back": "**The constitutional mandate functioned; the commission functioned, was thorough and severe, and was not set aside; the oversight bodies functioned — IPID investigated and a board of inquiry removed the commissioner — and nobody was prosecuted.** **The design worked, the inquiry worked, and the consequence did not.** Politically: **the largest police killing since Sharpeville in 1960**, which drove AMCU's rise, the five-month 2014 platinum strike, **the EFF's founding in 2013**, and lasting damage to the ANC's standing with workers."
+      "back": "**The constitutional mandate, the commission and the oversight bodies all functioned — and nobody was convicted.** **The design worked, the inquiry worked, the consequence did not.** **Politically: the largest police killing since Sharpeville, which fed AMCU's rise, the 2014 platinum strike and the EFF's founding in 2013.**"
     }
   ],
   "RhodesMustFall and FeesMustFall": [
@@ -3428,7 +3453,7 @@
     {
       "kind": "grammar",
       "front": "Phoenix, and what state absence produced",
-      "back": "**36 of the 354 deaths were in Phoenix, north of Durban**, in confrontations between residents who had set up blockades and Black people travelling through — **the great majority of those killed were Black; the area is predominantly Indian.** It opened the most serious public argument about race between Black and Indian South Africans since the 1949 Durban riots. **The point to carry: a week of state absence produced armed community defence, and armed community defence produced a racial massacre.**"
+      "back": "**36 of the 354 deaths were in Phoenix, north of Durban, at residents' blockades; most of those killed were Black, in a mainly Indian area.** **The SAHRC and the CRL Rights Commission found Black people were targeted for their race.** **Whether to call it a massacre is disputed.** **The point: state absence produced armed community defence, which produced racially targeted killings.**"
     }
   ],
   "Phala Phala": [
@@ -3440,29 +3465,29 @@
     {
       "kind": "grammar",
       "front": "The section 89 panel, and the vote",
-      "back": "**An independent panel appointed by the Speaker under rules that existed only because *EFF v Speaker* (2017) ordered them made, chaired by former Chief Justice Sandile Ngcobo.** Its task was **not to decide guilt but whether there was a prima facie case to answer.** **It found prima facie evidence of a serious violation and serious misconduct.** **On 13 December 2022 the National Assembly voted not to adopt the report, so no inquiry was held.** **The same closed-list discipline that removed two presidents by party decision protected one from a constitutional process.**"
+      "back": "**An independent panel chaired by former Chief Justice Ngcobo found a prima facie case of serious violation and misconduct.** **On 13 December 2022 the Assembly voted not to adopt it, so no inquiry was held.** **On 8 May 2026 the Constitutional Court set that vote aside and referred the report to the impeachment committee; on 25 November 2026 the Western Cape High Court set the panel's report itself aside.**"
     },
     {
       "kind": "grammar",
       "front": "Why the Phala Phala findings are not contradictory",
-      "back": "**A panel found a prima facie case; the Reserve Bank found no exchange control contravention; the Public Protector cleared him under the Ethics Code; and no charges were brought.** **Those are not contradictory, because they answered different questions on different standards — a prima facie case to answer is a far lower threshold than a contravention proved.** **Both results can be correct, and anybody citing only one of them is making an argument rather than reporting.**"
+      "back": "**A panel found a prima facie case; the Reserve Bank found no exchange control contravention; the Public Protector cleared him under the Ethics Code; no charges were brought.** **They answered different questions on different standards — a prima facie case is a far lower bar than a contravention proved.** Anyone citing only one is making an argument, not reporting."
     }
   ],
   "2024, and the coalition": [
     {
       "kind": "grammar",
       "front": "The sixteen days of June 2024",
-      "back": "**The Constitution requires the National Assembly's first sitting within 14 days of the result's declaration, at which it must elect a President** — so the parties had under two weeks. **2 June: the result declared. 14 June: a Statement of Intent signed and Ramaphosa re-elected President. 30 June: a Cabinet with roughly a dozen posts outside the ANC, the DA taking six.** **A governing party of thirty years lost its majority and partial power transferred in sixteen days, with no institution failing and no result disputed.**"
+      "back": "**The Assembly must sit within 14 days of the result and elect a President.** **2 June: result declared. 14 June: Statement of Intent signed, Ramaphosa re-elected. 30 June: a Cabinet with about a dozen posts outside the ANC, six of them the DA's.** **No institution failed; MK's court challenge to the result was withdrawn and a later review dismissed.**"
     },
     {
       "kind": "grammar",
       "front": "What the Statement of Intent does not contain",
-      "back": "**It sets priorities — growth, jobs, poverty and the cost of living, state capability, stabilising local government — a decision rule of \"sufficient consensus\", and a clearing house for disputes.** **It contains no binding programme, no enforcement mechanism, and no procedure for a party's exit.** **And the 1996 precedent is the warning: the National Party walked out of the constitutionally mandated GNU with two years to run, and nothing followed.**"
+      "back": "**It sets priorities, a decision rule of \"sufficient consensus\" and a clearing house for disputes.** **It contains no binding programme, no enforcement mechanism and no exit procedure.** **The warning is 1996: the National Party walked out of the mandated GNU and nothing followed.**"
     },
     {
       "kind": "grammar",
       "front": "The three questions the coalition has not answered",
-      "back": "**1 Can it make a contested decision?** It has reformed by regulation and deferred by legislation — **NHI, expropriation, BELA and the fiscal question are all live and unresolved.** **2 Does it change accountability?** **Appointment reform has not been enacted, and a coalition is in principle better placed to enact it, because the patronage is no longer one party's to protect.** **3 What does it do to the parties?** Both the ANC's and the DA's supporters are divided about it, and 2026 and 2029 are the test."
+      "back": "**1 Can it make a contested decision?** BELA was closed by moving the detail into regulations; NHI, expropriation and the fiscal question stay open. **2 Does it change accountability?** Appointment reform is still not enacted. **3 What does it do to the parties?** The 2026 local elections were the first test; 2029 is the next."
     }
   ],
   "Foreign policy since 1994": [
@@ -3504,18 +3529,6 @@
       "back": "**In 1994 the SANDF was formed by integrating the SADF, Umkhonto we Sizwe, APLA and four homeland forces — a conventional army and two guerrilla armies that had been fighting each other.** **It held: no coup, no mutiny of consequence, civilian control throughout** — which was not the expected outcome. **Deployments: Burundi from 2001 (successful); the DRC from 2013; Bangui in 2013 where 13–15 soldiers were killed; SAMIM in Mozambique 2021–24; SAMIDRC from December 2023, where 14 soldiers were killed near Goma in January 2025.**"
     }
   ],
-  "Where it stands: a dated scorecard": [
-    {
-      "kind": "grammar",
-      "front": "The thirty-year scorecard, in two columns",
-      "back": "**Unambiguously improved since 1994:** political rights and the rule-of-law institutions; electrification, water and sanitation access; the grant system's reach; life expectancy and HIV treatment; school access and higher education funding; the courts' and the AG's strength; press freedom and civil society's legal reach. **Unambiguously worse since about 2009:** GDP per capita; unemployment; the murder rate; municipal service delivery; educational outcomes; state capacity in policing, prosecution and local government; public debt and debt service."
-    },
-    {
-      "kind": "grammar",
-      "front": "Why the scorecard's two columns prove the capacity thesis",
-      "back": "**The improved column is overwhelmingly things the state delivered by spending money and extending access. The worsened column is overwhelmingly things that require the state to work well.** **That is stage 8's and stage 9's capacity thesis, stated as a thirty-year result** — and it is the strongest single reason the institutions and economy stages come before the narrative one. **And the dating discipline: every figure will be wrong within a year. The point is the habit of finding them, dating them, and noticing the direction.**"
-    }
-  ],
   "How to hold a live argument": [
     {
       "kind": "grammar",
@@ -3532,12 +3545,17 @@
     {
       "kind": "grammar",
       "front": "What the land argument has already settled",
-      "back": "**Ownership is racially skewed — not disputed.** **Section 25(3) does not require market value**; \"willing buyer, willing seller\" was a policy choice. **The Expropriation Act 13 of 2024 expressly provides for nil compensation in defined circumstances** — abandoned or purely speculative land, land where state investment exceeds market value, land already occupied by beneficiaries. **The 2021 constitutional amendment failed at two-thirds.** **And two official panels found section 25 was not the constraint** — budget, corruption, elite capture, post-settlement support and capacity were."
+      "back": "**Ownership is racially skewed — not disputed.** **Section 25(3) does not require market value.** **The Expropriation Act 13 of 2024 allows nil compensation for land expropriated in the public interest, listing four cases \"including but not limited to\" them.** **The 2021 amendment failed; two official panels found section 25 was not the constraint.**"
     },
     {
       "kind": "grammar",
       "front": "The test that is now available on land",
-      "back": "**The Expropriation Act is signed. If the state expropriates at nil compensation several times, measure hectares transferred per rand of budget against the previous decade.** **If the transfer rate does not rise, the constraint was never compensation — and the two panels were right.** Conversely, **if agricultural capital formation and bank lending secured on farmland do not fall materially after commencement, the policy-uncertainty argument was overstated.** **Both claims are directly testable and the test has begun.**"
+      "back": "**If the Act survives its court challenges and the state expropriates at nil compensation several times, measure hectares transferred per rand against the previous decade.** **If the rate does not rise, compensation was never the constraint.** **If farm investment and lending do not fall, the uncertainty argument was overstated.**"
+    },
+    {
+      "kind": "word",
+      "front": "Section 12(3) of the Expropriation Act",
+      "back": "**Nil compensation \"may be just and equitable\" for land expropriated in the public interest, \"including but not limited to\": (a) unused land held only for its rising value; (b) unused state land acquired for nothing; (c) abandoned land; (d) land worth no more than the state's investment in it.** The open wording is the critics' strongest textual point."
     }
   ],
   "Land: communal tenure": [
@@ -3556,12 +3574,12 @@
     {
       "kind": "grammar",
       "front": "What both sides of the fiscal argument agree on",
-      "back": "**The numbers** (debt 75–77% of GDP from 26% in 2008; debt service among the largest spending items; a primary surplus achieved). **Where the debt came from** — the post-2008 revenue collapse, the wage bill, SOE bailouts, slow growth, the downgrades — **and not principally social grants.** **The sustainability condition** — nominal growth above the effective interest rate, with a primary surplus. **And the composition critique: the consolidation fell on capital and maintenance rather than the wage bill, which both sides agree was wrong.**"
+      "back": "**Debt roughly tripled as a share of GDP since 2008, and debt service is among the largest spending lines.** **It came from the post-2008 revenue collapse, the wage bill, SOE bailouts, slow growth and downgrades — not mainly from grants.** **Sustainability needs nominal growth above the interest rate, with a primary surplus.** **And cutting capital rather than the wage bill was the wrong mix.**"
     },
     {
       "kind": "grammar",
       "front": "The natural experiment in the fiscal argument",
-      "back": "**Load-shedding has largely stopped since 2024 without a fiscal expansion.** **If growth recovers materially, the binding constraint was electricity rather than the fiscal stance. If it does not, the expansion case strengthens considerably.** **And the operative question both sides avoid is the wage bill** — the expansion case asks for borrowing to fund a line item that grew through pay rather than staff, and the consolidation case protected it. **That is a narrower argument than the public one.**"
+      "back": "**Load-shedding largely stopped from 2024 without a fiscal expansion.** **If growth recovers materially, electricity was the binding constraint; if not, the expansion case strengthens.** **And the question both sides avoid is the wage bill.**"
     }
   ],
   "A basic income grant": [
@@ -3585,7 +3603,7 @@
     {
       "kind": "grammar",
       "front": "The two tests that would settle NHI",
-      "back": "**1 How is the Fund's board appointed?** Stage 8's appointment correlation is the thing to apply: **a commission-type process, or a minister appointing the board of the largest procurement entity in the country.** **2 Where is the costing?** **Treasury's full public costing has been requested repeatedly and not published — and that absence is the most telling fact in the argument.** Then watch the Fund's procurement, audit outcomes and accreditation capacity in its first three years."
+      "back": "**1 How is the Fund's board appointed?** A commission-type process, or a minister appointing the board of the country's largest buyer. **2 Where is the costing?** **Treasury's full public costing has been asked for repeatedly and not published, and that absence is the most telling fact in the argument.**"
     }
   ],
   "BEE's future": [
@@ -3628,14 +3646,14 @@
     {
       "kind": "grammar",
       "front": "The strongest point the Reserve Bank's critics have",
-      "back": "**The Bank has undershot the 3–6% target band's midpoint in several recent periods.** **\"The mandate is price stability\" does not answer whether the target itself is set correctly** — which is where the real argument is, and it is the most tractable part: **both Treasury and the Bank have publicly engaged with lowering the target toward 3%.** **And the shareholding question is a distraction: shareholders have no monetary policy role, so raising it weakens the serious argument.**"
+      "back": "**Under the old 3–6% band the Bank sometimes ran inflation below the midpoint.** **\"The mandate is price stability\" does not answer whether the target is set correctly — and in November 2025 the Minister and the Bank lowered it to 3%, plus or minus one point.** **The shareholding question is a distraction: shareholders have no say in monetary policy.**"
     }
   ],
   "Electoral reform": [
     {
       "kind": "grammar",
       "front": "Why electoral reform needs no amendment",
-      "back": "**Section 46 requires only that the system \"results, in general, in proportional representation\" — closed lists are in the Electoral Act.** **So a mixed-member proportional system, a threshold and open lists are all available by ordinary legislation.** **Recommended by the Van Zyl Slabbert Electoral Task Team in 2003 and by the Zondo Commission in 2022, twenty years apart, and never done** — **because every party in Parliament benefits from the current system. That is the explanation, and it should be stated.**"
+      "back": "**Section 46 requires only that the system \"results, in general, in proportional representation\"; closed lists are in the Electoral Act.** **So constituencies, a threshold and open lists are all available by ordinary legislation.** **Recommended by the Van Zyl Slabbert Task Team (2003) and Zondo (2022), and never done — every party in Parliament benefits from the current system.**"
     },
     {
       "kind": "grammar",
@@ -3647,12 +3665,12 @@
     {
       "kind": "grammar",
       "front": "The best-evidenced coalition reform",
-      "back": "**A constructive vote of no confidence: a mayor or President may be removed only if a replacement is elected in the same vote** — the German model, with a long comparative record in Germany and Spain. **It directly addresses the municipal mayoral churn that stage 8 names as a leading cause of local government failure, and it requires only ordinary legislation.** **It has not been introduced.** **The honest objection: stability and accountability trade off — it makes a bad mayor harder to remove too.**"
+      "back": "**A constructive vote of no confidence: a mayor or President may be removed only if a replacement is elected in the same vote** — the German model, with a long record in Germany and Spain. **It targets the mayoral churn stage 8 blames for council failure and needs only ordinary legislation.** **The objection: it makes a bad mayor harder to remove too.**"
     },
     {
       "kind": "grammar",
       "front": "The four dated tests of the coalition",
-      "back": "**NHI's implementation, the Expropriation Act's commencement, the BELA Act's sections 4 and 5 on language and admissions, and the next budget's revenue measures.** **Each is an observable test of whether a coalition can make a contested decision, as against deferring it.** **So far the record is reform by regulation and deferral by legislation.** And the broader test: **whether the coalition parties campaign against each other locally while governing together nationally** — the hardest test of a coalition anywhere."
+      "back": "**NHI's implementation, the expropriation litigation and the Act's commencement, the BELA regulations, and the next budget's revenue measures.** **Each tests whether a coalition can decide rather than defer.** **And the hardest test anywhere — the partners campaigning against each other locally while governing together — came in November 2026.**"
     }
   ],
   "Devolution": [
@@ -3683,12 +3701,12 @@
     {
       "kind": "grammar",
       "front": "Why crime is the argument least in need of being had",
-      "back": "**The diagnosis is not contested: the number of police is not the problem; investigative capacity is; impunity is the mechanism; resource allocation is skewed (the Equality Court so held); the National Commissioner is appointed by the President alone; and the firearms stock matters.** **The remedies are known, mostly technical and budgetable, and have not been done.** **That is a consequence-management and appointment problem, not a knowledge problem** — and of everything in stage 12, this is the argument most in need of being acted on."
+      "back": "**The diagnosis is agreed: police numbers are not the problem; investigative capacity is; impunity is the mechanism; resources are skewed (the Equality Court so held); the President alone appoints the National Commissioner.** **The remedies are known and budgetable and have not been done** — an appointment and consequence problem, not a knowledge problem."
     },
     {
       "kind": "grammar",
       "front": "The crime data that is not published",
-      "back": "**The murder detection rate against the murder rate, by province and by station, over time — SAPS holds this and publishes little of it, which is itself the finding.** Also directly measurable and unpublished: **conviction rates in cases where DNA evidence was and was not available in time**, which the forensic laboratories' own data would show. **And the Equality Court's police allocation order has a compliance timetable: watch whether allocation shifts and whether murder rates in the reallocated areas move.**"
+      "back": "**The murder detection rate against the murder rate, by station, over time: SAPS holds it and publishes little, which is itself the finding.** **Also unpublished: conviction rates with and without timely DNA evidence.** **Without these, nobody can show what caused the fall in murders since 2023–24.**"
     }
   ],
   "Migration": [
@@ -3719,12 +3737,46 @@
     {
       "kind": "grammar",
       "front": "The quarterly and annual routine",
-      "back": "**Quarterly: four numbers — the absorption rate (StatsSA QLFS), the murder rate (SAPS), Eskom's energy availability factor, and debt service (Budget Review). Write the date.** **Annually: the whole stage 11 scorecard, noting which rows moved against the direction you expected — and write down why you were wrong before looking for a reason you were right.** **After each election: stage 10's seven things to watch, with your prediction written down beforehand.**"
+      "back": "**Monthly: check the dated table at the end of stage 11 and change what has moved.** **Quarterly: four numbers — the absorption rate (StatsSA), the murder count (SAPS), Eskom's energy availability factor, and debt service (Budget Review), each dated.** **Annually: the whole table, noting what moved against your expectation — and why you were wrong before why you were right.**"
     },
     {
       "kind": "grammar",
       "front": "Why the curriculum is ordered as it is",
       "back": "**Stage 1 is first because a reader who cannot place a source reads a committed account as a neutral one. Stages 2 to 6 are the history, because the present is unintelligible without it. Stage 7 is the document. Stages 8 to 10 are the machinery — institutions, economy, parties — because the machinery is more durable and more useful than the events. Stage 11 is the events. Stage 12 is the arguments.** **The events change constantly, the machinery changes slowly, and the method does not change at all.**"
+    }
+  ],
+  "The police crisis, 2025-2026": [
+    {
+      "kind": "word",
+      "front": "The Madlanga Commission",
+      "back": "**A judicial commission of inquiry established on 13 July 2025 and chaired by Acting Deputy Chief Justice Mbuyiseli Madlanga, after KwaZulu-Natal's police commissioner alleged that the Minister of Police had colluded with criminals to disband the Political Killings Task Team.** **Its interim report (December 2025) rested on prima facie evidence, not final findings.**"
+    },
+    {
+      "kind": "grammar",
+      "front": "Masemola's suspension and reinstatement, 2026",
+      "back": "**23 April 2026: the National Commissioner appeared in court on four PFMA counts over a R360 million police health tender and was suspended.** **22 September: the charges were withdrawn on the NDPP's instruction.** **16 October: the President lifted the suspension.**"
+    },
+    {
+      "kind": "grammar",
+      "front": "The two inquiries into the police allegations",
+      "back": "**The Madlanga Commission (a judge, appointed by the President) and the National Assembly's ad hoc committee (MPs in proportion to party seats) investigated the same allegations at the same time.** **Both produce findings and recommendations; neither can convict anyone.**"
+    }
+  ],
+  "Where things stand: the dated table": [
+    {
+      "kind": "grammar",
+      "front": "The thirty-year scorecard, in two columns",
+      "back": "**Improved since 1994:** political rights, electrification and water, the grant system's reach, life expectancy and HIV treatment, school access. **Worse since about 2009:** GDP per capita, unemployment, municipal services, learning outcomes, public debt, and the murder rate (up from its 2011–12 low to a 2023/24 peak, falling since). Current figures: the dated table."
+    },
+    {
+      "kind": "grammar",
+      "front": "What the scorecard's two columns are used to argue",
+      "back": "**The capacity reading:** the gains are what spending and access can buy; the losses need a state that works well. **The objection:** some losses track growth and the world economy, not the state, and one country over thirty years cannot separate the two. **The test:** places with the same money and different management, and whether recoveries hold where management changed."
+    },
+    {
+      "kind": "word",
+      "front": "The dated table",
+      "back": "The one lesson (end of stage 11) that holds every figure that goes out of date — office holders, seats, rates, debt, laws not yet in force — each with its date and source. Other lessons teach how things work and point there."
     }
   ]
 }

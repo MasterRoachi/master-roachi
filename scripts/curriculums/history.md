@@ -6,13 +6,22 @@ written: 2026-11-04
 
 # History — the plan
 
-**Status: complete, 2026-11-04. 12 stages, 359 lessons, 1,291 cards, 945
-lesson sources, all applied.** Approved the same day with the full length kept.
+**Status: complete, 2026-11-04; revised 2026-12-24. 12 stages, 359 lessons,
+1,291 cards, 947 lesson sources.** Approved the same day with the full length kept.
 Stages 2–12 were written in parallel from one brief and merged by a script that
 refuses a repeated lesson name or card front across stages, a lesson under
 1,200 characters, and any note that reveals a private library. Every primary-
 source quotation was fetched from a public-domain text and checked word for
 word; anything that could not be fetched is paraphrased and says so.
+
+**The 24 December 2026 revision**, after a soundness check: every lesson now
+ends with a **Try it.** task (359 tasks); map and object lessons carry
+pictures from Wikimedia Commons (39 pictures, each credited in its caption);
+confirmed errors were corrected (stage 12 brought up to date on Iran, Hungary
+and US trade; the oldest cave art; the slave-trade economics papers; and about
+twenty smaller dates and wordings found while the tasks were written);
+Muscovy and Peter the Great gained free links; and sources that named only a
+site's front page now point at the exact page where one exists.
 
 His rulings: a **world survey**, **from zero**, **chronological with every
 region in each age**, **South Africa kept brief** (SA Politics covers it in
@@ -83,24 +92,25 @@ narrative.
 
 Module names start with `Stage`, so the dashboard draws them as the stage deck.
 
-| # | Stage | Covers | Roughly |
+| # | Stage | Covers | Lessons |
 | --- | --- | --- | --- |
-| 1 | Stage 1 — How history is known | evidence, dating, maps, causation; then the first humans, out of Africa, the Ice Age | 20 |
-| 2 | Stage 2 — The first farmers and the first cities | the Neolithic across the world; Sumer, Egypt, the Indus, the Yellow River, Norte Chico; writing | 28 |
+| 1 | Stage 1 — How history is known | evidence, dating, maps, causation; then the first humans, out of Africa, the Ice Age | 22 |
+| 2 | Stage 2 — The first farmers and the first cities | the Neolithic across the world; Sumer, Egypt, the Indus, the Yellow River, Norte Chico; writing | 29 |
 | 3 | Stage 3 — Bronze Age empires, 2000–1000 BC | Babylon, the Hittites, New Kingdom Egypt, Mycenae, the Shang, the Olmec; the collapse | 26 |
-| 4 | Stage 4 — The axial age, 800–300 BC | Assyria and Persia; Greece; the Buddha and India's states; Confucius and the Warring States; the prophets of Israel | 30 |
-| 5 | Stage 5 — The classical empires, 300 BC–AD 300 | Alexander's heirs, Rome, the Mauryas and Guptas, Qin and Han, Parthia, Meroë and Aksum, the Maya; the Silk Roads | 32 |
-| 6 | Stage 6 — Faiths and new empires, 300–1000 | Christian Rome and Byzantium, the rise of Islam and the caliphates, Tang China, the Franks, Ghana; the conversion of the world | 32 |
-| 7 | Stage 7 — The connected Middle Ages, 1000–1450 | the Crusades, the Song, the Mongols, Mali and Great Zimbabwe, the Aztecs and the Inca, the Black Death; the fall of Constantinople | 32 |
-| 8 | Stage 8 — The world joined, 1450–1750 | the oceans crossed, the Columbian exchange, the gunpowder empires (Ottoman, Safavid, Mughal), Ming and Qing, the Reformation, the Atlantic slave trade, the scientific revolution | 32 |
+| 4 | Stage 4 — The axial age, 800–300 BC | Assyria and Persia; Greece; the Buddha and India's states; Confucius and the Warring States; the prophets of Israel | 33 |
+| 5 | Stage 5 — The classical empires, 300 BC–AD 300 | Alexander's heirs, Rome, the Mauryas and Guptas, Qin and Han, Parthia, Meroë and Aksum, the Maya; the Silk Roads | 33 |
+| 6 | Stage 6 — Faiths and new empires, 300–1000 | Christian Rome and Byzantium, the rise of Islam and the caliphates, Tang China, the Franks, Ghana; the conversion of the world | 33 |
+| 7 | Stage 7 — The connected Middle Ages, 1000–1450 | the Crusades, the Song, the Mongols, Mali and Great Zimbabwe, the Aztecs and the Inca, the Black Death; the fall of Constantinople | 35 |
+| 8 | Stage 8 — The world joined, 1450–1750 | the oceans crossed, the Columbian exchange, the gunpowder empires (Ottoman, Safavid, Mughal), Ming and Qing, the Reformation, the Atlantic slave trade, the scientific revolution | 33 |
 | 9 | Stage 9 — Revolutions and empires, 1750–1914 | the American, French and Haitian revolutions; industry; nations; empires in Africa and Asia; the Meiji; the Cape and the Boer wars (brief) | 32 |
-| 10 | Stage 10 — The world wars, 1914–1945 | the First World War, the Russian revolution, the Depression, fascism, the Second World War, the Holocaust | 28 |
-| 11 | Stage 11 — The Cold War and decolonisation, 1945–1991 | the superpowers, China's revolution, India and Pakistan, Africa's independence, apartheid (brief, pointing across), the fall of the Soviet Union | 28 |
-| 12 | Stage 12 — The world now, 1991– | globalisation, the internet, 9/11 and after, China's rise, the climate, the present wars; how to read the news as history | 20 |
+| 10 | Stage 10 — The world wars, 1914–1945 | the First World War, the Russian revolution, the Depression, fascism, the Second World War, the Holocaust | 30 |
+| 11 | Stage 11 — The Cold War and decolonisation, 1945–1991 | the superpowers, China's revolution, India and Pakistan, Africa's independence, apartheid (brief, pointing across), the fall of the Soviet Union | 30 |
+| 12 | Stage 12 — The world now, 1991– | globalisation, the internet, 9/11 and after, China's rise, the climate, the present wars; how to read the news as history | 23 |
 
-About **340 lessons**: more than the first guess, because the all-regions rule
-means each age has four or five regions to cover. That is a first estimate, as
-Shona's was, and it gets corrected as each stage is written.
+**359 lessons** in all: more than the first guess of about 340, because the
+all-regions rule means each age has four or five regions to cover. Stage names
+in the dashboard are the module names in `history.mjs` (for example
+"Stage 1 · How history is known, and the first humans").
 
 ## How a lesson is written
 
@@ -111,6 +121,16 @@ Shona's was, and it gets corrected as each stage is written.
   what would decide between them.
 - **Further reading per lesson**: the OpenStax chapter, the primary source, and
   a printed book for depth.
+- **A task at the end**: one `**Try it.**` line, 1 to 3 sentences, doable on a
+  phone in a few minutes from the lesson alone: put events in order, weigh two
+  causes, argue the weaker side of a contested question, sketch a map from
+  memory, explain a term aloud. Written for one reader or two studying together;
+  where a task suits a pair it says so and gives a solo version.
+- **Pictures** where they teach: `![caption with credit](url)` on its own line,
+  Wikimedia Commons only, public domain or CC, the licence in the caption. The
+  app lifts them into a "Visual examples" section under the lesson.
+- **Stage 12 is dated.** Its lessons say "as of November 2026" (a few carry
+  December 2026 notes) and want rechecking twice a year.
 
 ## Cards
 

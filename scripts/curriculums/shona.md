@@ -1,9 +1,10 @@
 # Shona — the plan
 
-**Status: approved 2026-10-19; written in full 2026-11-05. Twelve stages,
-280 lessons, 1,239 cards: Stages 1–10 follow FSI's Units 1–49 to the end of
-the course, Stage 11 reads the Shona Bible, and Stage 12 is Ad astra. The
-proverbs and respect stage the plan named is not written: see Open.**
+**Status: approved 2026-10-19; written in full 2026-11-05; corrected and
+extended 2026-12-24 after a soundness check (see *The 24 December check*).
+Thirteen stages, 295 lessons, 1,304 cards: Stages 1–10 follow FSI's Units
+1–49 to the end of the course, Stage 11 reads the Shona Bible, Stage 12 is
+proverbs and respect, and Stage 13 is Ad astra.**
 
 His rulings so far: Shona is the first of the five empty curriculums to be
 built; **from zero**, zero to mastery, like Japanese and Greek; and the same
@@ -53,12 +54,11 @@ Free first, as with every rewrite.
 | --- | --- | --- |
 | **FSI Shona Basic Course** (Stevick, Mataranyika & Mataranyika, 1965) | 534 pages and 35 audio files, US-government, public domain. Graded dialogues, drills and grammar notes | The spine of Stages 1–10: the dialogues, the drills, the texts of Units 38–49, and the audio for the ear (recorded for Units 1–35 only; 36–49 have none) |
 | **Shona Language Course, Books I–III** (University of Wisconsin, digitised) | Lessons, notes and vocabulary, exercises — **with tone marked H/L**, including the verb's tone patterns | The tone reference, and the grammar notes beside FSI |
-| **Swarthmore Talking Dictionary** | Online Shona dictionary, much of it with native-speaker audio | Hearing a word's tone before learning it |
-| **Shona Bible** (Biblica, 2017), via ebible.org | The whole Bible in modern Shona, CC BY-SA, downloadable | Stage 11, the first long reading — and a text he knows in English, set beside the public-domain Berean Standard Bible |
+| **Shona Living Dictionary** (livingdictionaries.app/shona) | 704 entries with native-speaker recordings, from the 2014 Zimbabwe Language Revitalization Workshop; it now hosts the Swarthmore talking dictionary | Hearing a word's tone before learning it |
+| **VaShona dictionary** (vashona.com) | Free Shona–English dictionary that labels Manyika, Zezuru, Karanga and Standard forms | Finding today's word beside FSI's eastern one; volunteer-made, so the partner confirms |
+| **Shona Bible** (Biblica, 2017), via ebible.org | The whole Bible in modern Shona, CC BY-SA, downloadable | Stage 11, the first long reading — and a text the reader knows in English, set beside the public-domain Berean Standard Bible |
 | Mawadza, *Beginner's Shona* (Hippocrene) | 12 modern units; the book is paid, **the audio is free** | Optional: a modern second voice beside FSI's 1965 one |
-| Hannan, *Standard Shona Dictionary* | The standard dictionary, tone marked on every entry | Reference, if he buys it; nothing depends on it |
-
-Nothing for Shona is in his Calibre library (checked 2026-10-19).
+| Hannan, *Standard Shona Dictionary* | The standard dictionary, tone marked on every entry | Reference, if bought; nothing depends on it |
 
 **The rule for writing it.** Japanese and Greek were written largely from
 knowledge; Shona will not be. Every grammar point, concord table, tone pattern
@@ -100,9 +100,10 @@ after another.
 | 9 | If and when, the one we both know, and the first stories (FSI Units 38–43) — **written, 29** | – |
 | 10 | Reading alone: three tales, a country, and the news (FSI Units 44–49) — **written, 27** | – |
 | 11 | Reading the Shona Bible — **written, 24** | – |
-| 12 | Ad astra — open-ended, as Japanese's last stage is — **written, 3** | – |
+| 12 | Proverbs and respect — **written 2026-12-24, 14** | – |
+| 13 | Ad astra — open-ended, as Japanese's last stage is — **written, 3** | – |
 
-**280 lessons**, every one teaching its point in full and then directing
+**295 lessons** (280 to 2026-11-05; 15 added on 2026-12-24: *Shona today* and Stage 12), every one teaching its point in full and then directing
 practice — the rule for every rewrite. **The plan's first guess at Stages 6–10
 is replaced,** his ruling of 2026-11-05: FSI turned out to run to Unit 49, not
 the twenty-odd the plan assumed, so its Units 21–49 became Stages 6–10, each
@@ -118,7 +119,7 @@ Built from the page images of FSI and Carter, not their OCR text, which
 mangles the tone marks (FSI's *zvavó* comes out as "zvav6"). Every dialogue
 line was re-read at high resolution before it became a card. Where the two
 courses describe a thing differently — the whistled *zv*, for one — the lesson
-gives both and sends him to the recording.
+gives both and sends the reader to the recording.
 
 FSI writes two tone systems at once, central and eastern, with *ǎ* and *â*.
 The lessons say the **central** reading (*ǎ* low, *â* high), because the
@@ -129,7 +130,7 @@ tone, the w-sounds, *v*, *zv*/*sv*, the voiced *h*), how both courses mark
 tone, the morning and midday greetings in both forms, the tone rules met in
 them, the subject prefixes of the past, concord, the plural of respect, the
 noun-class table, the pro-verbs, leaving and courtesies, and a closing lesson
-of real greetings with his partner.
+of real greetings with the speaking partner.
 
 **The stages follow FSI's units, not the first guess.** The plan first had
 Stage 2 as "the first noun classes, and 'to be'"; FSI's Units 5–8 teach the
@@ -185,9 +186,11 @@ lesson says they are one word.
 
 **Stage 10** draws on FSI Units 44–49 (PDF pages 444–498; the Glossary begins on 499), the last of FSI's basic course: no dialogues, no notes and no drills, but texts printed four times over (A to be toned, B read clean, C without prefixes, D without roots), four questions on every sentence and short word lists, with FSI's seven steps for using them from the head of Unit 41. It reads every text in full: three tales (the monkey and the gourd; the Hare, the well and Diro; the Hyena, the Hare and the calves), Southern Rhodesia's riches and borders in 1965, the politics and newspapers of that year, women's clubs, a coughing disease, and totems. From them it draws out the grammar that the texts use and Stages 6–9 taught: FSI's tilde, the only tone mark, for tonal participials; *-sina* and *-sika-*; *nge-*; the passive and its doer; class 12 *ka-* for the Hare and *ka-* for "times"; the subjunctive and *nga-*; *-chi-* and *-chiti* "saying"; *-kange* + participle; *-ava* and *-aa-*; the story's *-ka-* chain and joining words; *kudai* "such as"; *~mwe na~mwe* "each and every"; the compass; and FSI's four questions. FSI gives no English for these texts, so every sentence gloss is the lesson's own, built from FSI's word lists and Glossary, and says so; the texts are untoned in FSI, so sentence cards carry no reading, and single words take the Glossary's tones where it marks them. There are no FSI recordings for these units. FSI's Manyika *w* for *v* (*wamba*, *kuwa*, *nguwa*) gets a lesson, and the colonial names are given as history.
 
-**Stage 11** draws on the Shona Bible and FSI's glossary: twenty-three passages an Orthodox reader meets in prayer and the services, from short to long — Genesis 1:1–5 (the lesson that introduces Biblica's text, its licence, its lack of tone and its standard, central voice beside FSI's eastern one), the Lord's Prayer, the publican, the Song of Simeon, the Beatitudes, Psalm 51 (50) and Psalm 103 (102) in two halves each, the Annunciation, the Magnificat, the Nativity and the shepherds, John 1:1–14, Philippians 2:5–11, the Good Samaritan, the Prodigal Son in two halves, 1 Corinthians 13, the myrrh-bearers (Matthew 28:1–10), Thomas (John 20:19–31) and Emmaus in two halves — and a closing lesson that reads Psalm 23 (22) and Matthew 11:28–30 unseen. Every Shona line is Biblica's, untouched, set verse by verse beside the BSB; every gloss is FSI's glossary or the BSB verse, and the lessons say which, and where an analysis is the lesson's own. The text is untoned, so tone is given only for words in FSI's glossary, read from its page images (*kwázíwáí*, *-kúdzá*, *mambákwedzá* …), and the speaking partner supplies the rest. Psalms carry both numbers, the Hebrew that both texts use and the Septuagint's. The grammar named is the course's: Stages 1–5 by lesson name, and FSI's later units by its own terms — the hortative and subjunctive (Unit 30), passive and *-chi-* participial (Unit 23), applicative (21), reflexive (22), neuter *-ik-* (24), negative relatives and *-na* participials (28), reciprocal (29), negative commands (32), *-dai* (33, 37), *-chiri* (36), *ka-* of frequency (37), *-ya* and the dependent *-ka-* (38). Where Biblica differs from FSI the lesson says so: the linking *o* (*nokuti*, *rokutanga*, never *nekuti*), *sei* for FSI's *sényi*, *meso*, *chiso*, *mikova*, *-gamuchira*, *-teerera*, *-udza* beside FSI's *mésó*, *usú*, *musúwo*, *-gashira*, *-tèrera*, *-údzírá*; and words the Bible uses in a sense FSI does not give (*denga* "sky" → heaven, *nyama* "meat" → flesh, *mhandara* "girl" → virgin, *chando* "cold" → snow, *-dzivirira* "prevent" → bear). Two verses where the BSB follows a different Greek reading from Biblica (Luke 1:37, 1 Corinthians 13:3) are named in their lessons and not carded. The Paschal greeting is deliberately not supplied: the lessons send him to his partner or parish for it.
+**Stage 11** draws on the Shona Bible and FSI's glossary: twenty-three passages an Orthodox reader meets in prayer and the services, from short to long — Genesis 1:1–5 (the lesson that introduces Biblica's text, its licence, its lack of tone and its standard, central voice beside FSI's eastern one), the Lord's Prayer, the publican, the Song of Simeon, the Beatitudes, Psalm 51 (50) and Psalm 103 (102) in two halves each, the Annunciation, the Magnificat, the Nativity and the shepherds, John 1:1–14, Philippians 2:5–11, the Good Samaritan, the Prodigal Son in two halves, 1 Corinthians 13, the myrrh-bearers (Matthew 28:1–10), Thomas (John 20:19–31) and Emmaus in two halves — and a closing lesson that reads Psalm 23 (22) and Matthew 11:28–30 unseen. Every Shona line is Biblica's, untouched, set verse by verse beside the BSB; every gloss is FSI's glossary or the BSB verse, and the lessons say which, and where an analysis is the lesson's own. The text is untoned, so tone is given only for words in FSI's glossary, read from its page images (*kwázíwáí*, *-kúdzá*, *mambákwedzá* …), and the speaking partner supplies the rest. Psalms carry both numbers, the Hebrew that both texts use and the Septuagint's. The grammar named is the course's: Stages 1–5 by lesson name, and FSI's later units by its own terms — the hortative and subjunctive (Unit 30), passive and *-chi-* participial (Unit 23), applicative (21), reflexive (22), neuter *-ik-* (24), negative relatives and *-na* participials (28), reciprocal (29), negative commands (32), *-dai* (33, 37), *-chiri* (36), *ka-* of frequency (37), *-ya* and the dependent *-ka-* (38). Where Biblica differs from FSI the lesson says so: the linking *o* (*nokuti*, *rokutanga*, never *nekuti*), *sei* for FSI's *sényi*, *meso*, *chiso*, *mikova*, *-gamuchira*, *-teerera*, *-udza* beside FSI's *mésó*, *usú*, *musúwo*, *-gashira*, *-tèrera*, *-údzírá*; and words the Bible uses in a sense FSI does not give (*denga* "sky" → heaven, *nyama* "meat" → flesh, *mhandara* "girl" → virgin, *chando* "cold" → snow, *-dzivirira* "prevent" → bear). Two verses where the BSB follows a different Greek reading from Biblica (Luke 1:37, 1 Corinthians 13:3) are named in their lessons and not carded. The Paschal greeting is deliberately not supplied: the lessons send the reader to the partner or parish for it.
 
-**Stage 12**, Ad astra, has three lessons and no cards: what comes after the course, a shelf of Shona to read and hear, and keeping it over years. It names no Shona form the course has not taught.
+**Stage 12**, proverbs and respect, was the stage this plan first promised and left open for want of a free source. It now has fourteen lessons. Six on respect: who gets the plural (Mashiri's 1999 study of Shona terms of address), clapping, kneeling and order of greeting (the Cultural Atlas, Carter and VaShona for *-ombera*), greeting and thanking by totem and praise name (LangMedia's CultureTalk Zimbabwe recordings, Musiyiwa on praise poetry, FSI Unit 38), in-laws, aunts and uncles (Carter, VaShona, Mashiri, Chiwome), visiting and thanks (FSI, Carter, the Cultural Atlas), and condolence (Mberi, Masowa and Siakavuba on the *kubata maoko* register; Kaguda on the language of death). Six on proverbs, *tsumo*: how one is built (Mpofu on the University of Zimbabwe's *Duramazwi Guru reChiShona*; Pongweni; Makaudze), then work, patience, kinship, speech and caution, thirty-odd proverbs from Pongweni (2016), Mandova and Chingombe (2013, CC BY), Makaudze (2021), Mpofu (2007), Carter's Book III and African Proverbs, Sayings and Stories. Then idioms, *madimikira* (Mpofu, Carter), and a closing conversation. Every proverb and form is printed in a named source; where two sources print it, the lesson says so; the English in quotation marks is the source's, the explanations are paraphrased, and quotation from sources in copyright is kept short. No tones are given, since these sources do not mark them: the partner supplies them. Forms found only in search snippets (*Maita basa*, *Ndatenda*) were left out.
+
+**Stage 13**, Ad astra, has three lessons and no cards: what comes after the course, a shelf of Shona to read and hear, and keeping it over years. It names no Shona form the course has not taught.
 
 **Every stage names FSI's slips where they fall** — misprints, English that does not match the Shona, a drill line that repeats the one before — and gives the right form where it is clear; each stage's writer listed them in full, and the lessons carry them.
 
@@ -212,20 +215,36 @@ Vocabulary as `word` cards with the tone on the back; concord tables and verb
 forms as `grammar` cards; whole sentences from the dialogues as `sentence`
 cards. No `kanji`. Ten new a day, as the flashcards are set.
 
-## Open, for him to rule on
+## The 24 December check
 
-- **Proverbs (tsumo), idiom and respect.** The plan's Stage 8, then a reading
-  stage after FSI, and **not written**: no free source for Shona proverbs was
-  found (FSI has none; Wikiquote and Wiktionary nothing usable), and the rule
-  forbids writing them from memory. Carter's Book III, free to read at the
-  University of Wisconsin, may have them and was not yet read for it; Hamutyinei
-  and Plangger's *Tsumo-Shumo* (1974) is the standard collection, and paid. If
-  one is chosen, the stage goes in before Ad astra.
+A soundness check on 2026-12-24 read the course against its sources; his
+approved fixes went in the same day.
+
+- **Words that changed.** FSI's eastern or dated words now have today's word
+  beside them, in the lesson and on the card, and a new lesson, *Shona today*,
+  closes Stage 2 with the list: *-sanda* → *-shanda*, *runzere* → *ruboshwe*,
+  *gwere/chibarwe* → *chibage*, *Musumbunuko* → *Muvhuro*, *Mugobera* →
+  *Mugovera*, *ngenyi/senyi* → *nei/sei*, *upfuto* → *hupfumi*, *maratya* →
+  *marasha*, *magondo* → *bere*, and *dhora*, *foni*. Sources: VaShona,
+  Unicode's Shona locale data, Mpofu on *Duramazwi Guru reChiShona*, a Catholic
+  Relief Services manual in Shona. **FSI's *chibharo* "tax" now means rape or
+  forced labour** (Shona Wikipedia; the CRS manual): every lesson and card
+  that has it warns, and *mutero* is taught for tax.
+- *tsime* "well" is class 5, 6 (FSI's own later drills), not 9, 10.
+- *How this curriculum works* now says FSI has 49 units and only 1–35 are
+  recorded; Units 36 and 38 no longer tell the reader to play a recording.
+- **Every practice that needs the speaking partner has an *On your own* line
+  beside it**, a version for one person on a phone. Two people study the
+  course; the partner exercises stay.
+- **Every FSI source opens the PDF at its unit** (`#page=N`, printed page +
+  17), Stage 11's sources open the exact chapter on ebible.org with a Bible.is
+  audio link (another Shona translation, read aloud), and Stage 13 has links.
+- 23 pictures from Wikimedia Commons, each with its credit and licence.
+
+## Open, for him to rule on
 
 - **Mawadza's free audio** as a second voice — worth the paid book, or FSI's
   audio alone?
-- **How much dialect.** Standard Shona only, with dialects named when met — or
-  a stage on them?
 - ~~**Speaking with people.**~~ **Ruled: there is someone to speak with.**
   Lessons direct practice with "your speaking partner" from the first
   greetings, and that partner is the deciding voice on tone, as FSI tells its

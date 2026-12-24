@@ -8,7 +8,8 @@ rewritten: 2026-10-14
 # Aseprite and Pixel Art
 
 Built by `scripts/curriculums/aseprite.mjs`. **13 stages, 211 lessons, 587 cards,
-653 lesson sources. Complete — every stage written, 14 October 2026.**
+657 lesson sources. Complete — every stage written, 14 October 2026; corrected
+24 December 2026 (see the last section).**
 
 ## Goal
 
@@ -119,7 +120,7 @@ Pinned, because every one of the findings above is version-specific.
 
 | | |
 | --- | --- |
-| **Aseprite** | **1.3.18.6-x64**, Steam install at `~/Games/steam/steamapps/common/Aseprite/aseprite` |
+| **Aseprite** | **1.3.18.7-x64** (1.3.18.6 when written), Steam install at `~/Games/steam/steamapps/common/Aseprite/aseprite` |
 | **Aseprite Wizard** | **9.8.0** |
 | **Godot** | **4.7**, GL Compatibility |
 | **The art contract** | `design/art-and-animation.md`, current as reset 2026-09-22 |
@@ -215,7 +216,7 @@ runs through a bucket before it runs through a person.
 | 11 | UI art and VFX | 15 | 52 | **UI art is not pixel art.** `hud.md` §2's rendering split — the world integer-scaled with nearest filtering, the interface rasterised at native resolution over the same 960-unit layout — so UI art is painted at 4× and downsampled, and inherits no canvas, pivot or animation rule. The main frame read as a specification, nine-slice borders, painted openings and hit targets, legibility at four resolutions, the placeholder, map markers at twelve pixels, the eight open HUD items. Then the five visual registers, the sacred and dissonant violet, Shepherd Light, Beacon and fire, and effects at twelve frames. |
 | 12 | The pipeline | 16 | 55 | Aseprite Wizard read as source. The nine steps from master to playing animation; the machine-local command path; the exact Aseprite command line; layer exclusion matched against full hierarchy paths; the JSON the pipeline reads; `ceil(1000 / shortest frame ms)` and why 84 ms gives 12 fps and 83 gives 13; relative durations; the loop default the `_` prefix inverts; tag direction and repeat; the six importers; bake files; what a re-import regenerates; and a Lua palette validator. |
 | 13 | Production | 14 | 45 | The brief before anything is drawn; §6's actual Prologue requirement and §7's later-game families; what the numbers come to and why directional coverage is the cost lever; one asset, action and direction at a time; working with Timon, who has final say on design; preparing an asset for review; surfacing a gap rather than inventing; everything that is open; an order of work; the repository kept clean; and the whole contract on one page. |
-| | **Total** | **211** | **587** | **653 lesson sources** |
+| | **Total** | **211** | **587** | **657 lesson sources** |
 
 **Stage 1 is first and is not optional.** It is the one stage whose absence
 produces a year of bad habits that then have to be unlearned — and the two
@@ -257,9 +258,9 @@ free to read without an account.
 | --- | --- | --- |
 | **Aseprite docs** — `aseprite.org/docs` | The official manual: Workspace, Image & Sprite, Color, Drawing, Selecting, Transformations, Layers, Animation, **Tilemap**, **Slices**, Save, Exporting, Sprite Sheet, CLI, Preferences, Shortcuts, Workspace Layout, Extensions, Scripting | stage 1 end to end |
 | **Aseprite Lua API** — `aseprite.org/api` | The scripting reference, free and complete | stage 12's validators |
-| **Slynyrd's Pixelblog** — `slynyrd.com/pixelblog-catalogue` | **64 free articles** by a working pixel artist, still running — #64 appeared this month. The single best free body of writing on this subject | the backbone of stages 2–11 |
-| **Saint11** — `saint11.art/blog/pixel-art-tutorials` | **~90 free technique cards** by Pedro Medeiros, Celeste's artist. Short, precise, one technique each | technique throughout, and the only good free material on four-legged cycles |
-| **Lospec** — `lospec.com` | 586 free tutorials, the palette list, and the palette quantizer, identifier and analyzer | palette work in stage 5, and a second opinion throughout |
+| **Slynyrd's Pixelblog** — `slynyrd.com/pixelblog-catalogue` | **65 free articles** (December 2026) by a working pixel artist, still running. The single best free body of writing on this subject | the backbone of stages 2–11 |
+| **Saint11** — `saint11.art/blog/pixel-art-tutorials` | **about 80 free technique cards** by Pedro Medeiros, each with its own anchor on the page (`#Outlines`, `#4LegsWalk`), plus a six-part beginner series at `saint11.art/pixel_art_articles/`,, Celeste's artist. Short, precise, one technique each | technique throughout, and the only good free material on four-legged cycles |
+| **Lospec** — `lospec.com` | 586 free tutorials (tag pages such as `/pixel-art-tutorials/tags/dithering`), the palette list, the quantizer, and the **Palette Identifier**, which lists and counts the colours in an uploaded image. There is no Lospec page called an "analyzer" for images; the two analysers it links are for palettes | palette work in stage 5, and a second opinion throughout |
 | **Aseprite Wizard** — the installed addon, `addons/AsepriteWizard/` | Version 9.8.0, read as source | stage 12 |
 | **The Shepherds documents** | `design/art-and-animation.md`, `design/colour-palette.md`, `design/hud.md`, `design/menu-runtime-contract.md`, `design/cinematic-and-dialogue-visual-system.md`, `media/README.md`, `media/reference/Animation/README.md` | the contract, cited by section throughout |
 | **The game's own scripts** | `authored_sprite_body.gd`, `body_base_run.gd`, `production_hud.gd` | read where the code is the lesson |
@@ -409,3 +410,58 @@ contract's own approved references turned out to be better teachers. And "what
 to do when drawing contradicts the contract": it became §2.1's rule — surface
 the gap — spread across stage 13's lessons on the brief, the review and the gap,
 rather than one lesson of its own.
+
+## Corrections, 24 December 2026
+
+Made after a soundness check of the whole course, which ran Aseprite's own
+commands and read its shipped shortcut file. Lesson count, names and card
+fronts are unchanged.
+
+**Mistakes corrected.**
+
+- **Coal Black at index 0.** The Shepherds `.gpl` starts with Coal Black
+  (`TERR-001`), and in indexed mode entry 0 is the transparent colour, so a
+  sprite loaded straight from the file draws every outline as a hole. *The
+  palette* now has the reader make a copy with one spare entry in front
+  (Coal Black moves to index 1) and use that copy everywhere, including the
+  command line. The cost is that every ramp sits one place along in the
+  colour bar. **Whether the repository's palette file itself should gain the
+  spare entry is the palette owner's decision**, and the course says so.
+- **Command line:** `--palette` must come before `--color-mode indexed`
+  (options run in order); the grey mode is `grayscale`, not `gray`.
+- **Shortcuts**, checked against the shipped `data/gui.xml` and the manual:
+  `[`/`]` step the palette like `9`/`0` and brush size is `+`/`-`; `3` is
+  400%, not 300%, and 300% has no key (the course now has the reader bind
+  *Zoom 300%*); `` ` ``/`~` is 50%; zoom in/out is `Ctrl++`/`Ctrl+-`;
+  subtract-selection is `Shift+Alt` (or a right-button drag) and intersect is
+  `Ctrl+Shift`; `Alt+M` duplicates cels as **linked** cels and `Alt+D` as
+  separate copies.
+- **A horse's walk** alternates between three feet on the ground and two
+  (Wikipedia, *Horse gait*); the residents' idle sum is 1,920, not 2,160; "stage
+  19" was lesson 19; Help › About now reads 1.3.18.7.
+- **The "Lospec analyzer"** the course sent readers to is the **Palette
+  Identifier**, which lists and counts an uploaded image's colours.
+
+**Links.** Every lesson source that named only a front page now points at the
+exact page: the Aseprite manual's page for the topic, the Slynyrd article by
+number (the table above), the Saint11 card by its anchor or the beginner
+article, the Godot manual page, and Lospec's tag pages. Kept as front pages on
+purpose: the manual's index in the first lesson and the resource list in
+*Where the craft goes next*. Nine generic links with no matching article were
+dropped. Every new address was checked to load on 24 December 2026.
+
+**Pictures.** Ten images from Wikimedia Commons, all public domain or CC
+licensed and credited in their captions: a jaggy in a curve, three ways of
+dithering one picture, anti-aliased pixels, nine projections of one house,
+isometric pixel art, the HSV cylinder, and Muybridge's walking and galloping
+horses.
+
+**Two readers.** The first lesson now says how two people can share the course,
+and the self-review practices (*Reading your own work*, *The black test*) give
+a partner version beside the solo one.
+
+**Not done, and why.** The check also suggested shortening the long cards,
+moving a first finished sprite earlier in stage 1, and making the project's own
+documents readable in the app. None was in the approved list, so they are left
+for a later decision.
+

@@ -146,8 +146,8 @@ const stages = [
             "note": "Free to read. CC BY-NC-SA 4.0 — further reading, not adapted."
           },
           {
-            "title": "Smithsonian Human Origins Program",
-            "url": "https://humanorigins.si.edu/",
+            "title": "Smithsonian Human Origins Program: Dating",
+            "url": "https://humanorigins.si.edu/evidence/dating",
             "note": "Free. The species, the fossils and the evidence, by the National Museum of Natural History."
           }
         ]
@@ -176,8 +176,8 @@ const stages = [
         "Deep time: the Earth and the first hominins",
         [
           {
-            "title": "Smithsonian Human Origins Program",
-            "url": "https://humanorigins.si.edu/",
+            "title": "Smithsonian Human Origins Program: Human Family Tree",
+            "url": "https://humanorigins.si.edu/evidence/human-family-tree",
             "note": "Free. The species, the fossils and the evidence, by the National Museum of Natural History."
           },
           {
@@ -191,8 +191,8 @@ const stages = [
         "Standing up: the australopithecines",
         [
           {
-            "title": "Smithsonian Human Origins Program",
-            "url": "https://humanorigins.si.edu/",
+            "title": "Smithsonian Human Origins Program: Australopithecus afarensis",
+            "url": "https://humanorigins.si.edu/evidence/human-fossils/species/australopithecus-afarensis",
             "note": "Free. The species, the fossils and the evidence, by the National Museum of Natural History."
           },
           {
@@ -206,8 +206,8 @@ const stages = [
         "The first tools",
         [
           {
-            "title": "Smithsonian Human Origins Program",
-            "url": "https://humanorigins.si.edu/",
+            "title": "Smithsonian Human Origins Program: Early Stone Age Tools",
+            "url": "https://humanorigins.si.edu/evidence/behavior/stone-tools/early-stone-age-tools",
             "note": "Free. The species, the fossils and the evidence, by the National Museum of Natural History."
           },
           {
@@ -221,8 +221,8 @@ const stages = [
         "Homo erectus and the first journeys out of Africa",
         [
           {
-            "title": "Smithsonian Human Origins Program",
-            "url": "https://humanorigins.si.edu/",
+            "title": "Smithsonian Human Origins Program: Homo erectus",
+            "url": "https://humanorigins.si.edu/evidence/human-fossils/species/homo-erectus",
             "note": "Free. The species, the fossils and the evidence, by the National Museum of Natural History."
           },
           {
@@ -236,8 +236,8 @@ const stages = [
         "Fire",
         [
           {
-            "title": "Smithsonian Human Origins Program",
-            "url": "https://humanorigins.si.edu/",
+            "title": "Smithsonian Human Origins Program: Hearths & Shelters",
+            "url": "https://humanorigins.si.edu/evidence/behavior/hearths-shelters",
             "note": "Free. The species, the fossils and the evidence, by the National Museum of Natural History."
           }
         ]
@@ -246,8 +246,8 @@ const stages = [
         "Our cousins: Neanderthals, Denisovans and the rest",
         [
           {
-            "title": "Smithsonian Human Origins Program",
-            "url": "https://humanorigins.si.edu/",
+            "title": "Smithsonian Human Origins Program: Homo neanderthalensis",
+            "url": "https://humanorigins.si.edu/evidence/human-fossils/species/homo-neanderthalensis",
             "note": "Free. The species, the fossils and the evidence, by the National Museum of Natural History."
           },
           {
@@ -261,8 +261,8 @@ const stages = [
         "Homo sapiens in Africa",
         [
           {
-            "title": "Smithsonian Human Origins Program",
-            "url": "https://humanorigins.si.edu/",
+            "title": "Smithsonian Human Origins Program: Homo sapiens",
+            "url": "https://humanorigins.si.edu/evidence/human-fossils/species/homo-sapiens",
             "note": "Free. The species, the fossils and the evidence, by the National Museum of Natural History."
           },
           {
@@ -276,8 +276,8 @@ const stages = [
         "The first symbols: Blombos and the beads",
         [
           {
-            "title": "Smithsonian Human Origins Program",
-            "url": "https://humanorigins.si.edu/",
+            "title": "Smithsonian Human Origins Program: Language & Symbols",
+            "url": "https://humanorigins.si.edu/human-characteristics/language-symbols",
             "note": "Free. The species, the fossils and the evidence, by the National Museum of Natural History."
           },
           {
@@ -291,8 +291,8 @@ const stages = [
         "Out of Africa: the great dispersal",
         [
           {
-            "title": "Smithsonian Human Origins Program",
-            "url": "https://humanorigins.si.edu/",
+            "title": "Smithsonian Human Origins Program: Genetics",
+            "url": "https://humanorigins.si.edu/evidence/genetics",
             "note": "Free. The species, the fossils and the evidence, by the National Museum of Natural History."
           },
           {
@@ -316,8 +316,8 @@ const stages = [
         "Into Australia and the Americas",
         [
           {
-            "title": "Smithsonian Human Origins Program",
-            "url": "https://humanorigins.si.edu/",
+            "title": "Smithsonian Human Origins Program: Homo sapiens",
+            "url": "https://humanorigins.si.edu/evidence/human-fossils/species/homo-sapiens",
             "note": "Free. The species, the fossils and the evidence, by the National Museum of Natural History."
           },
           {
@@ -346,8 +346,8 @@ const stages = [
         "Cave art and the first figurines",
         [
           {
-            "title": "Smithsonian Human Origins Program",
-            "url": "https://humanorigins.si.edu/",
+            "title": "Smithsonian Human Origins Program: Art & Music",
+            "url": "https://humanorigins.si.edu/evidence/behavior/art-music",
             "note": "Free. The species, the fossils and the evidence, by the National Museum of Natural History."
           },
           {
@@ -611,7 +611,7 @@ const stages = [
         [
           {
             "title": "Cuneiform Digital Library Initiative",
-            "url": "https://cdli.mpiwg-berlin.mpg.de/",
+            "url": "https://cdli.earth/",
             "note": "Free. Photographs and transliterations of hundreds of thousands of tablets, including the archaic Uruk texts."
           },
           {
@@ -4125,6 +4125,11 @@ const stages = [
           {
             "title": "Isabel de Madariaga, Ivan the Terrible (2005)",
             "note": "A full modern biography."
+          },
+          {
+            "title": "Giles Fletcher, Of the Russe Common Wealth (1591), and Jerome Horsey's travels, ed. E. A. Bond (Hakluyt Society, 1856)",
+            "url": "https://archive.org/details/russiaatcloseofs20bond",
+            "note": "Public domain, Internet Archive. Two Englishmen who saw Ivan's Russia at first hand."
           }
         ]
       ],
@@ -4359,6 +4364,11 @@ const stages = [
           {
             "title": "Robert K. Massie, Peter the Great: His Life and World (1980)",
             "note": "A long, readable biography."
+          },
+          {
+            "title": "Internet Modern History Sourcebook: Peter the Great and the Rise of Russia, 1682–1725",
+            "url": "https://sourcebooks.fordham.edu/mod/petergreat.asp",
+            "note": "Internet History Sourcebooks (Fordham): free primary sources, eyewitness accounts of Peter and his reforms."
           }
         ]
       ],
@@ -6487,8 +6497,8 @@ const stages = [
             "note": "Printed book; the case for the cultural explanation."
           },
           {
-            "title": "V-Dem Institute",
-            "url": "https://www.v-dem.net/",
+            "title": "V-Dem Institute: Democracy Reports",
+            "url": "https://www.v-dem.net/publications/democracy-reports/",
             "note": "Free annual democracy reports; the data behind claims of democratic retreat."
           }
         ]

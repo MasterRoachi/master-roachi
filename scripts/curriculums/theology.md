@@ -6,8 +6,8 @@ written: 2026-11-04
 
 # Theology — the plan
 
-**Status: complete, 2026-11-04. 12 stages, 318 lessons, 979 cards, 708 lesson
-sources, all applied.** Approved the same day: the Oriental Orthodox in Stage 7
+**Status: complete, 2026-11-04; revised 2026-12-24. 12 stages, 318 lessons,
+979 cards, 726 lesson sources, 33 pictures.** Approved the same day: the Oriental Orthodox in Stage 7
 with the dialogues in Stage 12, the calendar and the Old Calendarists given
 fairly, the full length kept. Written by four writers, three stages each, and
 merged by the same checks as History and Philosophy. Every quotation was fetched
@@ -47,6 +47,22 @@ point across to each other.
   translations fetched and checked word for word (the Ante-Nicene and Nicene
   Fathers, older Scripture translations, older service books). Anything in
   copyright is paraphrased and says so.
+- **Every lesson ends with a "Try it."** task: one to three sentences, done on a
+  phone in a few minutes (read a linked passage and answer one question, look at
+  the lesson's icon, say a distinction aloud). Tasks for two always give a
+  version for one. Stage 10's tasks never stand in for a priest's guidance.
+- **Pictures** (about thirty icons, frescoes, buildings and maps) come only from
+  Wikimedia Commons, public domain or CC-licensed, with the credit and licence in
+  the caption; the app shows them under "Visual examples".
+- **Stage 6 can be heard.** Each lesson on one service links a free recording:
+  the Liturgy hymn by hymn (Cappella Romana's English Byzantine chant), and the
+  Vigil, Presanctified, Great Compline, Pascha and the other Mysteries from
+  monasteries and cathedrals. Attending the service is still the real lesson.
+- **Written for one reader or two.** The lessons speak to "you" in a way that
+  suits either.
+- **Links point at the page used**: the Hapgood service book (1906) at the exact
+  page on archive.org, and Fathers at the exact work. New Advent's texts are
+  marked as lightly modernised from the printed translations.
 - **Greek and Slavonic terms** are given with their meaning the first time they
   appear (theosis, hypostasis, ousia, energeia, nous, the Theotokos, the
   Typikon), and they become cards. The Greek curriculum points across.
@@ -96,7 +112,7 @@ Module names start with `Stage`.
 | 11 | Stage 11 · The Church across the world | the Ottoman centuries and the Kollyvades; the Russian Church from the baptism of Rus' to the Synodal period; the Balkans and their churches; Georgia; Antioch and Alexandria in the Arab world; the 20th-century persecutions and the new martyrs; the diaspora and the OCA; the calendar question and the Old Calendarists; autocephaly and the disputes it causes | 28 |
 | 12 | Stage 12 · Modern Orthodox theology and the Church today | Florovsky and the neo-patristic synthesis; Lossky; Schmemann and liturgical theology; Meyendorff; Stăniloae; Zizioulas; Yannaras; St Justin Popović; Fr Seraphim Rose; St Sophrony and St Silouan; St Paisios and St Porphyrios; the Holy and Great Council of 2016; Ukraine and the 2018–19 break, as of November 2026; Orthodoxy in Africa | 26 |
 
-About **318 lessons**, a first estimate.
+**318 lessons** in all.
 
 ## Cards
 
@@ -119,3 +135,22 @@ same checks as History and Philosophy.
 2. **The calendar question and the Old Calendarists**: given fairly, as a
    question Orthodox Christians answer differently. Agreed?
 3. **The length**: about 318 lessons. Keep it, or trim?
+
+## Revised 2026-12-24 (after a soundness check)
+
+- The Paschal homily is now quoted from Hapgood (pp. 235–236) in the lesson on
+  the descent into Hades.
+- Nicaea's decision on Pascha is in its synodal letter and Constantine's letter,
+  not in its canons; the canons lessons say so, and use Canon 6 as the example.
+- Fast dates are given for both calendars (old-calendar churches keep the fixed
+  dates 13 days later by the civil calendar; the Apostles' Fast can vanish on the
+  new calendar).
+- The epiclesis: both Orthodox views (the moment of consecration; the whole
+  anaphora consecrates) are given.
+- St Mark of Ephesus is "the one bishop who openly refused" to sign at Florence;
+  the bishop of Stauropolis had already left.
+- The disputed churches are three: the OCA, the OCU and the Archdiocese of Ohrid.
+- Softened where the evidence is debated: Toledo 589 and the filioque, Dvin 506,
+  the word *epéktasis*, and Bibles without the readable books.
+- The news lessons (Ukraine, other unfolding questions) stand "as of November
+  2026" and want a yearly review.

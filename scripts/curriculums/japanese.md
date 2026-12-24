@@ -19,8 +19,7 @@ whole jōyō set, and the literature in `Aozora Bunko` — 17,700 works, free.
 ## What this replaces, and why
 
 This is the second Japanese curriculum. The first was transcribed on 2026-08-17
-from `Media/Courses/Languages/Japanese/Japanese-Language-Curriculum-2026-2029.md`
-— a page map through fourteen books on the machine, with Pimsleur setting the
+from an earlier study plan — a page map through fourteen books on the machine, with Pimsleur setting the
 cadence at 90 sessions and the other thirteen placed alongside it. 118 lessons,
 no material, and three problems that only show up when the aim becomes mastery
 rather than a start.
@@ -122,8 +121,8 @@ counterpart, and both are free.
 | Sound and pitch | **OJAD** and its prosody tutor **Suzuki-kun** (free) — 9,000 nouns, 3,500 declinables, ~42,300 conjugation patterns with actor audio, and whole-sentence prosody; **JAccent** (free) for lookups |
 | Kanji | Frequency-ordered jōyō; **Jisho** and **WriteJapanese** (free) for stroke order animations across all 2,136; Hadamitzky *Japanese Kanji & Kana* (owned) as the reference |
 | Vocabulary | Frequency-ordered core, then mining, both delivered to **the site's own flashcard app** (see below) |
-| Listening | **Comprehensible Japanese** (Yuki) from absolute beginner; **Nihongo con Teppei** (1,400+ free episodes); Pimsleur I–III (owned) for shadowing |
-| Reading | **Tadoku graded readers** (free, 200 PDFs across levels 0–5, CC licence, some with audio); **NHK News Web Easy** (free, daily, furigana toggle); **Aozora Bunko** (free, 17,700+ works); *Japanese Stories for Language Learners* (owned) |
+| Listening | **Natural Japanese** (formerly Comprehensible Japanese, nijapanese.com) from absolute beginner; **Nihongo con Teppei** (1,400+ free episodes); Pimsleur I–III for speaking from stage 1 and for shadowing |
+| Reading | **Tadoku graded readers** (free, levels 0–5, CC licence, some with audio; tadoku.org's free-books page opens them one at a time); **NHK News Web Easy** (free, daily, furigana toggle; now at news.web.nhk, and whether it opens outside Japan is unconfirmed); **Aozora Bunko** (free, 17,700+ works); *Japanese Stories for Language Learners* (owned) |
 | Speaking | Shadowing against Pimsleur and Irodori audio; **HelloTalk** / **Speaky** (free tiers) for exchange |
 | Grammar reference | Makino, **Dictionaries of Basic, Intermediate and Advanced Japanese Grammar** (all three owned) — the standard references, and nothing free matches them |
 | Lookup and mining | **Jisho**, **Yomitan** (free) — Yomitan is what makes reading native text tractable |
@@ -162,9 +161,9 @@ reading payoff front-loads and the tail is honestly a tail.
 
 | # | Stage | Roughly |
 | --- | --- | --- |
-| 1 | The script and the sounds | **35 — written** |
-| 2 | First grammar, first words | **55 — written** |
-| 3 | The core sentence | **57 — written** |
+| 1 | The script and the sounds | **36 — written** |
+| 2 | First grammar, first words | **59 — written** (4 of them core-word sets) |
+| 3 | The core sentence | **69 — written** (12 of them core-word sets) |
 | 4 | Everyday Japanese | **58 — written** |
 | 5 | Intermediate grammar | **60 — written** |
 | 6 | Reading real Japanese | **32 — written** |
@@ -175,8 +174,8 @@ reading payoff front-loads and the tail is honestly a tail.
 | 11 | Ad astra | **3 — written**, and open |
 | — | Kanji track, its own modules | **267 — complete, all 2,136 jōyō** |
 
-**All eleven stages are now written, at 376 lessons rather than the 850–900
-first estimated.** The estimate assumed a lesson per grammar point; in practice
+**All eleven stages are now written, at 378 lessons rather than the 850–900
+first estimated** (362 teaching lessons and 16 core-word sets). The estimate assumed a lesson per grammar point; in practice
 related points belong together — the four conditionals in one lesson rather
 than four — and a stage of forty dense lessons teaches more than sixty thin
 ones.
@@ -192,14 +191,65 @@ running text), to 1,000, 1,500, 2,000, and the tail — because a module is a
 card on the curriculum page and nine fit where fifty would not. Each lesson
 gives eight characters with strokes, meaning, readings and up to three common
 words (a native reading first, then compounds whose other kanji are already
-taught), the radical each is filed under, and the writing and practice steps;
-each character is a card. 29 rare characters have no common word and show
-their readings alone, rather than an invented example.
+taught, preferring words that use a reading the official table gives), the
+radical each is filed under, a Jisho link to the lesson's own characters, and
+the writing and practice steps; each character is a card. 29 rare characters
+have no common word and show their readings alone, rather than an invented
+example.
+
+**Readings are the official ones (24 Dec 2026).** Every reading on a generated
+card and in its table is one the 常用漢字表 (文化庁, 2010) gives, all of them in
+the table's order, with the readings it marks for limited use in brackets —
+taken from Wiktionary's transcription of the table (Module:ja/data/jouyou-yomi)
+and checked against the table's PDF on sample characters. Before, they were
+KANJIDIC2's first two of each kind, which put rare readings on 944 cards and
+left official ones off 215. The four hand-written cards with a non-official
+reading (日 び, 円 まる, 分 プン, 下 くだ-さい) were corrected the same day.
 
 Character data is from **KANJIDIC2** and example words from **JMdict**, both ©
 the Electronic Dictionary Research and Development Group, licensed CC BY-SA
-4.0 (https://www.edrdg.org/edrdg/licence.html); `japanese-kanji.json` is
+4.0 (https://www.edrdg.org/edrdg/licence.html), and readings from the
+Wiktionary transcription of the 常用漢字表 (CC BY-SA); `japanese-kanji.json` is
 derived from them and shared under the same licence.
+
+### The pace of the track
+
+About four kanji lessons for every five route lessons, starting with stage 2:
+267 kanji lessons against 342 route lessons from stage 2 on. At that pace the
+learner reaches about Kanji 47 (375 characters, module 5) by the end of stage
+2, Kanji 148 (about 1,180, module 7) by the end of stage 4, Kanji 222 (about
+1,775, module 8) by the end of stage 6, Kanji 252 (module 9) by the end of
+stage 8, and the whole track with stage 10. "How this curriculum works" says
+so in a table.
+
+### Readings in the lessons
+
+**Every kanji gets its reading until it is taught**, written as ruby
+(`[漢字]{かんじ}`), never in romaji and never beside the word. "Taught" follows
+the pace above: route lesson *n* from stage 2 comes after kanji lessons 1 to
+⌊(n − 1) × 4/5⌋, so a kanji has ruby until the route reaches the point where
+the track would have taught it. Stage 1 has ruby on every kanji. The 1,472
+readings once written 漢字(かな) beside the word were converted to ruby; the
+rest were added from UniDic (via fugashi), every word–reading pair checked
+against JMdict and the few it could not confirm (names, pitch terms, radicals)
+read by eye, with counters given as one word (三匹 さんびき, not 匹 ひき). Ruby
+does not render inside bold or italic, so a bold run is closed around it.
+Kanji 1–20 gave their words in romaji; those are kana now too.
+
+### The core word deck
+
+**About a thousand core words reach the deck by the end of stage 3** (24 Dec
+2026). They were chosen by frequency from the **University of Leeds Internet
+Corpus** word list (Serge Sharoff; free to use under CC BY 2.5, here via the
+copy at github.com/hingston/japanese), lemmatised with UniDic, matched to
+JMdict for readings and meanings, and then thinned by hand: particles,
+fillers and fragments out, and the newspaper and web vocabulary that a
+frequency list of the internet over-weights (committee, enterprise, posting,
+fiscal year) left for later. No new card's front repeats an existing one. 203
+of the words are already used in a lesson of stages 2–3, and their cards sit
+on the first lesson that uses them; the other 797 come in 16 sets called
+"Core words 1–16", four in stage 2 after the deck is set up and twelve spread
+through stage 3, each a table of the words with ruby and a meaning.
 
 What that number was honestly measuring was the size of the material, and that
 is intact: 262 tables, and every lesson teaching its point in full.
@@ -244,8 +294,9 @@ Spec and build are their own job, written up before it is started.
 
 ## Known decisions still open
 
-- **Where the kanji track starts.** Kana must be solid first; whether it begins
-  in stage 2 or stage 3 depends on how heavy stage 2 turns out.
+- **Stage 2's order.** Greetings, self-introduction, the deck, shadowing and
+  listening sit at the end of stage 2, after the grammar. The 24 Dec check
+  suggested moving them to the front; not done, because it changes the route.
 - **How much Classical Japanese.** Imabi has 36 lessons and stage 10 allows 40.
   It is the one stage with no practical justification — it is there because the
   ceiling was removed.
@@ -257,11 +308,15 @@ Spec and build are their own job, written up before it is started.
 
 - [Imabi](https://imabi.org/)
 - [Irodori: Japanese for Life in Japan](https://www.irodori.jpf.go.jp/en/)
-- [Tadoku graded readers, levels 0–5](https://archive.org/details/japanese-graded-readers-level-0-5-tadoku-ask)
+- [Tadoku free books](https://tadoku.org/japanese/en/free-books-en/)
 - [Online Japanese Accent Dictionary (OJAD)](https://www.gavo.t.u-tokyo.ac.jp/ojad/eng/pages/home)
 - [Aozora Bunko](https://www.aozora.gr.jp/)
 - [ts-fsrs](https://github.com/open-spaced-repetition/ts-fsrs)
 - [JLPT level summary](https://www.jlpt.jp/e/about/levelsummary.html)
-- Owned, in `Media/Courses/Languages/Japanese/`: Pimsleur I–III, the Makino
-  grammar dictionaries, *A Guide to Learning Hiragana & Katakana*,
-  *Japanese Stories for Language Learners*
+- [Japanese word frequency list, University of Leeds Internet Corpus](https://github.com/hingston/japanese) (CC BY)
+- [JMdict](https://www.edrdg.org/jmdict/j_jmdict.html) and KANJIDIC2 (EDRDG, CC BY-SA)
+- [常用漢字表 (文化庁, 2010)](https://www.bunka.go.jp/kokugo_nihongo/sisaku/joho/joho/kijun/naikaku/pdf/joyokanjihyo_20101130.pdf)
+- Books cited: Pimsleur Japanese I–III; Makino and Tsutsui, *A Dictionary of
+  Basic / Intermediate / Advanced Japanese Grammar*; Takagaki, *A Guide to
+  Learning Hiragana & Katakana*; McNulty, *Japanese Stories for Language
+  Learners*

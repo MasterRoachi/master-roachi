@@ -1452,7 +1452,7 @@
     {
       "kind": "grammar",
       "front": "The disambiguating accent on a weak pronoun",
-      "back": "Ο πατέρας μού είπε — *told me*, where μου unaccented would read as *my*"
+      "back": "Ο πατέρας μού είπε — *told me*. πατέρας is stressed second-last, so no rule needs the accent: it is there only so μου is not read as *my*"
     }
   ],
   "Diaeresis, apostrophe and syllables": [
@@ -4056,7 +4056,7 @@
     {
       "kind": "grammar",
       "front": "The unreal past condition",
-      "back": "Both halves pluperfect — Αν είχα ξέρει, θα είχα έρθει",
+      "back": "Pluperfect in both halves — Αν είχα δει, θα είχα έρθει. A verb with no perfect, like ξέρω, uses the imperfect: Αν το ήξερα, θα είχα έρθει",
       "extra": "And in speech the imperfect does duty for both: Αν το ήξερα, θα ερχόμουν."
     },
     {
@@ -4467,7 +4467,7 @@
     {
       "kind": "sentence",
       "front": "Ζωή σε λόγου σας.",
-      "back": "Life to you — the formula that answers condolences."
+      "back": "Life to you — a wish said at a funeral or memorial by and to those present. Not the family's reply to condolences."
     },
     {
       "kind": "sentence",
@@ -7092,7 +7092,7 @@
     {
       "kind": "grammar",
       "front": "How a Greek letter is dated",
-      "back": "Place first, then the day, then the month in the GENITIVE: Υόρκη, 14 Οκτωβρίου 2026"
+      "back": "Place first, then the day, then the month in the GENITIVE: Αθήνα, 14 Οκτωβρίου 2026"
     },
     {
       "kind": "sentence",
@@ -7764,7 +7764,7 @@
     {
       "kind": "word",
       "front": "Μακαριώτατε",
-      "back": "Your Beatitude — to an archbishop"
+      "back": "Your Beatitude — to an archbishop who heads a church (Athens, Cyprus). Other archbishops: Σεβασμιώτατε"
     },
     {
       "kind": "word",
@@ -7789,7 +7789,7 @@
     {
       "kind": "sentence",
       "front": "Δι’ ευχών σας",
-      "back": "Through your prayers"
+      "back": "Through your prayers — διά with the genitive plural"
     },
     {
       "kind": "sentence",
@@ -8807,8 +8807,8 @@
     },
     {
       "kind": "sentence",
-      "front": "Δεν θα βρεις άλλη γη, δεν θα βρεις άλλη θάλασσα. Η πόλις θα σε ακολουθεί.",
-      "back": "You will find no new lands, no other seas. The city will follow you. — Η Πόλις"
+      "front": "Καινούργιους τόπους δεν θα βρεις, δεν θάβρεις άλλες θάλασσες. Η πόλις θα σε ακολουθεί.",
+      "back": "You will find no new places, you will find no other seas. The city will follow you. — Η πόλις"
     },
     {
       "kind": "word",
@@ -9064,8 +9064,8 @@
     },
     {
       "kind": "sentence",
-      "front": "Ήμουν πτωχόν παιδίον, βοσκόπουλο εις τα όρη…",
-      "back": "I was a poor child, a shepherd boy in the mountains — three katharevousa forms in eight words: πτωχόν, παιδίον, εις"
+      "front": "Ἤμην πτωχὸν βοσκόπουλο εἰς τὰ ὄρη.",
+      "back": "I was a poor shepherd boy in the mountains — the opening of Όνειρο στο κύμα. Three katharevousa forms (ἤμην, πτωχόν, εἰς) around the demotic βοσκόπουλο"
     },
     {
       "kind": "grammar",
@@ -9274,13 +9274,13 @@
     },
     {
       "kind": "word",
-      "front": "Γέροντας Παΐσιος ο Αγιορείτης",
-      "back": "the six volumes of Λόγοι — transcribed speech, simple vocabulary, short paragraphs. The easiest Orthodox reading in Greek."
+      "front": "Άγιος Παΐσιος ο Αγιορείτης",
+      "back": "Canonised 2015; still often called ο Γέροντας Παΐσιος. The six volumes of Λόγοι — transcribed speech, simple vocabulary, short paragraphs. The easiest Orthodox reading in Greek."
     },
     {
       "kind": "word",
-      "front": "Γέροντας Πορφύριος ο Καυσοκαλυβίτης",
-      "back": "Βίος και Λόγοι — on love, on prayer, on children"
+      "front": "Άγιος Πορφύριος ο Καυσοκαλυβίτης",
+      "back": "Canonised 2013. Βίος και Λόγοι — on love, on prayer, on children"
     },
     {
       "kind": "word",
@@ -10595,6 +10595,156 @@
       "kind": "grammar",
       "front": "The one habit that makes the Forms track stick",
       "back": "Two minutes of the pair drill and one transformation drill a day. The tables are reference; the drills are the learning."
+    }
+  ],
+  "Church Greek is said like modern Greek": [
+    {
+      "kind": "sentence",
+      "front": "νῦν καὶ ἀεὶ καὶ εἰς τοὺς αἰῶνας τῶν αἰώνων",
+      "back": "now and ever and to the ages of ages — ends most prayers said aloud; answered Ἀμήν",
+      "reading": "nin ke aí ke is tus eónas ton eónon"
+    }
+  ],
+  "Reading the old accents and breathings": [
+    {
+      "kind": "grammar",
+      "front": "The three polytonic accents (´ ` ῀)",
+      "back": "All three mean only: stress this syllable. The grave stands on a last syllable when another word follows."
+    },
+    {
+      "kind": "grammar",
+      "front": "The breathings (᾿ ῾) and the iota subscript (ᾳ ῃ ῳ)",
+      "back": "All silent. The rough breathing ῾ was once an h, which is why English has hagio-, hiero-."
+    }
+  ],
+  "The people's responses": [
+    {
+      "kind": "sentence",
+      "front": "Κύριε, ἐλέησον.",
+      "back": "Lord, have mercy — after each petition of a litany, sometimes three times or more",
+      "reading": "kírie, eléison"
+    },
+    {
+      "kind": "sentence",
+      "front": "Ἀμήν.",
+      "back": "Amen, *so be it* — after every prayer that ends …εἰς τοὺς αἰῶνας τῶν αἰώνων",
+      "reading": "amín"
+    },
+    {
+      "kind": "sentence",
+      "front": "Σοί, Κύριε.",
+      "back": "To you, Lord — after …Χριστῷ τῷ Θεῷ παραθώμεθα (*let us commend… to Christ our God*) and after Τὰς κεφαλὰς ἡμῶν τῷ Κυρίῳ κλίνωμεν (*let us bow our heads to the Lord*)",
+      "reading": "si, kírie"
+    },
+    {
+      "kind": "sentence",
+      "front": "Παράσχου, Κύριε.",
+      "back": "Grant it, Lord — after the petitions that end …παρὰ τοῦ Κυρίου αἰτησώμεθα (*let us ask of the Lord*)",
+      "reading": "paráshu, kírie"
+    },
+    {
+      "kind": "sentence",
+      "front": "Καὶ τῷ πνεύματί σου.",
+      "back": "And with your spirit — after Εἰρήνη πᾶσι (*peace be with all*)",
+      "reading": "ke to pnévmatí su"
+    },
+    {
+      "kind": "sentence",
+      "front": "Καὶ μετὰ τοῦ πνεύματός σου.",
+      "back": "And with your spirit — after the priest's blessing Ἡ χάρις τοῦ Κυρίου… before the Anaphora",
+      "reading": "ke metá tu pnévmatós su"
+    },
+    {
+      "kind": "sentence",
+      "front": "Δόξα σοι, Κύριε, δόξα σοι.",
+      "back": "Glory to you, Lord, glory to you — before and after the Gospel reading",
+      "reading": "dhóxa si, kírie, dhóxa si"
+    },
+    {
+      "kind": "sentence",
+      "front": "Ἔχομεν πρὸς τὸν Κύριον.",
+      "back": "We have them with the Lord — after Ἄνω σχῶμεν τὰς καρδίας (*let us lift up our hearts*)",
+      "reading": "éhomen pros ton kírion"
+    },
+    {
+      "kind": "sentence",
+      "front": "Ἄξιον καὶ δίκαιον.",
+      "back": "It is right and just — after Εὐχαριστήσωμεν τῷ Κυρίῳ (*let us give thanks to the Lord*)",
+      "reading": "áxion ke dhíkeon"
+    },
+    {
+      "kind": "sentence",
+      "front": "Εἷς ἅγιος, εἷς Κύριος, Ἰησοῦς Χριστός, εἰς δόξαν Θεοῦ Πατρός. Ἀμήν.",
+      "back": "One is holy, one is Lord, Jesus Christ, to the glory of God the Father. Amen — the answer to Τὰ ἅγια τοῖς ἁγίοις"
+    }
+  ],
+  "The Trisagion": [
+    {
+      "kind": "sentence",
+      "front": "Ἅγιος ὁ Θεός, ἅγιος Ἰσχυρός, ἅγιος Ἀθάνατος, ἐλέησον ἡμᾶς.",
+      "back": "Holy God, Holy Mighty, Holy Immortal, have mercy on us — the Trisagion, sung three times"
+    },
+    {
+      "kind": "sentence",
+      "front": "Δόξα Πατρὶ καὶ Υἱῷ καὶ ἁγίῳ Πνεύματι. Καὶ νῦν καὶ ἀεὶ καὶ εἰς τοὺς αἰῶνας τῶν αἰώνων. Ἀμήν.",
+      "back": "Glory to the Father and the Son and the Holy Spirit, both now and ever and to the ages of ages. Amen."
+    }
+  ],
+  "The Lord's Prayer": [
+    {
+      "kind": "sentence",
+      "front": "Πάτερ ἡμῶν ὁ ἐν τοῖς οὐρανοῖς, ἁγιασθήτω τὸ ὄνομά σου.",
+      "back": "Our Father in the heavens, hallowed be your name — the Lord's Prayer, said by all before Communion"
+    },
+    {
+      "kind": "sentence",
+      "front": "Τὸν ἄρτον ἡμῶν τὸν ἐπιούσιον δὸς ἡμῖν σήμερον.",
+      "back": "Give us today our daily bread."
+    }
+  ],
+  "The Creed": [
+    {
+      "kind": "sentence",
+      "front": "Πιστεύω εἰς ἕνα Θεόν, Πατέρα, Παντοκράτορα, ποιητὴν οὐρανοῦ καὶ γῆς, ὁρατῶν τε πάντων καὶ ἀοράτων.",
+      "back": "I believe in one God, the Father almighty, maker of heaven and earth, and of all things visible and invisible — the opening of the Creed"
+    },
+    {
+      "kind": "sentence",
+      "front": "Τὰς θύρας, τὰς θύρας· ἐν σοφίᾳ πρόσχωμεν.",
+      "back": "The doors, the doors! In wisdom let us be attentive — the call just before the Creed"
+    }
+  ],
+  "The Cherubic Hymn": [
+    {
+      "kind": "sentence",
+      "front": "πᾶσαν νῦν βιοτικὴν ἀποθώμεθα μέριμναν",
+      "back": "let us now lay aside every care of this life — the heart of the Cherubic Hymn, at the Great Entrance"
+    }
+  ],
+  "Communion: the call, the chalice and the hymns": [
+    {
+      "kind": "sentence",
+      "front": "Μετὰ φόβου Θεοῦ, πίστεως καὶ ἀγάπης προσέλθετε.",
+      "back": "With the fear of God, faith and love, draw near — the call to Communion"
+    },
+    {
+      "kind": "sentence",
+      "front": "Εἴδομεν τὸ φῶς τὸ ἀληθινόν, ἐλάβομεν Πνεῦμα ἐπουράνιον",
+      "back": "We have seen the true light, we have received the heavenly Spirit — sung after Communion"
+    }
+  ],
+  "Χριστὸς ἀνέστη": [
+    {
+      "kind": "sentence",
+      "front": "Χριστὸς ἀνέστη ἐκ νεκρῶν, θανάτῳ θάνατον πατήσας, καὶ τοῖς ἐν τοῖς μνήμασι, ζωὴν χαρισάμενος.",
+      "back": "Christ is risen from the dead, trampling down death by death, and on those in the tombs bestowing life — the Paschal hymn"
+    }
+  ],
+  "Following a whole Liturgy with text and sound": [
+    {
+      "kind": "sentence",
+      "front": "Διʼ εὐχῶν τῶν ἁγίων πατέρων ἡμῶν, Κύριε Ἰησοῦ Χριστὲ ὁ Θεός, ἐλέησον ἡμᾶς.",
+      "back": "Through the prayers of our holy fathers, Lord Jesus Christ our God, have mercy on us — the last words of the service"
     }
   ]
 }

@@ -824,6 +824,16 @@ const stages = [
           {
             "title": "Robert L. Wilken, John Chrysostom and the Jews (1983)",
             "note": "Printed book by Robert Wilken: the homilies in their setting."
+          },
+          {
+            "title": "St Gregory the Great, Letters I.47, to Virgilius and Theodorus (591), tr. James Barmby (NPNF 2/12)",
+            "url": "https://www.newadvent.org/fathers/360201047.htm",
+            "note": "Public domain, New Advent. A pope rebukes bishops for bringing Jews to baptism by force."
+          },
+          {
+            "title": "Shaul Stampfer, Jewish Population Losses in the Course of the Khmelnytsky Uprising (Judaica Ukrainica)",
+            "url": "https://judaicaukrainica.ukma.edu.ua/node/175",
+            "note": "Free. A careful modern estimate of the losses of 1648–49."
           }
         ]
       ],
@@ -1547,6 +1557,11 @@ const stages = [
           {
             "title": "Marcus Plested, Orthodox Readings of Aquinas",
             "note": "Printed book (Oxford, 2012). Kydones, Scholarios and the Byzantine Thomists."
+          },
+          {
+            "title": "St Thomas Aquinas, Summa Theologiae I, question 12: how God is known by us (New Advent)",
+            "url": "https://www.newadvent.org/summa/1012.htm",
+            "note": "Their own text: the vision of God's essence, which Orthodox critics answer with the energies."
           }
         ]
       ],
@@ -2279,6 +2294,11 @@ const stages = [
           {
             "title": "Bradley Nassif and others, Three Views on Eastern Orthodoxy and Evangelicalism",
             "note": "Printed book (Zondervan, 2004). Orthodox and evangelical writers answer each other."
+          },
+          {
+            "title": "National Association of Evangelicals: What is an Evangelical?",
+            "url": "https://www.nae.org/what-is-an-evangelical/",
+            "note": "Their own definition, built on Bebbington's four marks."
           }
         ]
       ],
@@ -2307,6 +2327,11 @@ const stages = [
           {
             "title": "Kenneth E. Hagin, The Believer's Authority",
             "note": "Printed (Rhema). The Word of Faith teaching in its founder's words."
+          },
+          {
+            "title": "Lausanne Theology Working Group, A Statement on the Prosperity Gospel (Akropong, 2008–09)",
+            "url": "https://lausanne.org/content/a-statement-on-the-prosperity-gospel",
+            "note": "Free. Evangelicals, many of them African, weigh prosperity teaching from the inside."
           }
         ]
       ],
@@ -2353,6 +2378,11 @@ const stages = [
           {
             "title": "Allan Anderson, African Reformation: African Initiated Christianity in the 20th Century",
             "note": "Printed book (Africa World Press, 2001), on the Zionist and Apostolic churches."
+          },
+          {
+            "title": "Dictionary of African Christian Biography: Johane Masowe",
+            "url": "https://dacb.org/stories/zimbabwe/johane-masowe/",
+            "note": "Free. The founder of the Masowe Apostles (Vapostori)."
           }
         ]
       ],
@@ -2392,9 +2422,9 @@ const stages = [
         "The Old Catholics: Utrecht, Döllinger and the Bonn conferences",
         [
           {
-            "title": "Union of Utrecht of the Old Catholic Churches (official site)",
-            "url": "https://www.utrechter-union.org/",
-            "note": "The Old Catholics' own site, with the Declaration of Utrecht (1889)."
+            "title": "Union of Utrecht: the Declaration of Utrecht (1889)",
+            "url": "https://www.utrechter-union.org/en/about-us/what-is-the-union-of-utrecht/the-declaration-of-utrecht/",
+            "note": "The Old Catholics' own site: the Declaration, in a new translation from the German."
           },
           {
             "title": "Urs von Arx (ed.), Koinonia auf altkirchlicher Basis: the Orthodox–Old Catholic dialogue texts",
@@ -2575,6 +2605,11 @@ const stages = [
           {
             "title": "Hugh Nibley, An Approach to the Book of Mormon",
             "note": "Printed book. The best-known Latter-day Saint scholarly defence of the book's ancient setting."
+          },
+          {
+            "title": "Hugh Nibley, An Approach to the Book of Mormon (1957 priesthood manual), Scripture Central",
+            "url": "https://scripturecentral.org/archive/books/manual/approach-book-mormon",
+            "note": "Their own best defender; the catalogue page links a free scan for private use."
           }
         ]
       ],
@@ -2991,6 +3026,11 @@ const stages = [
           {
             "title": "Daniel J. Sahas, John of Damascus on Islam",
             "note": "Printed book. The Greek text and study of Damascene's chapter, the root of the sharper line."
+          },
+          {
+            "title": "St John of Damascus, On Heresies 100: the heresy of the Ishmaelites (Orthodox Christian Information Center)",
+            "url": "https://orthodoxinfo.com/general/stjohn_islam.aspx",
+            "note": "Free. The earliest Orthodox answer to the claim that Muhammad is a prophet."
           }
         ]
       ],
@@ -3065,9 +3105,9 @@ const stages = [
             "note": "The lecture that quoted Manuel II's Seventh Dialogue."
           },
           {
-            "title": "A Common Word Between Us and You (2007)",
-            "url": "https://www.acommonword.com/",
-            "note": "The Muslim scholars' open letter that followed."
+            "title": "A Common Word Between Us and You (2007): the letter",
+            "url": "https://www.acommonword.com/the-acw-document/",
+            "note": "The full text of the Muslim scholars' open letter that followed."
           }
         ]
       ],
@@ -3296,6 +3336,11 @@ const stages = [
           {
             "title": "Bhikkhu Bodhi, In the Buddha's Words",
             "note": "Printed book. The best anthology of the Pali Canon, by a Theravada monk."
+          },
+          {
+            "title": "Bhikkhu Bodhi, The Noble Eightfold Path: The Way to the End of Suffering (Access to Insight)",
+            "url": "https://www.accesstoinsight.org/lib/authors/bodhi/waytoend.html",
+            "note": "Free distribution. The fourth truth, by the Theravada monk whose anthology the lesson recommends."
           }
         ]
       ],
@@ -3400,9 +3445,9 @@ const stages = [
         "Sikhism: the one God and the Gurus",
         [
           {
-            "title": "Sri Granth: the Guru Granth Sahib online",
-            "url": "https://www.srigranth.org/",
-            "note": "Free. The Sikh scripture in Gurmukhi with English translation."
+            "title": "Sri Granth: the Guru Granth Sahib, page 1 (the Mul Mantar and Japji)",
+            "url": "https://www.srigranth.org/servlet/gurbani.gurbani?Action=Page&Param=1",
+            "note": "Free. The opening of the Sikh scripture in Gurmukhi with English translation."
           },
           {
             "title": "W. H. McLeod, Sikhism",
@@ -3680,6 +3725,11 @@ const stages = [
           {
             "title": "Ronald Hutton, The Triumph of the Moon: A History of Modern Pagan Witchcraft",
             "note": "Printed book (1999). The standard history, sympathetic to Wicca, which set aside Murray's thesis."
+          },
+          {
+            "title": "The Gardnerian Book of Shadows (sacred-texts.com)",
+            "url": "https://sacred-texts.com/book/the-gardnerian-book-of-shadows",
+            "note": "Free. Rituals attributed to Gardner's coven; Wiccans differ over how exactly this text matches Gardner's own."
           }
         ]
       ],
@@ -3783,6 +3833,11 @@ const stages = [
           {
             "title": "The Definition of Chalcedon (451)",
             "note": "Printed in any collection of the councils; taught in Theology Stage 7. The one person of the eternal Son, against a Christ who enters a man."
+          },
+          {
+            "title": "Rudolf Steiner, The Gospel of St Luke (GA 114), Rudolf Steiner Archive",
+            "url": "https://rsarchive.org/Lectures/GA114/English/RSP1964/GosLuk_index.html",
+            "note": "Free. Steiner's own lectures on the two Jesus children and the Christ."
           }
         ]
       ],
@@ -4017,6 +4072,11 @@ const stages = [
           {
             "title": "Paul C. Vitz, Faith of the Fatherless: The Psychology of Atheism",
             "note": "Printed book (1999). Freud's method turned on the atheists."
+          },
+          {
+            "title": "Internet Encyclopedia of Philosophy: Sigmund Freud",
+            "url": "https://iep.utm.edu/freud/",
+            "note": "Free. Freud's theory, including religion as illusion."
           }
         ]
       ],
@@ -4092,6 +4152,11 @@ const stages = [
           {
             "title": "Alister McGrath and Joanna Collicutt McGrath, The Dawkins Delusion?",
             "note": "Printed book (2007). A direct reply to The God Delusion."
+          },
+          {
+            "title": "Alvin Plantinga, The Dawkins Confusion (Books & Culture, March/April 2007)",
+            "url": "https://booksandculture.com/articles/2007/marapr/1.21.html",
+            "note": "Free. A philosopher's answer to 'who designed the designer?'."
           }
         ]
       ],
@@ -4198,6 +4263,11 @@ const stages = [
           {
             "title": "Fr Seraphim Rose, Nihilism: The Root of the Revolution of the Modern Age",
             "note": "Printed book (1994). Summarised and paraphrased in the lesson."
+          },
+          {
+            "title": "Internet Encyclopedia of Philosophy: Nihilism",
+            "url": "https://iep.utm.edu/nihilism/",
+            "note": "Free. The kinds of nihilism, from Turgenev to Nietzsche."
           }
         ]
       ],
@@ -4230,6 +4300,11 @@ const stages = [
           {
             "title": "Bart D. Ehrman, Jesus, Interrupted",
             "note": "Printed book (2009). The sceptical case, read as its best defender."
+          },
+          {
+            "title": "Papias, Fragments, tr. Roberts and Donaldson (ANF 1), New Advent",
+            "url": "https://www.newadvent.org/fathers/0125.htm",
+            "note": "Public domain. The earliest witness on how Mark and Matthew were written, central to the eyewitness debate."
           }
         ]
       ],
@@ -4446,7 +4521,12 @@ const stages = [
           {
             "title": "St Athanasius, On the Incarnation, tr. Archibald Robertson (NPNF 2/4, 1892)",
             "url": "https://www.newadvent.org/fathers/2802.htm",
-            "note": "Public domain, New Advent. The answer to the Arian pattern, free to offer at the door."
+            "note": "Public domain, New Advent. The Incarnation explained; a gentle first book to offer at the door."
+          },
+          {
+            "title": "St Athanasius, Four Discourses Against the Arians, tr. Newman and Robertson (NPNF 2/4)",
+            "url": "https://www.newadvent.org/fathers/2816.htm",
+            "note": "Public domain, New Advent. The direct answer to the Arian teaching the Witnesses repeat."
           }
         ]
       ],

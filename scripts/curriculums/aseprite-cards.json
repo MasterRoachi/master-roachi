@@ -3,7 +3,7 @@
     {
       "kind": "grammar",
       "front": "The versions this curriculum is pinned to",
-      "back": "**Aseprite 1.3.18.6-x64**, the Steam copy at `~/Games/steam/steamapps/common/Aseprite/aseprite`. **Aseprite Wizard 9.8.0.** **Godot 4.7**, GL Compatibility. **The art contract as reset 2026-09-22.** **Palette v0.1 — 132 entries in 33 ramps.** Config lives in **`~/.config/aseprite/`**; **no extensions are installed** and **only `default.ase` is in `palettes/`**, so the Shepherds palette has never been installed as a preset."
+      "back": "**Aseprite 1.3.18.7-x64**, the Steam copy at `~/Games/steam/steamapps/common/Aseprite/aseprite`. **Aseprite Wizard 9.8.0.** **Godot 4.7**, GL Compatibility. **The art contract as reset 2026-09-22.** **Palette v0.1 — 132 entries in 33 ramps.** Config lives in **`~/.config/aseprite/`**; **no extensions are installed** and **only `default.ase` is in `palettes/`**, so the Shepherds palette has never been installed as a preset."
     },
     {
       "kind": "grammar",
@@ -59,14 +59,14 @@
     {
       "kind": "grammar",
       "front": "Indexed mode's three costs",
-      "back": "**Blending is constrained** — layer blend modes and opacity produce colours the palette may not hold, so Aseprite resolves them to the nearest entry and a 50%-opacity layer is not what you drew. **Index 0 is the transparent colour by default** (set in Sprite › Properties), so a visible colour must never sit there or it exports as holes. **And anything that interpolates** — blur, smooth gradients, resampling — **has nowhere to go.**"
+      "back": "**Blending is constrained** — layer blend modes and opacity produce colours the palette may not hold, so Aseprite resolves them to the nearest entry and a 50%-opacity layer is not what you drew. **Index 0 is the transparent colour by default** (set in Sprite › Properties), so a visible colour must never sit there or it exports as holes — and the Shepherds `.gpl` starts with Coal Black, so load a copy with a spare entry in front. **And anything that interpolates** — blur, smooth gradients, resampling — **has nowhere to go.**"
     }
   ],
   "The palette": [
     {
       "kind": "grammar",
       "front": "Installing the Shepherds palette as a preset",
-      "back": "**The file is `media/reference/Palette/shepherds-master-v0-1.gpl`** — 132 entries, with a companion `.json`. **Load Palette** from the palette menu, then **Save Palette › Save as Preset**, which writes into **`~/.config/aseprite/palettes/`** and makes it available in File › New for every new sprite. **As of 14 October 2026 this had not been done** — only `default.ase` was there. **A palette you have to go and find is a palette you will sometimes not use.**"
+      "back": "**The file is `media/reference/Palette/shepherds-master-v0-1.gpl`** — 132 entries, with a companion `.json`. **First make a copy with one spare entry in front** (a line such as `255 0 255 transparent` above Coal Black's), because entry 0 is the transparent colour and the file starts with Coal Black, the outline colour. **Load that copy** from the palette menu, then **Save Palette › Save as Preset**, which writes into **`~/.config/aseprite/palettes/`** and makes it available in File › New for every new sprite. **As of 14 October 2026 this had not been done** — only `default.ase` was there. **A palette you have to go and find is a palette you will sometimes not use.**"
     },
     {
       "kind": "word",
@@ -76,7 +76,7 @@
     {
       "kind": "grammar",
       "front": "Why the colour bar's width matters",
-      "back": "**The palette is 33 ramps of four, in the fixed order `Deep → Shadow → Mid → Light`.** So the swatches run in fours, and **the colour bar's width decides whether you can see that** — set it so each row holds a multiple of four and the ramps line up as columns. **Then `9` and `0` walk along a ramp** rather than stepping randomly, which is what makes those keys useful."
+      "back": "**The palette is 33 ramps of four, in the fixed order `Deep → Shadow → Mid → Light`.** So the swatches run in fours, and **the colour bar's width decides whether you can see that** — set it so each row holds a multiple of four and the rhythm shows (one place along, because the spare transparent entry sits at index 0). **Then `9` and `0` walk along a ramp** rather than stepping randomly, which is what makes those keys useful."
     }
   ],
   "The drawing tools": [
@@ -117,7 +117,7 @@
     {
       "kind": "grammar",
       "front": "What a selection makes possible",
-      "back": "**Move content by exact pixels — select, then arrow keys, one press one pixel.** That is how a 24-frame idle gets animated: a limb is selected and nudged, not redrawn. Also: **`F`** fills it; **a tool only draws inside it**; **`Ctrl+Shift+C`** copies the flattened result of all visible layers; **`Ctrl+Alt+N`** makes a new sprite from it; **Select › Selection as Grid** sets the grid from a marquee. Modes: **`Shift`** adds, **`Alt`** subtracts, **`Shift+Alt`** intersects."
+      "back": "**Move content by exact pixels — select, then arrow keys, one press one pixel.** That is how a 24-frame idle gets animated: a limb is selected and nudged, not redrawn. Also: **`F`** fills it; **a tool only draws inside it**; **`Ctrl+Shift+C`** copies the flattened result of all visible layers; **`Ctrl+Alt+N`** makes a new sprite from it; **Select › Selection as Grid** sets the grid from a marquee. Modes: **`Shift`** adds, **`Shift+Alt`** (or a right-button drag) subtracts, **`Ctrl+Shift`** intersects."
     },
     {
       "kind": "grammar",
@@ -328,7 +328,7 @@
     {
       "kind": "grammar",
       "front": "The animation and view shortcuts",
-      "back": "**Frames:** `Left`/`Right` step; **`,`/`.`** step within the tag; **`Alt+N`** new frame copying the current; `Alt+B` new empty; **`P`** duration; **`Enter`** play; **`Shift+Enter`** play in the preview; **`F2`** set the loop section; **`F3`** onion skin; **`F6`** thumbnails. **View:** **`1`** 100%, `2`/`3` for 200%/300%; **`Tab`** timeline; **`F7`** preview; `F8` fullscreen; **`Ctrl+'`** grid; **`Ctrl+Shift+'`** pixel grid; **`Ctrl+F`** advanced mode."
+      "back": "**Frames:** `Left`/`Right` step; **`,`/`.`** step within the tag; **`Alt+N`** new frame copying the current; `Alt+B` new empty; **`P`** duration; **`Enter`** play; **`Shift+Enter`** play in the preview; **`F2`** set the loop section; **`F3`** onion skin; **`F6`** thumbnails. **View:** **`1`** 100%, `2`/`3`/`4` for 200%/400%/800%; 300% has no key until you bind one; **`Tab`** timeline; **`F7`** preview; `F8` fullscreen; **`Ctrl+'`** grid; **`Ctrl+Shift+'`** pixel grid; **`Ctrl+F`** advanced mode."
     }
   ],
   "Extensions and scripting": [
@@ -1120,7 +1120,7 @@
     {
       "kind": "grammar",
       "front": "The template file worth building first",
-      "back": "**112 × 112, indexed, transparent, the full 132-entry palette. A pivot mark at (56, 96). Four layers — body, equipment, shadow, effects. A greyscale toggle layer (a fill in `Color` blend mode, hidden). A black-fill toggle layer, hidden. A reference layer with the 80 px silhouette, the 16 px grid and the reference box. A 16 × 16 grid with snap off. Every frame at 84 ms.** **It makes every rule in four stages into a default** — the single highest-value thing to build before drawing anything."
+      "back": "**112 × 112, indexed, transparent, the 132-colour palette behind a spare transparent entry at index 0. A pivot mark at (56, 96). Four layers — body, equipment, shadow, effects. A greyscale toggle layer (a fill in `Color` blend mode, hidden). A black-fill toggle layer, hidden. A reference layer with the 80 px silhouette, the 16 px grid and the reference box. A 16 × 16 grid with snap off. Every frame at 84 ms.** **It makes every rule in four stages into a default** — the single highest-value thing to build before drawing anything."
     },
     {
       "kind": "grammar",
@@ -1292,7 +1292,7 @@
     {
       "kind": "grammar",
       "front": "Checking colour before the script exists",
-      "back": "**While drawing: work indexed with only the palette loaded, so conformance is structural.** **At the end: export a PNG and count** — Aseprite's \"palette from sprite\" into a scratch file, or **the Lospec palette analyzer**, which is an independent check because it does not know what you intended. **Against the band: 4–10 for a prop, 12–18 for a hero.** **And record the subset in the brief as `TERR-` IDs**, as §10.2 requires — which makes the check a comparison rather than an investigation."
+      "back": "**While drawing: work indexed with only the palette loaded, so conformance is structural.** **At the end: export a PNG and count** — Aseprite's \"palette from sprite\" into a scratch file, or **the Lospec Palette Identifier**, which is an independent check because it does not know what you intended. **Against the band: 4–10 for a prop, 12–18 for a hero.** **And record the subset in the brief as `TERR-` IDs**, as §10.2 requires — which makes the check a comparison rather than an investigation."
     }
   ],
   "The colour checklist": [
@@ -2430,7 +2430,7 @@
     {
       "kind": "grammar",
       "front": "The quadruped walk's footfall order",
-      "back": "**Left hind, left fore, right hind, right fore — and diagonal pairs do NOT move together in a walk.** That order is what quadrupeds actually do, and it keeps three feet on the ground at all times, **so a walk has no flight phase.** **And it is the one thing that reads wrongly if wrong: an animal moving its diagonal pairs together is TROTTING, and the difference is visible.** In a 12-frame cycle the footfalls are at frames **1, 4, 7 and 10** — evenly spaced three frames apart, each a candidate for a two-frame hold."
+      "back": "**Left hind, left fore, right hind, right fore — and diagonal pairs do NOT move together in a walk.** That order is what quadrupeds actually do, and it alternates between three feet on the ground and two, **so a walk has no flight phase.** **And it is the one thing that reads wrongly if wrong: an animal moving its diagonal pairs together is TROTTING, and the difference is visible.** In a 12-frame cycle the footfalls are at frames **1, 4, 7 and 10** — evenly spaced three frames apart, each a candidate for a two-frame hold."
     },
     {
       "kind": "grammar",
@@ -3088,7 +3088,7 @@
     {
       "kind": "grammar",
       "front": "The cheapest first step on palette validation",
-      "back": "**Lospec's free palette identifier and analyzer on an exported PNG** — they do the colour half today without writing anything. The Lua route is worth about fifty lines for the palette and duration checks; the rest should stay human."
+      "back": "**Lospec's free Palette Identifier on an exported PNG** — it does the colour half today without writing anything. The Lua route is worth about fifty lines for the palette and duration checks; the rest should stay human."
     }
   ],
   "The pipeline checklist": [

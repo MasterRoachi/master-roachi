@@ -109,7 +109,7 @@ const stages = [
           {
             "title": "St Gregory of Nazianzus, First Theological Oration (Oration 27), tr. Browne and Swallow (NPNF 2/7, 1894)",
             "url": "https://www.newadvent.org/fathers/310227.htm",
-            "note": "Public domain, New Advent. The passage read here is section 3."
+            "note": "Public domain, New Advent. The passage read here is section 3. New Advent's text is lightly modernised from the printed translation."
           },
           {
             "title": "OCA: Saint Gregory the Theologian, Archbishop of Constantinople",
@@ -162,7 +162,7 @@ const stages = [
           {
             "title": "St Athanasius, Festal Letter 39 (367), tr. R. Payne-Smith (NPNF 2/4, 1892)",
             "url": "https://www.newadvent.org/fathers/2806039.htm",
-            "note": "Public domain, New Advent. The earliest list of exactly the 27 New Testament books."
+            "note": "Public domain, New Advent. The earliest list of exactly the 27 New Testament books. New Advent's text is lightly modernised from the printed translation."
           }
         ]
       ],
@@ -172,7 +172,7 @@ const stages = [
           {
             "title": "St Basil, On the Holy Spirit, tr. Blomfield Jackson (NPNF 2/8, 1895)",
             "url": "https://www.newadvent.org/fathers/3203.htm",
-            "note": "Public domain, New Advent. Chapter 27 is read here."
+            "note": "Public domain, New Advent. Chapter 27 is read here. New Advent's text is lightly modernised from the printed translation."
           },
           {
             "title": "OCA: Saint Basil the Great, Archbishop of Caesarea in Cappadocia",
@@ -245,7 +245,7 @@ const stages = [
           {
             "title": "The Definition of Faith of Chalcedon, tr. Henry Percival (NPNF 2/14, 1900)",
             "url": "https://www.newadvent.org/fathers/3811.htm",
-            "note": "Public domain, New Advent. Opens 'Following the holy Fathers'."
+            "note": "Public domain, New Advent. Opens 'Following the holy Fathers'. New Advent's text is lightly modernised from the printed translation."
           },
           {
             "title": "Georges Florovsky, Bible, Church, Tradition: An Eastern Orthodox View (Collected Works, vol. 1)",
@@ -259,7 +259,7 @@ const stages = [
           {
             "title": "St Vincent of Lérins, Commonitorium, tr. C. A. Heurtley (NPNF 2/11, 1894)",
             "url": "https://www.newadvent.org/fathers/3506.htm",
-            "note": "Public domain, New Advent. The passage read here is chapter 2."
+            "note": "Public domain, New Advent. The passage read here is chapter 2. New Advent's text is lightly modernised from the printed translation."
           },
           {
             "title": "NPNF 2nd series, vol. 11 (Sulpitius Severus, Vincent of Lérins, John Cassian)",
@@ -279,7 +279,7 @@ const stages = [
           {
             "title": "St Vincent of Lérins, Commonitorium, tr. C. A. Heurtley (NPNF 2/11, 1894)",
             "url": "https://www.newadvent.org/fathers/3506.htm",
-            "note": "Public domain, New Advent. Chapter 23, 'On Development in Religious Knowledge'."
+            "note": "Public domain, New Advent. Chapter 23, 'On Development in Religious Knowledge'. New Advent's text is lightly modernised from the printed translation."
           }
         ]
       ],
@@ -313,7 +313,7 @@ const stages = [
           {
             "title": "The Second Council of Nicaea (787), tr. Henry Percival (NPNF 2/14, 1900)",
             "url": "https://www.newadvent.org/fathers/3819.htm",
-            "note": "Public domain, New Advent. The council's definition on icons."
+            "note": "Public domain, New Advent. The council's definition on icons. New Advent's text is lightly modernised from the printed translation."
           }
         ]
       ],
@@ -340,8 +340,7 @@ const stages = [
         "Dogma, theologoumenon and private opinion",
         [
           {
-            "title": "Fr Thomas Hopko, The Orthodox Faith, vol. 1: Sources of Christian Doctrine (OCA)",
-            "url": "https://www.oca.org/orthodoxy/the-orthodox-faith/doctrine-scripture/sources-of-christian-doctrine/tradition",
+            "title": "Fr Thomas Hopko, The Orthodox Faith, vol. 1: Tradition (OCA)",
             "note": "Free on oca.org. On the weight of the different witnesses."
           },
           {
@@ -356,12 +355,12 @@ const stages = [
           {
             "title": "St Ignatius, Letter to the Smyrnaeans, tr. Roberts and Donaldson (ANF 1, 1885)",
             "url": "https://www.newadvent.org/fathers/0109.htm",
-            "note": "Public domain, New Advent. Chapter 8 is quoted."
+            "note": "Public domain, New Advent. Chapter 8 is quoted. New Advent's text is lightly modernised from the printed translation."
           },
           {
             "title": "St Irenaeus, Against Heresies 3.3, tr. Roberts and Rambaut (ANF 1, 1885)",
             "url": "https://www.newadvent.org/fathers/0103303.htm",
-            "note": "Public domain, New Advent."
+            "note": "Public domain, New Advent. New Advent's text is lightly modernised from the printed translation."
           },
           {
             "title": "OCA: Hieromartyr Irenaeus, Bishop of Lyons",
@@ -381,7 +380,7 @@ const stages = [
           {
             "title": "St Irenaeus, Against Heresies 1.10, tr. Roberts and Rambaut (ANF 1, 1885)",
             "url": "https://www.newadvent.org/fathers/0103110.htm",
-            "note": "Public domain, New Advent. The Church throughout the world keeping one faith 'as if occupying but one house'."
+            "note": "Public domain, New Advent. The Church throughout the world keeping one faith 'as if occupying but one house'. New Advent's text is lightly modernised from the printed translation."
           }
         ]
       ],
@@ -425,8 +424,8 @@ const stages = [
           },
           {
             "title": "Isabel Hapgood, Service Book of the Holy Orthodox-Catholic Apostolic (Greco-Russian) Church (1906)",
-            "url": "https://archive.org/details/cu31924029363128",
-            "note": "Public domain, Internet Archive. The source of the liturgical texts quoted."
+            "url": "https://archive.org/details/cu31924029363128/page/100/mode/1up",
+            "note": "Public domain, Internet Archive. Page 100: the deacon's call \"The Doors! The Doors!\" and the Creed in the Divine Liturgy."
           }
         ]
       ],
@@ -436,12 +435,12 @@ const stages = [
           {
             "title": "First Council of Constantinople (381): the Creed, tr. Henry Percival (NPNF 2/14, 1900)",
             "url": "https://www.newadvent.org/fathers/3808.htm",
-            "note": "Public domain, New Advent. The text quoted."
+            "note": "Public domain, New Advent. The text quoted. New Advent's text is lightly modernised from the printed translation."
           },
           {
             "title": "First Council of Nicaea (325): the Creed, tr. Henry Percival (NPNF 2/14, 1900)",
             "url": "https://www.newadvent.org/fathers/3801.htm",
-            "note": "Public domain, New Advent. For comparing the two texts."
+            "note": "Public domain, New Advent. For comparing the two texts. New Advent's text is lightly modernised from the printed translation."
           }
         ]
       ],
@@ -456,12 +455,12 @@ const stages = [
           {
             "title": "St Basil, Letter 234, tr. Blomfield Jackson (NPNF 2/8, 1895)",
             "url": "https://www.newadvent.org/fathers/3202234.htm",
-            "note": "Public domain, New Advent. On knowing God by faith."
+            "note": "Public domain, New Advent. On knowing God by faith. New Advent's text is lightly modernised from the printed translation."
           },
           {
             "title": "Isabel Hapgood, Service Book of the Holy Orthodox-Catholic Apostolic (Greco-Russian) Church (1906)",
-            "url": "https://archive.org/details/cu31924029363128",
-            "note": "Public domain, Internet Archive. The source of the liturgical texts quoted."
+            "url": "https://archive.org/details/cu31924029363128/page/99/mode/1up",
+            "note": "Public domain, Internet Archive. Page 99: the deacon's \"Let us love one another\" and the choir's answer before the Creed."
           }
         ]
       ],
@@ -471,7 +470,7 @@ const stages = [
           {
             "title": "St John of Damascus, Exposition of the Orthodox Faith, Book 1, tr. Watson and Pullan (NPNF 2/9, 1899)",
             "url": "https://www.newadvent.org/fathers/33041.htm",
-            "note": "Public domain, New Advent. Chapters 1–3 on the knowledge of God and proofs of His existence."
+            "note": "Public domain, New Advent. Chapters 1–3 on the knowledge of God and proofs of His existence. New Advent's text is lightly modernised from the printed translation."
           },
           {
             "title": "Fr Thomas Hopko, The Orthodox Faith, vol. 1: God (OCA)",
@@ -491,7 +490,7 @@ const stages = [
           {
             "title": "St John of Damascus, Exposition of the Orthodox Faith, Book 1 (NPNF 2/9, 1899)",
             "url": "https://www.newadvent.org/fathers/33041.htm",
-            "note": "Public domain, New Advent. Chapter 5, that God is one and not many."
+            "note": "Public domain, New Advent. Chapter 5, that God is one and not many. New Advent's text is lightly modernised from the printed translation."
           }
         ]
       ],
@@ -505,8 +504,8 @@ const stages = [
           },
           {
             "title": "Isabel Hapgood, Service Book of the Holy Orthodox-Catholic Apostolic (Greco-Russian) Church (1906)",
-            "url": "https://archive.org/details/cu31924029363128",
-            "note": "Public domain, Internet Archive. The source of the liturgical texts quoted."
+            "url": "https://archive.org/details/cu31924029363128/page/112/mode/1up",
+            "note": "Public domain, Internet Archive. Page 112: the priest's words before the Lord's Prayer. The Creed is on page 100."
           }
         ]
       ],
@@ -519,9 +518,9 @@ const stages = [
             "note": "Free on oca.org. On 'the Father Almighty'."
           },
           {
-            "title": "Gregory of Nyssa: Dogmatic Treatises (NPNF 2/5)",
-            "url": "https://www.ccel.org/ccel/schaff/npnf205.html",
-            "note": "Public domain, CCEL. Includes the Catechetical Oration (The Great Catechism); chapter 24 on God's power shown in humility."
+            "title": "St Gregory of Nyssa, The Great Catechism (Catechetical Oration), tr. Moore and Wilson (NPNF 2/5, 1893)",
+            "url": "https://www.newadvent.org/fathers/2908.htm",
+            "note": "Public domain, New Advent. Chapter 24 on God's power shown in His descent to humility. New Advent's text is lightly modernised from the printed translation."
           }
         ]
       ],
@@ -555,8 +554,8 @@ const stages = [
           },
           {
             "title": "Isabel Hapgood, Service Book of the Holy Orthodox-Catholic Apostolic (Greco-Russian) Church (1906)",
-            "url": "https://archive.org/details/cu31924029363128",
-            "note": "Public domain, Internet Archive. The source of the liturgical texts quoted."
+            "url": "https://archive.org/details/cu31924029363128/page/183/mode/1up",
+            "note": "Public domain, Internet Archive. Page 183: the Theophany troparion, sung at the vigil of the feast."
           }
         ]
       ],
@@ -569,9 +568,9 @@ const stages = [
             "note": "Free on oca.org."
           },
           {
-            "title": "Gregory of Nyssa: Dogmatic Treatises (NPNF 2/5)",
-            "url": "https://www.ccel.org/ccel/schaff/npnf205.html",
-            "note": "Public domain, CCEL. Contains 'On \"Not Three Gods\"' to Ablabius."
+            "title": "St Gregory of Nyssa, On \"Not Three Gods\", to Ablabius, tr. H. A. Wilson (NPNF 2/5, 1893)",
+            "url": "https://www.newadvent.org/fathers/2905.htm",
+            "note": "Public domain, New Advent. New Advent's text is lightly modernised from the printed translation."
           },
           {
             "title": "Stanford Encyclopedia of Philosophy: Trinity",
@@ -586,7 +585,7 @@ const stages = [
           {
             "title": "First Council of Nicaea (325): the Creed and canons, tr. Henry Percival (NPNF 2/14, 1900)",
             "url": "https://www.newadvent.org/fathers/3801.htm",
-            "note": "Public domain, New Advent."
+            "note": "Public domain, New Advent. New Advent's text is lightly modernised from the printed translation."
           },
           {
             "title": "OCA: Saint Athanasius the Great, Archbishop of Alexandria",
@@ -625,7 +624,7 @@ const stages = [
           {
             "title": "St Gregory of Nazianzus, Fifth Theological Oration (Oration 31), tr. Browne and Swallow (NPNF 2/7, 1894)",
             "url": "https://www.newadvent.org/fathers/310231.htm",
-            "note": "Public domain, New Advent. Section 8 on procession is quoted."
+            "note": "Public domain, New Advent. Section 8 on procession is quoted. New Advent's text is lightly modernised from the printed translation."
           }
         ]
       ],
@@ -635,7 +634,7 @@ const stages = [
           {
             "title": "St Gregory of Nazianzus, Third Theological Oration (Oration 29), tr. Browne and Swallow (NPNF 2/7, 1894)",
             "url": "https://www.newadvent.org/fathers/310229.htm",
-            "note": "Public domain, New Advent. The text read here."
+            "note": "Public domain, New Advent. The text read here. New Advent's text is lightly modernised from the printed translation."
           },
           {
             "title": "NPNF 2nd series, vol. 7 (Cyril of Jerusalem, Gregory Nazianzen)",
@@ -655,7 +654,7 @@ const stages = [
           {
             "title": "St Gregory of Nazianzus, Oration 40, On Holy Baptism, tr. Browne and Swallow (NPNF 2/7, 1894)",
             "url": "https://www.newadvent.org/fathers/310240.htm",
-            "note": "Public domain, New Advent. Section 41 is quoted."
+            "note": "Public domain, New Advent. Section 41 is quoted. New Advent's text is lightly modernised from the printed translation."
           }
         ]
       ],
@@ -689,7 +688,7 @@ const stages = [
           {
             "title": "St Gregory of Nazianzus, Second Theological Oration (Oration 28), tr. Browne and Swallow (NPNF 2/7, 1894)",
             "url": "https://www.newadvent.org/fathers/310228.htm",
-            "note": "Public domain, New Advent. Section 4 is quoted."
+            "note": "Public domain, New Advent. Section 4 is quoted. New Advent's text is lightly modernised from the printed translation."
           },
           {
             "title": "Stanford Encyclopedia of Philosophy: Pseudo-Dionysius the Areopagite",
@@ -708,7 +707,7 @@ const stages = [
           {
             "title": "St John of Damascus, Exposition of the Orthodox Faith, Book 1 (NPNF 2/9, 1899)",
             "url": "https://www.newadvent.org/fathers/33041.htm",
-            "note": "Public domain, New Advent. Chapters 4, 9 and 11–12 on what is affirmed about God."
+            "note": "Public domain, New Advent. Chapters 4, 9 and 11–12 on what is affirmed about God. New Advent's text is lightly modernised from the printed translation."
           },
           {
             "title": "Stanford Encyclopedia of Philosophy: Pseudo-Dionysius the Areopagite",
@@ -723,7 +722,7 @@ const stages = [
           {
             "title": "St Basil, Letter 234, tr. Blomfield Jackson (NPNF 2/8, 1895)",
             "url": "https://www.newadvent.org/fathers/3202234.htm",
-            "note": "Public domain, New Advent. The passage on essence and operations is quoted."
+            "note": "Public domain, New Advent. The passage on essence and operations is quoted. New Advent's text is lightly modernised from the printed translation."
           },
           {
             "title": "OCA: Saint Gregory Palamas, Archbishop of Thessalonica",
@@ -747,7 +746,7 @@ const stages = [
           {
             "title": "St John of Damascus, Exposition of the Orthodox Faith, Book 1 (NPNF 2/9, 1899)",
             "url": "https://www.newadvent.org/fathers/33041.htm",
-            "note": "Public domain, New Advent. Chapter 8 on begetting and creating is quoted."
+            "note": "Public domain, New Advent. Chapter 8 on begetting and creating is quoted. New Advent's text is lightly modernised from the printed translation."
           }
         ]
       ],
@@ -776,7 +775,7 @@ const stages = [
           {
             "title": "St John of Damascus, Exposition of the Orthodox Faith, Book 2 (NPNF 2/9, 1899)",
             "url": "https://www.newadvent.org/fathers/33042.htm",
-            "note": "Public domain, New Advent. Chapter 3 on angels is quoted."
+            "note": "Public domain, New Advent. Chapter 3 on angels is quoted. New Advent's text is lightly modernised from the printed translation."
           },
           {
             "title": "OCA: Synaxis of the Archangel Michael and the Other Bodiless Powers",
@@ -796,7 +795,7 @@ const stages = [
           {
             "title": "St John of Damascus, Exposition of the Orthodox Faith, Book 2 (NPNF 2/9, 1899)",
             "url": "https://www.newadvent.org/fathers/33042.htm",
-            "note": "Public domain, New Advent. Chapter 12 on man is quoted."
+            "note": "Public domain, New Advent. Chapter 12 on man is quoted. New Advent's text is lightly modernised from the printed translation."
           },
           {
             "title": "Brenton's Septuagint (1851), Genesis 1",
@@ -811,7 +810,7 @@ const stages = [
           {
             "title": "St John of Damascus, Exposition of the Orthodox Faith, Book 2 (NPNF 2/9, 1899)",
             "url": "https://www.newadvent.org/fathers/33042.htm",
-            "note": "Public domain, New Advent. Chapters 29–30 on providence and foreknowledge."
+            "note": "Public domain, New Advent. Chapters 29–30 on providence and foreknowledge. New Advent's text is lightly modernised from the printed translation."
           },
           {
             "title": "Stanford Encyclopedia of Philosophy: Divine Providence",
@@ -846,7 +845,7 @@ const stages = [
           {
             "title": "First Council of Constantinople (381): the Creed, tr. Henry Percival (NPNF 2/14, 1900)",
             "url": "https://www.newadvent.org/fathers/3808.htm",
-            "note": "Public domain, New Advent. The text quoted."
+            "note": "Public domain, New Advent. The text quoted. New Advent's text is lightly modernised from the printed translation."
           }
         ]
       ],
@@ -889,7 +888,7 @@ const stages = [
           {
             "title": "St Athanasius, On the Incarnation of the Word, tr. Archibald Robertson (NPNF 2/4, 1892)",
             "url": "https://www.newadvent.org/fathers/2802.htm",
-            "note": "Public domain, New Advent."
+            "note": "Public domain, New Advent. New Advent's text is lightly modernised from the printed translation."
           },
           {
             "title": "Fr Thomas Hopko, The Orthodox Faith, vol. 1: Man (OCA)",
@@ -949,12 +948,12 @@ const stages = [
           {
             "title": "St Gregory of Nazianzus, Oration 38, On the Theophany or Birthday of Christ, tr. Browne and Swallow (NPNF 2/7, 1894)",
             "url": "https://www.newadvent.org/fathers/310238.htm",
-            "note": "Public domain, New Advent. The opening is quoted."
+            "note": "Public domain, New Advent. The opening is quoted. New Advent's text is lightly modernised from the printed translation."
           },
           {
             "title": "Isabel Hapgood, Service Book of the Holy Orthodox-Catholic Apostolic (Greco-Russian) Church (1906)",
-            "url": "https://archive.org/details/cu31924029363128",
-            "note": "Public domain, Internet Archive. The source of the hymns quoted."
+            "url": "https://archive.org/details/cu31924029363128/page/82/mode/1up",
+            "note": "Public domain, Internet Archive. Page 82, in the Divine Liturgy: the hymn \"Only-begotten Son\"."
           }
         ]
       ],
@@ -964,17 +963,17 @@ const stages = [
           {
             "title": "St Irenaeus, Against Heresies 3.19, tr. Roberts and Rambaut (ANF 1, 1885)",
             "url": "https://www.newadvent.org/fathers/0103319.htm",
-            "note": "Public domain, New Advent. Section 1 is quoted."
+            "note": "Public domain, New Advent. Section 1 is quoted. New Advent's text is lightly modernised from the printed translation."
           },
           {
             "title": "St Irenaeus, Against Heresies Book 5, preface (ANF 1, 1885)",
             "url": "https://www.newadvent.org/fathers/0103500.htm",
-            "note": "Public domain, New Advent. 'Become what we are, that He might bring us to be even what He is Himself.'"
+            "note": "Public domain, New Advent. 'Become what we are, that He might bring us to be even what He is Himself.' New Advent's text is lightly modernised from the printed translation."
           },
           {
             "title": "St Athanasius, On the Incarnation of the Word, tr. Archibald Robertson (NPNF 2/4, 1892)",
             "url": "https://www.newadvent.org/fathers/2802.htm",
-            "note": "Public domain, New Advent."
+            "note": "Public domain, New Advent. New Advent's text is lightly modernised from the printed translation."
           }
         ]
       ],
@@ -984,7 +983,7 @@ const stages = [
           {
             "title": "St Athanasius, On the Incarnation of the Word, tr. Archibald Robertson (NPNF 2/4, 1892)",
             "url": "https://www.newadvent.org/fathers/2802.htm",
-            "note": "Public domain, New Advent."
+            "note": "Public domain, New Advent. New Advent's text is lightly modernised from the printed translation."
           },
           {
             "title": "NPNF 2nd series, vol. 4 (Athanasius: Select Works and Letters)",
@@ -1004,12 +1003,12 @@ const stages = [
           {
             "title": "Second Council of Constantinople (553): the anathemas, tr. Henry Percival (NPNF 2/14, 1900)",
             "url": "https://www.newadvent.org/fathers/3812.htm",
-            "note": "Public domain, New Advent. The tenth anathema is quoted."
+            "note": "Public domain, New Advent. The tenth anathema is quoted. New Advent's text is lightly modernised from the printed translation."
           },
           {
             "title": "St Gregory of Nazianzus, Third Theological Oration (Oration 29) (NPNF 2/7, 1894)",
             "url": "https://www.newadvent.org/fathers/310229.htm",
-            "note": "Public domain, New Advent. Sections 19–20 set Christ's human and divine acts side by side."
+            "note": "Public domain, New Advent. Sections 19–20 set Christ's human and divine acts side by side. New Advent's text is lightly modernised from the printed translation."
           }
         ]
       ],
@@ -1019,7 +1018,7 @@ const stages = [
           {
             "title": "St Gregory of Nazianzus, Letter 101 to Cledonius, tr. Browne and Swallow (NPNF 2/7, 1894)",
             "url": "https://www.newadvent.org/fathers/3103a.htm",
-            "note": "Public domain, New Advent. 'That which He has not assumed He has not healed.'"
+            "note": "Public domain, New Advent. 'That which He has not assumed He has not healed.' New Advent's text is lightly modernised from the printed translation."
           },
           {
             "title": "Fr Thomas Hopko, The Orthodox Faith, vol. 1: Incarnation (OCA)",
@@ -1034,7 +1033,7 @@ const stages = [
           {
             "title": "Council of Ephesus (431), with Cyril's anathemas, tr. Henry Percival (NPNF 2/14, 1900)",
             "url": "https://www.newadvent.org/fathers/3810.htm",
-            "note": "Public domain, New Advent. The first anathema is quoted."
+            "note": "Public domain, New Advent. The first anathema is quoted. New Advent's text is lightly modernised from the printed translation."
           },
           {
             "title": "OCA: Saint Cyril, Archbishop of Alexandria",
@@ -1043,8 +1042,8 @@ const stages = [
           },
           {
             "title": "Isabel Hapgood, Service Book of the Holy Orthodox-Catholic Apostolic (Greco-Russian) Church (1906)",
-            "url": "https://archive.org/details/cu31924029363128",
-            "note": "Public domain, Internet Archive. The source of the hymns quoted."
+            "url": "https://archive.org/details/cu31924029363128/page/81/mode/1up",
+            "note": "Public domain, Internet Archive. Page 81, in the Divine Liturgy: the litany \"Calling to remembrance our most holy...\". The hymn \"More honourable than the Cherubim\" recurs throughout the book."
           }
         ]
       ],
@@ -1074,7 +1073,7 @@ const stages = [
           {
             "title": "Council of Chalcedon (451): the Definition of Faith, tr. Henry Percival (NPNF 2/14, 1900)",
             "url": "https://www.newadvent.org/fathers/3811.htm",
-            "note": "Public domain, New Advent. The text quoted."
+            "note": "Public domain, New Advent. The text quoted. New Advent's text is lightly modernised from the printed translation."
           },
           {
             "title": "Fr Thomas Hopko, The Orthodox Faith, vol. 1: Jesus Christ (OCA)",
@@ -1089,12 +1088,12 @@ const stages = [
           {
             "title": "Second Council of Constantinople (553): the anathemas (NPNF 2/14, 1900)",
             "url": "https://www.newadvent.org/fathers/3812.htm",
-            "note": "Public domain, New Advent. The fifth anathema is quoted."
+            "note": "Public domain, New Advent. The fifth anathema is quoted. New Advent's text is lightly modernised from the printed translation."
           },
           {
             "title": "St John of Damascus, Exposition of the Orthodox Faith, Book 3 (NPNF 2/9, 1899)",
             "url": "https://www.newadvent.org/fathers/33043.htm",
-            "note": "Public domain, New Advent. The Damascene's chapters on the Incarnation and the exchange of properties."
+            "note": "Public domain, New Advent. The Damascene's chapters on the Incarnation and the exchange of properties. New Advent's text is lightly modernised from the printed translation."
           }
         ]
       ],
@@ -1104,7 +1103,7 @@ const stages = [
           {
             "title": "Third Council of Constantinople (680–681): the Definition, tr. Henry Percival (NPNF 2/14, 1900)",
             "url": "https://www.newadvent.org/fathers/3813.htm",
-            "note": "Public domain, New Advent. The text quoted."
+            "note": "Public domain, New Advent. The text quoted. New Advent's text is lightly modernised from the printed translation."
           },
           {
             "title": "OCA: Venerable Maximus the Confessor",
@@ -1132,8 +1131,8 @@ const stages = [
           },
           {
             "title": "Isabel Hapgood, Service Book of the Holy Orthodox-Catholic Apostolic (Greco-Russian) Church (1906)",
-            "url": "https://archive.org/details/cu31924029363128",
-            "note": "Public domain, Internet Archive. The source of the hymns quoted."
+            "url": "https://archive.org/details/cu31924029363128/page/260/mode/1up",
+            "note": "Public domain, Internet Archive. Page 260: the Transfiguration troparion and kontakion quoted."
           }
         ]
       ],
@@ -1158,7 +1157,7 @@ const stages = [
           {
             "title": "St Gregory of Nazianzus, Oration 45, The Second Oration on Easter, tr. Browne and Swallow (NPNF 2/7, 1894)",
             "url": "https://www.newadvent.org/fathers/310245.htm",
-            "note": "Public domain, New Advent. Section 22 is quoted."
+            "note": "Public domain, New Advent. Section 22 is quoted. New Advent's text is lightly modernised from the printed translation."
           },
           {
             "title": "Fr Thomas Hopko, The Orthodox Faith, vol. 1: Redemption (OCA)",
@@ -1179,6 +1178,11 @@ const stages = [
             "title": "OCA: Great and Holy Saturday",
             "url": "https://www.oca.org/saints/lives/2026/04/11/26-great-and-holy-saturday",
             "note": "The OCA's page for Holy Saturday (2026 date)."
+          },
+          {
+            "title": "Isabel F. Hapgood, Service Book of the Holy Orthodox-Catholic Apostolic (Greco-Russian) Church (1906), archive.org",
+            "url": "https://archive.org/details/cu31924029363128/page/235/mode/1up",
+            "note": "Public domain. St John Chrysostom's Catechetical Discourse, read at Paschal Matins, pp. 235 to 236."
           }
         ]
       ],
@@ -1197,8 +1201,8 @@ const stages = [
           },
           {
             "title": "Isabel Hapgood, Service Book of the Holy Orthodox-Catholic Apostolic (Greco-Russian) Church (1906)",
-            "url": "https://archive.org/details/cu31924029363128",
-            "note": "Public domain, Internet Archive. The source of the hymns quoted."
+            "url": "https://archive.org/details/cu31924029363128/page/226/mode/1up",
+            "note": "Public domain, Internet Archive. Page 226 begins the Easter service, with the Paschal troparion."
           }
         ]
       ],
@@ -1255,8 +1259,8 @@ const stages = [
           },
           {
             "title": "Isabel Hapgood, Service Book of the Holy Orthodox-Catholic Apostolic (Greco-Russian) Church (1906)",
-            "url": "https://archive.org/details/cu31924029363128",
-            "note": "Public domain, Internet Archive. The source of the hymns quoted."
+            "url": "https://archive.org/details/cu31924029363128/page/95/mode/1up",
+            "note": "Public domain, Internet Archive. Page 95, in the Divine Liturgy: the prayer \"it is thou who offerest and art offered\". The opening blessing, \"Blessed is the kingdom...\", is on page 80."
           }
         ]
       ],
@@ -1275,8 +1279,8 @@ const stages = [
           },
           {
             "title": "Isabel Hapgood, Service Book of the Holy Orthodox-Catholic Apostolic (Greco-Russian) Church (1906)",
-            "url": "https://archive.org/details/cu31924029363128",
-            "note": "Public domain, Internet Archive. The source of the hymns quoted."
+            "url": "https://archive.org/details/cu31924029363128/page/243/mode/1up",
+            "note": "Public domain, Internet Archive. Page 243 begins the Ascension hymns quoted."
           }
         ]
       ],
@@ -1305,8 +1309,8 @@ const stages = [
           },
           {
             "title": "Isabel F. Hapgood, Service Book of the Holy Orthodox-Catholic Apostolic (Greco-Russian) Church (1906)",
-            "url": "https://archive.org/details/cu31924029363128",
-            "note": "Public domain; scan of the 1906 edition on archive.org (Cornell copy)."
+            "url": "https://archive.org/details/cu31924029363128/page/100/mode/1up",
+            "note": "Public domain, Internet Archive. Page 100, in the Divine Liturgy: the Creed as sung."
           }
         ]
       ],
@@ -1321,7 +1325,7 @@ const stages = [
           {
             "title": "St Basil, On the Holy Spirit, tr. Blomfield Jackson (NPNF II.8)",
             "url": "https://www.newadvent.org/fathers/3203.htm",
-            "note": "Public domain, New Advent."
+            "note": "Public domain, New Advent. New Advent's text is lightly modernised from the printed translation."
           }
         ]
       ],
@@ -1331,7 +1335,7 @@ const stages = [
           {
             "title": "St Gregory of Nazianzus, Oration 31 (Fifth Theological Oration), tr. Browne and Swallow (NPNF II.7)",
             "url": "https://www.newadvent.org/fathers/310231.htm",
-            "note": "Public domain, New Advent. §26 is the passage on revelation in stages."
+            "note": "Public domain, New Advent. §26 is the passage on revelation in stages. New Advent's text is lightly modernised from the printed translation."
           },
           {
             "title": "Hopko, The Orthodox Faith, vol. 1: The Holy Spirit",
@@ -1411,12 +1415,12 @@ const stages = [
           {
             "title": "St Irenaeus, Against Heresies III.24, tr. Roberts and Rambaut (ANF 1)",
             "url": "https://www.newadvent.org/fathers/0103324.htm",
-            "note": "Public domain, New Advent."
+            "note": "Public domain, New Advent. New Advent's text is lightly modernised from the printed translation."
           },
           {
             "title": "St Cyprian, On the Unity of the Church, tr. Wallis (ANF 5)",
             "url": "https://www.newadvent.org/fathers/050701.htm",
-            "note": "Public domain, New Advent."
+            "note": "Public domain, New Advent. New Advent's text is lightly modernised from the printed translation."
           }
         ]
       ],
@@ -1431,7 +1435,7 @@ const stages = [
           {
             "title": "St Ignatius of Antioch, To the Smyrnaeans, tr. Roberts and Donaldson (ANF 1)",
             "url": "https://www.newadvent.org/fathers/0109.htm",
-            "note": "Public domain, New Advent. §8 is the first use of \"Catholic Church\"."
+            "note": "Public domain, New Advent. §8 is the first use of \"Catholic Church\". New Advent's text is lightly modernised from the printed translation."
           }
         ]
       ],
@@ -1446,7 +1450,7 @@ const stages = [
           {
             "title": "St Ignatius of Antioch, To the Smyrnaeans, tr. Roberts and Donaldson (ANF 1)",
             "url": "https://www.newadvent.org/fathers/0109.htm",
-            "note": "Public domain, New Advent."
+            "note": "Public domain, New Advent. New Advent's text is lightly modernised from the printed translation."
           }
         ]
       ],
@@ -1512,8 +1516,8 @@ const stages = [
         [
           {
             "title": "Isabel F. Hapgood, Service Book of the Holy Orthodox-Catholic Apostolic (Greco-Russian) Church (1906)",
-            "url": "https://archive.org/details/cu31924029363128",
-            "note": "Public domain; scan of the 1906 edition on archive.org (Cornell copy)."
+            "url": "https://archive.org/details/cu31924029363128/page/272/mode/1up",
+            "note": "Public domain, Internet Archive. Page 272 begins the Office of Holy Baptism; the renunciation is on page 275."
           },
           {
             "title": "Hopko, The Orthodox Faith, vol. 2: Baptism",
@@ -1532,8 +1536,8 @@ const stages = [
           },
           {
             "title": "Isabel F. Hapgood, Service Book of the Holy Orthodox-Catholic Apostolic (Greco-Russian) Church (1906)",
-            "url": "https://archive.org/details/cu31924029363128",
-            "note": "Public domain; scan of the 1906 edition on archive.org (Cornell copy)."
+            "url": "https://archive.org/details/cu31924029363128/page/282/mode/1up",
+            "note": "Public domain, Internet Archive. Page 282 begins the Office of Holy Chrismation."
           }
         ]
       ],
@@ -1548,7 +1552,7 @@ const stages = [
           {
             "title": "Council in Trullo (692), canons, tr. Percival (NPNF II.14)",
             "url": "https://www.newadvent.org/fathers/3814.htm",
-            "note": "Public domain, New Advent. Canon 95 on receiving converts."
+            "note": "Public domain, New Advent. Canon 95 on receiving converts. New Advent's text is lightly modernised from the printed translation."
           }
         ]
       ],
@@ -1587,12 +1591,12 @@ const stages = [
           {
             "title": "Second Council of Nicaea (787), definition, tr. Percival (NPNF II.14)",
             "url": "https://www.newadvent.org/fathers/3819.htm",
-            "note": "Public domain, New Advent."
+            "note": "Public domain, New Advent. New Advent's text is lightly modernised from the printed translation."
           },
           {
             "title": "The Martyrdom of Polycarp, tr. Roberts and Donaldson (ANF 1)",
             "url": "https://www.newadvent.org/fathers/0102.htm",
-            "note": "Public domain, New Advent. §18 on his relics."
+            "note": "Public domain, New Advent. §18 on his relics. New Advent's text is lightly modernised from the printed translation."
           }
         ]
       ],
@@ -1632,7 +1636,7 @@ const stages = [
           {
             "title": "St Athanasius, Life of Antony, tr. Ellershaw (NPNF II.4)",
             "url": "https://www.newadvent.org/fathers/2811.htm",
-            "note": "Public domain, New Advent. §65 is the vision of the passage through the air."
+            "note": "Public domain, New Advent. §65 is the vision of the passage through the air. New Advent's text is lightly modernised from the printed translation."
           },
           {
             "title": "Fr Seraphim Rose, The Soul After Death",
@@ -1704,7 +1708,7 @@ const stages = [
           {
             "title": "St Irenaeus, Against Heresies I.8, tr. Roberts and Rambaut (ANF 1)",
             "url": "https://www.newadvent.org/fathers/0103108.htm",
-            "note": "Public domain, New Advent. The image of the king's portrait."
+            "note": "Public domain, New Advent. The image of the king's portrait. New Advent's text is lightly modernised from the printed translation."
           }
         ]
       ],
@@ -1719,7 +1723,7 @@ const stages = [
           {
             "title": "St Athanasius, Festal Letter 39 (367), NPNF II.4",
             "url": "https://www.newadvent.org/fathers/2806039.htm",
-            "note": "Public domain, New Advent."
+            "note": "Public domain, New Advent. New Advent's text is lightly modernised from the printed translation."
           }
         ]
       ],
@@ -1744,7 +1748,7 @@ const stages = [
           {
             "title": "St Athanasius, Festal Letter 39 (367), NPNF II.4",
             "url": "https://www.newadvent.org/fathers/2806039.htm",
-            "note": "Public domain, New Advent. The first list of the 27 books."
+            "note": "Public domain, New Advent. The first list of the 27 books. New Advent's text is lightly modernised from the printed translation."
           },
           {
             "title": "Hopko, The Orthodox Faith, vol. 1: The New Testament",
@@ -1779,7 +1783,7 @@ const stages = [
           {
             "title": "Origen, On First Principles, book IV, tr. Crombie (ANF 4)",
             "url": "https://www.newadvent.org/fathers/04124.htm",
-            "note": "Public domain, New Advent. Origen's three senses of Scripture."
+            "note": "Public domain, New Advent. Origen's three senses of Scripture. New Advent's text is lightly modernised from the printed translation."
           }
         ]
       ],
@@ -1824,7 +1828,7 @@ const stages = [
           {
             "title": "St Basil, Hexaemeron, tr. Blomfield Jackson (NPNF II.8)",
             "url": "https://www.newadvent.org/fathers/3201.htm",
-            "note": "Public domain, New Advent."
+            "note": "Public domain, New Advent. New Advent's text is lightly modernised from the printed translation."
           },
           {
             "title": "Hopko, The Orthodox Faith, vol. 1: Creation",
@@ -1914,7 +1918,7 @@ const stages = [
           {
             "title": "St Irenaeus, Against Heresies III.11, tr. Roberts and Rambaut (ANF 1)",
             "url": "https://www.newadvent.org/fathers/0103311.htm",
-            "note": "Public domain, New Advent. §8 on the four Gospels."
+            "note": "Public domain, New Advent. §8 on the four Gospels. New Advent's text is lightly modernised from the printed translation."
           },
           {
             "title": "Hopko, The Orthodox Faith, vol. 1: Gospels",
@@ -1929,7 +1933,7 @@ const stages = [
           {
             "title": "Eusebius, Church History III, tr. McGiffert (NPNF II.1)",
             "url": "https://www.newadvent.org/fathers/250103.htm",
-            "note": "Public domain, New Advent. Ch. 39: Papias on Mark and Matthew."
+            "note": "Public domain, New Advent. Ch. 39: Papias on Mark and Matthew. New Advent's text is lightly modernised from the printed translation."
           },
           {
             "title": "Hopko, The Orthodox Faith, vol. 1: Gospels",
@@ -1944,7 +1948,7 @@ const stages = [
           {
             "title": "St John Chrysostom, Homilies on the Gospel of John (NPNF I.14)",
             "url": "https://www.newadvent.org/fathers/2401.htm",
-            "note": "Public domain, New Advent."
+            "note": "Public domain, New Advent. New Advent's text is lightly modernised from the printed translation."
           },
           {
             "title": "Hopko, The Orthodox Faith, vol. 1: Gospels",
@@ -1979,7 +1983,7 @@ const stages = [
           {
             "title": "St John Chrysostom, Homilies on Matthew (NPNF I.10)",
             "url": "https://www.newadvent.org/fathers/2001.htm",
-            "note": "Public domain, New Advent. Homilies 15–25 cover the Sermon."
+            "note": "Public domain, New Advent. Homilies 15–25 cover the Sermon. New Advent's text is lightly modernised from the printed translation."
           }
         ]
       ],
@@ -1994,7 +1998,7 @@ const stages = [
           {
             "title": "St John Chrysostom, Homilies on Acts (NPNF I.11)",
             "url": "https://www.newadvent.org/fathers/2101.htm",
-            "note": "Public domain, New Advent."
+            "note": "Public domain, New Advent. New Advent's text is lightly modernised from the printed translation."
           }
         ]
       ],
@@ -2009,7 +2013,7 @@ const stages = [
           {
             "title": "St John Chrysostom, Homilies on Romans (NPNF I.11)",
             "url": "https://www.newadvent.org/fathers/2102.htm",
-            "note": "Public domain, New Advent."
+            "note": "Public domain, New Advent. New Advent's text is lightly modernised from the printed translation."
           }
         ]
       ],
@@ -2024,7 +2028,7 @@ const stages = [
           {
             "title": "St John Chrysostom, Homilies on Romans (NPNF I.11)",
             "url": "https://www.newadvent.org/fathers/2102.htm",
-            "note": "Public domain, New Advent."
+            "note": "Public domain, New Advent. New Advent's text is lightly modernised from the printed translation."
           }
         ]
       ],
@@ -2073,7 +2077,7 @@ const stages = [
           {
             "title": "New Advent: the Fathers of the Church (index)",
             "url": "https://www.newadvent.org/fathers/",
-            "note": "Free: the ANF and NPNF series, including Chrysostom's homilies."
+            "note": "Free: the ANF and NPNF series, including Chrysostom's homilies. New Advent's text is lightly modernised from the printed translation."
           }
         ]
       ],
@@ -2166,7 +2170,7 @@ const stages = [
           {
             "title": "Second Council of Nicaea (787), tr. Percival (NPNF II.14)",
             "url": "https://www.newadvent.org/fathers/3819.htm",
-            "note": "Public domain, New Advent."
+            "note": "Public domain, New Advent. New Advent's text is lightly modernised from the printed translation."
           },
           {
             "title": "Hopko, The Orthodox Faith, vol. 2: Icons",
@@ -2202,6 +2206,11 @@ const stages = [
             "title": "Hopko, The Orthodox Faith, vol. 2: Liturgy of the Presanctified Gifts",
             "url": "https://www.oca.org/orthodoxy/the-orthodox-faith/worship/the-church-year/liturgy-of-the-presanctified-gifts",
             "note": "Fr Thomas Hopko, The Orthodox Faith (OCA). Free online."
+          },
+          {
+            "title": "Presanctified Liturgy, St Tikhon's Monastery (recording)",
+            "url": "https://www.youtube.com/watch?v=LTbqxoMw-3I",
+            "note": "Video of the whole service, in English, from St Tikhon's Monastery (Orthodox Church in America), 9 March 2022. About two hours."
           }
         ]
       ],
@@ -2220,8 +2229,13 @@ const stages = [
           },
           {
             "title": "Isabel F. Hapgood, Service Book of the Holy Orthodox-Catholic Apostolic (Greco-Russian) Church (1906)",
-            "url": "https://archive.org/details/cu31924029363128",
-            "note": "Public domain; scan of the 1906 edition on archive.org. The service texts quoted are taken from here."
+            "url": "https://archive.org/details/cu31924029363128/page/71/mode/1up",
+            "note": "Public domain; scan of the 1906 edition on archive.org, opened at p. 71, where the priest cuts the Lamb with Isaiah's words."
+          },
+          {
+            "title": "Proskomedia: the Liturgy of Preparation (video)",
+            "url": "https://www.youtube.com/watch?v=CMRmFZY3Vqg",
+            "note": "In English. A priest of St Volodymyr Cathedral, Toronto (Ukrainian Orthodox), explains the Proskomedia step by step, with the five loaves of Slavic usage. About 22 minutes."
           }
         ]
       ],
@@ -2237,6 +2251,11 @@ const stages = [
             "title": "Hopko, The Orthodox Faith, vol. 2: The Great Litany",
             "url": "https://www.oca.org/orthodoxy/the-orthodox-faith/worship/the-divine-liturgy/great-litany",
             "note": "Fr Thomas Hopko, The Orthodox Faith (OCA). Free online."
+          },
+          {
+            "title": "Cappella Romana: Opening Blessing and Great Litany (recording)",
+            "url": "https://www.youtube.com/watch?v=X0oQkNjxoXs",
+            "note": "Cappella Romana, The Divine Liturgy in English in Byzantine Chant (2008), on YouTube. No. 1: \"Blessed is the kingdom\" and the Great Litany, in English, Byzantine chant. About 5 minutes."
           }
         ]
       ],
@@ -2252,6 +2271,11 @@ const stages = [
             "title": "Hopko, The Orthodox Faith, vol. 2: Small Entrance",
             "url": "https://www.oca.org/orthodoxy/the-orthodox-faith/worship/the-divine-liturgy/small-entrance",
             "note": "Fr Thomas Hopko, The Orthodox Faith (OCA). Free online."
+          },
+          {
+            "title": "Cappella Romana: \"Only Begotten Son\" (recording)",
+            "url": "https://www.youtube.com/watch?v=qYhjqa9tlSA",
+            "note": "Cappella Romana, from Lay Aside All Earthly Cares: Orthodox Choral Works in English (2020), on YouTube. The hymn of Justinian, in English. About 1½ minutes."
           }
         ]
       ],
@@ -2267,6 +2291,11 @@ const stages = [
             "title": "Hopko, The Orthodox Faith, vol. 2: Gospel",
             "url": "https://www.oca.org/orthodoxy/the-orthodox-faith/worship/the-divine-liturgy/gospel",
             "note": "Fr Thomas Hopko, The Orthodox Faith (OCA). Free online."
+          },
+          {
+            "title": "Cappella Romana: the Trisagion (recording)",
+            "url": "https://www.youtube.com/watch?v=AIaJLkESrXo",
+            "note": "Cappella Romana, The Divine Liturgy in English in Byzantine Chant (2008), on YouTube. No. 10: the Trisagion, in English. About 4½ minutes."
           }
         ]
       ],
@@ -2282,6 +2311,11 @@ const stages = [
             "title": "Hopko, The Orthodox Faith, vol. 2: Offertory and Great Entrance",
             "url": "https://www.oca.org/orthodoxy/the-orthodox-faith/worship/the-divine-liturgy/offertory-great-entrance",
             "note": "Fr Thomas Hopko, The Orthodox Faith (OCA). Free online."
+          },
+          {
+            "title": "Cappella Romana: the Cherubic Hymn (recording)",
+            "url": "https://www.youtube.com/watch?v=NtzmHHz8wxA",
+            "note": "Cappella Romana, The Divine Liturgy in English in Byzantine Chant (2008), on YouTube. No. 19a: the Cherubic Hymn up to the Great Entrance, in English. About 8 minutes."
           }
         ]
       ],
@@ -2295,8 +2329,13 @@ const stages = [
           },
           {
             "title": "Isabel F. Hapgood, Service Book of the Holy Orthodox-Catholic Apostolic (Greco-Russian) Church (1906)",
-            "url": "https://archive.org/details/cu31924029363128",
-            "note": "Public domain; scan of the 1906 edition on archive.org. The service texts quoted are taken from here."
+            "url": "https://archive.org/details/cu31924029363128/page/99/mode/1up",
+            "note": "Public domain; scan of the 1906 edition on archive.org, opened at p. 99: \"Let us love one another\" and the Creed."
+          },
+          {
+            "title": "Cappella Romana: the Creed (recording)",
+            "url": "https://www.youtube.com/watch?v=QM8Lvi1l51c",
+            "note": "Cappella Romana, The Divine Liturgy in English in Byzantine Chant (2008), on YouTube. No. 21: the Creed, in English. About 1½ minutes."
           }
         ]
       ],
@@ -2305,13 +2344,18 @@ const stages = [
         [
           {
             "title": "Isabel F. Hapgood, Service Book of the Holy Orthodox-Catholic Apostolic (Greco-Russian) Church (1906)",
-            "url": "https://archive.org/details/cu31924029363128",
-            "note": "Public domain; scan of the 1906 edition on archive.org. The service texts quoted are taken from here."
+            "url": "https://archive.org/details/cu31924029363128/page/101/mode/1up",
+            "note": "Public domain; scan of the 1906 edition on archive.org, opened at p. 101, the start of the anaphora (pp. 101–105)."
           },
           {
             "title": "Hopko, The Orthodox Faith, vol. 2: Eucharistic Canon (Anaphora)",
             "url": "https://www.oca.org/orthodoxy/the-orthodox-faith/worship/the-divine-liturgy/eucharistic-canon-anaphora",
             "note": "Fr Thomas Hopko, The Orthodox Faith (OCA). Free online."
+          },
+          {
+            "title": "Cappella Romana: the Anaphora (recording)",
+            "url": "https://www.youtube.com/watch?v=Awv6siSnDiI",
+            "note": "Cappella Romana, The Divine Liturgy in English in Byzantine Chant (2008), on YouTube. No. 23: the anaphora as the people hear it, in English: the dialogue's close, the Sanctus, the words of institution and \"We praise thee\". About 6 minutes."
           }
         ]
       ],
@@ -2327,6 +2371,11 @@ const stages = [
             "title": "Hopko, The Orthodox Faith, vol. 2: Remembrances",
             "url": "https://www.oca.org/orthodoxy/the-orthodox-faith/worship/the-divine-liturgy/rememberances",
             "note": "Fr Thomas Hopko, The Orthodox Faith (OCA). Free online."
+          },
+          {
+            "title": "Cappella Romana: Megalynarion, the hymn to the Theotokos (recording)",
+            "url": "https://www.youtube.com/watch?v=SpfuwTHoSaY",
+            "note": "Cappella Romana, The Divine Liturgy in English in Byzantine Chant (2008), on YouTube. No. 24: the hymn to the Theotokos after the epiclesis (\"It is truly meet\"), in English. About 5½ minutes."
           }
         ]
       ],
@@ -2342,6 +2391,11 @@ const stages = [
             "title": "Hopko, The Orthodox Faith, vol. 2: Communion",
             "url": "https://www.oca.org/orthodoxy/the-orthodox-faith/worship/the-divine-liturgy/communion",
             "note": "Fr Thomas Hopko, The Orthodox Faith (OCA). Free online."
+          },
+          {
+            "title": "Cappella Romana: the Lord's Prayer (recording)",
+            "url": "https://www.youtube.com/watch?v=-z2YPnx0YvY",
+            "note": "Cappella Romana, The Divine Liturgy in English in Byzantine Chant (2008), on YouTube. No. 26: the Lord's Prayer at the Liturgy, in English. About 3 minutes. No. 27 on the same channel continues with the clergy's Communion."
           }
         ]
       ],
@@ -2357,6 +2411,11 @@ const stages = [
             "title": "Hopko, The Orthodox Faith, vol. 2: Benediction and Dismissal",
             "url": "https://www.oca.org/orthodoxy/the-orthodox-faith/worship/the-divine-liturgy/benediction-and-dismissal",
             "note": "Fr Thomas Hopko, The Orthodox Faith (OCA). Free online."
+          },
+          {
+            "title": "Cappella Romana: \"We have seen the true Light\" (recording)",
+            "url": "https://www.youtube.com/watch?v=MzCI1esEqRo",
+            "note": "Cappella Romana, The Divine Liturgy in English in Byzantine Chant (2008), on YouTube. No. 30: \"We have seen the true Light\", in English. Under a minute."
           }
         ]
       ],
@@ -2386,6 +2445,11 @@ const stages = [
             "title": "Hopko, The Orthodox Faith, vol. 2: Prayer (the daily cycles)",
             "url": "https://www.oca.org/orthodoxy/the-orthodox-faith/worship/the-daily-cycles-of-prayer/prayer",
             "note": "Fr Thomas Hopko, The Orthodox Faith (OCA). Free online."
+          },
+          {
+            "title": "Hours and Divine Liturgy, St Tikhon's Monastery (recording)",
+            "url": "https://www.youtube.com/watch?v=7Z9Fchu4iq0",
+            "note": "Video of a Sunday's services, in English, from St Tikhon's Monastery (Orthodox Church in America), 27 September 2026. The Hours are read first, then the Liturgy follows. About two hours."
           }
         ]
       ],
@@ -2405,7 +2469,12 @@ const stages = [
           {
             "title": "St Basil, On the Holy Spirit 29, tr. Jackson (NPNF II.8)",
             "url": "https://www.newadvent.org/fathers/3203.htm",
-            "note": "Public domain, New Advent. §73 on the lamp-lighting hymn."
+            "note": "Public domain, New Advent. §73 on the lamp-lighting hymn. New Advent's text is lightly modernised from the printed translation."
+          },
+          {
+            "title": "Vigil, St Tikhon's Monastery (recording)",
+            "url": "https://www.youtube.com/watch?v=cycmHP1AqDA",
+            "note": "Video of a Saturday-evening All-Night Vigil (Vespers, Matins and the First Hour), in English, from St Tikhon's Monastery (Orthodox Church in America), 20 June 2026. About two hours."
           }
         ]
       ],
@@ -2435,7 +2504,7 @@ const stages = [
           {
             "title": "The Didache, tr. M. B. Riddle (ANF 7)",
             "url": "https://www.newadvent.org/fathers/0714.htm",
-            "note": "Public domain, New Advent. Ch. 8 on the Wednesday and Friday fast."
+            "note": "Public domain, New Advent. Ch. 8 on the Wednesday and Friday fast. New Advent's text is lightly modernised from the printed translation."
           }
         ]
       ],
@@ -2510,6 +2579,11 @@ const stages = [
           {
             "title": "Alexander Schmemann, Great Lent",
             "note": "Printed book by Schmemann (1969)."
+          },
+          {
+            "title": "Great Compline with the Canon of St Andrew, St Tikhon's Monastery (recording)",
+            "url": "https://www.youtube.com/watch?v=lc6i10o8TJ0",
+            "note": "Video of the service on the first Monday of Great Lent, in English, from St Tikhon's Monastery (Orthodox Church in America), 23 February 2026. About 1½ hours."
           }
         ]
       ],
@@ -2530,6 +2604,11 @@ const stages = [
             "title": "Hopko, The Orthodox Faith, vol. 2: Easter Sunday, the Holy Pascha",
             "url": "https://www.oca.org/orthodoxy/the-orthodox-faith/worship/the-church-year/easter-sunday-the-holy-pascha",
             "note": "Fr Thomas Hopko, The Orthodox Faith (OCA). Free online."
+          },
+          {
+            "title": "Holy Pascha, St Tikhon's Monastery (recording)",
+            "url": "https://www.youtube.com/watch?v=Y3fbS2LJh5Q",
+            "note": "Video of the Paschal night services, in English, from St Tikhon's Monastery (Orthodox Church in America), 12 April 2026. About 3½ hours."
           }
         ]
       ],
@@ -2558,8 +2637,8 @@ const stages = [
           },
           {
             "title": "Isabel F. Hapgood, Service Book of the Holy Orthodox-Catholic Apostolic (Greco-Russian) Church (1906)",
-            "url": "https://archive.org/details/cu31924029363128",
-            "note": "Public domain; scan of the 1906 edition on archive.org. The service texts quoted are taken from here."
+            "url": "https://archive.org/details/cu31924029363128/page/289/mode/1up",
+            "note": "Public domain; scan of the 1906 edition on archive.org, opened at p. 289, the priest's exhortation before confession."
           }
         ]
       ],
@@ -2575,6 +2654,11 @@ const stages = [
             "title": "Hopko, The Orthodox Faith, vol. 4: Marriage",
             "url": "https://www.oca.org/orthodoxy/the-orthodox-faith/spirituality/sexuality-marriage-and-family/marriage1",
             "note": "Fr Thomas Hopko, The Orthodox Faith (OCA). Free online."
+          },
+          {
+            "title": "\"Rejoice, O Isaiah\", St Symeon Orthodox Church Choir (recording)",
+            "url": "https://www.youtube.com/watch?v=RDI0km7w8k0",
+            "note": "The hymn of the dance of Isaiah from the crowning service, traditional melody, in English. About 2 minutes."
           }
         ]
       ],
@@ -2593,8 +2677,13 @@ const stages = [
           },
           {
             "title": "Isabel F. Hapgood, Service Book of the Holy Orthodox-Catholic Apostolic (Greco-Russian) Church (1906)",
-            "url": "https://archive.org/details/cu31924029363128",
-            "note": "Public domain; scan of the 1906 edition on archive.org. The service texts quoted are taken from here."
+            "url": "https://archive.org/details/cu31924029363128/page/313/mode/1up",
+            "note": "Public domain; scan of the 1906 edition on archive.org, opened at p. 313, the ordination of a deacon. The Office of Holy Unction begins at p. 333."
+          },
+          {
+            "title": "Holy Unction on Holy Wednesday, Greek Orthodox Cathedral of St Paul (recording)",
+            "url": "https://www.youtube.com/watch?v=Gwhqcgz1HqQ",
+            "note": "Video of the general unction of Holy Wednesday, 8 April 2026, at the Greek Orthodox Cathedral of St Paul (Greek Orthodox Archdiocese of America), with Archbishop Elpidophoros. In Greek and English. About two hours."
           }
         ]
       ],
@@ -2656,9 +2745,9 @@ const stages = [
             "note": "Fr Thomas Hopko, The Orthodox Faith, vol. 3: Church History (OCA). Free online."
           },
           {
-            "title": "Acts 15, King James Version (Project Gutenberg)",
-            "url": "https://www.gutenberg.org/ebooks/10",
-            "note": "The KJV Bible, public domain."
+            "title": "Acts, King James Version (Project Gutenberg)",
+            "url": "https://www.gutenberg.org/ebooks/8044",
+            "note": "The KJV Book of Acts, public domain. The council is chapter 15."
           }
         ]
       ],
@@ -2673,12 +2762,12 @@ const stages = [
           {
             "title": "St Clement of Rome, Letter to the Corinthians",
             "url": "https://www.newadvent.org/fathers/1010.htm",
-            "note": "Ante-Nicene Fathers vol. 1 (1885), public domain, on New Advent."
+            "note": "Ante-Nicene Fathers vol. 1 (1885), public domain, on New Advent. New Advent's text is lightly modernised from the printed translation."
           },
           {
             "title": "The Didache",
             "url": "https://www.newadvent.org/fathers/0714.htm",
-            "note": "Public domain translation, on New Advent."
+            "note": "Public domain translation, on New Advent. New Advent's text is lightly modernised from the printed translation."
           }
         ]
       ],
@@ -2688,7 +2777,7 @@ const stages = [
           {
             "title": "St Ignatius, Epistle to the Smyrnaeans, tr. Roberts and Donaldson",
             "url": "https://www.newadvent.org/fathers/0109.htm",
-            "note": "Ante-Nicene Fathers vol. 1 (1885), public domain, on New Advent. The lesson quotes the CCEL text of the 1885 printing; New Advent modernises 'ye' to 'you'."
+            "note": "Ante-Nicene Fathers vol. 1 (1885), public domain, on New Advent. The lesson quotes the CCEL text of the 1885 printing; New Advent modernises 'ye' to 'you'. New Advent's text is lightly modernised from the printed translation."
           },
           {
             "title": "ANF 1: The Apostolic Fathers with Justin Martyr and Irenaeus, CCEL",
@@ -2703,7 +2792,7 @@ const stages = [
           {
             "title": "The Martyrdom of Polycarp",
             "url": "https://www.newadvent.org/fathers/0102.htm",
-            "note": "Ante-Nicene Fathers vol. 1 (1885), public domain, on New Advent."
+            "note": "Ante-Nicene Fathers vol. 1 (1885), public domain, on New Advent. New Advent's text is lightly modernised from the printed translation."
           },
           {
             "title": "Hopko, The Orthodox Faith: The Persecutions",
@@ -2723,7 +2812,7 @@ const stages = [
           {
             "title": "Eusebius, Church History",
             "url": "https://www.newadvent.org/fathers/2501.htm",
-            "note": "NPNF 2nd series vol. 1 (1890), public domain. Book 8 is the Great Persecution."
+            "note": "NPNF 2nd series vol. 1 (1890), public domain. Book 8 is the Great Persecution. New Advent's text is lightly modernised from the printed translation."
           }
         ]
       ],
@@ -2738,12 +2827,12 @@ const stages = [
           {
             "title": "St Justin Martyr, The First Apology",
             "url": "https://www.newadvent.org/fathers/0126.htm",
-            "note": "Ante-Nicene Fathers vol. 1 (1885), public domain, on New Advent. Chapters 65 to 67 describe the Sunday Liturgy."
+            "note": "Ante-Nicene Fathers vol. 1 (1885), public domain, on New Advent. Chapters 65 to 67 describe the Sunday Liturgy. New Advent's text is lightly modernised from the printed translation."
           },
           {
             "title": "The Epistle to Diognetus",
             "url": "https://www.newadvent.org/fathers/0101.htm",
-            "note": "Ante-Nicene Fathers vol. 1 (1885), public domain, on New Advent."
+            "note": "Ante-Nicene Fathers vol. 1 (1885), public domain, on New Advent. New Advent's text is lightly modernised from the printed translation."
           }
         ]
       ],
@@ -2758,7 +2847,7 @@ const stages = [
           {
             "title": "St Irenaeus, Against Heresies",
             "url": "https://www.newadvent.org/fathers/0103.htm",
-            "note": "Ante-Nicene Fathers vol. 1 (1885), public domain, on New Advent."
+            "note": "Ante-Nicene Fathers vol. 1 (1885), public domain, on New Advent. New Advent's text is lightly modernised from the printed translation."
           }
         ]
       ],
@@ -2773,7 +2862,7 @@ const stages = [
           {
             "title": "St Athanasius, Festal Letter 39 (367)",
             "url": "https://www.newadvent.org/fathers/2806039.htm",
-            "note": "NPNF 2nd series vol. 4 (1892), public domain. The first list of the 27 books."
+            "note": "NPNF 2nd series vol. 4 (1892), public domain. The first list of the 27 books. New Advent's text is lightly modernised from the printed translation."
           }
         ]
       ],
@@ -2788,7 +2877,7 @@ const stages = [
           {
             "title": "Origen, De Principiis (On First Principles)",
             "url": "https://www.newadvent.org/fathers/0412.htm",
-            "note": "Ante-Nicene Fathers vol. 4 (1885), public domain."
+            "note": "Ante-Nicene Fathers vol. 4 (1885), public domain. New Advent's text is lightly modernised from the printed translation."
           }
         ]
       ],
@@ -2803,7 +2892,7 @@ const stages = [
           {
             "title": "St Cyprian, On the Unity of the Church (Treatise 1)",
             "url": "https://www.newadvent.org/fathers/050701.htm",
-            "note": "Ante-Nicene Fathers vol. 5 (1886), public domain."
+            "note": "Ante-Nicene Fathers vol. 5 (1886), public domain. New Advent's text is lightly modernised from the printed translation."
           }
         ]
       ],
@@ -2818,7 +2907,7 @@ const stages = [
           {
             "title": "Eusebius, Life of Constantine",
             "url": "https://www.newadvent.org/fathers/2502.htm",
-            "note": "NPNF 2nd series vol. 1 (1890), public domain. Book 1, chapters 28 to 31, the vision."
+            "note": "NPNF 2nd series vol. 1 (1890), public domain. Book 1, chapters 28 to 31, the vision. New Advent's text is lightly modernised from the printed translation."
           }
         ]
       ],
@@ -2833,7 +2922,7 @@ const stages = [
           {
             "title": "Socrates Scholasticus, Church History",
             "url": "https://www.newadvent.org/fathers/2601.htm",
-            "note": "NPNF 2nd series vol. 2 (1890), public domain. Book 1 tells the outbreak of the controversy."
+            "note": "NPNF 2nd series vol. 2 (1890), public domain. Book 1 tells the outbreak of the controversy. New Advent's text is lightly modernised from the printed translation."
           }
         ]
       ],
@@ -2848,7 +2937,7 @@ const stages = [
           {
             "title": "The First Council of Nicaea: creed and canons",
             "url": "https://www.newadvent.org/fathers/3801.htm",
-            "note": "Nicene and Post-Nicene Fathers 2nd series vol. 14, ed. Percival (1900), public domain, on New Advent."
+            "note": "Nicene and Post-Nicene Fathers 2nd series vol. 14, ed. Percival (1900), public domain, on New Advent. New Advent's text is lightly modernised from the printed translation."
           }
         ]
       ],
@@ -2863,7 +2952,7 @@ const stages = [
           {
             "title": "St Athanasius, Apologia contra Arianos (Defence against the Arians)",
             "url": "https://www.newadvent.org/fathers/2808.htm",
-            "note": "NPNF 2nd series vol. 4 (1892), public domain."
+            "note": "NPNF 2nd series vol. 4 (1892), public domain. New Advent's text is lightly modernised from the printed translation."
           }
         ]
       ],
@@ -2878,12 +2967,12 @@ const stages = [
           {
             "title": "St Basil, On the Holy Spirit",
             "url": "https://www.newadvent.org/fathers/3203.htm",
-            "note": "NPNF 2nd series vol. 8 (1895), public domain."
+            "note": "NPNF 2nd series vol. 8 (1895), public domain. New Advent's text is lightly modernised from the printed translation."
           },
           {
             "title": "St Gregory the Theologian, Fifth Theological Oration (Oration 31)",
             "url": "https://www.newadvent.org/fathers/310231.htm",
-            "note": "NPNF 2nd series vol. 7 (1893), public domain."
+            "note": "NPNF 2nd series vol. 7 (1893), public domain. New Advent's text is lightly modernised from the printed translation."
           }
         ]
       ],
@@ -2898,7 +2987,7 @@ const stages = [
           {
             "title": "The First Council of Constantinople: creed and canons",
             "url": "https://www.newadvent.org/fathers/3808.htm",
-            "note": "Nicene and Post-Nicene Fathers 2nd series vol. 14, ed. Percival (1900), public domain, on New Advent."
+            "note": "Nicene and Post-Nicene Fathers 2nd series vol. 14, ed. Percival (1900), public domain, on New Advent. New Advent's text is lightly modernised from the printed translation."
           }
         ]
       ],
@@ -2918,7 +3007,7 @@ const stages = [
           {
             "title": "The First Council of Nicaea: the canons",
             "url": "https://www.newadvent.org/fathers/3801.htm",
-            "note": "Nicene and Post-Nicene Fathers 2nd series vol. 14, ed. Percival (1900), public domain, on New Advent."
+            "note": "Nicene and Post-Nicene Fathers 2nd series vol. 14, ed. Percival (1900), public domain, on New Advent. New Advent's text is lightly modernised from the printed translation."
           }
         ]
       ],
@@ -2933,7 +3022,7 @@ const stages = [
           {
             "title": "The Council of Ephesus, with Cyril's letters and anathemas",
             "url": "https://www.newadvent.org/fathers/3810.htm",
-            "note": "Nicene and Post-Nicene Fathers 2nd series vol. 14, ed. Percival (1900), public domain, on New Advent."
+            "note": "Nicene and Post-Nicene Fathers 2nd series vol. 14, ed. Percival (1900), public domain, on New Advent. New Advent's text is lightly modernised from the printed translation."
           }
         ]
       ],
@@ -2948,7 +3037,7 @@ const stages = [
           {
             "title": "The Council of Ephesus (431)",
             "url": "https://www.newadvent.org/fathers/3810.htm",
-            "note": "Nicene and Post-Nicene Fathers 2nd series vol. 14, ed. Percival (1900), public domain, on New Advent."
+            "note": "Nicene and Post-Nicene Fathers 2nd series vol. 14, ed. Percival (1900), public domain, on New Advent. New Advent's text is lightly modernised from the printed translation."
           }
         ]
       ],
@@ -2963,7 +3052,7 @@ const stages = [
           {
             "title": "Pope St Leo the Great, Letter 28: the Tome",
             "url": "https://www.newadvent.org/fathers/3604028.htm",
-            "note": "NPNF 2nd series vol. 12 (1895), public domain."
+            "note": "NPNF 2nd series vol. 12 (1895), public domain. New Advent's text is lightly modernised from the printed translation."
           }
         ]
       ],
@@ -2978,7 +3067,7 @@ const stages = [
           {
             "title": "The Council of Chalcedon: definition and canons",
             "url": "https://www.newadvent.org/fathers/3811.htm",
-            "note": "Nicene and Post-Nicene Fathers 2nd series vol. 14, ed. Percival (1900), public domain, on New Advent."
+            "note": "Nicene and Post-Nicene Fathers 2nd series vol. 14, ed. Percival (1900), public domain, on New Advent. New Advent's text is lightly modernised from the printed translation."
           }
         ]
       ],
@@ -3072,7 +3161,7 @@ const stages = [
           {
             "title": "The Second Council of Constantinople (553): the capitula",
             "url": "https://www.newadvent.org/fathers/3812.htm",
-            "note": "Nicene and Post-Nicene Fathers 2nd series vol. 14, ed. Percival (1900), public domain, on New Advent."
+            "note": "Nicene and Post-Nicene Fathers 2nd series vol. 14, ed. Percival (1900), public domain, on New Advent. New Advent's text is lightly modernised from the printed translation."
           }
         ]
       ],
@@ -3132,7 +3221,7 @@ const stages = [
           {
             "title": "The Third Council of Constantinople (680 to 681): the definition",
             "url": "https://www.newadvent.org/fathers/3813.htm",
-            "note": "Nicene and Post-Nicene Fathers 2nd series vol. 14, ed. Percival (1900), public domain, on New Advent."
+            "note": "Nicene and Post-Nicene Fathers 2nd series vol. 14, ed. Percival (1900), public domain, on New Advent. New Advent's text is lightly modernised from the printed translation."
           }
         ]
       ],
@@ -3147,7 +3236,7 @@ const stages = [
           {
             "title": "The Council in Trullo (692): the canons",
             "url": "https://www.newadvent.org/fathers/3814.htm",
-            "note": "Nicene and Post-Nicene Fathers 2nd series vol. 14, ed. Percival (1900), public domain, on New Advent."
+            "note": "Nicene and Post-Nicene Fathers 2nd series vol. 14, ed. Percival (1900), public domain, on New Advent. New Advent's text is lightly modernised from the printed translation."
           }
         ]
       ],
@@ -3187,7 +3276,7 @@ const stages = [
           {
             "title": "St John of Damascus, Exposition of the Orthodox Faith, Book IV (ch. 16, on images)",
             "url": "https://www.newadvent.org/fathers/33044.htm",
-            "note": "NPNF 2nd series vol. 9, tr. S. D. F. Salmond (1898), public domain."
+            "note": "NPNF 2nd series vol. 9, tr. S. D. F. Salmond (1898), public domain. New Advent's text is lightly modernised from the printed translation."
           },
           {
             "title": "Hopko, The Orthodox Faith: Iconoclasm",
@@ -3202,7 +3291,7 @@ const stages = [
           {
             "title": "The Second Council of Nicaea (787): acts, definition and canons",
             "url": "https://www.newadvent.org/fathers/3819.htm",
-            "note": "Nicene and Post-Nicene Fathers 2nd series vol. 14, ed. Percival (1900), public domain, on New Advent."
+            "note": "Nicene and Post-Nicene Fathers 2nd series vol. 14, ed. Percival (1900), public domain, on New Advent. New Advent's text is lightly modernised from the printed translation."
           },
           {
             "title": "OrthodoxWiki: Seventh Ecumenical Council",
@@ -3217,7 +3306,7 @@ const stages = [
           {
             "title": "The Second Council of Nicaea (787), tr. ed. Percival",
             "url": "https://www.newadvent.org/fathers/3819.htm",
-            "note": "Nicene and Post-Nicene Fathers 2nd series vol. 14, ed. Percival (1900), public domain, on New Advent. The lesson quotes the CCEL text of the same edition."
+            "note": "Nicene and Post-Nicene Fathers 2nd series vol. 14, ed. Percival (1900), public domain, on New Advent. The lesson quotes the CCEL text of the same edition. New Advent's text is lightly modernised from the printed translation."
           },
           {
             "title": "The Seven Ecumenical Councils (NPNF 2nd series vol. 14), CCEL",
@@ -3431,12 +3520,12 @@ const stages = [
           {
             "title": "St Ignatius, Epistle to the Romans",
             "url": "https://www.newadvent.org/fathers/0107.htm",
-            "note": "Ante-Nicene Fathers vol. 1 (1885), public domain, on New Advent."
+            "note": "Ante-Nicene Fathers vol. 1 (1885), public domain, on New Advent. New Advent's text is lightly modernised from the printed translation."
           },
           {
             "title": "St Ignatius, Epistle to the Ephesians",
             "url": "https://www.newadvent.org/fathers/0104.htm",
-            "note": "Ante-Nicene Fathers vol. 1 (1885), public domain, on New Advent."
+            "note": "Ante-Nicene Fathers vol. 1 (1885), public domain, on New Advent. New Advent's text is lightly modernised from the printed translation."
           },
           {
             "title": "OrthodoxWiki: Ignatius of Antioch",
@@ -3451,7 +3540,7 @@ const stages = [
           {
             "title": "St Irenaeus, Against Heresies, Book V",
             "url": "https://www.newadvent.org/fathers/0103500.htm",
-            "note": "Ante-Nicene Fathers vol. 1 (1885), public domain, on New Advent. The preface holds the sentence read in the lesson."
+            "note": "Ante-Nicene Fathers vol. 1 (1885), public domain, on New Advent. The preface holds the sentence read in the lesson. New Advent's text is lightly modernised from the printed translation."
           },
           {
             "title": "OrthodoxWiki: Irenaeus of Lyons",
@@ -3466,7 +3555,7 @@ const stages = [
           {
             "title": "St Irenaeus, Against Heresies IV.20",
             "url": "https://www.newadvent.org/fathers/0103420.htm",
-            "note": "Ante-Nicene Fathers vol. 1 (1885), public domain, on New Advent. Section 7 is the passage read."
+            "note": "Ante-Nicene Fathers vol. 1 (1885), public domain, on New Advent. Section 7 is the passage read. New Advent's text is lightly modernised from the printed translation."
           }
         ]
       ],
@@ -3476,7 +3565,7 @@ const stages = [
           {
             "title": "St Athanasius, On the Incarnation of the Word, tr. Archibald Robertson",
             "url": "https://www.newadvent.org/fathers/2802.htm",
-            "note": "NPNF 2nd series vol. 4 (1892), public domain."
+            "note": "NPNF 2nd series vol. 4 (1892), public domain. New Advent's text is lightly modernised from the printed translation."
           },
           {
             "title": "OrthodoxWiki: Athanasius the Great",
@@ -3491,12 +3580,12 @@ const stages = [
           {
             "title": "St Athanasius, Life of St Antony",
             "url": "https://www.newadvent.org/fathers/2811.htm",
-            "note": "NPNF 2nd series vol. 4 (1892), public domain."
+            "note": "NPNF 2nd series vol. 4 (1892), public domain. New Advent's text is lightly modernised from the printed translation."
           },
           {
             "title": "St Athanasius, Four Discourses against the Arians",
             "url": "https://www.newadvent.org/fathers/2816.htm",
-            "note": "NPNF 2nd series vol. 4 (1892), public domain."
+            "note": "NPNF 2nd series vol. 4 (1892), public domain. New Advent's text is lightly modernised from the printed translation."
           }
         ]
       ],
@@ -3506,7 +3595,7 @@ const stages = [
           {
             "title": "St Basil, On the Holy Spirit, tr. Blomfield Jackson",
             "url": "https://www.newadvent.org/fathers/3203.htm",
-            "note": "NPNF 2nd series vol. 8 (1895), public domain. Chapter 18 holds the passage read."
+            "note": "NPNF 2nd series vol. 8 (1895), public domain. Chapter 18 holds the passage read. New Advent's text is lightly modernised from the printed translation."
           },
           {
             "title": "OrthodoxWiki: Basil the Great",
@@ -3521,7 +3610,7 @@ const stages = [
           {
             "title": "St Basil, Hexaemeron",
             "url": "https://www.newadvent.org/fathers/3201.htm",
-            "note": "NPNF 2nd series vol. 8 (1895), public domain."
+            "note": "NPNF 2nd series vol. 8 (1895), public domain. New Advent's text is lightly modernised from the printed translation."
           },
           {
             "title": "OrthodoxWiki: Basil the Great",
@@ -3536,7 +3625,7 @@ const stages = [
           {
             "title": "St Gregory the Theologian, First Theological Oration (Oration 27)",
             "url": "https://www.newadvent.org/fathers/310227.htm",
-            "note": "NPNF 2nd series vol. 7 (1893), tr. Browne and Swallow, public domain."
+            "note": "NPNF 2nd series vol. 7 (1893), tr. Browne and Swallow, public domain. New Advent's text is lightly modernised from the printed translation."
           },
           {
             "title": "OrthodoxWiki: Gregory the Theologian",
@@ -3551,7 +3640,7 @@ const stages = [
           {
             "title": "St Gregory the Theologian, Letters, Division I (includes Letter 101, to Cledonius)",
             "url": "https://www.newadvent.org/fathers/3103a.htm",
-            "note": "NPNF 2nd series vol. 7 (1893), public domain."
+            "note": "NPNF 2nd series vol. 7 (1893), public domain. New Advent's text is lightly modernised from the printed translation."
           }
         ]
       ],
@@ -3576,7 +3665,7 @@ const stages = [
           {
             "title": "St Ephrem, Hymns on the Nativity, tr. J. B. Morris, rev. J. Gwynn",
             "url": "https://www.newadvent.org/fathers/3703.htm",
-            "note": "NPNF 2nd series vol. 13, public domain. Hymn 5 holds the passage read."
+            "note": "NPNF 2nd series vol. 13, public domain. Hymn 5 holds the passage read. New Advent's text is lightly modernised from the printed translation."
           },
           {
             "title": "OrthodoxWiki: Ephraim the Syrian",
@@ -3591,7 +3680,7 @@ const stages = [
           {
             "title": "St John Chrysostom, Homily 50 on Matthew",
             "url": "https://www.newadvent.org/fathers/200150.htm",
-            "note": "NPNF 1st series vol. 10 (1888), tr. Prevost, rev. Riddle, public domain."
+            "note": "NPNF 1st series vol. 10 (1888), tr. Prevost, rev. Riddle, public domain. New Advent's text is lightly modernised from the printed translation."
           },
           {
             "title": "OrthodoxWiki: John Chrysostom",
@@ -3606,12 +3695,12 @@ const stages = [
           {
             "title": "St John Chrysostom, On the Priesthood",
             "url": "https://www.newadvent.org/fathers/1922.htm",
-            "note": "NPNF 1st series vol. 9, public domain."
+            "note": "NPNF 1st series vol. 9, public domain. New Advent's text is lightly modernised from the printed translation."
           },
           {
             "title": "Isabel F. Hapgood, Service Book of the Holy Orthodox-Catholic Apostolic (Greco-Russian) Church (1906), archive.org",
-            "url": "https://archive.org/details/cu31924029363128",
-            "note": "Public domain. Scan of the Cornell copy; the Paschal services and the Catechetical Discourse are on pp. 235 to 236."
+            "url": "https://archive.org/details/cu31924029363128/page/125/mode/1up",
+            "note": "Public domain. Scan of the Cornell copy, opened at p. 125, where the troparion of St John Chrysostom is printed; the anaphora's thanksgiving \"for all the things whereof we know, and whereof we know not\" is a few pages earlier, about p. 102."
           }
         ]
       ],
@@ -3620,7 +3709,7 @@ const stages = [
         [
           {
             "title": "Isabel F. Hapgood, Service Book of the Holy Orthodox-Catholic Apostolic (Greco-Russian) Church (1906), archive.org",
-            "url": "https://archive.org/details/cu31924029363128",
+            "url": "https://archive.org/details/cu31924029363128/page/235/mode/1up",
             "note": "Public domain. Scan of the Cornell copy; the Paschal services and the Catechetical Discourse are on pp. 235 to 236."
           },
           {
@@ -3636,7 +3725,7 @@ const stages = [
           {
             "title": "The Council of Ephesus, with Cyril's Third Letter to Nestorius and the twelve anathemas",
             "url": "https://www.newadvent.org/fathers/3810.htm",
-            "note": "NPNF 2nd series vol. 14, ed. Percival (1900), public domain."
+            "note": "NPNF 2nd series vol. 14, ed. Percival (1900), public domain. New Advent's text is lightly modernised from the printed translation."
           },
           {
             "title": "OrthodoxWiki: Cyril of Alexandria",
@@ -3694,7 +3783,7 @@ const stages = [
           {
             "title": "St John of Damascus, An Exposition of the Orthodox Faith, tr. S. D. F. Salmond",
             "url": "https://www.newadvent.org/fathers/3304.htm",
-            "note": "NPNF 2nd series vol. 9 (1898), public domain."
+            "note": "NPNF 2nd series vol. 9 (1898), public domain. New Advent's text is lightly modernised from the printed translation."
           },
           {
             "title": "OrthodoxWiki: John of Damascus",
@@ -3709,7 +3798,7 @@ const stages = [
           {
             "title": "St John of Damascus, Exposition of the Orthodox Faith, Book IV",
             "url": "https://www.newadvent.org/fathers/33044.htm",
-            "note": "NPNF 2nd series vol. 9 (1898), public domain. Chapter 16, Concerning Images."
+            "note": "NPNF 2nd series vol. 9 (1898), public domain. Chapter 16, Concerning Images. New Advent's text is lightly modernised from the printed translation."
           }
         ]
       ],
@@ -3762,7 +3851,7 @@ const stages = [
           {
             "title": "St Vincent of Lérins, Commonitory, tr. C. A. Heurtley",
             "url": "https://www.newadvent.org/fathers/3506.htm",
-            "note": "NPNF 2nd series vol. 11 (1894), public domain. Chapter 2 holds the rule."
+            "note": "NPNF 2nd series vol. 11 (1894), public domain. Chapter 2 holds the rule. New Advent's text is lightly modernised from the printed translation."
           },
           {
             "title": "OrthodoxWiki: Augustine of Hippo",
@@ -3786,7 +3875,7 @@ const stages = [
           {
             "title": "St Athanasius, On the Incarnation",
             "url": "https://www.newadvent.org/fathers/2802.htm",
-            "note": "The best first book of the Fathers to read whole. NPNF 2nd series vol. 4 (1892)."
+            "note": "The best first book of the Fathers to read whole. NPNF 2nd series vol. 4 (1892). New Advent's text is lightly modernised from the printed translation."
           }
         ]
       ]
@@ -3870,7 +3959,7 @@ const stages = [
           {
             "title": "John Cassian, Conference 10 (On Prayer), tr. C. S. Gibson, NPNF 2nd ser. vol. 11 (1894)",
             "url": "https://www.newadvent.org/fathers/350810.htm",
-            "note": "Public domain. Chapter 10 gives the desert monks' one-verse prayer."
+            "note": "Public domain. Chapter 10 gives the desert monks' one-verse prayer. New Advent's text is lightly modernised from the printed translation."
           }
         ]
       ],
@@ -3954,7 +4043,7 @@ const stages = [
           {
             "title": "John Cassian, Institutes, books 5–12, tr. C. S. Gibson, NPNF 2nd ser. vol. 11 (1894)",
             "url": "https://www.newadvent.org/fathers/3507.htm",
-            "note": "Public domain. Cassian's treatment of the eight principal faults, from the desert."
+            "note": "Public domain. Cassian's treatment of the eight principal faults, from the desert. New Advent's text is lightly modernised from the printed translation."
           },
           {
             "title": "Hopko, The Orthodox Faith, vol. 4: The world and the flesh",
@@ -3993,7 +4082,7 @@ const stages = [
           {
             "title": "John Cassian, Conference 2 (On Discretion), tr. C. S. Gibson, NPNF 2nd ser. vol. 11 (1894)",
             "url": "https://www.newadvent.org/fathers/350802.htm",
-            "note": "Public domain. The source of the lesson's quotation (ch. 4)."
+            "note": "Public domain. The source of the lesson's quotation (ch. 4). New Advent's text is lightly modernised from the printed translation."
           }
         ]
       ],
@@ -4023,7 +4112,7 @@ const stages = [
           {
             "title": "St John Chrysostom, Homily 50 on Matthew, tr. G. Prevost, rev. M. B. Riddle, NPNF 1st ser. vol. 10 (1888)",
             "url": "https://www.newadvent.org/fathers/200150.htm",
-            "note": "Public domain. The source of the lesson's quotation."
+            "note": "Public domain. The source of the lesson's quotation. New Advent's text is lightly modernised from the printed translation."
           }
         ]
       ],
@@ -4097,7 +4186,7 @@ const stages = [
           {
             "title": "St Athanasius, Life of Antony, tr. H. Ellershaw, NPNF 2nd ser. vol. 4 (1892)",
             "url": "https://www.newadvent.org/fathers/2811.htm",
-            "note": "Public domain. Antony's struggles with the demons."
+            "note": "Public domain. Antony's struggles with the demons. New Advent's text is lightly modernised from the printed translation."
           },
           {
             "title": "Unseen Warfare, ed. Nikodemos and Theophan, tr. E. Kadloubovsky and G. E. H. Palmer",
@@ -4154,7 +4243,7 @@ const stages = [
           {
             "title": "St Athanasius, Life of Antony, tr. H. Ellershaw, NPNF 2nd ser. vol. 4 (1892)",
             "url": "https://www.newadvent.org/fathers/2811.htm",
-            "note": "Public domain. The source of the lesson's quotation (ch. 3)."
+            "note": "Public domain. The source of the lesson's quotation (ch. 3). New Advent's text is lightly modernised from the printed translation."
           },
           {
             "title": "OrthodoxWiki: Anthony the Great",
@@ -4345,7 +4434,7 @@ const stages = [
         [
           {
             "title": "Encyclical of the Eastern Patriarchs, 1848 (Orthodox Christian Information Center)",
-            "url": "http://orthodoxinfo.com/ecumenism/encyc_1848.aspx",
+            "url": "https://orthodoxinfo.com/ecumenism/encyc_1848.aspx",
             "note": "The full English text the lesson quotes; translator not named."
           },
           {
@@ -4823,8 +4912,8 @@ const stages = [
         [
           {
             "title": "W. J. Birkbeck, Russia and the English Church during the Last Fifty Years, vol. 1 (1895), on the Internet Archive",
-            "url": "https://archive.org/details/russiaandtheengl00birkiala",
-            "note": "Public domain. Chapter 23 is Birkbeck's translation of Khomiakov's essay, quoted in the lesson."
+            "url": "https://archive.org/details/russiaandtheengl00birkiala/page/192/mode/1up",
+            "note": "Public domain. Opens at page 192, the start of chapter 23: Birkbeck's translation of Khomiakov's essay, quoted in the lesson."
           },
           {
             "title": "Wikipedia: Aleksey Khomyakov",

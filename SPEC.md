@@ -103,7 +103,10 @@ off.
   0038; rename a lesson there to keep its progress), every curriculum is
   shared in Ohana (0039), Odin is gone (0040, backed up outside the repo), and
   Ohana reads `/share/ohana/outline` and `/lesson`. The curriculum check's
-  approved fixes are batches 2 to 5.
+  approved fixes (24 Dec) are in every course's script: corrections, exact
+  links, a task on every lesson, Commons pictures, wording for two, and each
+  course's own items. Stage 12 of History and SA Politics' dated table want a
+  recheck every few months.
 
 ## What's next (Fjord's issues, in order)
 

@@ -6,11 +6,22 @@ written: 2026-11-04
 
 # Philosophy — the plan
 
-**Status: complete, 2026-11-04. 14 stages, 375 lessons, 1,219 cards, 896 lesson
-sources, all applied.** Written in parallel from one brief and merged by the
-same checks as History. Every quotation was fetched from a public-domain
-translation and checked word for word; 20th-century texts are paraphrased and
-say so.
+**Status: complete, 2026-11-04; revised 2026-12-24.** 14 stages, 375 lessons
+(123 of them the core route), 1,219 cards, 896 lesson sources, all applied.
+Written in parallel from one brief and merged by the same checks as History.
+Every quotation was fetched from a public-domain translation and checked word
+for word; 20th-century texts are paraphrased and say so.
+
+**The 24 Dec 2026 revision** (his approval, after a soundness check of the
+course): eight confirmed slips corrected (Meinong's view of non-existent
+objects, a line in Russell's table, Hume's miracles quotation and premise,
+Pseudo-Dionysius's identity, Mill's proof, the Nietzsche Archive's move to
+Weimar, Berkeley's master argument), plus Anselm's *Cur Deus Homo*, Marx's
+"historical and moral element", a Schopenhauer cross-reference and the date of
+Aristotle's logic in the West; a **Try it.** task on every lesson; pictures from
+Wikimedia Commons where they teach; the logic textbook linked chapter by
+chapter; the core route marked; and tasks written for one reader or two studying
+together.
 
 His rulings: **the Western philosophical canon**, **from zero**, **running to
 the present**, and **any free resource**, meaning free online or a printed book. Built the way History was: one plan, the stages written from one brief,
@@ -45,6 +56,41 @@ points across.
 - **Arguments are set out**, as premises and conclusion where that helps, with
   the main objections and replies. Terms are defined the first time they appear.
 
+## The core route
+
+375 lessons is more than a year at one a day. **123 lessons are the core
+route**: done in order, they give the spine of the subject, the tools of
+argument first and then the main thinkers and arguments from the Presocratics
+to now. The other 252 are **optional depth**, built with `on_route = 0`; they
+stay in the course, readable like any other. The list is `CORE` in
+`philosophy.mjs`, which refuses to run if a name in it matches no lesson. The
+first lesson explains the route, and the first lesson of each stage lists that
+stage's core lessons.
+
+Roughly: Stage 1, eleven lessons (arguments, validity, deduction and
+induction, the main valid forms, propositional logic and truth tables, the
+fallacies, definitions, charity); then about eight to eleven per stage, chosen
+for the arguments later stages lean on (Parmenides and Zeno, the Forms and the
+*Republic*, Aristotle on substance, causes, soul and virtue, the Stoics and
+sceptics, Augustine, Anselm and Avicenna, Aquinas and Ockham, Descartes,
+Hobbes, Spinoza and Leibniz, Locke, Berkeley and Hume, Kant's first Critique
+and his ethics, Hegel, Mill, Marx, Kierkegaard and Nietzsche, Frege, Russell and
+Wittgenstein, Quine, Gettier and Kripke, phenomenology and existentialism, and
+the debates of now: justice, the trolley, personal identity, evil,
+consciousness, free will and metaethics).
+
+## Tasks
+
+Every lesson ends with something to do: a **Try it.** line of one to three
+sentences, doable on a phone in a few minutes (put an argument into numbered
+premises, find the hidden premise, say which premise you would deny, answer the
+objection, spot the fallacy). Where there is one right answer, an *Answer:* line
+follows; Stage 1's logic lessons each have a small worked problem. A few tasks
+are made for two people (one defends, one objects) and give a solo version
+beside it. On contested questions a task asks for the strongest case on each
+side, or what would settle it, never for a verdict. Four reading lessons keep
+their own "Questions to press" instead.
+
 ## The resources
 
 **Free online:**
@@ -54,7 +100,10 @@ points across.
 - Public-domain translations: Jowett's Plato, the Oxford Aristotle (Internet
   Classics Archive), Long's Marcus Aurelius and Epictetus, Pusey's Augustine,
   and Kant, Hume and Mill on Project Gutenberg.
-- *forall x* (open textbook) and Richard Zach's *Boxes and Diamonds* for logic.
+- *forall x: Calgary* (open textbook), linked chapter by chapter from the
+  Stage 1 logic lessons, and Richard Zach's *Boxes and Diamonds* for logic.
+- Pictures (maps, diagrams, famous images) from Wikimedia Commons, public
+  domain or CC licensed, credited in each caption.
 - MIT OpenCourseWare 24.01, *Classics of Western Philosophy*, for the shape.
 
 **Printed books** (depth): Kenny's four-volume *New History of Western
@@ -86,7 +135,7 @@ Module names start with `Stage`.
 | 13 | Stage 13 · The continental line | Husserl; Heidegger; Sartre, Beauvoir, Camus; Merleau-Ponty; the Frankfurt School; structuralism; Foucault, Derrida; Gadamer and Ricoeur | 26 |
 | 14 | Stage 14 · Philosophy now | Rawls and Nozick; Anscombe, MacIntyre and virtue ethics; the revival of philosophy of religion; consciousness (Nagel, Chalmers); Parfit; Singer and applied ethics; minds, machines and AI, as of November 2026 | 22 |
 
-About **356 lessons**, a first estimate, corrected as each stage is written.
+As built: 21, 23, 30, 30, 26, 28, 25, 29, 26, 26, 30, 29, 28 and 24 lessons, **375** in all.
 
 ## Cards
 

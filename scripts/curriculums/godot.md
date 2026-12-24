@@ -7,12 +7,12 @@ rewritten: 2026-10-14
 
 # Godot
 
-Built by `scripts/curriculums/godot.mjs`. **13 stages, 292 lessons, 462 lesson sources. Complete — every stage written, 14 October 2026.**
+Built by `scripts/curriculums/godot.mjs`. **13 stages, 292 lessons, 531 lesson sources. Complete — every stage written, 14 October 2026; every lesson checked and corrected, 24 December 2026.**
 
 ## Why this one starts at zero
 
-The three Godot projects in `the-world-of-terrath/products/` hold **672 script
-files and 163,533 lines of GDScript**, across 88 scenes and 12 shaders, all on
+The three Godot projects (now side by side in a `Games/` folder) held **672 script
+files and 163,533 lines of GDScript** when this was written in October 2026, across 88 scenes and 12 shaders, all on
 **Godot 4.7 with the GL Compatibility renderer**:
 
 | Project | Scripts | Lines | Scenes | Shaders |
@@ -21,13 +21,13 @@ files and 163,533 lines of GDScript**, across 88 scenes and 12 shaders, all on
 | `cultus-botanicus` | 68 | 29,000 | 3 | 0 |
 | `the-lost-sheep` | 69 | 20,139 | 3 | 2 |
 
-**Master Roachi wrote none of it. I did.** So none of it is evidence of what he
-knows, and the obvious shape for this curriculum — "skip the basics, go straight
+**The two people studying this wrote none of it. I did.** So none of it is evidence of what they
+know, and the obvious shape for this curriculum — "skip the basics, go straight
 to the gaps" — was wrong. It was drafted that way first and it was built on a
 false premise.
 
 What the codebase *is* is the finish line. It is three real, working Godot
-projects he owns and cannot yet read. That makes this an ordinary beginner
+projects they own and cannot yet read. That makes this an ordinary beginner
 curriculum with an unusually distant end point: **by the end there should be
 nothing those 163,533 lines do that has not been met deliberately.**
 
@@ -77,18 +77,18 @@ Ordered so no lesson depends on a later one.
 | 2 | Scenes and nodes | 8 | 20 | The one idea the whole engine is built on. Instancing, inheritance, groups, autoloads, and reading a `.tscn` as text. |
 | 3 | GDScript | 12 | 32 | The language properly, with static typing from the first lesson rather than retrofitted. |
 | 4 | 2D and movement | 10 | 28 | The node toolbox: bodies, shapes, areas, collision layers, input, state machines, and movement that feels right. |
-| 5 | Signals and structure | 8 | 20 | How two objects talk, and the structural rule — call down, signal up — against his five production layers. |
+| 5 | Signals and structure | 8 | 20 | How two objects talk, and the structural rule — call down, signal up — against the games' five production layers. |
 | 6 | Animation | 10 | 24 | `AnimationPlayer` through `AnimationTree` state machines to `Tween`, and the Aseprite import pipeline. |
 | 7 | Data and resources | 8 | 22 | Where the numbers live. Custom `Resource` classes, `.tres`, saving, `@tool`. |
 | 8 | Worlds | 8 | 20 | `TileMapLayer`, terrains, per-tile data, navigation and pathfinding. |
 | 9 | Interface and camera | 8 | 22 | `Control`, containers, themes, and the stretch-and-scale problem in full. |
 | 10 | Looking good, shipping, and testing | 12 | 26 | Shaders, lights, particles, audio, profiling, export — and testing, which the first version left out entirely. |
 | 11 | 3D, from zero | — | 26 | Added by ruling 2. `Node3D`, cameras, lights, meshes, materials, 3D physics, and what differs from 2D. |
-| 12 | Multiplayer | — | 18 | Added by ruling 2. `MultiplayerAPI`, `MultiplayerSynchronizer`, RPCs, authority, and why none of his games need it. |
+| 12 | Multiplayer | — | 18 | Added by ruling 2. `MultiplayerAPI`, `MultiplayerSynchronizer`, RPCs, authority, and why none of the games need it. |
 | 13 | C# and .NET | — | 16 | Added by ruling 2. The .NET build, the C# API, interop with GDScript, and when it is worth it. |
 | | **Total** | **92** | **292** | |
 
-**Stages 11 to 13 serve completeness rather than his projects**, and say so in
+**Stages 11 to 13 serve completeness rather than the games**, and say so in
 their own opening lessons. They are last for that reason.
 
 **Testing joins stage 10** rather than taking a stage of its own, because
@@ -99,23 +99,23 @@ shipping is where it belongs and because he approved ten stages plus three.
 - **Stage 9** closes with three lessons reading real interfaces: `ViewportSizer`
   in full, the `top_bar.gd` from *The Lost Sheep* end to end, and the polling
   exception it documents. The stretch-and-scale problem gets five lessons,
-  because the project settings cannot express the arrangement his own game uses
+  because the project settings cannot express the arrangement the game uses
   and the reasoning is the valuable part.
 - **Stage 10** adds *Reading a real shader* for `sway.gdshader`, and four
-  testing lessons: the `extends SceneTree` harness, reading the 188-test and
-  26-check suites, the parallel runner, testing an interface through
+  testing lessons: the `extends SceneTree` harness, reading the test suites (about 400
+  tests and 41 checks by December 2026), the parallel runner, testing an interface through
   `what_it_says()`, and determinism through `simulate.py` and `replay.py`.
 - **Stage 11** teaches 3D as understanding rather than a change of plan, says so
   in its first lesson, and ends by reading `orb_view_3d.gd` — a complete 3D
   scene built in code inside a 2D game's HUD.
 - **Stage 12** spends its first lesson on whether to build multiplayer at all,
   and its last on the split-screen that is actually worth building. The decision
-  for all three of his projects is recorded as no.
+  for all three games is recorded as no.
 - **Stage 13** ends the same way: the five questions, the decision table, and the
-  fourth option his own `simulate.py` already takes — move the heavy work out of
+  fourth option the game's own `simulate.py` already takes — move the heavy work out of
   the engine entirely.
 
-## Teaching from his own code
+## Teaching from the games' own code
 
 The convention, by ruling 4: a lesson that needs a real example names the
 **project, the path and the symbol** — never a line number.
@@ -171,14 +171,51 @@ viewport with integer scaling, plus a `ViewportSizer` autoload that sets
 `content_scale_size` at runtime. **At an integer scale off a low-res viewport,
 every game pixel already lands on a whole screen pixel**, so snapping and a
 project-wide filter override are solving a problem that no longer exists. Stage 9
-teaches both approaches and says which one his projects use.
+teaches both approaches and says which one the games use.
 
-**And one unusual decision of his codebase that stage 10 teaches as it is**:
+**And one unusual decision of the codebase that stage 10 teaches as it is**:
 there is **no test framework** — no GUT, no GdUnit4. Every test is
 `extends SceneTree`, which *is* the main loop, so two cannot share a process;
 `tools/run_tests.sh` therefore boots about 120 Godot processes, eight at a time,
 after his *"this suite takes forever man"*. It is a real answer to a real
 constraint and worth a lesson.
+
+## Checked and corrected, 24 December 2026
+
+A soundness check (Godot 4.7.2 run against the claims, the 4.7 docs, the
+games' files) found about a dozen flat errors and nearly every source pointing at
+a front page. Approved fixes, all applied:
+
+- **Every lesson read in full, all thirteen stages**, with API names checked
+  against the 4.7 class reference and behaviour run headless in 4.7.2. Fixed,
+  among many smaller things: `match` patterns compare (only `var x` binds) and
+  cannot test a type; `const` arrays are already read-only; a freed node
+  compares equal to `null`; `sort()` returns nothing and cannot be assigned;
+  `_exit_tree` runs bottom up; the `@rpc` default is `"reliable"`; a `Resource`
+  script cannot redeclare `changed`; a view's `show()` clashes with
+  `CanvasItem.show()`; `Resource` has no `make_read_only()`; AnimationTree
+  conditions cannot be negated; a `Skeleton3D` pose includes its rest; there is
+  no "Break on Error" (the switch is **Ignore Error Breaks**); `get_children()`
+  returns a copy; `filter` keeps an array typed; Jolt is the 3D default for
+  projects made in 4.6 or later.
+- **Version.** 4.8 is the current release; the course and the games stay on
+  4.7.2, from the download archive. 4.7's .NET build needs .NET 8, 4.8's needs
+  .NET 10. Editor settings, the separate **Signals** and **Groups** docks, and
+  `.tscn` files without `load_steps` now match 4.7.2.
+- **One rename**, key kept so progress follows: *The Node dock: signals and
+  groups* → *The Signals and Groups docks*.
+- **Sources.** Every generic front-page or class-list link replaced with the
+  lesson's own page under `/en/4.7/`, and several KidsCanCode links pointed at
+  the exact recipe: 531 lesson sources, 226 distinct URLs, every one checked.
+  (Kenney refuses automated visits and could not be checked.)
+- **Six diagrams** from the Godot docs, CC BY 3.0 and credited: the node tree,
+  2D axes, dot-product signs, coordinate-space chain, AnimationTree conditions,
+  anchors and offsets.
+- **Counts from the games** (lines, files, tests) updated where a lesson quotes
+  them, and the October table in the first lesson dated.
+- **Wording for two readers**; no person's first name in the lessons.
+- **Practice.** Every lesson already ends with a **Practice** line, so no
+  separate short task was added. Nearly all of them need the PC.
 
 ## The resources
 
@@ -186,14 +223,14 @@ Free, all of them.
 
 | Role | Resource |
 | --- | --- |
-| **The authority** | **The official manual and class reference** (docs.godotengine.org) — and **F1** inside the editor opens the same reference offline |
+| **The authority** | **The official manual and class reference**, cited per lesson at the exact page under `docs.godotengine.org/en/4.7/` (the `/en/stable/` address now shows 4.8) — and **F1** inside the editor opens the same reference offline |
 | **The language, interactively** | **GDQuest — Learn GDScript From Zero**: free, open source, 27 lessons with exercises and quizzes, runs inside Godot |
 | **Recipes** | **KidsCanCode — Godot Recipes**: short, self-contained solutions for movement, physics, UI, shaders and common patterns |
 | **Video, beginner** | **Brackeys'** Godot series, and **GodotGameLab** |
 | **Video, deeper** | **HeartBeast**, and **GDQuest's** free material |
 | **Shaders** | **godotshaders.com** — a free library, readable as worked examples |
 | **Placeholder art** | **Kenney.nl** — free, CC0, so a lesson never stalls for want of a sprite |
-| **The finish line** | **His own three projects**, per ruling 4 |
+| **The finish line** | **The three games**, per ruling 4 |
 
 ## No deck
 

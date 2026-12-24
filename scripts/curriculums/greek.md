@@ -3,21 +3,23 @@ title: Modern Greek — Learning Path
 route: spoken first, script from lesson one, drills underneath
 written: 2026-10-09
 rewritten: 2026-10-14
+revised: 2026-12-24
 ---
 
 # Modern Greek — Learning Path
 
 ## Goal
 
-**The liturgy, and the Greek people at church** — his answer, in that order, and
-it decides the whole shape of this document.
+**The liturgy, and the Greek people at church** — the answer that set this course
+up, in that order, and it decides the whole shape of this document. Two people
+study it together, so the lessons are written for one reader or two.
 
 The second half of it is what Modern Greek is for: talking to people, being
 talked to, following a conversation after the service, reading what they read.
 The first half is mostly **not** Modern Greek, and saying so plainly is the
 honest start.
 
-*Ad astra*, his word, as with Japanese and Piano: no level at which this
+*Ad astra*, as with Japanese and Piano: no level at which this
 declares itself finished.
 
 ## What this does not contain, and where it goes instead
@@ -28,7 +30,7 @@ that, and the readings are from the Septuagint and the New Testament. A fluent
 speaker of Modern Greek follows some of it, guesses at more, and misses a great
 deal — and that is normal rather than a failure of their Greek.
 
-**So it is deferred, by his ruling, to its own curriculum**: classical Greek
+**So it is deferred, by the course's ruling, to its own curriculum**: classical Greek
 moving into theological and liturgical Greek. That curriculum is where
 katharevousa, the learned register, the Koine verb system, the hymn texts and
 the service books belong.
@@ -38,7 +40,7 @@ the sound system, several thousand words with their classical ancestry visible,
 the case system, and enough grammar that the later curriculum starts from
 something rather than nothing.
 
-**The learned register is skipped here** — also his ruling. Where a learned
+**The learned register is skipped here** — also the course's ruling. Where a learned
 form is unavoidable in modern use (a sign, a church notice, a headline) the
 lesson says what it is and moves on.
 
@@ -50,19 +52,24 @@ all**, on the old rule that a transcribed curriculum keeps its substance in its
 resource. That rule is overturned — every lesson here teaches its point in
 full — so this is a rewrite rather than a revision.
 
-**Four decisions, all his:**
+**Four decisions:**
 
-**1. FSI is demoted.** It is thorough, it is free, he owns it with audio for
-every unit, and it is from the 1960s: drachmas, the monarchy, katharevousa as a
+**1. FSI is demoted.** It is thorough, it is free, it has audio for most units
+(not units 34–35; units 56–75 have only a few minutes each), and it is from the
+1960s: drachmas, the monarchy, katharevousa as a
 living formal register, and a drill style that assumes a classroom and an
 instructor. It stays as a **drill and audio resource** — the pattern practice is
 genuinely good — and stops being the spine.
 
-**2. Pimsleur stays.** Sixty lessons, owned, half an hour each, and the best
-thing available for getting the mouth working before the eye takes over.
+**2. Pimsleur stays, Level 1 only.** Thirty units of half an hour, the best
+thing available for getting the mouth working before the eye takes over. Level 2
+is not used (ruling of 24 Dec 2026). When the thirty units are done, **Language
+Transfer's Complete Greek** (120 free lessons) carries the spoken strand, and
+after that the spoken strand is people, shadowing and self-talk. Pimsleur is
+dated too: prices are in drachmas.
 
 **3. Script from lesson one.** Twenty-four letters, learnable in a week, and
-romanised Greek costs months later. Handwriting is taught too, by his ruling.
+romanised Greek costs months later. Handwriting is taught too.
 
 **4. Spelling is drilled** — "drills bruh" — which is why orthography is a
 track rather than a remark. It is the main memory burden in Modern Greek and
@@ -97,23 +104,24 @@ freedom carries meaning.
 | Strand | What it is |
 | --- | --- |
 | **Sound** | the alphabet, the sounds, the accent, reading aloud from lesson one |
-| **Spoken** | Pimsleur, then shadowing, then self-talk, then people |
+| **Spoken** | Pimsleur Level 1 (30 units), then Language Transfer (120 lessons), then shadowing, self-talk and people |
 | **Grammar** | the noun system, then aspect, then the clause |
 | **Spelling** | its own track. Drills. |
 | **Forms** | its own track. The declension and conjugation tables, as reference. |
 | **Vocabulary** | open-ended, deck-driven, no ceiling |
 | **Input** | graded listening and reading from stage 1, native by stage 8 |
 | **Church** | the parish, the people, the year, the social language around the service |
-| **Cyprus** | its own stage, because he asked for standard **and** Cypriot |
+| **Following the service** | its own short module: recognising the Divine Liturgy's fixed texts and responses, recognition only |
+| **Cyprus** | its own stage, because the course was asked for in standard **and** Cypriot |
 | **Literature** | the end of the route, with the authors' own recordings |
 
 ## How to use this
 
-**Speaking matters** — his ruling, as it was for Japanese. Every lesson's
+**Speaking matters**, as it was for Japanese. Every lesson's
 examples are read aloud, at speaking speed, not scanned. Greek is not a
 language you can learn to read silently and then suddenly speak.
 
-**The Ellinomatheia levels are the skeleton**, also his ruling: A1 through C2,
+**The Ellinomatheia levels are the skeleton**: A1 through C2,
 as published by the Centre for the Greek Language, whose past papers and audio
 are free. **No exam is taken.** The levels are used because they are an honest
 external description of what "knowing some Greek" means, and because the free
@@ -138,9 +146,23 @@ material is graded against them.
 | 11 | Literature, and ad astra | C1+ | open | 19 |
 | — | Spelling track, Spelling 1–5 | — | ~40 | 33 |
 | — | Forms track, Forms 1–5 | — | ~40 | 29 |
+| — | Following the service | — | 8–12 | 11 |
 
-**The route is complete** (2026-10-14): **21 modules, 417 lessons, 1,944 cards,
-471 lesson sources.** Eleven stages and both tracks, finished in one pass.
+**The route is complete** (2026-10-14; revised 2026-12-24): **22 modules,
+428 lessons, 1,968 cards, 527 lesson sources.** Eleven stages, both tracks, and
+the Following the service module (eleven lessons, added 24 Dec 2026). Every
+lesson ends with a **Practice** task; seventeen carry a picture from Wikimedia
+Commons; and every source names the exact page, unit or recording where one
+exists (Pimsleur units and FSI units are named lesson by lesson).
+
+**Following the service** (2026-12-24): recognition only, so the ruling against
+teaching liturgical grammar stands. Pronunciation of church Greek, the old
+accents and breathings, the people's responses, then the Trisagion, the Lord's
+Prayer, the Creed, the Cherubic Hymn, Communion and **Χριστὸς ἀνέστη**, and a
+last lesson on following a whole Liturgy. Every Greek line is copied from the
+Greek Orthodox Archdiocese of America's Digital Chant Stand or its Greek
+liturgical texts site, and checked against them by script. It points to the
+Theology course's Stage 6 · Worship for the meaning in English.
 
 **Stage 11 came out at nineteen lessons rather than "open"** — it is the one
 stage whose length the plan deliberately left unfixed, and nineteen is what the
@@ -181,8 +203,8 @@ grammar. Thirty lessons on how to choose material, how to work at and above
 your level, what to card and what to let go, how to read a first novel, and how
 to keep a habit running for years — because from here the language is acquired
 rather than taught. The Church's own modern Greek is named as the best reading
-material available to him, for the reason that comprehension follows prediction
-and he can predict that content.
+material available to these learners, for the reason that comprehension
+follows prediction and they can predict that content.
 
 **Stage 7 was re-scoped** (2026-10-14). The plan had it as "pronouns, clauses and
 connected speech", and the pronouns and clauses were finished in stage 3. What
@@ -198,7 +220,7 @@ the subjunctive without it would mean teaching the choice twice. Stage 6 now
 takes what is built on top — the perfect tenses, the pluperfect, the
 conditional, the passive across the tenses, and the participles.
 
-**Comparable to Japanese in length**, at his word — that came out at 382
+**Comparable to Japanese in length**, as asked — that came out at 382
 lessons, and this is planned at roughly the same.
 
 **Written a stage at a time**, and only what is written is in the database. A
@@ -207,7 +229,7 @@ lesson with a name and no material is an index entry, which is what this is not.
 ## The two tracks
 
 Drawn as their own row of cards beneath the stage deck, like Japanese's kanji
-and Piano's theory, and **scheduled** rather than left for him to guess at —
+and Piano's theory, and **scheduled** rather than left to guesswork —
 "How this curriculum works" carries the pairing table.
 
 **Spelling 1–5**, from stage 2 onward: the *i* spellings, the *e* and *o*
@@ -223,7 +245,7 @@ drilled against the deck rather than read once.
 
 ## The cards
 
-**Deck per curriculum**, as everywhere. Open-ended vocabulary, his ruling —
+**Deck per curriculum**, as everywhere. Open-ended vocabulary —
 there is no target number and no "core 2,000".
 
 **What goes in:** words with their gender and plural; verbs as **aspect pairs**
@@ -238,46 +260,56 @@ are slightly wrong on screen and that is cheaper than rebuilding the table.
 
 ## The resources
 
-Free, all of them, except the two he already owns.
+Free, all of them, except Pimsleur, which is a paid course.
 
 | Role | Resource |
 | --- | --- |
-| **The grammar, by reasoning** | **Language Transfer — Complete Greek**, 120 free audio lessons. The best free Greek course that exists. |
-| **The mouth** | **Pimsleur Modern Greek 1–2**, owned, 60 lessons |
-| **Drills and audio** | **FSI Greek Basic Course**, owned, 3 volumes with audio. Demoted, not discarded. |
-| **The authority** | **Portal for the Greek Language** (greek-language.gr) — Triantafyllidis dictionary with full inflection tables, the school grammars, corpora |
-| **Graded native material** | **ebooks.edu.gr** — every Greek state school textbook, free: the official grammar, the language books by year, the Ανθολόγιο readers |
-| **Levels and past papers** | **Ellinomatheia** sample papers with audio, A1–C2, free |
+| **The grammar, by reasoning** | **Language Transfer — Complete Greek**, 120 free audio lessons; after Pimsleur, the spoken strand |
+| **The mouth** | **Pimsleur Modern Greek, Level 1**, 30 units of half an hour. Level 1 only. |
+| **Drills and audio** | **FSI Greek Basic Course**, free, 3 volumes with audio (none for units 34–35). Demoted, not discarded. Lessons name the unit. |
+| **The authority** | **Portal for the Greek Language** (greek-language.gr) — the Triantafyllidis dictionary with full inflection tables, the grammars, the poetry concordance |
+| **Graded native material** | **ebooks.edu.gr** — the Greek state school books, free: the Gymnasium grammar, the first-year reader, the primary anthologies |
+| **Levels and sample papers** | **Certificate of Attainment in Greek** (Ellinomatheia) sample papers with audio, A1–C2, free on greek-language.gr |
 | **Listening** | **Easy Greek** (street interviews, dual subtitles, Super Easy tier) and its two podcasts |
 | **Comprehensible input** | Helinika, TPRS Beginners Greek, Comprehensible Greek, Slow Greek |
-| **A second course** | **Kypros.org**, 105 free audio lessons — and Cyprus-based, which stage 10 uses |
-| **Morphology** | **Neurolingo Lexiscope** — inflects any Greek word. Free, capped daily. |
-| **Literature** | **snhell.gr** — the Centre for Neo-Hellenic Studies archive, with recordings of authors reading their own work |
+| **A second course** | **Kypros.org**, 105 audio lessons, Cyprus-based, which stage 10 uses. The site was not answering in December 2026; lessons link the Internet Archive's copy. |
+| **Morphology** | **Neurolingo Lexiscope** — inflects any Greek word. Free, capped daily (http only: its https certificate has expired). |
+| **Literature** | the Portal's **Ανεμόσκαλα** concordance and Greek Wikisource for texts; the **ERT Archive** for programmes on the poets. (snhell.gr, which had the poets' own recordings, is gone.) |
+| **The Liturgy** | the Greek Orthodox Archdiocese of America's **Digital Chant Stand** (Greek–English, with recordings) and **glt.goarch.org** (Greek texts) |
 | **Lyrics** | **stixoi.info** — the lyrics of essentially every Greek song |
 | **The daily text** | **saint.gr** — today's saint, every day, in short modern Greek. Four minutes. |
 | **Church news** | **romfea.gr** — moderate modern Greek about the events the parish talks about |
 | **The news** | **ERT** (ert.gr) — plain standard Greek, plus radio and the ERTFLIX archive |
-| **A first book** | the **Hellenic Bible Society's** modern-Greek New Testament, free online |
+| **A first book** | the **Hellenic Bible Society's** modern-Greek Bible, free online and in its app (greek.bible) |
 | **Customs and idiom** | **Omilo's** free articles and podcasts |
 | **Correction** | **LangCorrect** and **Journaly** — you write a paragraph, natives correct it, you correct their English. Free, and the scarcest resource in self-teaching. |
 
 **What is deliberately not here:** paid apps, paid textbooks, and the
 *Klik στα ελληνικά* series, which is excellent and is not free beyond samples.
 
+**Language Transfer's terms** (checked 24 Dec 2026): the site publishes no
+licence or terms page. It says the course is "genuinely free" and that the
+audio can be downloaded from the app and the website, and the SoundCloud tracks
+are marked "all rights reserved". So: use and download it freely, link only to
+Language Transfer's own pages, and never host copies.
+
 ## References
 
 - [Language Transfer — Complete Greek](https://www.languagetransfer.org/greek)
-- [Portal for the Greek Language](https://www.greek-language.gr/greekLang/modern_greek/tools/)
-- [Interactive school books (ebooks.edu.gr)](http://ebooks.edu.gr/ebooks/)
+- [Triantafyllidis dictionary](https://www.greek-language.gr/greekLang/modern_greek/tools/lexica/triantafyllides/index.html)
+- [Modern Greek grammars (Portal for the Greek Language)](https://www.greek-language.gr/greekLang/modern_greek/tools/grammars/index.html)
+- [School grammar, Α΄–Γ΄ Γυμνασίου (ebooks.edu.gr)](https://ebooks.edu.gr/ebooks/v/html/8547/2334/Grammatiki-Neas-Ellinikis-Glossas_A-B-G-Gymnasiou_html-apli/)
 - [Easy Greek](https://www.easy-languages.org/easy-greek)
-- [Kypros.org Greek lessons](http://www.kypros.org/)
-- [snhell.gr](http://www.snhell.gr/en/)
+- [Kypros.org Learn Greek (Internet Archive copy)](http://web.archive.org/web/20261024182658/http://kypros.org/LearnGreek/)
+- [Ανεμόσκαλα poetry concordance](https://www.greek-language.gr/digitalResources/literature/tools/concordance/index.html)
 - [Neurolingo Lexiscope](http://www.neurolingo.gr/en/online_tools/lexiscope.htm)
-- [Ellinomatheia — sample papers](https://www.ellinomatheia.gr/)
+- [Certificate of Attainment in Greek — sample papers](https://www.greek-language.gr/certification/node/12.html)
+- [Digital Chant Stand — Divine Liturgy of St John Chrysostom](https://dcs.goarch.org/goa/dcs/h/b/skeleton/liturgy/chrys/gr-en/index.html)
+- [Greek liturgical texts — the Easter service](https://glt.goarch.org/daily/Pascha.html)
 - [saint.gr — the daily saint](https://www.saint.gr/)
 - [Romfea — church news](https://www.romfea.gr/)
 - [ERT](https://www.ert.gr/)
-- [Hellenic Bible Society](https://www.hbs.gr/)
+- [Hellenic Bible Society](https://greek.bible/)
 - [Omilo — free articles and podcasts](https://omilo.com/for-free/)
 - [LangCorrect](https://langcorrect.com/)
 - [Journaly](https://journaly.com/)
