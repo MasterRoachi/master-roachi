@@ -116,6 +116,7 @@ the dashboard shows them. Leave them alone when working on this one.
 | `clients` | Custom Domain on another Worker, behind its own Access app | the `/work` Clients door links here; never add a record by hand |
 | `pay` | Custom Domain on another Worker (public, no Access) | never add a record by hand |
 | A third Worker custom domain (2026-11-11) | made by another Worker, behind its own Access app, made before the domain so it was never open | the tools app links to it; never add a record by hand |
+| A fourth Worker custom domain (2026-12-25) | made by another Worker, behind its own Access app (emailed code, two people), made before the domain so it was never open; no public bucket URL | never add a record by hand |
 | A tunnel hostname (2026-12-24) | proxied CNAME to a Cloudflare tunnel on the rig, behind its own Access app, made before the hostname | the tunnel owns the record: never edit it by hand while the tunnel exists |
 
 **Mail**, as public DNS answered on 2026-12-24. Email Routing receives
