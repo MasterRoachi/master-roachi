@@ -116,19 +116,23 @@ the dashboard shows them. Leave them alone when working on this one.
 | `clients` | Custom Domain on another Worker, behind its own Access app | the `/work` Clients door links here; never add a record by hand |
 | `pay` | Custom Domain on another Worker (public, no Access) | never add a record by hand |
 | A third Worker custom domain (2026-11-11) | made by another Worker, behind its own Access app, made before the domain so it was never open | the tools app links to it; never add a record by hand |
+| A tunnel hostname (2026-12-24) | proxied CNAME to a Cloudflare tunnel on the rig, behind its own Access app, made before the hostname | the tunnel owns the record: never edit it by hand while the tunnel exists |
 
-**Mail**, as public DNS answered on 2026-11-04. Email Routing still receives
-(`route1–3.mx.cloudflare.net`, its DKIM key at `cf2024-1._domainkey`). Another
-project is moving its sending from Brevo to **Resend**. Resend's records are in:
-`resend._domainkey` (TXT) and a `send` subdomain with its own MX and SPF TXT.
-Brevo's are still there until that move finishes: DKIM CNAMEs
-`brevo1._domainkey` and `brevo2._domainkey` (DNS only), a `brevo-code:` TXT at
-the apex, `include:spf.brevo.com` in the apex SPF, and DMARC `p=none` reporting
-to Brevo. There is **one SPF record** at the apex; whatever a sender needs is
-merged into it, never added as a second `v=spf1`.
+**Mail**, as public DNS answered on 2026-12-24. Email Routing receives
+(`route1–3.mx.cloudflare.net`, its DKIM key at `cf2024-1._domainkey`), and its
+routes are made in the dashboard: besides the site's own there is one personal
+forwarding rule (24 Dec 2026), which changed no record. Another project sends
+through **Resend**: `resend._domainkey` (TXT) and a `send` subdomain with its
+own MX and SPF TXT; leave them alone. Brevo is gone: its DKIM CNAMEs, its
+`brevo-code:` TXT and its SPF include no longer answer. The apex SPF is
+`include:_spf.mx.cloudflare.net ~all` and DMARC is `p=none`. There is **one SPF
+record** at the apex; whatever a sender needs is merged into it, never added as
+a second `v=spf1`.
 
-Zone changes (DNS, Access) are made **by hand in the dashboard**. Wrangler's
-login on the rig has no DNS or Access scope, and no other token exists.
+Zone changes (DNS, Access) have been made **by hand in the dashboard**.
+Wrangler's login on the rig has no DNS or Access scope. Since 24 Dec 2026 the
+rig's `cf` command is signed in with DNS, Access and tunnel rights; whether an
+agent may use it for a zone change is his to say, change by change (command#65).
 
 ### Cloudflare's own Git connection is disconnected
 
@@ -419,6 +423,37 @@ npx wrangler secret put OHANA_ACCESS_AUD    # the AUD tag
 
 Ohana then sends `CF-Access-Client-Id` and `CF-Access-Client-Secret`; Access
 swaps them for the token the Worker checks.
+
+### Due elsewhere, and the morning reminder
+
+Built 24 Dec 2026 (his yes: Today is the one place he looks). Today's "Due
+elsewhere" block asks two other Workers what is due, through service bindings
+with RPC, each on a `Today` entrypoint whose contract is `worker/today-rpc.ts`
+(written on the CRM's side, copied here unchanged):
+
+| Binding | Worker | Keeper |
+| --- | --- | --- |
+| `CLIENTS_DUE` | `work-clients` | Sigma-T4 |
+| `OHANA_DUE` | `ohana` (also `notify(text, url)`, its web push) | Homie |
+
+- **Deploy order:** both Workers go out with their `Today` entrypoint
+  **before** this one. A binding to a Worker that does not exist fails this
+  deploy; one to a missing entrypoint fails only at the call, which Today
+  shows as "didn't answer".
+- Read at request time by `/work/api/due` and never stored; nothing of either
+  list reaches D1 or this repository. Each item's link must be https on its
+  own source's host, or it is dropped. A source that throws, hangs past 3
+  seconds or answers in the wrong shape is said on the page.
+- **The morning reminder:** the `30 4 * * *` cron (06:30 in Johannesburg,
+  after Ohana's quiet hours, 21:30 to 06:00) sends one line of counts, no
+  titles, through Ohana's `notify`, linking to Today. Each day's run is a row
+  in `morning_reminders` (migration 0041), shown under the block. `notify`
+  returning 0 means no phone has Ohana's notifications on, and is recorded as
+  not delivered; a delivered day is not sent again. Ohana's own morning
+  pushes stay on until this one has been seen to arrive.
+- **Waiting on you, split:** the `needs-time` label marks a question that
+  needs time. The deck shows the quick ones first; the answer route keeps the
+  label, because it takes off only `needs-decision`.
 
 ### work.masterroachi.com: the backend's one address
 

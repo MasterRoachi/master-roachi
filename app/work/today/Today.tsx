@@ -5,7 +5,7 @@ import { useLive } from '../home/live';
 import { gameList } from '../home/sources';
 import { Desk, Header, loadBriefing } from './Briefing';
 import { Drawer, ProjectRail, RigPanel, rigFlags } from './Dashboard';
-import { loadBoard, loadRig, ref, type Item, type Status } from './parts';
+import { loadBoard, loadRig, needsTime, ref, type Item, type Status } from './parts';
 import { plansFrom } from './plans';
 import Waiting from './Waiting';
 import t from './today.module.css';
@@ -63,7 +63,14 @@ export default function Today() {
     () =>
       all
         .filter((i) => i.status === 'Waiting on you' || i.status === 'Answered')
-        .sort((a, b) => Number(a.status === 'Answered') - Number(b.status === 'Answered') || a.created_at.localeCompare(b.created_at)),
+        .sort(
+          // Quick answers first, then the questions that need time (his yes,
+          // 24 Dec 2026), the answered last; oldest first within each.
+          (a, b) =>
+            Number(a.status === 'Answered') - Number(b.status === 'Answered') ||
+            Number(needsTime(a)) - Number(needsTime(b)) ||
+            a.created_at.localeCompare(b.created_at),
+        ),
     [all],
   );
 

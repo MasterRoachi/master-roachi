@@ -60,8 +60,11 @@
 	// The second, every ten minutes, is the work dashboard's poll of GitHub
 	// (command#26, worker/work-board.ts); scheduled() tells them apart by the
 	// cron string, so keep it equal to WORK_POLL_CRON there.
+	//
+	// The third, 04:30 UTC (06:30 in Johannesburg), is the one morning reminder
+	// (worker/due.ts, MORNING_CRON): after Ohana's quiet hours end at 06:00.
 	"triggers": {
-		"crons": ["10 2 * * *", "*/10 * * * *"]
+		"crons": ["10 2 * * *", "*/10 * * * *", "30 4 * * *"]
 	},
 
 	// Routing lives here rather than in the dashboard, because deploys overwrite
@@ -179,9 +182,14 @@
 	// TILL: pay.masterroachi.com, the one till (his ruling, 2026-11-10). The
 	// store's checkout asks it for the PayFast form, and it is the only way
 	// the store takes payment. See DEPLOY.md, "One till".
+	// CLIENTS_DUE, OHANA_DUE: "Due elsewhere" on Today and the morning
+	// reminder (worker/due.ts). Each Worker must be deployed with its Today
+	// entrypoint BEFORE this one, or this deploy fails on the missing service.
 	"services": [
 		{ "binding": "LEADS", "service": "work-clients", "entrypoint": "Leads" },
-		{ "binding": "TILL", "service": "work-clients-public", "entrypoint": "Till" }
+		{ "binding": "TILL", "service": "work-clients-public", "entrypoint": "Till" },
+		{ "binding": "CLIENTS_DUE", "service": "work-clients", "entrypoint": "Today" },
+		{ "binding": "OHANA_DUE", "service": "ohana", "entrypoint": "Today" }
 	],
 
 	"kv_namespaces": [

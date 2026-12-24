@@ -19,7 +19,7 @@ import {
   writingDrafts,
   type Habit,
 } from '../home/sources';
-import { age, Answer, Art, ref, type Item } from './parts';
+import { age, Answer, Art, loadDue, needsTime, ref, type DueSource, type Item } from './parts';
 import board from './dashboard.module.css';
 import styles from './waiting.module.css';
 import t from './today.module.css';
@@ -284,6 +284,70 @@ function ToolTiles() {
   );
 }
 
+// DUE ELSEWHERE (his yes, 24 Dec 2026): what the CRM and Ohana say is due,
+// read by the Worker at request time (worker/due.ts) and never stored. Each
+// item links to its own app; nothing is ticked off here. Unlike the tiles, a
+// source that did not answer is SAID, because leaving it out would read as
+// "nothing is due there". Under it, one line on the morning reminder, so it
+// can be seen to work before Ohana's own morning pushes are turned off.
+
+/** "today", "yesterday", "3 days late", or the date ahead. */
+function dueWhen(due: string | null, today: string): string {
+  if (!due) return 'no date';
+  const days = Math.round((Date.parse(`${today}T00:00:00Z`) - Date.parse(`${due}T00:00:00Z`)) / 86400000);
+  if (days === 0) return 'today';
+  if (days === 1) return 'yesterday';
+  if (days > 1) return `${days} days late`;
+  return new Date(`${due}T00:00:00Z`).toLocaleDateString('en-ZA', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+}
+
+function DueSourceList({ source, today }: { source: DueSource; today: string }) {
+  if (!source.ok) {
+    return (
+      <li className={styles.dueSource}>
+        <b>{source.name}</b> <span className={styles.dueSilent}>{source.error === 'not connected yet' ? 'not connected yet' : `didn’t answer`}</span>
+      </li>
+    );
+  }
+  if (!source.items.length) return null;
+  return (
+    <li className={styles.dueSource}>
+      <b>{source.name}</b>
+      <ul>
+        {source.items.slice(0, SHOWN).map((i, k) => (
+          <li key={k}>
+            <a href={i.url}>{i.title}</a> <span className={dueWhen(i.due, today).endsWith('late') ? styles.dueLate : styles.dueWhen}>{dueWhen(i.due, today)}</span>
+          </li>
+        ))}
+        {source.total > Math.min(SHOWN, source.items.length) && (
+          <li className={styles.dueWhen}>and {source.total - Math.min(SHOWN, source.items.length)} more</li>
+        )}
+      </ul>
+    </li>
+  );
+}
+
+function DueElsewhere() {
+  const [due] = useLive(loadDue);
+  if (!due) return null;
+  const today = due.today;
+  const shown = due.sources.filter((s) => !s.ok || s.items.length);
+  const r = due.reminder;
+  return (
+    <div className={styles.due} aria-label="Due elsewhere">
+      <h3>Due elsewhere</h3>
+      {shown.length ? <ul className={styles.dueList}>{shown.map((s) => <DueSourceList key={s.key} source={s} today={today} />)}</ul> : <p className={styles.dueWhen}>Nothing due in the CRM or Ohana.</p>}
+      {r && (
+        <p className={styles.reminder}>
+          Morning reminder, {r.day === today ? 'today' : r.day}:{' '}
+          {r.reached && r.reached > 0 ? `reached ${r.reached === 1 ? 'a phone' : `${r.reached} phones`}` : r.error ?? 'not sent'}
+          {r.text ? ` · “${r.text}”` : ''}
+        </p>
+      )}
+    </div>
+  );
+}
+
 export default function Waiting({
   waiting,
   loaded,
@@ -305,7 +369,11 @@ export default function Waiting({
   // and an answer moves on to the next one still waiting.
   const [at, setAt] = useState(0);
   const [full, setFull] = useState(false);
-  const decisions = waiting.filter((i) => i.status === 'Waiting on you').length;
+  const open = waiting.filter((i) => i.status === 'Waiting on you');
+  const decisions = open.length;
+  // Quick answers first, then the questions that need time (Today.tsx sorts
+  // them so); the header says how many of each once there are any of the second.
+  const slow = open.filter(needsTime).length;
   const n = waiting.length;
   const index = n ? Math.min(at, n - 1) : 0;
   const item = waiting[index];
@@ -333,6 +401,11 @@ export default function Waiting({
       <div className={t.panelHead}>
         <h2>
           Waiting on you <span>{decisions || ''}</span>
+          {slow > 0 && (
+            <small className={styles.split}>
+              {decisions - slow} quick · {slow} {slow === 1 ? 'needs' : 'need'} time
+            </small>
+          )}
         </h2>
         {n > 1 && (
           <div className={t.pager}>
@@ -361,6 +434,7 @@ export default function Waiting({
                 {projectName(item.repo)}
               </button>{' '}
               · <a href={item.url}>{ref(item)} ↗</a> · {age(item.created_at)}
+              {needsTime(item) && <span className={styles.slow}> · needs time</span>}
             </p>
             <h3>{item.title}</h3>
             {item.recommended ? (
@@ -388,7 +462,7 @@ export default function Waiting({
             <button
               key={`${w.repo}#${w.number}`}
               type="button"
-              className={[t.dot, k === index ? t.dotOn : '', w.status === 'Answered' ? t.dotDone : ''].join(' ')}
+              className={[t.dot, k === index ? t.dotOn : '', w.status === 'Answered' ? t.dotDone : '', needsTime(w) ? styles.dotSlow : ''].join(' ')}
               onClick={() => go(k)}
               aria-label={`${ref(w)}: ${w.title}`}
               aria-current={k === index}
@@ -397,6 +471,7 @@ export default function Waiting({
         </div>
       )}
       <ToolTiles />
+      <DueElsewhere />
     </section>
   );
 }

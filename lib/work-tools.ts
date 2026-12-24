@@ -147,6 +147,8 @@ export const WORK_APPS: WorkApp[] = [
       '/work/api/version',
       // Today, work.'s front page (command#26; work review p1).
       '/work/api/board',
+      // Due elsewhere and the morning reminder's last run (worker/due.ts).
+      '/work/api/due',
       // The rig's feeds (command#27): the rig posts in, the dashboard reads.
       '/work/api/ingest',
       '/work/api/feeds',

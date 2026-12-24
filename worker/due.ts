@@ -1,0 +1,226 @@
+// "Due elsewhere" on work.'s Today page (his yes, 24 Dec 2026: Today is the
+// one place he looks for anything he must do).
+//
+// Two other Workers are asked what is due, through service bindings with RPC,
+// each on its own `Today` entrypoint (worker/today-rpc.ts, written on the
+// CRM's side and copied here unchanged):
+//
+//   CLIENTS_DUE  the CRM (work-clients), Sigma-T4's
+//   OHANA_DUE    Ohana, Homie's
+//
+// Read at request time and never stored: nothing of either list is written to
+// D1, and nothing about it lands in this repository, which is public. Nothing
+// is ticked off here either: each item links to its own app.
+//
+// A source that does not answer within the limit, throws, or answers in the
+// wrong shape is SAID on the page ("The CRM didn't answer"), never shown as an
+// empty list, because an empty list there would read as "nothing is due".
+// (This is the one place Today breaks home/live.ts's quiet rule, by his word.)
+//
+// Each item is checked before it is passed on: its link must be https on that
+// source's own host, its date a real YYYY-MM-DD or null, its words short. An
+// item that fails is dropped and counted, so a bad row cannot put a link to
+// somewhere else on his front page.
+
+import type { D1Database } from './db';
+import type { TodayResult, TodayRpc } from './today-rpc';
+
+/** How long a source gets before Today says it didn't answer. */
+export const DUE_TIMEOUT_MS = 3000;
+/** The most items a source may put on the page. */
+export const DUE_MAX = 20;
+
+export interface DueItem {
+  kind: string;
+  title: string;
+  due: string | null;
+  url: string;
+}
+
+export interface DueSource {
+  /** Which source: 'clients' or 'ohana'. */
+  key: string;
+  /** Its name on the page. */
+  name: string;
+  /** False when it was not bound, did not answer, or answered wrongly. */
+  ok: boolean;
+  /** Why not, in a few plain words, when ok is false. */
+  error: string | null;
+  items: DueItem[];
+  /** How many it holds in all, for "and N more". */
+  total: number;
+}
+
+/**
+ * Ohana's entrypoint adds one method to the shared contract: its web push, to
+ * his phones only, returning how many it reached (0 = not delivered). Ohana
+ * keeps quiet hours (21:30 to 06:00) and sends the same text at most once a day.
+ */
+export interface OhanaRpc extends TodayRpc {
+  notify(text: string, url: string): Promise<number>;
+}
+
+export interface DueEnv {
+  CLIENTS_DUE?: TodayRpc;
+  OHANA_DUE?: OhanaRpc;
+}
+
+const SOURCES: Array<{ key: string; name: string; binding: keyof DueEnv; host: string }> = [
+  { key: 'ohana', name: 'Ohana', binding: 'OHANA_DUE', host: 'ohana.masterroachi.com' },
+  { key: 'clients', name: 'The CRM', binding: 'CLIENTS_DUE', host: 'clients.masterroachi.com' },
+];
+
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+/** A real calendar day, not just the right shape. */
+function isDay(s: string): boolean {
+  if (!DAY.test(s)) return false;
+  const d = new Date(`${s}T00:00:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === s;
+}
+
+/** One item as the page may show it, or null when it is not fit to. */
+export function cleanItem(raw: unknown, host: string): DueItem | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const { kind, title, due, url } = raw as Record<string, unknown>;
+  if (typeof kind !== 'string' || typeof title !== 'string' || typeof url !== 'string') return null;
+  if (due !== null && due !== undefined && (typeof due !== 'string' || !isDay(due))) return null;
+  let link: URL;
+  try {
+    link = new URL(url);
+  } catch {
+    return null;
+  }
+  if (link.protocol !== 'https:' || link.hostname !== host || link.username || link.password) return null;
+  const k = kind.trim().slice(0, 40);
+  const t = title.trim().slice(0, 140);
+  if (!k || !t) return null;
+  return { kind: k, title: t, due: typeof due === 'string' ? due : null, url: link.toString() };
+}
+
+/** Rejects after ms, so a source that hangs cannot hold the page. */
+function within<T>(promise: Promise<T>, ms: number): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error('timeout')), ms);
+  });
+  return Promise.race([promise, late]).finally(() => clearTimeout(timer));
+}
+
+/** One source, asked and checked. Never throws. */
+export async function askSource(
+  source: { key: string; name: string; host: string },
+  rpc: TodayRpc | undefined,
+  ms: number = DUE_TIMEOUT_MS,
+): Promise<DueSource> {
+  const base = { key: source.key, name: source.name };
+  if (!rpc) return { ...base, ok: false, error: 'not connected yet', items: [], total: 0 };
+  let result: TodayResult;
+  try {
+    result = await within(Promise.resolve().then(() => rpc.openTasks()), ms);
+  } catch (error) {
+    const late = error instanceof Error && error.message === 'timeout';
+    return { ...base, ok: false, error: late ? 'didn’t answer in time' : 'didn’t answer', items: [], total: 0 };
+  }
+  if (!result || typeof result !== 'object' || !Array.isArray(result.tasks)) {
+    return { ...base, ok: false, error: 'answered in a shape this page doesn’t read', items: [], total: 0 };
+  }
+  const items = result.tasks
+    .slice(0, DUE_MAX)
+    .map((t) => cleanItem(t, source.host))
+    .filter((i): i is DueItem => i !== null);
+  const total = typeof result.total === 'number' && Number.isInteger(result.total) && result.total >= items.length ? result.total : items.length;
+  return { ...base, ok: true, error: null, items, total };
+}
+
+/** Every source at once, in the page's order. */
+export async function readDue(env: DueEnv, ms: number = DUE_TIMEOUT_MS): Promise<{ sources: DueSource[] }> {
+  return { sources: await Promise.all(SOURCES.map((s) => askSource(s, env[s.binding], ms))) };
+}
+
+// --- the morning reminder ---------------------------------------------------
+//
+// One push a morning that covers all of it: "3 quick answers, 1 that needs
+// time, 2 things due", linking to Today. Counts only, never a title, because
+// a lock screen is read over a shoulder. Sent through Ohana's web push (it has
+// the phones), once a day by the cron below; a day already delivered is not
+// sent again, and a day with nothing to say sends nothing.
+
+/** The cron that sends it: 04:30 UTC is 06:30 in Johannesburg, after Ohana's quiet hours. */
+export const MORNING_CRON = '30 4 * * *';
+export const TODAY_URL = 'https://work.masterroachi.com/work/';
+
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
+/** The day in Johannesburg (UTC+2, no daylight saving). */
+export function sastDay(now: Date): string {
+  return new Date(now.getTime() + 2 * 60 * 60 * 1000).toISOString().slice(0, 10);
+}
+
+/** The line itself, or null when there is nothing to say. */
+export function reminderText(quick: number, slow: number, due: DueSource[]): string | null {
+  const things = due.filter((s) => s.ok).reduce((n, s) => n + s.total, 0);
+  const parts: string[] = [];
+  if (quick) parts.push(plural(quick, 'quick answer', 'quick answers'));
+  if (slow) parts.push(plural(slow, 'question that needs time', 'questions that need time'));
+  if (things) parts.push(plural(things, 'thing due', 'things due'));
+  const silent = due.filter((s) => !s.ok && s.error !== 'not connected yet').map((s) => `${s.name} didn’t answer`);
+  if (!parts.length && !silent.length) return null;
+  return [parts.join(', '), ...silent].filter(Boolean).join(' · ').slice(0, 200);
+}
+
+/** Waiting on you, split by the needs-time label. */
+export async function waitingCounts(db: D1Database): Promise<{ quick: number; slow: number }> {
+  const rows = (await db.prepare("SELECT labels FROM work_items WHERE status = 'Waiting on you'").all<{ labels: string }>()).results;
+  let slow = 0;
+  for (const r of rows) {
+    try {
+      if ((JSON.parse(r.labels) as string[]).includes('needs-time')) slow += 1;
+    } catch {
+      /* unreadable labels count as quick */
+    }
+  }
+  return { quick: rows.length - slow, slow };
+}
+
+/** The morning's run. Never throws; records what happened. */
+export async function sendMorningReminder(db: D1Database, env: DueEnv, now: Date = new Date()): Promise<void> {
+  const day = sastDay(now);
+  const record = (text: string, reached: number | null, error: string | null) =>
+    db
+      .prepare(
+        `INSERT INTO morning_reminders (day, sent_at, text, reached, error) VALUES (?1, ?2, ?3, ?4, ?5)
+         ON CONFLICT (day) DO UPDATE SET sent_at = ?2, text = ?3, reached = ?4, error = ?5`,
+      )
+      .bind(day, now.toISOString(), text, reached, error)
+      .run()
+      .catch(() => undefined);
+  try {
+    const done = await db.prepare('SELECT reached FROM morning_reminders WHERE day = ?1').bind(day).first<{ reached: number | null }>();
+    if (done && (done.reached ?? 0) > 0) return;
+    const [{ quick, slow }, { sources }] = await Promise.all([waitingCounts(db), readDue(env)]);
+    const text = reminderText(quick, slow, sources);
+    if (!text) return void (await record('', null, 'nothing to say'));
+    const ohana = env.OHANA_DUE;
+    if (!ohana) return void (await record(text, null, 'Ohana is not connected'));
+    let reached: number;
+    try {
+      reached = await within(Promise.resolve().then(() => ohana.notify(text, TODAY_URL)), DUE_TIMEOUT_MS * 2);
+    } catch {
+      return void (await record(text, null, 'Ohana didn’t answer'));
+    }
+    const n = typeof reached === 'number' && Number.isFinite(reached) ? Math.max(0, Math.floor(reached)) : 0;
+    await record(text, n, n > 0 ? null : 'no phone has notifications on');
+  } catch {
+    await record('', null, 'the reminder could not be put together');
+  }
+}
+
+/** The latest reminder, for Today's line under the block. */
+export async function lastReminder(db: D1Database): Promise<{ day: string; sent_at: string; text: string; reached: number | null; error: string | null } | null> {
+  try {
+    return await db.prepare('SELECT day, sent_at, text, reached, error FROM morning_reminders ORDER BY day DESC LIMIT 1').first();
+  } catch {
+    return null;
+  }
+}

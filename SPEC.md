@@ -38,7 +38,10 @@ off.
   `project_cards`; the cards' folder is ~/Work/Site/project-cards), with
   group chips, search, badges and red edges for failed checks and stale work;
   then side by side **Waiting on you** as a deck, one decision at a time with
-  Take the recommendation / Answer…, the tools' tiles under it, and the
+  Take the recommendation / Answer…, quick answers first and the
+  `needs-time` questions after, the tools' tiles and **Due elsewhere** (the
+  CRM's and Ohana's `Today` entrypoints, read live, never stored, with the
+  06:30 morning reminder's last run; DEPLOY.md) under it, and the
   **desk**, tabs for Today's steps (a run ticked off per project, ticks kept
   in the browser for the day), the week, the panels, loose ends and the rig
   with the site card. A card opens the drawer (the check-in's progress, now

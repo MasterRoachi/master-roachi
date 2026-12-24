@@ -325,6 +325,7 @@ function sqliteD1() {
   sqlite.exec(fs.readFileSync('migrations/0035_game_covers.sql', 'utf8'));
   sqlite.exec(fs.readFileSync('migrations/0036_agents_feed.sql', 'utf8'));
   sqlite.exec(fs.readFileSync('migrations/0037_project_cards.sql', 'utf8'));
+  sqlite.exec(fs.readFileSync('migrations/0041_morning_reminders.sql', 'utf8'));
   const d1 = {
     sqlite,
     broken: false,
@@ -5753,6 +5754,106 @@ check('other paths hit ASSETS', (await res.text()) === '404 page', '');
   }
   check('board: the ten-minute trigger polls, and only that', searched === 1 && waits.length === 1, `${searched} ${waits.length}`);
   fs.rmSync(boardBundle, { force: true });
+}
+
+// "Due elsewhere" and the morning reminder (24 Dec 2026): the CRM's and
+// Ohana's Today entrypoints, faked here. Made-up tasks only.
+{
+  const dueBundle = path.join(os.tmpdir(), 'master-roachi-due-bundle.mjs');
+  execFileSync('npx', ['esbuild', 'worker/due.ts', '--bundle', '--format=esm', '--platform=neutral', `--outfile=${dueBundle}`], { stdio: 'pipe', shell: true });
+  const due = await import(pathToFileURL(dueBundle).href);
+  const C = 'clients.masterroachi.com';
+  const task = (extra = {}) => ({ kind: 'billing', title: 'An invoice to send', due: '2026-12-20', url: `https://${C}/clients/7`, ...extra });
+
+  check('due: a good task passes as it is', JSON.stringify(due.cleanItem(task(), C)) === JSON.stringify(task()), JSON.stringify(due.cleanItem(task(), C)));
+  check('due: a null date is allowed, an impossible one is not', due.cleanItem(task({ due: null }), C)?.due === null && due.cleanItem(task({ due: '2026-02-30' }), C) === null && due.cleanItem(task({ due: '20 Dec' }), C) === null, '');
+  check('due: a link off the source\'s own host is dropped', due.cleanItem(task({ url: 'https://evil.example/x' }), C) === null && due.cleanItem(task({ url: `http://${C}/x` }), C) === null && due.cleanItem(task({ url: `https://${C}.evil.example/` }), C) === null && due.cleanItem(task({ url: 'javascript:alert(1)' }), C) === null, '');
+  check('due: a link with credentials is dropped', due.cleanItem(task({ url: `https://a:b@${C}/x` }), C) === null, '');
+  check('due: words are trimmed and capped', due.cleanItem(task({ title: '  ' + 'x'.repeat(300) }), C)?.title.length === 140 && due.cleanItem(task({ title: '   ' }), C) === null, '');
+  check('due: not an object, not an item', due.cleanItem(null, C) === null && due.cleanItem('task', C) === null && due.cleanItem({ kind: 1 }, C) === null, '');
+
+  const src = { key: 'clients', name: 'The CRM', host: C };
+  let got = await due.askSource(src, undefined);
+  check('due: an unbound source says it is not connected', got.ok === false && got.error === 'not connected yet', JSON.stringify(got));
+  got = await due.askSource(src, { openTasks: async () => ({ tasks: [task(), task({ url: 'https://evil.example/' })], total: 9 }) });
+  check('due: a good answer keeps the good items and the total', got.ok && got.items.length === 1 && got.total === 9, JSON.stringify(got));
+  got = await due.askSource(src, { openTasks: async () => ({ tasks: Array.from({ length: 30 }, () => task()), total: 30 }) });
+  check('due: at most 20 items from a source', got.items.length === 20 && got.total === 30, String(got.items.length));
+  got = await due.askSource(src, { openTasks: async () => ({ tasks: [task()], total: -4 }) });
+  check('due: a nonsense total falls back to the count', got.total === 1, String(got.total));
+  got = await due.askSource(src, { openTasks: async () => { throw new Error('down'); } });
+  check('due: a throw is said, not shown as nothing', got.ok === false && got.error === 'didn’t answer' && got.items.length === 0, JSON.stringify(got));
+  got = await due.askSource(src, { openTasks() { throw new Error('sync'); } });
+  check('due: a synchronous throw too', got.ok === false, JSON.stringify(got));
+  got = await due.askSource(src, { openTasks: () => new Promise(() => {}) }, 30);
+  check('due: a source that hangs is cut off and said', got.ok === false && got.error === 'didn’t answer in time', JSON.stringify(got));
+  got = await due.askSource(src, { openTasks: async () => [task()] });
+  check('due: the wrong shape is said', got.ok === false && /shape/.test(got.error), JSON.stringify(got));
+
+  const ok = (total) => ({ key: 'x', name: 'X', ok: true, error: null, items: [], total });
+  const down = { key: 'ohana', name: 'Ohana', ok: false, error: 'didn’t answer', items: [], total: 0 };
+  check('reminder: counts only, in plain words', due.reminderText(3, 2, [ok(1), ok(1)]) === '3 quick answers, 2 questions that need time, 2 things due', due.reminderText(3, 2, [ok(1), ok(1)]));
+  check('reminder: singulars', due.reminderText(1, 1, [ok(1)]) === '1 quick answer, 1 question that needs time, 1 thing due', due.reminderText(1, 1, [ok(1)]));
+  check('reminder: nothing to say is null', due.reminderText(0, 0, [ok(0), { ...down, error: 'not connected yet' }]) === null, '');
+  check('reminder: a silent source is said', due.reminderText(2, 0, [ok(0), down]) === '2 quick answers · Ohana didn’t answer', due.reminderText(2, 0, [ok(0), down]));
+  check('reminder: the day is Johannesburg\'s', due.sastDay(new Date('2026-12-24T22:30:00Z')) === '2026-12-25' && due.sastDay(new Date('2026-12-24T04:30:00Z')) === '2026-12-24', '');
+
+  // The run itself, against the real tables.
+  const db = sqliteD1();
+  const put = (n, labels) => db.sqlite.prepare("insert into work_items (repo, number, title, url, status, grp, keeper, labels, recommended, created_at, updated_at) values ('MasterRoachi/example', ?, 't', 'u', ?, 'site', 'Fjord', ?, null, '2026-12-01', '2026-12-01')").run(n, labels.includes('needs-decision') ? 'Waiting on you' : 'Doing', JSON.stringify(labels));
+  put(1, ['group:site', 'needs-decision']);
+  put(2, ['group:site', 'needs-decision', 'needs-time']);
+  put(3, ['group:site', 'status:doing']);
+  check('reminder: waiting split by needs-time', JSON.stringify(await due.waitingCounts(db)) === '{"quick":1,"slow":1}', JSON.stringify(await due.waitingCounts(db)));
+
+  const sent = [];
+  const ohana = (reach) => ({ openTasks: async () => ({ tasks: [task({ url: 'https://ohana.masterroachi.com/bills' })], total: 1 }), notify: async (text, url) => (sent.push([text, url]), reach) });
+  const crm = { openTasks: async () => ({ tasks: [task()], total: 4 }) };
+  const at = new Date('2026-12-25T04:30:00Z');
+  const row = () => db.sqlite.prepare("select * from morning_reminders where day = '2026-12-25'").get();
+  await due.sendMorningReminder(db, { CLIENTS_DUE: crm, OHANA_DUE: ohana(0) }, at);
+  check('reminder: sent through Ohana with counts and Today\'s link', sent.length === 1 && sent[0][0] === '1 quick answer, 1 question that needs time, 5 things due' && sent[0][1] === 'https://work.masterroachi.com/work/', JSON.stringify(sent));
+  check('reminder: 0 phones is recorded as not delivered', row().reached === 0 && row().error === 'no phone has notifications on', JSON.stringify(row()));
+  await due.sendMorningReminder(db, { CLIENTS_DUE: crm, OHANA_DUE: ohana(2) }, at);
+  check('reminder: an undelivered day may be tried again', sent.length === 2 && row().reached === 2 && row().error === null, JSON.stringify(row()));
+  await due.sendMorningReminder(db, { CLIENTS_DUE: crm, OHANA_DUE: ohana(2) }, at);
+  check('reminder: a delivered day is not sent twice', sent.length === 2, String(sent.length));
+  const later = new Date('2026-12-26T04:30:00Z');
+  await due.sendMorningReminder(db, { CLIENTS_DUE: crm }, later);
+  const r26 = db.sqlite.prepare("select * from morning_reminders where day = '2026-12-26'").get();
+  check('reminder: with Ohana unbound it records why', r26.reached === null && r26.error === 'Ohana is not connected', JSON.stringify(r26));
+  await due.sendMorningReminder(db, { CLIENTS_DUE: crm, OHANA_DUE: { ...ohana(1), notify: async () => { throw new Error('x'); } } }, new Date('2026-12-27T04:30:00Z'));
+  check('reminder: a failed push is recorded', db.sqlite.prepare("select error from morning_reminders where day = '2026-12-27'").get().error === 'Ohana didn’t answer', '');
+  const empty = sqliteD1();
+  await due.sendMorningReminder(empty, { CLIENTS_DUE: { openTasks: async () => ({ tasks: [], total: 0 }) }, OHANA_DUE: { openTasks: async () => ({ tasks: [], total: 0 }), notify: async (t) => (sent.push([t]), 1) } }, at);
+  check('reminder: nothing to say sends nothing', sent.length === 2 && empty.sqlite.prepare('select error from morning_reminders').get().error === 'nothing to say', '');
+
+  // Through the Worker: behind Access, GET only, work. only, and the cron.
+  const dueEnv = { ...env, DB: db, CLIENTS_DUE: crm, OHANA_DUE: ohana(1) };
+  const get = (u, headers = {}, e = dueEnv) => worker.fetch(new Request(u, { headers }), e);
+  let r = await get('https://work.masterroachi.com/work/api/due');
+  check('due api: refused without Access', !(r.headers.get('content-type') ?? '').includes('application/json'), String(r.status));
+  r = await get('https://work.masterroachi.com/work/api/due', { 'cf-access-jwt-assertion': 'stub-jwt' });
+  const body = await r.json();
+  check('due api: both sources, the day and the last reminder', r.status === 200 && body.sources.map((s) => s.key).join() === 'ohana,clients' && body.sources[1].total === 4 && /^\d{4}-\d{2}-\d{2}$/.test(body.today) && body.reminder?.day === '2026-12-27', JSON.stringify(body).slice(0, 300));
+  r = await get('https://work.masterroachi.com/work/api/due', { 'cf-access-jwt-assertion': 'stub-jwt' }, { ...env });
+  const bare = await r.json();
+  check('due api: unbound sources are said, not hidden', bare.sources.every((s) => s.ok === false && s.error === 'not connected yet') && bare.reminder === null, JSON.stringify(bare));
+  r = await worker.fetch(new Request('https://work.masterroachi.com/work/api/due', { method: 'POST', headers: { 'cf-access-jwt-assertion': 'stub-jwt' } }), dueEnv);
+  check('due api: read only', r.status === 405, String(r.status));
+  r = await get('https://masterroachi.com/work/api/due', { 'cf-access-jwt-assertion': 'stub-jwt' });
+  check('due api: not on the public site', !(r.headers.get('content-type') ?? '').includes('application/json'), String(r.status));
+
+  const waits = [];
+  const cronDb = sqliteD1();
+  const pushes = [];
+  await worker.scheduled({ cron: '30 4 * * *', scheduledTime: Date.now() }, { ...env, DB: cronDb, CLIENTS_DUE: crm, OHANA_DUE: { ...ohana(1), notify: async (t) => (pushes.push(t), 1) } }, { waitUntil: (p) => waits.push(p), passThroughOnException() {} });
+  await Promise.all(waits);
+  check('reminder: the 04:30 trigger sends it, and only that', waits.length === 1 && pushes.length === 1 && pushes[0] === '5 things due', JSON.stringify(pushes));
+  const cfg = fs.readFileSync('wrangler.jsonc', 'utf8');
+  check('reminder: wrangler.jsonc carries the same cron as MORNING_CRON', cfg.includes(`"${due.MORNING_CRON}"`), due.MORNING_CRON);
+  check('due: wrangler.jsonc binds both Today entrypoints', /"CLIENTS_DUE", "service": "work-clients", "entrypoint": "Today"/.test(cfg) && /"OHANA_DUE", "service": "ohana", "entrypoint": "Today"/.test(cfg), '');
+  fs.rmSync(dueBundle, { force: true });
 }
 
 // The rig's feeds (command#27, 16 Dec 2026): Omega's timers POST snapshots to

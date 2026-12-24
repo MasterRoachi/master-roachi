@@ -20,6 +20,8 @@ export interface Item {
   group: string;
   keeper: string | null;
   recommended: string | null;
+  /** The issue's labels; `needs-time` marks a question that needs time, not a quick answer. */
+  labels?: string[];
   created_at: string;
   /** The issue's last change on GitHub, for the 7-day stale mark. */
   updated_at: string;
@@ -50,6 +52,32 @@ export interface Project {
 }
 
 export const loadBoard = () => getJson<Board>('/work/api/board');
+
+/** A Waiting-on-you question that needs time rather than a quick answer (the needs-time label). */
+export const needsTime = (item: Item) => item.labels?.includes('needs-time') ?? false;
+
+// "Due elsewhere": what the CRM and Ohana say is due (worker/due.ts).
+export interface DueItem {
+  kind: string;
+  title: string;
+  due: string | null;
+  url: string;
+}
+export interface DueSource {
+  key: string;
+  name: string;
+  ok: boolean;
+  error: string | null;
+  items: DueItem[];
+  total: number;
+}
+export interface Due {
+  /** The server's day in Johannesburg, so "late" is counted from the same day the CRM uses. */
+  today: string;
+  sources: DueSource[];
+  reminder: { day: string; sent_at: string; text: string; reached: number | null; error: string | null } | null;
+}
+export const loadDue = () => getJson<Due>('/work/api/due');
 
 // The rig's side, as /work/api/feeds serves it (worker/feeds.ts, RigBoard).
 export interface Rig {

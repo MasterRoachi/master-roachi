@@ -84,3 +84,82 @@
     grid-column: 2;
   }
 }
+
+/* Waiting on you, split (his yes, 24 Dec 2026): quick answers first, then the
+   questions that need time, marked in the meta line and with hollow dots. */
+.split {
+  margin-left: 0.6rem;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 400;
+}
+
+.slow {
+  color: var(--accent);
+}
+
+.dotSlow:not(:hover) {
+  background: none;
+  box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--accent) 60%, var(--line));
+}
+
+/* Due elsewhere: what the CRM and Ohana say is due, one list per source. */
+.due {
+  display: grid;
+  gap: 0.35rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--line);
+}
+
+.due h3 {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.dueList,
+.dueList ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dueList {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.dueSource {
+  font-size: 0.86rem;
+}
+
+.dueSource ul {
+  display: grid;
+  gap: 0.15rem;
+  margin-top: 0.15rem;
+}
+
+.dueSource a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklch, var(--accent) 55%, transparent);
+  text-underline-offset: 0.2em;
+}
+
+.dueWhen,
+.reminder {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.dueLate {
+  color: var(--accent);
+  font-size: 0.78rem;
+}
+
+.dueSilent {
+  color: var(--accent);
+}
+
+.reminder {
+  margin: 0;
+}

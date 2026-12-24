@@ -71,6 +71,8 @@ import { readGame, readGames, serveGameMedia, type MediaBucket } from './games';
 import { checklistCounts, readChecklist, readChecklists, readFiles, readSection, serveFile, setTick } from './workshop';
 import { readDoc, readDocSet } from './game-docs';
 import { handleAnswer } from './answer';
+import { lastReminder, MORNING_CRON, readDue, sastDay, sendMorningReminder, type OhanaRpc } from './due';
+import type { TodayRpc } from './today-rpc';
 
 /** The work dashboard's poll; wrangler.jsonc's triggers carry the same string. */
 const WORK_POLL_CRON = '*/10 * * * *';
@@ -250,6 +252,14 @@ interface Env {
    * TURNSTILE_SECRET (a secret) are all set. See worker/enquiry.ts.
    */
   LEADS?: LeadsRpc;
+
+  /**
+   * "Due elsewhere" on Today (his yes, 24 Dec 2026): the CRM's and Ohana's
+   * `Today` entrypoints, read-only, asked at request time and never stored.
+   * Ohana's also sends the one morning reminder. See worker/due.ts.
+   */
+  CLIENTS_DUE?: TodayRpc;
+  OHANA_DUE?: OhanaRpc;
 
   /**
    * The Access application(s) in front of /work and the three apps: the team
@@ -1549,6 +1559,15 @@ async function handle(request: Request, env: Env): Promise<Response> {
       } catch {
         return json({ error: 'The answer could not be sent' }, 500);
       }
+    }
+
+    // What is due in the CRM and Ohana, read now and never stored, and the
+    // morning reminder's last run. See worker/due.ts.
+    if (route === '/work/api/due') {
+      if (!(await privateAllowed(request, url, env))) return env.ASSETS.fetch(request);
+      if (request.method !== 'GET') return json({ error: 'GET only' }, 405);
+      const due = await readDue(env);
+      return json({ today: sastDay(new Date()), ...due, reminder: env.DB ? await lastReminder(env.DB) : null });
     }
 
     if (route === '/work/api/board') {
@@ -3351,6 +3370,12 @@ export default {
   async scheduled(event: ScheduledEvent, env: Env, ctx: ExecutionContext): Promise<void> {
     // The work dashboard's poll, every ten minutes, and nothing else on that
     // trigger: the daily work below runs on its own cron.
+    // The one morning reminder, 06:30 in Johannesburg (worker/due.ts).
+    if (event.cron === MORNING_CRON) {
+      if (env.DB) ctx.waitUntil(sendMorningReminder(env.DB, env));
+      return;
+    }
+
     if (event.cron === WORK_POLL_CRON) {
       if (env.DB) ctx.waitUntil(pollWork(env.DB, env.WORK_GITHUB_TOKEN));
       return;
