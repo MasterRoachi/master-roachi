@@ -161,39 +161,21 @@ async function outline(db: D1Database, c: Shared) {
   };
 }
 
-/** Sources by lesson id, for every lesson of one curriculum. */
-async function lessonSources(db: D1Database, curriculumId: number) {
-  const rows = await db
-    .prepare(
-      `select lesson_id, title, url, note from sources
-        where curriculum_id = ?1 and lesson_id is not null order by position, id`,
-    )
-    .bind(curriculumId)
-    .all<{ lesson_id: number; title: string; url: string | null; note: string | null }>();
-  const by = new Map<number, Source[]>();
-  for (const { lesson_id, ...s } of rows.results) {
-    if (!by.has(lesson_id)) by.set(lesson_id, []);
-    by.get(lesson_id)!.push(source(s));
-  }
-  return by;
-}
-
 /** One curriculum in the old, whole shape: every lesson's text, at once. */
 async function payload(db: D1Database, c: Shared) {
-  const [modules, lessons, sources, counts, perLesson] = await Promise.all([
+  const [modules, lessons, sources, counts] = await Promise.all([
     db
       .prepare(`select id, name, position from modules where curriculum_id = ?1 order by position, id`)
       .bind(c.id)
       .all<{ id: number; name: string; position: number }>(),
     db
       .prepare(
-        `select l.id, l.module_id, l.key, l.name, l.position, l.done_on, l.on_route, l.detail
+        `select l.module_id, l.key, l.name, l.position, l.done_on, l.on_route, l.detail
            from lessons l join modules m on m.id = l.module_id
           where m.curriculum_id = ?1 order by l.position, l.id`,
       )
       .bind(c.id)
       .all<{
-        id: number;
         module_id: number;
         key: string | null;
         name: string;
@@ -210,14 +192,14 @@ async function payload(db: D1Database, c: Shared) {
       .bind(c.id)
       .all<{ title: string; url: string | null; note: string | null }>(),
     deckCounts(db, c.id),
-    lessonSources(db, c.id),
   ]);
 
-  // Added fields only (key, sources), so what reads this today reads on.
+  // One added field (key) and no more: this shape is already the heaviest
+  // answer the Worker gives, so per-lesson sources are left to /lesson.
   const byModule = new Map<number, unknown[]>();
-  for (const { id, module_id, ...lesson } of lessons.results) {
+  for (const { module_id, ...lesson } of lessons.results) {
     if (!byModule.has(module_id)) byModule.set(module_id, []);
-    byModule.get(module_id)!.push({ ...lesson, sources: perLesson.get(id) ?? [] });
+    byModule.get(module_id)!.push(lesson);
   }
 
   return {

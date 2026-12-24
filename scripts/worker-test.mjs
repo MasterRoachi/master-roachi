@@ -5383,7 +5383,7 @@ check('other paths hit ASSETS', (await res.text()) === '404 page', '');
   // at a time, lessons named by key, and per-lesson sources everywhere.
   r = await call('/curriculums');
   body = await r.json();
-  check('ohana: the old shape gains key and per-lesson sources, nothing removed', body.curriculums[0].modules[0].lessons[0].key === 'middle-c' && body.curriculums[0].modules[0].lessons[0].sources[0]?.title === 'Lesson only' && body.curriculums[0].modules[0].lessons[0].detail === '**Find it.**' && body.curriculums[0].modules[0].lessons[1].sources.length === 0, JSON.stringify(body.curriculums[0].modules[0].lessons));
+  check('ohana: the old shape gains only the key, nothing removed', body.curriculums[0].modules[0].lessons[0].key === 'middle-c' && !('sources' in body.curriculums[0].modules[0].lessons[0]) && body.curriculums[0].modules[0].lessons[0].detail === '**Find it.**', JSON.stringify(body.curriculums[0].modules[0].lessons));
 
   r = await call('/outline');
   body = await r.json();
