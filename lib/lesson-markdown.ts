@@ -68,6 +68,20 @@ export function blocksOf(source: string): Block[] {
   return out;
 }
 
+/**
+ * Ohana's three drawn blocks (Homie's, 24 Dec 2026, for the piano course):
+ * ```abc sheet music, ```keys a keyboard, ```quiz questions or a game. Ohana
+ * draws them; this page does not yet, and shows one quiet line in their place
+ * rather than put their source in front of anyone. Null for any other block.
+ */
+export function ohanaOnly(block: Block): string | null {
+  if (block.kind !== 'code') return null;
+  if (block.lang === 'abc') return 'Sheet music';
+  if (block.lang === 'keys') return 'A keyboard to play';
+  if (block.lang === 'quiz') return /^\s*game:/m.test(block.text) ? 'A game' : 'A quiz';
+  return null;
+}
+
 export interface Table {
   align: ('left' | 'center' | 'right')[];
   head: string[];

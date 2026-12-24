@@ -4416,6 +4416,11 @@ globalThis.fetch = preGh;
 // would the first time a curriculum tried it.
 {
   const { blocksOf, tableOf } = markdown;
+  {
+    const only = (src) => markdown.blocksOf(src).map(markdown.ohanaOnly);
+    check('markdown: Ohana\'s abc, keys and quiz blocks become one quiet line', JSON.stringify(only('```abc\nX:1\nK:C\nCDEF|\n```\n\n```keys\nC4 E4 G4\n```\n\n```quiz\nQ: Which?\n```\n\n```quiz\ngame: page 1\n```')) === JSON.stringify(['Sheet music', 'A keyboard to play', 'A quiz', 'A game']), JSON.stringify(only('```abc\nX:1\n```')));
+    check('markdown: other code and prose are left alone', JSON.stringify(only('```gdscript\nvar x\n```\n\nText.')) === '[null,null]', '');
+  }
 
   let blocks = blocksOf('A paragraph.\n\nAnother one.');
   check(

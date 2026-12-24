@@ -136,3 +136,11 @@
 .table tr:last-child td {
   border-bottom: none;
 }
+
+/* Ohana's sheet music, keyboards and quizzes, which only Ohana draws: one
+   quiet line in their place (lib/lesson-markdown.ts, ohanaOnly). */
+.elsewhere {
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-style: italic;
+}

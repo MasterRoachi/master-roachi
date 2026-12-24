@@ -1,6 +1,6 @@
 'use client';
 
-import { blocksOf, inlineTokens, tableOf, type Inline } from '@/lib/lesson-markdown';
+import { blocksOf, inlineTokens, ohanaOnly, tableOf, type Inline } from '@/lib/lesson-markdown';
 import styles from './LessonMarkdown.module.css';
 
 /**
@@ -27,6 +27,15 @@ export default function LessonMarkdown({ source }: { source: string }) {
   return (
     <div className={styles.prose}>
       {blocksOf(source).map((block, at) => {
+        // Ohana's sheet music, keyboards and quizzes: one quiet line here.
+        const elsewhere = ohanaOnly(block);
+        if (elsewhere) {
+          return (
+            <p key={at} className={styles.elsewhere}>
+              {elsewhere}: shown in Ohana
+            </p>
+          );
+        }
         if (block.kind === 'code') {
           return (
             <div key={at} className={styles.codeBlock}>

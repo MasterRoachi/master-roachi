@@ -109,7 +109,10 @@ off.
   approved fixes (24 Dec) are in every course's script: corrections, exact
   links, a task on every lesson, Commons pictures, wording for two, and each
   course's own items. Stage 12 of History and SA Politics' dated table want a
-  recheck every few months.
+  recheck every few months. Piano's text is Homie's since 24 Dec (ohana#13):
+  sheet music (```abc), keyboards (```keys) and quizzes (```quiz) that Ohana
+  draws and work. shows as one quiet line, with pictures in
+  `public/learn/piano/`. Homie sends the file; Fjord checks, commits, applies.
 
 ## What's next (Fjord's issues, in order)
 
