@@ -38,21 +38,32 @@ const TOOLS: Record<ToolKey, React.ReactNode> = {
       <path d="M11 12.5v1.5h2v-1.5" />
     </>
   ),
-  // A spiral-bound pad with lines on it, and a pencil: the shared notebook.
-  notebook: (
-    <>
-      <rect x="4" y="4.5" width="12" height="16" rx="1.5" />
-      <path d="M7 3v3M10 3v3M13 3v3" />
-      <path d="M7 10h6M7 13.5h6M7 17h3.5" />
-      <path d="M20 8l-2 10.5-1 1.5-.5-1.7L18.5 8z" />
-    </>
-  ),
-  // A focus dial: a ring, its top mark, and a hand part-way round.
-  kame: (
+  // Kame's views. Now: a focus dial, a ring, its top mark and a hand part-way round.
+  'kame-now': (
     <>
       <circle cx="12" cy="13" r="8" />
       <path d="M12 2.5v2.5M10 2.5h4" />
       <path d="M12 13l3.5-3.5" />
+    </>
+  ),
+  // Tasks: three ticked lines.
+  'kame-tasks': (
+    <>
+      <path d="M4 6.5l1.5 1.5L8 5.5M4 12.5l1.5 1.5L8 11.5M4 18.5l1.5 1.5L8 17.5" />
+      <path d="M11 7h9M11 13h9M11 19h9" />
+    </>
+  ),
+  // Review: bars of the days.
+  'kame-review': (
+    <>
+      <path d="M4 20.5h16" />
+      <path d="M6.5 17.5v-5M10.5 17.5v-9M14.5 17.5v-6.5M18.5 17.5V5.5" />
+    </>
+  ),
+  // Rule: a crescent moon, for bedtime.
+  'kame-rule': (
+    <>
+      <path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z" />
     </>
   ),
   // A roof over a heart: home, and the people in it.
@@ -95,6 +106,14 @@ const APPS: Record<WorkAppKey, React.ReactNode> = {
     <>
       <path d="M6.5 3.5h11M6.5 20.5h11" />
       <path d="M8 3.5c0 4.5 4 5.5 4 8.5s-4 4-4 8.5M16 3.5c0 4.5-4 5.5-4 8.5s4 4 4 8.5" />
+    </>
+  ),
+  // Kame's section: the same dial as Now.
+  kame: (
+    <>
+      <circle cx="12" cy="13" r="8" />
+      <path d="M12 2.5v2.5M10 2.5h4" />
+      <path d="M12 13l3.5-3.5" />
     </>
   ),
   games: (

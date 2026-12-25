@@ -53,16 +53,18 @@ export const WORK_INSTALL = {
   icons: 'admin',
 } as const;
 
-export type WorkAppKey = 'admin' | 'learn' | 'tools' | 'games';
+export type WorkAppKey = 'admin' | 'learn' | 'tools' | 'kame' | 'games';
 
 export type ToolKey =
   | 'shop'
   | 'projects'
   | 'writing'
   | 'clients'
-  | 'notebook'
-  | 'kame'
   | 'ohana'
+  | 'kame-now'
+  | 'kame-tasks'
+  | 'kame-review'
+  | 'kame-rule'
   | 'games';
 
 export interface WorkTool {
@@ -73,6 +75,17 @@ export interface WorkTool {
   what: string;
   /** Another origin: a plain <a>, never next/link. */
   outside?: boolean;
+  /**
+   * One of Kame's views, shown in the frame on /work/kame/: the link is
+   * /work/kame/#<view>, a plain <a>, so on that page only the hash changes and
+   * the page passes it to the frame (app/work/kame/Kame.tsx).
+   */
+  view?: string;
+}
+
+/** Where a tool's link goes: its page, and for one of Kame's views, the view. */
+export function toolHref(tool: WorkTool): string {
+  return tool.view ? `${tool.href}#${tool.view}` : tool.href;
 }
 
 export interface WorkApp {
@@ -131,6 +144,15 @@ export const WORK_APPS: WorkApp[] = [
         what: 'The design business: today, the pipeline, accounts and the map.',
         outside: true,
       },
+      // Moved here from Tools on 26 Dec 2026 (his word: "for now just add
+      // ohana to the admin list").
+      {
+        key: 'ohana',
+        href: 'https://ohana.masterroachi.com/',
+        name: 'Ohana',
+        what: 'For the two of you.',
+        outside: true,
+      },
     ],
     apis: [
       '/work/api/content',
@@ -176,42 +198,11 @@ export const WORK_APPS: WorkApp[] = [
     legacyHost: 'tools.masterroachi.com',
     mark: 'tools',
     accent: 'oklch(80% 0.12 190)',
-    tools: [
-      // Commands left on 25 Dec 2026 for a button in the rig's dock (the agreed
-      // changes). Its API and the agents feed stay until Omega says the feed
-      // has stopped.
-      // Inside Work since 25 Dec 2026 (the agreed changes): Homie's own Worker,
-      // answering /work/kame/ over a service binding (worker/index.ts,
-      // kameRoute). Not a page of this build, so `outside`: a plain link.
-      // The line says what it is (his pick, 16 Dec 2026, work review p14).
-      {
-        key: 'kame',
-        href: '/work/kame/',
-        name: 'Kame',
-        what: 'Focus blocks: the day in timed stretches.',
-        outside: true,
-      },
-      // Omega's, on its own address behind its own Access app, as Kame is
-      // (his ask, 2026-11-11). The tools app is behind Access too, so this
-      // door is not on the public site.
-      {
-        key: 'ohana',
-        href: 'https://ohana.masterroachi.com/',
-        name: 'Ohana',
-        what: 'For the two of you.',
-        outside: true,
-      },
-      // The shared notebooks with clients, on their own address; /admin is
-      // behind Access and signs him in. Outreach's tool (his ruling 18 Nov
-      // 2026), but its door is in Tools, not Admin (his call, 19 Nov 2026).
-      {
-        key: 'notebook',
-        href: 'https://notes.masterroachi.com/admin',
-        name: 'Notebook',
-        what: 'Shared notebooks with clients: groups, invites, notes and pages.',
-        outside: true,
-      },
-    ],
+    // The Tools section went on 26 Dec 2026 (his word): Kame became a section
+    // of its own, Ohana joined Admin and the Notebook's door went. Kept with no
+    // tools, as Learn is, so tools. still forwards and the agents feed's
+    // commands still answer; menus leave it out.
+    tools: [],
     apis: [
       '/work/api/commands',
       '/work/api/version',
@@ -225,6 +216,25 @@ export const WORK_APPS: WorkApp[] = [
 // each with ?g=<key> from what the rig sent (worker/games.ts); the menus list
 // them from /work/api/games under the section's name. It has no mark of its
 // own yet, so the phone top bar wears Work's keys.
+// Kame, a section of its own since 26 Dec 2026 (his word): its four views
+// under its name, each opening /work/kame/ with Kame's own page in a frame
+// (Homie's Worker `kame`, answering /work/kame/app/ over the Inside binding).
+WORK_APPS.push({
+  key: 'kame',
+  name: 'Kame',
+  what: 'Focus blocks: the day in timed stretches.',
+  legacyHost: null,
+  mark: 'tools',
+  accent: 'oklch(80% 0.12 190)',
+  tools: [
+    { key: 'kame-now', href: '/work/kame/', view: 'now', name: 'Now', what: 'The block running now, and the one after it.' },
+    { key: 'kame-tasks', href: '/work/kame/', view: 'tasks', name: 'Tasks', what: 'What the blocks are spent on.' },
+    { key: 'kame-review', href: '/work/kame/', view: 'review', name: 'Review', what: 'How the days went.' },
+    { key: 'kame-rule', href: '/work/kame/', view: 'rule', name: 'Rule', what: 'Bedtime and the protected hours.' },
+  ],
+  apis: ['/work/api/version'],
+});
+
 WORK_APPS.push({
   key: 'games',
   name: 'Games',

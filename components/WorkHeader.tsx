@@ -3,7 +3,8 @@
 import { useEffect, useId, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { appForPath, isFront, toolFor, WORK_APPS, WORK_FRONT, WORK_FRONT_NAME, WORK_INSTALL, type ToolKey, type WorkApp } from '@/lib/work-tools';
+import { appForPath, isFront, toolFor, toolHref, WORK_APPS, WORK_FRONT, WORK_FRONT_NAME, WORK_INSTALL, type ToolKey, type WorkApp, type WorkTool } from '@/lib/work-tools';
+import { useKameView } from '@/app/work/kame/view';
 import DoorIcon, { AppIcon } from '@/app/work/DoorIcon';
 import { COUNTS, gameList, onRelease, type GameEntry } from '@/app/work/home/sources';
 import { useLive } from '@/app/work/home/live';
@@ -27,9 +28,10 @@ import styles from './WorkHeader.module.css';
 // its name (a touch screen never shows a title tooltip), and masterroachi.com
 // at the foot.
 //
-// Pages on work. are next/link; the outside tools (Clients, Kame, Ohana, the
-// Notebook) are other origins, so a plain <a>, which next/link would try to
-// prefetch from this one.
+// Pages on work. are next/link; the outside tools (Clients, Ohana) are other
+// origins, so a plain <a>, which next/link would try to prefetch from this
+// one. Kame's four views are plain <a> too: each is /work/kame/#<view>, and on
+// that page only the hash changes (app/work/kame/Kame.tsx).
 //
 // A SIDEBAR ON A COMPUTER (his call, 2026-11-10: "the dashboard like layout of
 // the newest clients preview ... is the kind of layout i want for desktop").
@@ -42,7 +44,7 @@ import styles from './WorkHeader.module.css';
 export default function WorkHeader() {
   const path = usePathname();
   const app = appForPath(path) ?? WORK_APPS[0];
-  const here = toolFor(path);
+  const here = useHere(path);
   const front = isFront(path);
   const [open, setOpen] = useState(false);
   const counts = useCounts(ALL_TOOLS);
@@ -86,7 +88,7 @@ export default function WorkHeader() {
         {/* The section's own mark leads the phone top bar (DESIGN.md, the
             frame): the keys, the book and candle, the compass. */}
         <AppMark app={app} className={styles.mark} />
-        <span className={styles.name}>{here?.name ?? WORK_FRONT_NAME}</span>
+        <span className={styles.name}>{here?.view ? app.name : (here?.name ?? WORK_FRONT_NAME)}</span>
         <span className={styles.caret} aria-hidden="true" />
       </button>
 
@@ -125,6 +127,10 @@ export default function WorkHeader() {
                   <li key={tool.key}>
                     {tool.outside ? (
                       <a className={styles.door} href={tool.href}>
+                        {face}
+                      </a>
+                    ) : tool.view ? (
+                      <a className={styles.door} href={toolHref(tool)} onClick={() => setOpen(false)} aria-current={here?.key === tool.key ? 'page' : undefined}>
                         {face}
                       </a>
                     ) : (
@@ -170,6 +176,17 @@ function AppMark({ app, className }: { app: WorkApp; className: string }) {
     // eslint-disable-next-line @next/next/no-img-element -- a fixed local PNG; next/image needs a loader in a static export.
     <img src={`/app-icons/${app.mark}-mark.png`} alt="" className={className} decoding="async" />
   );
+}
+
+/**
+ * The tool this page is: on /work/kame/, the view the hash names; anywhere
+ * else, the page's own.
+ */
+function useHere(path: string): WorkTool | null {
+  const view = useKameView();
+  const tool = toolFor(path);
+  if (!tool?.view) return tool;
+  return WORK_APPS.flatMap((a) => a.tools).find((t) => t.href === tool.href && t.view === view) ?? tool;
 }
 
 /** Every tool on work., in the sidebar's order. */
@@ -284,6 +301,11 @@ function SideNav({
                       <a href={tool.href} style={sheen(at)} onPointerMove={trackSheen}>
                         <span className={styles.sheen}>{tool.name} ↗</span>
                       </a>
+                    ) : tool.view ? (
+                      <a href={toolHref(tool)} aria-current={here === tool.key ? 'page' : undefined} style={sheen(at)} onPointerMove={trackSheen}>
+                        <span className={styles.sheen}>{tool.name}</span>
+                        {badge}
+                      </a>
                     ) : (
                       <Link
                         href={tool.href}
@@ -326,6 +348,7 @@ export function DeskTitle() {
   const path = usePathname();
   const app = appForPath(path) ?? WORK_APPS[0];
   const here = toolFor(path);
+  const kame = app.key === 'kame';
   const [today, setToday] = useState('');
   // The date is the browser's, so it is read after mount: the page is built
   // once, ahead of time, and a date baked into it would be the build's.
@@ -336,6 +359,8 @@ export function DeskTitle() {
   // The page head (DESIGN.md, the frame): the eyebrow in the app's colour,
   // the title in heavy Archivo and a line under it, as the CRM and Kame
   // have it. No icon above, so the three read the same.
+  // Kame's frame takes the whole height beside the sidebar, its own view names included.
+  if (kame) return null;
   return (
     <div className={styles.desk}>
       <div>

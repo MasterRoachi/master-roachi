@@ -441,7 +441,7 @@ with RPC, each on a `Today` entrypoint whose contract is `worker/today-rpc.ts`
 | --- | --- | --- |
 | `CLIENTS_DUE` | `work-clients` | Sigma-T4 |
 | `OHANA_DUE` | `ohana` (also `notify(text, url)`, its web push) | Homie |
-| `KAME` | `kame`, entrypoint `Inside`: everything under work.'s /work/kame/ (25 Dec 2026) | Homie |
+| `KAME` | `kame`, entrypoint `Inside`: everything under work.'s /work/kame/ but Work's own page there, the framed app at /work/kame/app/ above all | Homie |
 | `KAME_TODAY` | `kame`, entrypoint `Today`: `now()`, the running block and today's protected hours, read by `/work/api/kame` | Homie |
 
 - **Deploy order:** both Workers go out with their `Today` entrypoint
@@ -452,8 +452,11 @@ with RPC, each on a `Today` entrypoint whose contract is `worker/today-rpc.ts`
   list reaches D1 or this repository. Each item's link must be https on its
   own source's host, or it is dropped. A source that throws, hangs past 3
   seconds or answers in the wrong shape is said on the page.
-- **Kame inside Work:** `kameRoute()` in worker/index.ts hands /work/kame/
-  (and /work/kame) on work. to `KAME` before anything else, with
+- **Kame inside Work:** /work/kame/ is Work's own page (app/work/kame/),
+  holding Kame in a frame at /work/kame/app/#<view>, with Kame's four views in
+  the sidebar (26 Dec 2026). `kameRoute()` in worker/index.ts hands every
+  other path under /work/kame/ on work. (`isKamePath`) to `KAME` before
+  anything else, with
   `X-Work-Email` set from the verified Access token and any browser copy
   dropped; an unverified request never reaches it. Its responses go back
   untouched (its own headers, its service worker at /work/kame/sw.js). Kame

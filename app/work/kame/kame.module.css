@@ -1,0 +1,19 @@
+/* Kame's frame fills everything beside the sidebar (or under the phone's
+   header): the content pane is a flex row with no padding (work.module.css). */
+.pane {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+}
+
+.frame {
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+  /* Without it the frame's transparent ground draws grey. */
+  color-scheme: dark;
+  background: transparent;
+}
