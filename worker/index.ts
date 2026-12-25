@@ -59,6 +59,7 @@ import { addressProblem, addressText, readAddress, type Address } from '../lib/a
 import { CURRENCY, deliveryPrice, itemPrice } from '../lib/price';
 import storeSnapshot from '../data/store.json';
 import type { PaymentResult, TillRpc } from './till-rpc';
+import { artistCut } from '../lib/artist-cut';
 import type { LeadsRpc } from './enquiry-rpc';
 import { handleEnquiry } from './enquiry';
 import { accessTokenValid } from './access';
@@ -390,6 +391,41 @@ class QuoteError extends Error {
  * through lib/price.ts: no delivery inside the item price, because it is
  * quoted on top.
  */
+/**
+ * Tells the till what a paid order cost, once Printful has said: the printing
+ * cost and the artist's share, in cents (the agreed changes of 25 Dec 2026:
+ * shop sales reach Ohana through the till, the way invoices do). The till
+ * keeps the latest call and refuses an unpaid order, so this is safe to send
+ * again. Never throws and never holds up the page: a till without the method
+ * yet, or one that refuses, is passed over.
+ */
+async function reportSaleCosts(env: Env, ref: string): Promise<void> {
+  const till = env.TILL;
+  if (!till || typeof till.saleCosts !== 'function' || !env.DB) return;
+  try {
+    const order = await env.DB.prepare(
+      'select status, item_amount, item_cost, artist_share from orders where ref = ?1',
+    )
+      .bind(ref)
+      .first<{ status: string; item_amount: number | null; item_cost: number | null; artist_share: number | null }>();
+    if (!order || order.item_cost === null) return;
+    if (order.status !== 'paid' && order.status !== 'fulfilled') return;
+    const cents = (rand: number | null) => (rand === null ? null : Math.round(rand * 100));
+    // No artist (his own work) is a known nothing, not an unknown.
+    const artist = order.artist_share === null ? (order.item_amount === null ? null : 0) : artistCut(order);
+    await till.saleCosts({
+      project: 'store',
+      ref,
+      artistCents: cents(artist),
+      printingCents: cents(order.item_cost),
+      currency: 'ZAR',
+    });
+  } catch {
+    // The till's own record is what Ohana reads; a miss is sent again on the
+    // next refresh of the orders page.
+  }
+}
+
 async function quoteFor(
   env: Env,
   productId: string,
@@ -1970,10 +2006,10 @@ async function handle(request: Request, env: Env): Promise<Response> {
             const auth = { token: env.PRINTFUL_TOKEN, storeId: env.PRINTFUL_STORE_ID ?? null };
             const open = await db
               .prepare(
-                `select ref, printful_id, printful_status from orders
+                `select ref, printful_id, printful_status, item_cost from orders
                   where printful_id is not null and status != 'dismissed'`,
               )
-              .all<{ ref: string; printful_id: number; printful_status: string | null }>();
+              .all<{ ref: string; printful_id: number; printful_status: string | null; item_cost: number | null }>();
             for (const row of open.results.filter((r) => !isSettled(r.printful_status))) {
               try {
                 const state = await readPrintfulOrder(auth, row.printful_id);
@@ -1991,6 +2027,8 @@ async function handle(request: Request, env: Env): Promise<Response> {
                   )
                   .bind(row.ref, state.status, state.carrier, state.trackingNumber, state.trackingUrl, now, state.itemCost)
                   .run();
+                // The cost arrived only now: tell the till.
+                if (row.item_cost === null && state.itemCost !== null) await reportSaleCosts(env, row.ref);
               } catch {
                 refreshFailed = true;
               }
@@ -2082,6 +2120,7 @@ async function handle(request: Request, env: Env): Promise<Response> {
                 )
                 .bind(order.ref, state.id, state.status, new Date().toISOString(), state.itemCost)
                 .run();
+              await reportSaleCosts(env, order.ref);
             } catch (error) {
               const message = error instanceof Error ? error.message : 'Printful refused it.';
               return json({ error: message }, error instanceof PrintfulError ? 502 : 500);

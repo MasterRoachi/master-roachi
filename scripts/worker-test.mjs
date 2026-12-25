@@ -619,6 +619,35 @@ function sqliteD1() {
   sent = await sendIt('NOCOLOUR', address);
   check('a colour Printful does not make in that size is refused', sent.status === 502 && /in Oyster/.test(sent.body.error ?? ''), JSON.stringify(sent));
 
+  // --- the sale's costs reach the till (25 Dec 2026) ----------------------
+  //
+  // Once Printful's draft says what it costs, the till is told the printing
+  // cost and the artist's share in cents, for Ohana. A till that throws, or one
+  // without the method yet, holds up nothing.
+  const costCalls = [];
+  const costTill = (saleCosts) => ({ ...printfulEnv, TILL: { createPayment: async () => ({ ok: false, error: 'unused' }), saleCosts } });
+  remote = { id: 9001, status: 'draft', shipments: [], costs: { currency: 'ZAR', total: '300.00', shipping: '100.00' } };
+  const costRef = seed({ ref: 'COSTART', name: 'Cost Buyer', size: 'M' });
+  ordersDb.sqlite.prepare('update orders set color = ?, item_amount = 400, artist_share = 0.5 where ref = ?').run('White', costRef);
+  await markIn(costRef, 'paid');
+  sent = await sendIt(costRef, address, costTill(async (r) => { costCalls.push(r); return { ok: true }; }));
+  check(
+    'sale costs: after the draft the till hears the printing cost and the artist\'s half of the profit, in cents',
+    sent.status === 200 && costCalls.length === 1 && JSON.stringify(costCalls[0]) === JSON.stringify({ project: 'store', ref: costRef, artistCents: 10000, printingCents: 20000, currency: 'ZAR' }),
+    JSON.stringify(costCalls),
+  );
+  const ownRef = seed({ ref: 'COSTOWN', name: 'Own Buyer', size: 'M' });
+  ordersDb.sqlite.prepare('update orders set color = ?, item_amount = 400, artist_share = null where ref = ?').run('White', ownRef);
+  await markIn(ownRef, 'paid');
+  sent = await sendIt(ownRef, address, costTill(async (r) => { costCalls.push(r); return { ok: true }; }));
+  check('sale costs: his own work owes the artist a known nothing, 0 and not null', sent.status === 200 && costCalls.at(-1)?.artistCents === 0 && costCalls.at(-1)?.printingCents === 20000, JSON.stringify(costCalls.at(-1)));
+  const throwRef = seed({ ref: 'COSTTHROW', name: 'Throw Buyer', size: 'M' });
+  ordersDb.sqlite.prepare('update orders set color = ? where ref = ?').run('White', throwRef);
+  await markIn(throwRef, 'paid');
+  sent = await sendIt(throwRef, address, costTill(async () => { throw new Error('till down'); }));
+  check('sale costs: a till that throws does not stop the order being sent', sent.status === 200 && sent.body.order?.printful_id === 9001, JSON.stringify(sent));
+  remote = { id: 9001, status: 'draft', shipments: [] };
+
   // --- quote, checkout, and PayFast's notification ------------------------
   //
   // His ruling, 2026-10-19: delivery quoted live, paid at PayFast's checkout.
