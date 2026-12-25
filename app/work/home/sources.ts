@@ -1,8 +1,6 @@
 'use client';
 
 import { isDraft } from '@/lib/collections';
-import { NEW_PER_DAY, type Deck } from '@/lib/cards';
-import { nextPerCurriculum, type Curriculum, type Step } from '@/lib/curriculum';
 import { fieldsFor, warningsFor } from '@/lib/editor-fields';
 import { readScalar, splitFile } from '@/lib/frontmatter';
 import { isOklch } from '@/lib/oklch';
@@ -114,81 +112,6 @@ export const writingDrafts = hold('writing', async () => {
   return all ? all.filter((entry) => entry.draft) : null;
 });
 
-/* --- Learn ---------------------------------------------------------------- */
-
-/** What a deck has waiting, by the Cards page's own sum: due, plus today's new. */
-export const waitingIn = (deck: Deck) => deck.due + Math.min(deck.fresh, deck.new_per_day ?? NEW_PER_DAY);
-
-export const decks = hold('decks', async () => {
-  const data = await getJson<{ configured: boolean; decks: Deck[] }>('/work/api/cards');
-  if (!data?.configured) return null;
-  return data.decks ?? [];
-});
-
-/** The latest day any lesson of a curriculum was done, or '' for never. */
-export function lastWorked(curriculum: Curriculum): string {
-  let latest = '';
-  for (const module of curriculum.modules) {
-    for (const lesson of module.lessons) {
-      if (lesson.done_on && lesson.done_on > latest) latest = lesson.done_on;
-    }
-  }
-  return latest;
-}
-
-/**
- * The next lesson of every active curriculum, the one worked on most recently
- * first: "where you left off" leads, and a curriculum never started comes in
- * the Curriculums page's own order after the rest.
- */
-export const nextLessons = hold('curriculums', async () => {
-  const data = await getJson<{ configured: boolean; curriculums: Curriculum[] }>('/work/api/curriculums');
-  if (!data?.configured) return null;
-  const steps: Step[] = nextPerCurriculum(data.curriculums ?? []);
-  return [...steps].sort((a, b) => lastWorked(b.curriculum).localeCompare(lastWorked(a.curriculum)));
-});
-
-export interface Book {
-  id: number;
-  title: string;
-  author: string | null;
-  status: string;
-  pages: number | null;
-  page: number | null;
-  calibre_id: number | null;
-}
-
-export const openBooks = hold('books', async () => {
-  const data = await getJson<{ configured: boolean; books: Book[] }>('/work/api/reading');
-  if (!data?.configured) return null;
-  return (data.books ?? []).filter((book) => book.status === 'reading');
-});
-
-/* --- Tools ---------------------------------------------------------------- */
-
-export interface Habit {
-  id: number;
-  name: string;
-  cadence: 'daily' | 'weekly';
-  target: number | null;
-  icon: string | null;
-}
-
-export interface HabitsPayload {
-  configured: boolean;
-  habits: Habit[];
-  /** Habit id -> run. Days for a daily habit, WEEKS for a weekly one. */
-  streaks: Record<string, number>;
-  /** Habit id -> every day ever ticked. */
-  history: Record<string, string[]>;
-  today: string;
-}
-
-export const habits = hold('habits', async () => {
-  const data = await getJson<HabitsPayload>('/work/api/habits');
-  return data?.configured ? data : null;
-});
-
 /* --- Games ---------------------------------------------------------------- */
 
 /** One game with a page, as /work/api/games lists it (worker/games.ts). */
@@ -217,15 +140,4 @@ export const COUNTS: Partial<Record<ToolKey, () => Promise<number | null>>> = {
   shop: async () => (await waitingOrders())?.length ?? null,
   projects: async () => (await projectsToFix())?.length ?? null,
   writing: async () => (await writingDrafts())?.length ?? null,
-  cards: async () => {
-    const list = await decks();
-    return list ? list.reduce((sum, deck) => sum + waitingIn(deck), 0) : null;
-  },
-  habits: async () => {
-    const data = await habits();
-    if (!data) return null;
-    return data.habits.filter(
-      (habit) => habit.cadence === 'daily' && !(data.history[String(habit.id)] ?? []).includes(data.today),
-    ).length;
-  },
 };

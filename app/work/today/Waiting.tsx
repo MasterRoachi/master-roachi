@@ -2,23 +2,11 @@
 
 import { useState, type CSSProperties, type ReactNode } from 'react';
 import Link from 'next/link';
-import { iconFor } from '@/lib/habit-icons';
 import { projectName, repoName } from '@/lib/work-posters';
 import { WORK_APPS, type ToolKey } from '@/lib/work-tools';
 import DoorIcon from '../DoorIcon';
 import { useLive } from '../home/live';
-import {
-  decks,
-  habits,
-  nextLessons,
-  openBooks,
-  projectsToFix,
-  release,
-  waitingIn,
-  waitingOrders,
-  writingDrafts,
-  type Habit,
-} from '../home/sources';
+import { projectsToFix, waitingOrders, writingDrafts } from '../home/sources';
 import { age, Answer, Art, loadDue, needsTime, ref, type DueSource, type Item } from './parts';
 import board from './dashboard.module.css';
 import styles from './waiting.module.css';
@@ -78,54 +66,11 @@ function Items<T>({ tool, list, render }: { tool: ToolKey; list: T[]; render: (i
   );
 }
 
-/** The habit's icon, or the Habits page's plain circle for one without. */
-function Glyph({ name }: { name: string | null }) {
-  const icon = iconFor(name);
-  return (
-    <svg className={styles.glyph} viewBox="0 0 24 24" aria-hidden="true">
-      {icon ? <path d={icon.d} /> : <circle cx="12" cy="12" r="4" />}
-    </svg>
-  );
-}
-
 function ToolTiles() {
   const [orders] = useLive(waitingOrders);
   const [drafts] = useLive(writingDrafts);
   const [toFix] = useLive(projectsToFix);
-  const [deckList] = useLive(decks);
-  const [steps] = useLive(nextLessons);
-  const [habitData, reloadHabits] = useLive(habits);
-  const [books] = useLive(openBooks);
-  const [busy, setBusy] = useState<number | null>(null);
   const [open, setOpen] = useState<string | null>(null);
-
-  async function tick(habit: Habit, today: string) {
-    if (busy !== null) return;
-    setBusy(habit.id);
-    try {
-      const response = await fetch('/work/api/habits', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ action: 'toggle', id: habit.id, day: today }),
-      });
-      if (response.ok) {
-        // The held answer is now wrong: forget it, so the sidebar reads the tick too.
-        release('habits');
-        await reloadHabits();
-      }
-    } catch {
-      /* the habit stays as it was, which is the truth */
-    } finally {
-      setBusy(null);
-    }
-  }
-
-  const due = (deckList ?? []).reduce((sum, deck) => sum + waitingIn(deck), 0);
-  const step = steps?.[0] ?? null;
-  // The daily habits not yet ticked today: the sidebar's count beside Habits.
-  const left = (habitData?.habits ?? []).filter(
-    (h) => h.cadence === 'daily' && !(habitData?.history[String(h.id)] ?? []).includes(habitData?.today ?? ''),
-  );
 
   const tiles: Tile[] = [];
   if (orders?.length) {
@@ -145,42 +90,6 @@ function ToolTiles() {
             </Link>
           )}
         />
-      ),
-    });
-  }
-  if (habitData && left.length) {
-    tiles.push({
-      key: 'habits',
-      tool: 'habits',
-      count: left.length,
-      label: 'habits left',
-      tray: left.map((h) => (
-        <button
-          key={h.id}
-          type="button"
-          className={styles.habit}
-          aria-busy={busy === h.id}
-          disabled={busy !== null}
-          onClick={() => void tick(h, habitData.today)}
-          title="Tick it for today"
-        >
-          <Glyph name={h.icon} />
-          {busy === h.id ? 'Saving…' : h.name}
-        </button>
-      )),
-    });
-  }
-  if (due > 0) tiles.push({ key: 'cards', tool: 'cards', count: due, label: due === 1 ? 'card due' : 'cards due', href: '/work/cards/?deck=all' });
-  if (step) {
-    tiles.push({
-      key: 'curriculums',
-      tool: 'curriculums',
-      count: steps?.length ?? 1,
-      label: (steps?.length ?? 1) === 1 ? 'next lesson' : 'lessons next',
-      tray: (
-        <Link href={`/work/curriculums/?open=${step.curriculum.id}`}>
-          {step.curriculum.name}: {step.lesson.name}
-        </Link>
       ),
     });
   }
@@ -222,25 +131,7 @@ function ToolTiles() {
       ),
     });
   }
-  if (books?.length) {
-    tiles.push({
-      key: 'reading',
-      tool: 'reading',
-      count: books.length,
-      label: books.length === 1 ? 'book open' : 'books open',
-      tray: (
-        <Items
-          tool="reading"
-          list={books}
-          render={(b) => (
-            <Link key={b.id} href={`/work/reading/?book=${b.id}`}>
-              {b.title}
-            </Link>
-          )}
-        />
-      ),
-    });
-  }
+
 
   if (!tiles.length) return null;
   const shownTray = tiles.find((x) => x.key === open && x.tray);

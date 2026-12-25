@@ -47,39 +47,6 @@ const TOOLS: Record<ToolKey, React.ReactNode> = {
       <path d="M20 8l-2 10.5-1 1.5-.5-1.7L18.5 8z" />
     </>
   ),
-  // An open book, the stroke down the middle keeping it from reading as a sheet.
-  curriculums: (
-    <>
-      <path d="M12 6.4v13" />
-      <path d="M12 6.4C10.3 5 7.9 4.4 4 4.4v12.8c3.9 0 6.3.6 8 2" />
-      <path d="M12 6.4c1.7-1.4 4.1-2 8-2v12.8c-3.9 0-6.3.6-8 2" />
-    </>
-  ),
-  // Two flashcards, one behind the other.
-  cards: (
-    <>
-      <rect x="6.5" y="3.5" width="12" height="15" rx="1.8" />
-      <path d="M4.5 7.5v11a2 2 0 0 0 2 2h9" />
-      <path d="M9.5 9.5h6M9.5 12.5h4" />
-    </>
-  ),
-  // Books standing on a shelf, one leaning.
-  reading: (
-    <>
-      <path d="M3 20.5h18" />
-      <rect x="4.5" y="5" width="3.5" height="15.5" rx=".6" />
-      <rect x="9" y="7" width="3.5" height="13.5" rx=".6" />
-      <path d="M14.2 8.6l3.3-1 3.4 12.9-3.3.9z" />
-    </>
-  ),
-  // A month with one day ticked.
-  habits: (
-    <>
-      <rect x="3.5" y="5" width="17" height="15.5" rx="2" />
-      <path d="M3.5 9.5h17M8 3v4M16 3v4" />
-      <path d="M9 15l2 2 4-4.5" />
-    </>
-  ),
   // A focus dial: a ring, its top mark, and a hand part-way round.
   kame: (
     <>

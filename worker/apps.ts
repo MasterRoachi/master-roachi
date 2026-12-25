@@ -77,17 +77,29 @@ function owns(app: WorkApp, path: string): boolean {
 }
 
 /** Ohana's shared curriculums: the path and everything under it. */
-function isOhana(route: string): boolean {
-  return route === '/share/ohana' || route.startsWith('/share/ohana/');
+/**
+ * Tools that left Work for another of his apps on 25 Dec 2026 (the agreed
+ * changes): their old addresses, and anything under them, forward there.
+ */
+const ELSEWHERE: Record<string, string> = {
+  '/work/curriculums/': 'https://library.masterroachi.com/courses',
+  '/work/cards/': 'https://library.masterroachi.com/courses',
+  '/work/reading/': 'https://library.masterroachi.com/yours',
+  '/work/habits/': 'https://ohana.masterroachi.com/habits',
+};
+
+function elsewhere(path: string): string | null {
+  const key = Object.keys(ELSEWHERE).find((base) => path === base.slice(0, -1) || path.startsWith(base));
+  return key ? ELSEWHERE[key] : null;
 }
 
-/** Whether any section's pages call this API. Ohana's is not one: it stays on learn. */
+/** Whether any section's pages call this API. */
 function apiOwned(route: string): boolean {
-  return !isOhana(route) && WORK_APPS.some((app) => app.apis.includes(route));
+  return WORK_APPS.some((app) => app.apis.includes(route));
 }
 
 function isApi(route: string): boolean {
-  return route.startsWith('/work/api/') || isOhana(route);
+  return route.startsWith('/work/api/');
 }
 
 /** The section that owns a page, or null. Today is the whole backend's, drawn as Admin's. */
@@ -106,9 +118,8 @@ export function routeApp(url: URL): AppDecision | null {
 
   const legacy = legacyAppForHost(url.hostname);
   if (legacy) {
-    // Ohana's whole subtree answers on learn exactly as before; a 3xx there
-    // reads to Ohana as Access refusing its token.
-    if (legacy.key === 'learn' && isOhana(route)) return { kind: 'pass' };
+    // Ohana's /share/ohana on learn went on 25 Dec 2026: Ohana reads its
+    // lessons from the library now.
     return { kind: 'redirect', location: `https://${WORK_HOST}${path}${url.search}`, permanent: true };
   }
   if (url.hostname !== WORK_HOST) return null;
@@ -144,6 +155,9 @@ export function routeApp(url: URL): AppDecision | null {
   // Scripts, styles, fonts and images are the public site's own and harmless.
   if (isAsset(path)) return { kind: 'pass' };
 
+  const gone = elsewhere(path);
+  if (gone) return { kind: 'redirect', location: gone, permanent: true };
+
   // Before ownerOf: /work/learn/ and the rest are not anyone's page now, and
   // an old folder's payload (index.txt) is not a page to forward.
   const renamed = moved(path);
@@ -172,10 +186,10 @@ export function routeApexWork(url: URL): AppDecision | null {
   if (url.hostname !== APEX) return null;
   const path = url.pathname === '/work' ? '/work/' : url.pathname;
   const route = path.replace(/\/+$/, '');
-  // Ohana moved to learn.masterroachi.com/share/ohana on 2026-11-10, and the
-  // apex address was retired the same day.
-  if (route.startsWith('/work/api/') || isOhana(route)) return { kind: 'notfound' };
+  if (route.startsWith('/work/api/')) return { kind: 'notfound' };
   if (!path.startsWith('/work/')) return null;
+  const gone = elsewhere(path);
+  if (gone) return { kind: 'redirect', location: gone, permanent: true };
   const target = moved(path) ?? path;
   return ownerOf(target)
     ? { kind: 'redirect', location: `https://${WORK_HOST}${target}${url.search}`, permanent: true }

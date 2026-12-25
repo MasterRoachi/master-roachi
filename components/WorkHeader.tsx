@@ -102,7 +102,7 @@ export default function WorkHeader() {
             {WORK_FRONT_NAME}
           </Link>
         </div>
-        {WORK_APPS.map((section) => (
+        {WORK_APPS.filter((section) => section.tools.length > 0).map((section) => (
           <div key={section.key} className={styles.panelSection} style={{ '--accent': section.accent } as CSSProperties}>
             <p className={styles.appHome}>{section.name}</p>
             <ul className={styles.doors}>
@@ -267,7 +267,7 @@ function SideNav({
             </Link>
           </li>
         </ul>
-        {WORK_APPS.map((section) => (
+        {WORK_APPS.filter((section) => section.tools.length > 0).map((section) => (
           <div key={section.key} className={styles.sideSection} style={{ '--accent': section.accent } as CSSProperties}>
             <p className={styles.sideHead}>
               <AppIcon app={section.key} />

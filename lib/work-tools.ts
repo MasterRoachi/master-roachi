@@ -61,10 +61,6 @@ export type ToolKey =
   | 'writing'
   | 'clients'
   | 'notebook'
-  | 'curriculums'
-  | 'cards'
-  | 'reading'
-  | 'habits'
   | 'kame'
   | 'ohana'
   | 'games';
@@ -164,21 +160,12 @@ export const WORK_APPS: WorkApp[] = [
     legacyHost: 'learn.masterroachi.com',
     mark: 'learn',
     accent: 'oklch(74% 0.15 250)',
-    tools: [
-      { key: 'curriculums', href: '/work/curriculums/', name: 'Curriculums', what: 'What is being studied, and how far through it you are.' },
-      { key: 'cards', href: '/work/cards/', name: 'Cards', what: 'What needs reviewing, and nothing else.' },
-      { key: 'reading', href: '/work/reading/', name: 'Reading', what: 'What is open, what is next, and what was put down.' },
-    ],
-    apis: [
-      '/work/api/curriculums',
-      '/work/api/cards',
-      '/work/api/reading',
-      '/work/api/library',
-      '/work/api/book-cover',
-      // A book's margin sketch, kept in D1 behind the content API's `notes`.
-      '/work/api/content',
-      '/work/api/version',
-    ],
+    // Empty since 25 Dec 2026 (the agreed changes): lessons, cards and reading
+    // moved to the library, and their old pages forward there (worker/apps.ts,
+    // ELSEWHERE). Kept so learn.masterroachi.com still forwards; the menus
+    // leave out a section with no tools.
+    tools: [],
+    apis: [],
   },
   {
     key: 'tools',
@@ -188,7 +175,6 @@ export const WORK_APPS: WorkApp[] = [
     mark: 'tools',
     accent: 'oklch(80% 0.12 190)',
     tools: [
-      { key: 'habits', href: '/work/habits/', name: 'Habits', what: 'What got done, and what did not.' },
       // Commands left on 25 Dec 2026 for a button in the rig's dock (the agreed
       // changes). Its API and the agents feed stay until Omega says the feed
       // has stopped.
@@ -224,7 +210,6 @@ export const WORK_APPS: WorkApp[] = [
       },
     ],
     apis: [
-      '/work/api/habits',
       '/work/api/commands',
       '/work/api/version',
     ],
