@@ -1,7 +1,7 @@
 import type { ToolKey, WorkAppKey } from '@/lib/work-tools';
 
 // One mark per door, on the same 24-unit grid and in currentColor as every
-// other icon in here (components/LaptopIcon.tsx, components/CurriculumIcon.tsx)
+// other icon in here (components/LaptopIcon.tsx)
 // so the door's black ink carries the icon with it.
 //
 // Drawn rather than fetched for the reason given on the other two: the icon set

@@ -22,12 +22,13 @@ off.
   `/about`, `/store`, `/policies`, plus rss, sitemap and robots (archive,
   "Site Map").
 - **work.masterroachi.com** is his private back office behind Cloudflare
-  Access: one app with four sections, Admin (shop, project pages, writing,
-  clients), Learn (curriculums, cards, reading), Tools (habits, sketchpad,
-  commands, Kame, Ohana, notebook) and Games. Eleven pages: Today, the nine
-  tools and Games. admin.,
-  learn. and tools. 301 to it, apart from learn.'s `/share/ohana` (archive,
-  "The Backend").
+  Access: one app with three sections in the menu, Admin (shop, project
+  pages, writing, ideas, and Clients and Ohana as outside links), Kame (Now,
+  Tasks, Review and Rule, Kame's own page in a frame at /work/kame/) and
+  Games. admin., learn. and tools. 301 to it. Learn, Cards, Reading and
+  Habits left on 25 Dec 2026 (the library and Ohana have them), and their
+  tables were dropped on 26 Dec (migration 0045, exported first). The
+  Sketchpad, Commands, Tools and the Notebook's door went the same days.
 - **Today** (`/work/`, where `/` and the installed app open) is the one front
   page since his work review of 16 Dec 2026, which folded the doors page, the
   Learn and Tools homes and the work dashboard into it. Laid out again on
@@ -100,19 +101,10 @@ off.
   through end to end yet (command#24).
 - **Public pages:** live. Writing is scaffolding only (four articles are
   command#20). Project pages are his to rewrite (command#23).
-- **Curriculums** live in D1 and are rebuilt by `scripts/curriculums/<name>.mjs`
-  with `npm run curriculum <name>`. Never edit their rows by hand. Since 24
-  Dec 2026 every lesson has a permanent key (`<name>-keys.json`, migration
-  0038; rename a lesson there to keep its progress), every curriculum is
-  shared in Ohana (0039), Odin is gone (0040, backed up outside the repo), and
-  Ohana reads `/share/ohana/outline` and `/lesson`. The curriculum check's
-  approved fixes (24 Dec) are in every course's script: corrections, exact
-  links, a task on every lesson, Commons pictures, wording for two, and each
-  course's own items. Stage 12 of History and SA Politics' dated table want a
-  recheck every few months. Piano's text is Homie's since 24 Dec (ohana#13):
-  sheet music (```abc), keyboards (```keys) and quizzes (```quiz) that Ohana
-  draws and work. shows as one quiet line, with pictures in
-  `public/learn/piano/`. Homie sends the file; Fjord checks, commits, applies.
+- **Curriculums** moved to the library (Homie's) on 25 Dec 2026 and are no
+  longer kept here: the scripts, `npm run curriculum` and the D1 tables are
+  gone (migration 0045, after an export). `public/learn/piano/` stays until
+  Homie says the pictures are all copied.
 
 ## What's next (Fjord's issues, in order)
 

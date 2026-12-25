@@ -197,7 +197,6 @@ None of them in the repo. `npx wrangler secret list` names them:
 | `WORK_INGEST_BLOCK` | the comma-separated words no rig feed may carry; a POST containing one, in any case, is refused with nothing stored. A secret, because this repository is public and must not name what it keeps out. Unset, every POST is refused | from his own terminal: `npx wrangler secret put WORK_INGEST_BLOCK` |
 | `PRINTFUL_TOKEN` | Sync Printful, and sending orders to Printful as drafts. A single-store private token from developers.printful.com/tokens, scopes `orders`, `sync_products` and `file_library` (widened 12 Nov 2026 so the products for Timon's art can be created by script; the same token is in `.env.local` for the scripts) | `npx wrangler secret put PRINTFUL_TOKEN` |
 | `VOTE_SALT` | salting the voter hash, which is guessable without it | `npx wrangler secret put VOTE_SALT` |
-| `OHANA_ACCESS_TEAM`, `OHANA_ACCESS_AUD` | **retired 25 Dec 2026**: /share/ohana is gone and nothing reads them; delete them when he says (`npx wrangler secret delete …`) | — |
 | `WORK_ACCESS_TEAM`, `WORK_ACCESS_AUD` | verifying his Access token on every private API, on work. (and the old admin, learn and tools) — see "work.masterroachi.com" below | piped on stdin, e.g. `printf %s "$TAG" \| npx wrangler secret put WORK_ACCESS_AUD` |
 | `TURNSTILE_SECRET` | the contact form's spam check — see "The contact form" below | from his own terminal: `npx wrangler secret put TURNSTILE_SECRET` |
 
@@ -315,59 +314,12 @@ Reading it, which is how most questions about the backend get answered:
 
 ```
 npx wrangler d1 execute master-roachi --remote --json \
-  --command "select name, position from curriculums order by position"
+  --command "select status, count(*) from orders group by status"
 ```
 
 A SQL error comes back on **stdout** as `{"error":{"text":…}}` with exit code 1
 and an empty stderr, so anything wrapping this command needs to report stdout
 or it reports nothing at all.
-
-### Applying a curriculum
-
-This is the step that used to exist only in Master Roachi's head, and the cost
-showed up in the data: Odin sat finished in the repo and absent from the site,
-and Drawing's 64 lessons were live with every `detail` null, a week after the
-detail was written.
-
-```
-npm run curriculum piano              # the live database
-npm run curriculum all
-npm run curriculum godot -- --dry-run # compose the SQL, execute nothing
-npm run curriculum godot -- --local   # the wrangler dev database
-```
-
-**Never apply a curriculum's printed SQL by hand.** Each
-`scripts/curriculums/<name>.mjs` prints SQL and executes nothing, which is
-right — the SQL is worth reading first — but a rebuild is `delete from lessons`
-+ `delete from modules` + re-insert, so running it through
-`wrangler d1 execute --file` destroys everything the dashboard wrote and the
-script cannot know: completion dates, route changes, detail typed into the
-editor, modules and lessons added by hand.
-
-`scripts/curriculums/apply.mjs` is what makes it safe:
-
-1. runs the curriculum script and **rehearses its SQL** against a throwaway
-   SQLite database built from `migrations/`, so bad SQL fails before the
-   remote is touched — and so the new lesson set is known exactly rather than
-   parsed back out of the script's own output;
-2. reads `done_on`, `on_route` and any dashboard-written `detail` out of D1,
-   matched on module name + lesson name, the only identity that survives a
-   rebuild;
-3. rebuilds, then writes all of that back;
-4. names anything that exists only in the database and is about to be deleted,
-   and writes the SQL that would re-create it to a file beside the apply;
-5. reads the row counts back afterwards and complains if they are not what was
-   built.
-
-Detail is the one field the repo wins: `<name>-detail.json` is the source of
-truth, so editing it has to be able to change a lesson. Where the script
-supplies no detail — Greek, Japanese and Odin, the transcribed curriculums, by
-the rule in `migrations/0007` — anything typed at the dashboard is kept. A
-dashboard edit that differs from the script is named before it is overwritten.
-
-It is not atomic and cannot be: D1 rejects an explicit `BEGIN` inside
-`execute`. The composed SQL is left on disk, so a half-applied rebuild can be
-re-run.
 
 ---
 
@@ -400,35 +352,9 @@ allow-list are actually tested. Run it before deploying a change to
 ### Ohana's way in (retired 25 Dec 2026)
 
 Removed with Learn, Cards, Reading and Habits: Ohana keeps its own habits and
-reads lessons from the library now. learn.'s /share/ohana forwards like the
-rest of learn. What follows is history.
-
-
-Built 2026-11-04. Ohana, the household app, reads the curriculums marked his,
-hers or both (`curriculums.audience`, migration 0021; set from the dashboard's
-curriculum card) and ticks lessons and answers cards there, through
-`/share/ohana/*` (`worker/share-ohana.ts`). It changes his study history, so
-the Worker **verifies** the Access token there — signature against the team's
-keys, audience, issuer, expiry — unlike `/work`, which only checks the header
-is present. Until the steps below are done it answers with the 404 page.
-
-Done by hand in the Zero Trust dashboard, since Wrangler has no Access scope:
-
-1. **Access → Service Auth → Service Tokens**: create one for Ohana. Its
-   Client ID and Client Secret go to Ohana, never into this repo.
-2. **Access → Applications → Add → Self-hosted**: domain `masterroachi.com`,
-   path `share/ohana`. One policy, action **Service Auth**, include that
-   service token and nothing else.
-3. Copy the application's **Audience (AUD) tag**, and the team domain
-   (`<team>.cloudflareaccess.com`), then:
-
-```
-npx wrangler secret put OHANA_ACCESS_TEAM   # <team>.cloudflareaccess.com
-npx wrangler secret put OHANA_ACCESS_AUD    # the AUD tag
-```
-
-Ohana then sends `CF-Access-Client-Id` and `CF-Access-Client-Secret`; Access
-swaps them for the token the Worker checks.
+reads lessons from the library. learn.'s /share/ohana forwards like the rest
+of learn once its old path-scoped Access app is deleted (by hand, in Zero
+Trust). Its two secrets were deleted on 26 Dec 2026.
 
 ### Due elsewhere, and the morning reminder
 

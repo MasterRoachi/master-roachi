@@ -41,8 +41,6 @@ one part that runs locally is the database, via `--local` (see `DEPLOY.md`).
 - `npm run typecheck` — TypeScript, no emit
 - `npm run test:worker` — the Worker suite, which is where the backend's
   routing, the Access gate and the content allow-list are actually tested
-- `npm run curriculum <name>` — build a curriculum and apply it to D1. See
-  **Curriculums** below; this is the only safe way to apply one.
 - `npm run github-auth` — check and store the backend's GitHub token. Run it
   in your own terminal, not through an agent session: it asks for a token.
 
@@ -61,8 +59,8 @@ app/                    routes (App Router)
   store/                store, [slug], thank-you
   gaming/ orthodoxy/    standalone pages
   about/ policies/      static pages
-  work/                 THE PRIVATE BACKEND — boards, habits, reading,
-                        curriculums, sketchpad, writing, projects, store
+  work/                 THE PRIVATE BACKEND — Today, shop, writing,
+                        projects, ideas, Kame's frame, games
   rss.xml/route.ts      RSS feed
   sitemap.ts robots.ts  generated at build
 components/             shared UI (Sigil, Nav, cards, MDX renderer)
@@ -75,14 +73,12 @@ lib/
   site.ts               contact details, nav, metadata — edit this first
   content.ts            reads content/ at build time
   collections.ts        what the backend may edit. The whole write boundary
-  curriculum.ts habits.ts   backend domain logic
 content/
   projects/*.mdx        project entries
   writing/*.mdx         posts
   store/copy.json       per-design copy, keyed by Printful id
 migrations/             D1 schema, applied in order
-scripts/
-  curriculums/          one script per curriculum, plus apply.mjs
+scripts/               build-time and one-off scripts
 ```
 
 ## Writing content
@@ -117,28 +113,3 @@ export refuses to build a dynamic route that generates zero pages, so a
 section with nothing published yet would otherwise break the build. Practical
 consequence: **keep at least one `.mdx` file in `content/writing/`**, even if
 it is a draft.
-
-## Curriculums
-
-Eight study routes live in `scripts/curriculums/`, one `.mjs` and a `.md`
-beside it. Each script **prints SQL and executes nothing** — the SQL is worth
-reading before it runs — and `apply.mjs` is what gets it into D1:
-
-```
-npm run curriculum piano              # the live database
-npm run curriculum all
-npm run curriculum godot -- --dry-run # compose the SQL, execute nothing
-npm run curriculum godot -- --local   # the wrangler dev database
-```
-
-**Do not apply a curriculum's SQL by hand.** A rebuild is `delete from
-lessons` + re-insert, so it discards everything the dashboard wrote and the
-script cannot know: completion dates, route changes, detail typed into the
-editor. `apply.mjs` reads those out first and writes them back, rehearses the
-SQL against a throwaway SQLite database before touching the remote, and
-reports anything that exists only in the database and is about to be deleted.
-Running the bare output through `wrangler d1 execute --file` throws the lot
-away, which is why the generated SQL now says so in its own header.
-
-A curriculum keeps its position across a rebuild, because the order of the
-curriculums is the route through all of them.
