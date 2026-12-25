@@ -377,7 +377,7 @@ function Fixed({
   const waiting = items.filter((i) => i.status === 'Waiting on you' || i.status === 'Answered');
   const others = items.filter((i) => i.status === 'Waiting on others');
   const now = items.filter((i) => i.status === 'Doing' || i.status === 'Up next' || i.status === 'Inbox' || i.status === 'Open');
-  const canonItems = items.filter((i) => i.keeper === 'Bjorn' || (i.group === 'terrath' || i.group === 'world'));
+  const canonItems = items.filter((i) => i.keeper === 'Bjorn' || i.group === 'terrath');
   const figures: Array<[string, string]> = [
     ...page.figures,
     ...Object.entries(check?.figures ?? {}).map(([k, v]): [string, string] => [String(v), k.replace(/_/g, ' ')]),

@@ -355,7 +355,8 @@ export function DeskTitle() {
   const path = usePathname();
   const app = appForPath(path) ?? WORK_APPS[0];
   const here = toolFor(path);
-  const kame = app.key === 'kame';
+  // A framed app (Kame, Clients) draws its own view names: no second title.
+  const framed = !!here?.view;
   const [today, setToday] = useState('');
   // The date is the browser's, so it is read after mount: the page is built
   // once, ahead of time, and a date baked into it would be the build's.
@@ -366,8 +367,7 @@ export function DeskTitle() {
   // The page head (DESIGN.md, the frame): the eyebrow in the app's colour,
   // the title in heavy Archivo and a line under it, as the CRM and Kame
   // have it. No icon above, so the three read the same.
-  // Kame's frame takes the whole height beside the sidebar, its own view names included.
-  if (kame) return null;
+  if (framed) return null;
   return (
     <div className={styles.desk}>
       <div>

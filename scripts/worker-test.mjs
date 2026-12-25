@@ -3054,7 +3054,7 @@ check('other paths hit ASSETS', (await res.text()) === '404 page', '');
   });
   const issues = [
     issue(3, ['group:site', 'needs-decision'], { body: 'Context first.\n**Recommended:** take option A.\nMore.' }),
-    issue(1, ['group:world', 'needs-decision']),
+    issue(1, ['group:terrath', 'needs-decision']),
     issue(2, ['group:site', 'waiting']),
     issue(4, ['group:site', 'agent-ready', 'status:doing']),
     issue(5, ['agent-ready']),
@@ -3073,12 +3073,6 @@ check('other paths hit ASSETS', (await res.text()) === '404 page', '');
   check('board: the waiting labels win over a status label', wb.toItem(issue(1, ['group:site', 'status:doing', 'needs-decision'])).status === 'Waiting on you' && wb.toItem(issue(1, ['group:site', 'status:inbox', 'waiting'])).status === 'Waiting on others', '');
   check('board: answered wins over everything, as Answered', wb.toItem(issue(1, ['group:site', 'answered', 'needs-decision', 'status:doing'])).status === 'Answered', '');
   check('board: the group and its keeper come from the group: label', wb.toItem(issue(1, ['group:terrath'])).group === 'terrath' && wb.toItem(issue(1, ['group:terrath'])).keeper === 'Bjorn' && wb.toItem(issue(1, ['group:site'])).repo === 'MasterRoachi/example', '');
-  // His categories of 26 Dec 2026: the old labels read as the new ones while the rig renames them.
-  check(
-    'board: an old label is read as its new group, with its keeper',
-    [['clients', 'work', 'Sigma-T4'], ['home', 'family', 'Homie'], ['world', 'terrath', 'Bjorn'], ['overseer', 'pc', 'Claude']].every(([o, n, k]) => wb.toItem(issue(1, [`group:${o}`])).group === n && wb.toItem(issue(1, [`group:${o}`])).keeper === k),
-    JSON.stringify(wb.toItem(issue(1, ['group:clients']))),
-  );
   check('board: a keeper: label wins over the group\'s keeper, spelt as the list spells it', wb.toItem(issue(1, ['group:tools', 'keeper:homie'])).keeper === 'Homie' && wb.toItem(issue(1, ['group:games', 'keeper:theodyn'])).keeper === 'Theodyn' && wb.toItem(issue(1, ['group:tools'])).keeper === 'Omega', '');
   check('board: the groups list in his order', wb.GROUP_ORDER.join(' ') === 'work family games terrath orthodox site tools pc', wb.GROUP_ORDER.join(' '));
   check('board: an issue with no group, and a pull request, are not work', wb.toItem(issues[4]) === null && wb.toItem(issues[5]) === null, '');

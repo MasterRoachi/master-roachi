@@ -54,17 +54,6 @@ export const KEEPERS: Record<string, string> = {
 export const GROUP_ORDER = ['work', 'family', 'games', 'terrath', 'orthodox', 'site', 'tools', 'pc'];
 
 /**
- * The labels from before 26 Dec 2026, read as their new names, so nothing
- * drops off the board while the rig renames them.
- */
-export const OLD_GROUPS: Record<string, string> = {
-  clients: 'work',
-  home: 'family',
-  world: 'terrath',
-  overseer: 'pc',
-};
-
-/**
  * A keeper:<name> label wins over the group's keeper (Kame is Tools' but
  * Homie's). The name is shown as the keeper list spells it when it is one of
  * them, else with a capital.
@@ -125,9 +114,8 @@ export function toItem(issue: GitHubIssue): WorkItem | null {
   if (issue.pull_request) return null;
   const repo = issue.repository_url.replace(/^https:\/\/api\.github\.com\/repos\//, '');
   const labels = issue.labels.map((l) => (typeof l === 'string' ? l : l.name ?? '')).filter(Boolean);
-  const label = labels.find((l) => l.startsWith('group:'))?.slice('group:'.length).toLowerCase();
-  if (!label) return null;
-  const group = OLD_GROUPS[label] ?? label;
+  const group = labels.find((l) => l.startsWith('group:'))?.slice('group:'.length).toLowerCase();
+  if (!group) return null;
   const status: WorkStatus = labels.includes('answered')
     ? 'Answered'
     : labels.includes('needs-decision')

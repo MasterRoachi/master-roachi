@@ -52,7 +52,12 @@ export default function Framed({
 
     const onHash = () => {
       const win = frame.current?.contentWindow;
-      if (win && window.location.hash.length > 1) win.location.replace(window.location.hash);
+      if (!win || window.location.hash.length <= 1) return;
+      // Resolved against the FRAME's address: a bare "#money" given to another
+      // window's location resolves against the caller's, which sent the frame
+      // to this page (/work/clients/#money) and drew Work inside Work. Seen
+      // signed in on 26 Dec 2026.
+      win.location.replace(new URL(window.location.hash, win.location.href).href);
     };
     const onMessage = (event: MessageEvent) => {
       if (event.origin !== window.location.origin || event.source !== frame.current?.contentWindow) return;
