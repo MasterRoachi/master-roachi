@@ -115,13 +115,13 @@ off.
 2. command#18: the store's stage and gallery follow the chosen colour, shown
    as a preview, no push until he says yes.
 3. command#19: the first live press of the store's Sync button.
-4. command#32: the Commands page (`/work/commands/`, his pick of 17 Dec
-   2026) is live with the rig's `agents` feed: every agent, program and tool
-   with what it does, examples and who runs it (shape in worker/feeds.ts;
-   111 entries, 18 Dec 2026). Usage was dropped (the top bar has it); gates
-   need nothing (repos carries the checks). Left: the nightly 02:45 run, on
-   his yes to the overseer. The wording lives in the rig's commands.json,
-   Omega's.
+4. Clients inside Work: once he has seen it working signed in, Sigma-T4
+   switches on clients.'s forwarding (FOLD_INTO_WORK). The black ground
+   behind framed Clients is the CRM's own (Sigma-T4).
+5. command#67: the 06:30 morning reminder reached no phone before Ohana's
+   fix of 25 Dec; check what the next run records.
+6. command#78: the running list for the redesign of Work (Homie's design
+   review, 26 Dec, comes first).
 
 ## Waiting on him
 
@@ -129,8 +129,9 @@ off.
 - command#22: the site audit's findings 11, 12 and 13.
 - command#23: project pages, new copy for each with images in the body.
 - command#24: the first real order, end to end.
-- Also his alone: `npm run github-auth` when that token lapses, and the
-  shelves on `/work/reading/`, which still hold one book.
+- command#77's last part: delete learn.'s old path-scoped Access app for
+  /share/ohana in Zero Trust (until then it answers 403).
+- Also his alone: `npm run github-auth` when that token lapses.
 
 ## Not ours, kept here until it moves
 
