@@ -197,7 +197,7 @@ None of them in the repo. `npx wrangler secret list` names them:
 | `WORK_INGEST_BLOCK` | the comma-separated words no rig feed may carry; a POST containing one, in any case, is refused with nothing stored. A secret, because this repository is public and must not name what it keeps out. Unset, every POST is refused | from his own terminal: `npx wrangler secret put WORK_INGEST_BLOCK` |
 | `PRINTFUL_TOKEN` | Sync Printful, and sending orders to Printful as drafts. A single-store private token from developers.printful.com/tokens, scopes `orders`, `sync_products` and `file_library` (widened 12 Nov 2026 so the products for Timon's art can be created by script; the same token is in `.env.local` for the scripts) | `npx wrangler secret put PRINTFUL_TOKEN` |
 | `VOTE_SALT` | salting the voter hash, which is guessable without it | `npx wrangler secret put VOTE_SALT` |
-| `OHANA_ACCESS_TEAM`, `OHANA_ACCESS_AUD` | verifying Ohana's service token on `learn.masterroachi.com/share/ohana` — see "Ohana's way in" below | `npx wrangler secret put OHANA_ACCESS_…` |
+| `OHANA_ACCESS_TEAM`, `OHANA_ACCESS_AUD` | **retired 25 Dec 2026**: /share/ohana is gone and nothing reads them; delete them when he says (`npx wrangler secret delete …`) | — |
 | `WORK_ACCESS_TEAM`, `WORK_ACCESS_AUD` | verifying his Access token on every private API, on work. (and the old admin, learn and tools) — see "work.masterroachi.com" below | piped on stdin, e.g. `printf %s "$TAG" \| npx wrangler secret put WORK_ACCESS_AUD` |
 | `TURNSTILE_SECRET` | the contact form's spam check — see "The contact form" below | from his own terminal: `npx wrangler secret put TURNSTILE_SECRET` |
 
@@ -397,7 +397,12 @@ allow-list are actually tested. Run it before deploying a change to
 
 ---
 
-### Ohana's way in
+### Ohana's way in (retired 25 Dec 2026)
+
+Removed with Learn, Cards, Reading and Habits: Ohana keeps its own habits and
+reads lessons from the library now. learn.'s /share/ohana forwards like the
+rest of learn. What follows is history.
+
 
 Built 2026-11-04. Ohana, the household app, reads the curriculums marked his,
 hers or both (`curriculums.audience`, migration 0021; set from the dashboard's
@@ -436,6 +441,8 @@ with RPC, each on a `Today` entrypoint whose contract is `worker/today-rpc.ts`
 | --- | --- | --- |
 | `CLIENTS_DUE` | `work-clients` | Sigma-T4 |
 | `OHANA_DUE` | `ohana` (also `notify(text, url)`, its web push) | Homie |
+| `KAME` | `kame`, entrypoint `Inside`: everything under work.'s /work/kame/ (25 Dec 2026) | Homie |
+| `KAME_TODAY` | `kame`, entrypoint `Today`: `now()`, the running block and today's protected hours, read by `/work/api/kame` | Homie |
 
 - **Deploy order:** both Workers go out with their `Today` entrypoint
   **before** this one. A binding to a Worker that does not exist fails this
@@ -445,12 +452,18 @@ with RPC, each on a `Today` entrypoint whose contract is `worker/today-rpc.ts`
   list reaches D1 or this repository. Each item's link must be https on its
   own source's host, or it is dropped. A source that throws, hangs past 3
   seconds or answers in the wrong shape is said on the page.
+- **Kame inside Work:** `kameRoute()` in worker/index.ts hands /work/kame/
+  (and /work/kame) on work. to `KAME` before anything else, with
+  `X-Work-Email` set from the verified Access token and any browser copy
+  dropped; an unverified request never reaches it. Its responses go back
+  untouched (its own headers, its service worker at /work/kame/sw.js). Kame
+  answers 401 to anyone but him.
 - **The morning reminder:** the `30 4 * * *` cron (06:30 in Johannesburg,
   after Ohana's quiet hours, 21:30 to 06:00) sends one line of counts, no
   titles, through Ohana's `notify`, linking to Today. Each day's run is a row
   in `morning_reminders` (migration 0041), shown under the block. `notify`
-  returning 0 means no phone has Ohana's notifications on, and is recorded as
-  not delivered; a delivered day is not sent again. Ohana's own morning
+  returning 0 means it reached no phone (none reachable, notifications off,
+  or already said today), and is recorded as not delivered; a delivered day is not sent again. Ohana's own morning
   pushes stay on until this one has been seen to arrive.
 - **Waiting on you, split:** the `needs-time` label marks a question that
   needs time. The deck shows the quick ones first; the answer route keeps the

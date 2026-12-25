@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { projectName, repoName } from '@/lib/work-posters';
 import { WORK_APPS, type ToolKey } from '@/lib/work-tools';
 import DoorIcon from '../DoorIcon';
-import { useLive } from '../home/live';
+import { getJson, useLive } from '../home/live';
 import { projectsToFix, waitingOrders, writingDrafts } from '../home/sources';
 import { age, Answer, Art, loadDue, needsTime, ref, type DueSource, type Item } from './parts';
 import board from './dashboard.module.css';
@@ -218,6 +218,45 @@ function DueSourceList({ source, today }: { source: DueSource; today: string }) 
   );
 }
 
+/** What Kame says now (/work/api/kame, Kame's Today entrypoint). */
+interface KameNow {
+  connected: boolean;
+  error?: string;
+  running?: { project: string; task: string; phase: string; startedAt: number; chimeAt: number | null; held: boolean } | null;
+  lightsOut?: string;
+  protected?: Array<{ name: string; start: string; end: string }>;
+}
+
+const loadKame = () => getJson<KameNow>('/work/api/kame');
+
+const PHASE: Record<string, string> = {
+  focus: 'focusing',
+  breakPending: 'break due',
+  break: 'on a break',
+  focusPending: 'back to focus',
+  paused: 'paused',
+};
+
+/** One line from Kame: the running block, or bedtime and the protected hours. */
+function KameLine() {
+  const [kame] = useLive(loadKame);
+  if (!kame?.connected) return null;
+  if (kame.error) return <p className={styles.reminder}>Kame: {kame.error}.</p>;
+  const r = kame.running;
+  const hhmm = (ms: number) => new Date(ms + 2 * 3_600_000).toISOString().slice(11, 16);
+  const text = r
+    ? `${r.project}${r.task ? `: ${r.task}` : ''}, ${PHASE[r.phase] ?? r.phase}${r.chimeAt && !r.held ? ` until ${hhmm(r.chimeAt)}` : ''}`
+    : 'nothing running';
+  const guarded = (kame.protected ?? []).map((p) => `${p.name} ${p.start}–${p.end}`).join(', ');
+  return (
+    <p className={styles.reminder}>
+      <a href="/work/kame/">Kame</a>: {text}
+      {kame.lightsOut ? ` · lights out ${kame.lightsOut}` : ''}
+      {guarded ? ` · protected: ${guarded}` : ''}
+    </p>
+  );
+}
+
 function DueElsewhere() {
   const [due] = useLive(loadDue);
   if (!due) return null;
@@ -235,6 +274,7 @@ function DueElsewhere() {
           {r.text ? ` · “${r.text}”` : ''}
         </p>
       )}
+      <KameLine />
     </div>
   );
 }

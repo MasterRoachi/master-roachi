@@ -150,6 +150,8 @@ export const WORK_APPS: WorkApp[] = [
       '/work/api/briefing',
       // The decision buttons (command#30).
       '/work/api/answer',
+      // What Kame is timing, for Today (25 Dec 2026).
+      '/work/api/kame',
     ],
     previews: ['/projects/', '/writing/', '/store/'],
   },
@@ -178,12 +180,13 @@ export const WORK_APPS: WorkApp[] = [
       // Commands left on 25 Dec 2026 for a button in the rig's dock (the agreed
       // changes). Its API and the agents feed stay until Omega says the feed
       // has stopped.
-      // Its own Worker on its own address, behind its own Access app, as
-      // Clients is (his go, 2026-11-11). The line says what it is, not where
-      // (his pick, 16 Dec 2026, work review p14).
+      // Inside Work since 25 Dec 2026 (the agreed changes): Homie's own Worker,
+      // answering /work/kame/ over a service binding (worker/index.ts,
+      // kameRoute). Not a page of this build, so `outside`: a plain link.
+      // The line says what it is (his pick, 16 Dec 2026, work review p14).
       {
         key: 'kame',
-        href: 'https://kame.masterroachi.com/',
+        href: '/work/kame/',
         name: 'Kame',
         what: 'Focus blocks: the day in timed stretches.',
         outside: true,

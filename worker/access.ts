@@ -1,11 +1,11 @@
 // Verifying a Cloudflare Access token for real.
 //
-// The /work routes only check that `cf-access-jwt-assertion` is PRESENT, a
-// backstop that leans on the Access policy in front of them. /share/ohana is
-// reached by another app with a service token, and its writes change his study
-// history, so the token is verified here: signature against the team's
-// published keys, audience, issuer and expiry. Anything short of that answers
-// as if the path did not exist.
+// Most /work routes only check that `cf-access-jwt-assertion` is PRESENT, a
+// backstop that leans on the Access policy in front of them. Where more is at
+// stake the token is verified here: signature against the team's published
+// keys, audience, issuer and expiry. The rig's ingest uses it, and so does
+// /work/kame/, which hands Kame the verified email. Anything short of that
+// answers as if the path did not exist.
 
 interface Jwk {
   kid: string;
@@ -77,15 +77,41 @@ export async function accessTokenValid(
   fetcher: typeof fetch = fetch,
   now: number = Date.now(),
 ): Promise<boolean> {
-  if (!team || !aud) return false;
+  return (await verifiedClaims(request, team, aud, fetcher, now)) !== null;
+}
+
+/**
+ * The signed-in person's email from a verified Access token, or null when the
+ * token does not verify or carries none. Used to tell Kame who is asking
+ * (the agreed changes of 25 Dec 2026: Kame inside Work).
+ */
+export async function accessEmail(
+  request: Request,
+  team: string | undefined,
+  aud: string | undefined,
+  fetcher: typeof fetch = fetch,
+  now: number = Date.now(),
+): Promise<string | null> {
+  const claims = await verifiedClaims(request, team, aud, fetcher, now);
+  return claims && typeof claims.email === 'string' && claims.email ? claims.email : null;
+}
+
+async function verifiedClaims(
+  request: Request,
+  team: string | undefined,
+  aud: string | undefined,
+  fetcher: typeof fetch,
+  now: number,
+): Promise<Record<string, unknown> | null> {
+  if (!team || !aud) return null;
   const token = request.headers.get('cf-access-jwt-assertion');
-  if (!token) return false;
+  if (!token) return null;
 
   const parts = token.split('.');
-  if (parts.length !== 3) return false;
+  if (parts.length !== 3) return null;
   const header = b64urlJson(parts[0]);
   const claims = b64urlJson(parts[1]);
-  if (!header || !claims || header.alg !== 'RS256' || typeof header.kid !== 'string') return false;
+  if (!header || !claims || header.alg !== 'RS256' || typeof header.kid !== 'string') return null;
 
   let keys: Map<string, CryptoKey>;
   try {
@@ -93,10 +119,10 @@ export async function accessTokenValid(
     // A key rotated since the cache was filled: one refresh, then give up.
     if (!keys.has(header.kid)) keys = await teamKeys(team, fetcher, true);
   } catch {
-    return false;
+    return null;
   }
   const key = keys.get(header.kid);
-  if (!key) return false;
+  if (!key) return null;
 
   const signed = await crypto.subtle.verify(
     'RSASSA-PKCS1-v1_5',
@@ -104,15 +130,15 @@ export async function accessTokenValid(
     b64urlBytes(parts[2]),
     new TextEncoder().encode(`${parts[0]}.${parts[1]}`),
   );
-  if (!signed) return false;
+  if (!signed) return null;
 
   const audiences = Array.isArray(claims.aud) ? claims.aud : [claims.aud];
-  if (!audiences.includes(aud)) return false;
-  if (claims.iss !== `https://${team}`) return false;
+  if (!audiences.includes(aud)) return null;
+  if (claims.iss !== `https://${team}`) return null;
   const seconds = now / 1000;
-  if (typeof claims.exp !== 'number' || claims.exp < seconds) return false;
-  if (typeof claims.nbf === 'number' && claims.nbf > seconds + 60) return false;
-  return true;
+  if (typeof claims.exp !== 'number' || claims.exp < seconds) return null;
+  if (typeof claims.nbf === 'number' && claims.nbf > seconds + 60) return null;
+  return claims;
 }
 
 /** For the tests: forget the cached keys. */

@@ -210,7 +210,7 @@ export async function sendMorningReminder(db: D1Database, env: DueEnv, now: Date
       return void (await record(text, null, 'Ohana didn’t answer'));
     }
     const n = typeof reached === 'number' && Number.isFinite(reached) ? Math.max(0, Math.floor(reached)) : 0;
-    await record(text, n, n > 0 ? null : 'no phone has notifications on');
+    await record(text, n, n > 0 ? null : 'reached no phone (not reachable, notifications off, or already said today)');
   } catch {
     await record('', null, 'the reminder could not be put together');
   }

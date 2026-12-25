@@ -44,10 +44,10 @@ import type { PaymentResult, TillRpc } from './till-rpc';
 import { artistCut } from '../lib/artist-cut';
 import type { LeadsRpc } from './enquiry-rpc';
 import { handleEnquiry } from './enquiry';
-import { accessTokenValid } from './access';
+import { accessEmail, accessTokenValid } from './access';
 import { manifestFor, previewPage, routeApexWork, routeApp } from './apps';
 import { routeLibrary } from './library';
-import { isWorkHost } from '../lib/work-tools';
+import { isWorkHost, WORK_HOST } from '../lib/work-tools';
 import { pollWork, readBoard } from './work-board';
 import { handleIngest, readAgents, readBriefing, readReadingNow, readRig } from './feeds';
 import { readGame, readGames, serveGameMedia, type MediaBucket } from './games';
@@ -243,6 +243,15 @@ interface Env {
    */
   CLIENTS_DUE?: TodayRpc;
   OHANA_DUE?: OhanaRpc;
+
+  /**
+   * Kame inside Work (the agreed changes of 25 Dec 2026; Homie's Worker
+   * `kame`): `Inside` answers everything under /work/kame/, told who is asking
+   * by X-Work-Email; `Today` says what block is running, for Today. See
+   * kameRoute() and /work/api/kame.
+   */
+  KAME?: { fetch(request: Request): Promise<Response> };
+  KAME_TODAY?: { now(): Promise<unknown> };
 
   /**
    * The Access application(s) in front of /work and the three apps: the team
@@ -452,6 +461,30 @@ async function resendSales(env: Env): Promise<void> {
   } catch {
     // The next run tries again.
   }
+}
+
+/**
+ * /work/kame/ on work.: handed whole to Kame's Worker over its binding, with
+ * the email from the verified Access token as X-Work-Email (any copy the
+ * browser sent is dropped). Kame answers 401 to anyone but him. Its responses
+ * go back untouched, its own headers and service worker included: this is
+ * called before secured(). Null for any other address.
+ */
+async function kameRoute(request: Request, env: Env): Promise<Response | null> {
+  const url = new URL(request.url);
+  if (url.hostname !== WORK_HOST || !(url.pathname === '/work/kame' || url.pathname.startsWith('/work/kame/'))) return null;
+  if (!env.KAME) return null;
+  let email: string | null = null;
+  for (const aud of (env.WORK_ACCESS_AUD ?? '').split(',').map((a) => a.trim()).filter(Boolean)) {
+    email = await accessEmail(request, env.WORK_ACCESS_TEAM, aud);
+    if (email) break;
+  }
+  if (!email) return null;
+  const headers = new Headers(request.headers);
+  headers.delete('x-work-email');
+  headers.set('x-work-email', email);
+  // The same request, method, query and body, with only the headers changed.
+  return env.KAME.fetch(new Request(request, { headers, redirect: 'manual' }));
 }
 
 async function quoteFor(
@@ -1628,6 +1661,17 @@ async function handle(request: Request, env: Env): Promise<Response> {
 
     // What is due in the CRM and Ohana, read now and never stored, and the
     // morning reminder's last run. See worker/due.ts.
+    // What Kame is timing now, and today's protected hours, for Today.
+    if (route === '/work/api/kame') {
+      if (!(await privateAllowed(request, url, env))) return env.ASSETS.fetch(request);
+      if (!env.KAME_TODAY) return json({ connected: false }, 200);
+      try {
+        return json({ connected: true, ...((await env.KAME_TODAY.now()) as object) }, 200);
+      } catch {
+        return json({ connected: true, error: 'Kame didn’t answer' }, 200);
+      }
+    }
+
     if (route === '/work/api/due') {
       if (!(await privateAllowed(request, url, env))) return env.ASSETS.fetch(request);
       if (request.method !== 'GET') return json({ error: 'GET only' }, 405);
@@ -2028,6 +2072,8 @@ const RETIRED_PAGES: Record<string, string> = {
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
+    const kame = await kameRoute(request, env);
+    if (kame) return kame;
     return secured(await handle(request, env));
   },
 

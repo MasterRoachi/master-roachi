@@ -4104,7 +4104,7 @@ check('other paths hit ASSETS', (await res.text()) === '404 page', '');
   const row = () => db.sqlite.prepare("select * from morning_reminders where day = '2026-12-25'").get();
   await due.sendMorningReminder(db, { CLIENTS_DUE: crm, OHANA_DUE: ohana(0) }, at);
   check('reminder: sent through Ohana with counts and Today\'s link', sent.length === 1 && sent[0][0] === '1 quick answer, 1 question that needs time, 5 things due' && sent[0][1] === 'https://work.masterroachi.com/work/', JSON.stringify(sent));
-  check('reminder: 0 phones is recorded as not delivered', row().reached === 0 && row().error === 'no phone has notifications on', JSON.stringify(row()));
+  check('reminder: 0 phones is recorded as not delivered', row().reached === 0 && row().error === 'reached no phone (not reachable, notifications off, or already said today)', JSON.stringify(row()));
   await due.sendMorningReminder(db, { CLIENTS_DUE: crm, OHANA_DUE: ohana(2) }, at);
   check('reminder: an undelivered day may be tried again', sent.length === 2 && row().reached === 2 && row().error === null, JSON.stringify(row()));
   await due.sendMorningReminder(db, { CLIENTS_DUE: crm, OHANA_DUE: ohana(2) }, at);
@@ -4514,6 +4514,41 @@ check('other paths hit ASSETS', (await res.text()) === '404 page', '');
   r = await worker.fetch(new Request('https://masterroachi.com/api/reading'), wEnv);
   got = await r.json();
   check('reading api: an empty list empties it', got.books.length === 0, JSON.stringify(got));
+  // Kame inside Work (25 Dec 2026): /work/kame/ goes to Kame's binding with the
+  // verified email, the browser's own copy dropped, the response untouched.
+  {
+    const kameSeen = [];
+    const kame = { fetch: async (req) => { kameSeen.push({ url: req.url, method: req.method, email: req.headers.get('x-work-email'), body: req.body ? await req.text() : null }); return new Response('kame page', { status: 200, headers: { 'content-security-policy': "default-src 'self'", 'x-kame': '1' } }); } };
+    const kEnv = { ...env, KAME: kame, WORK_ACCESS_TEAM: TEAM, WORK_ACCESS_AUD: 'other-aud, human-aud' };
+    const signedIn = await sign({ aud: ['human-aud'], iss: `https://${TEAM}`, exp, email: 'him@example.com' });
+    const realFetchK = globalThis.fetch;
+    globalThis.fetch = async (input, init) => (String(input).includes('/cdn-cgi/access/certs') ? certs(input) : realFetchK(input, init));
+    try {
+      r = await worker.fetch(new Request('https://work.masterroachi.com/work/kame/start?x=1', { method: 'POST', headers: { 'cf-access-jwt-assertion': signedIn, 'x-work-email': 'someone@else.com' }, body: '{"a":1}' }), kEnv);
+      check(
+        'kame: a signed-in request goes to Kame with the verified email, the browser\'s copy dropped, method, query and body kept',
+        r.status === 200 && (await r.text()) === 'kame page' && kameSeen.length === 1 && kameSeen[0].email === 'him@example.com' && kameSeen[0].url.endsWith('/work/kame/start?x=1') && kameSeen[0].method === 'POST' && kameSeen[0].body === '{"a":1}',
+        JSON.stringify(kameSeen),
+      );
+      check('kame: its own headers come back untouched', r.headers.get('content-security-policy') === "default-src 'self'" && r.headers.get('x-kame') === '1', r.headers.get('content-security-policy'));
+      r = await worker.fetch(new Request('https://work.masterroachi.com/work/kame', { headers: { 'cf-access-jwt-assertion': signedIn } }), kEnv);
+      check('kame: /work/kame without the slash goes to Kame too', kameSeen.length === 2, '');
+      r = await worker.fetch(new Request('https://work.masterroachi.com/work/kame/', { headers: { 'cf-access-jwt-assertion': 'stub-jwt', 'x-work-email': 'him@example.com' } }), kEnv);
+      check('kame: an unverified token never reaches Kame', kameSeen.length === 2 && r.status !== 200, String(r.status));
+      r = await worker.fetch(new Request('https://work.masterroachi.com/work/kamex/', { headers: { 'cf-access-jwt-assertion': signedIn } }), kEnv);
+      check('kame: a path that only starts the same is not Kame\'s', kameSeen.length === 2, '');
+      r = await worker.fetch(new Request('https://masterroachi.com/work/kame/', { headers: { 'cf-access-jwt-assertion': signedIn } }), kEnv);
+      check('kame: only on work.', kameSeen.length === 2, '');
+    } finally {
+      globalThis.fetch = realFetchK;
+    }
+    r = await worker.fetch(new Request('https://work.masterroachi.com/work/api/kame', { headers: { 'cf-access-jwt-assertion': 'stub-jwt' } }), { ...wEnv, KAME_TODAY: { now: async () => ({ running: null, lightsOut: '23:00', protected: [] }) } });
+    got = await r.json();
+    check('kame api: Today hears what Kame is timing', r.status === 200 && got.connected === true && got.lightsOut === '23:00' && got.running === null, JSON.stringify(got));
+    r = await worker.fetch(new Request('https://work.masterroachi.com/work/api/kame', { headers: { 'cf-access-jwt-assertion': 'stub-jwt' } }), wEnv);
+    got = await r.json();
+    check('kame api: without the binding, not connected', got.connected === false, JSON.stringify(got));
+  }
   r = await worker.fetch(new Request('https://work.masterroachi.com/work/api/briefing'), wEnv);
   check('briefing api: refused without Access', !(r.headers.get('content-type') ?? '').includes('application/json'), String(r.status));
   r = await worker.fetch(new Request('https://work.masterroachi.com/work/api/briefing', { headers: { 'cf-access-jwt-assertion': 'stub-jwt' } }), wEnv);

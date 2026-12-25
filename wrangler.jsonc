@@ -189,7 +189,10 @@
 		{ "binding": "LEADS", "service": "work-clients", "entrypoint": "Leads" },
 		{ "binding": "TILL", "service": "work-clients-public", "entrypoint": "Till" },
 		{ "binding": "CLIENTS_DUE", "service": "work-clients", "entrypoint": "Today" },
-		{ "binding": "OHANA_DUE", "service": "ohana", "entrypoint": "Today" }
+		{ "binding": "OHANA_DUE", "service": "ohana", "entrypoint": "Today" },
+		// Kame inside Work (25 Dec 2026): /work/kame/ goes to Inside, Today asks Today.
+		{ "binding": "KAME", "service": "kame", "entrypoint": "Inside" },
+		{ "binding": "KAME_TODAY", "service": "kame", "entrypoint": "Today" }
 	],
 
 	"kv_namespaces": [
