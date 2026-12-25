@@ -67,7 +67,7 @@ import { manifestFor, previewPage, routeApexWork, routeApp } from './apps';
 import { routeLibrary } from './library';
 import { isWorkHost } from '../lib/work-tools';
 import { pollWork, readBoard } from './work-board';
-import { handleIngest, readAgents, readBriefing, readRig } from './feeds';
+import { handleIngest, readAgents, readBriefing, readReadingNow, readRig } from './feeds';
 import { readGame, readGames, serveGameMedia, type MediaBucket } from './games';
 import { checklistCounts, readChecklist, readChecklists, readFiles, readSection, serveFile, setTick } from './workshop';
 import { readDoc, readDocSet } from './game-docs';
@@ -3327,6 +3327,22 @@ async function handle(request: Request, env: Env): Promise<Response> {
         return json({ started: true, commit }, 200);
       } catch (error) {
         return json({ error: String(error instanceof Error ? error.message : error) }, 502);
+      }
+    }
+
+    // What he is reading now, for the public site (the agreed changes of 25
+    // Dec 2026): title and author only, from his library's feed, the last
+    // list kept so it answers while the rig sleeps. Public and read only.
+    if (route === '/api/reading') {
+      if (request.method !== 'GET' && request.method !== 'HEAD') return json({ error: 'method not allowed' }, 405);
+      if (!env.DB) return json({ books: [], generatedAt: null }, 200);
+      try {
+        const reading = await readReadingNow(env.DB);
+        return new Response(JSON.stringify(reading), {
+          headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=300' },
+        });
+      } catch {
+        return json({ books: [], generatedAt: null }, 200);
       }
     }
 

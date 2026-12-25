@@ -13,7 +13,7 @@
 //            list is the WORK_INGEST_BLOCK secret (comma-separated), never
 //            this file: the repository is public and must not name what it
 //            keeps out. Unset, every POST is refused (503), failing closed.
-//   ENVELOPE {feed: "hosts" | "repos" | "projects" | "briefing" | "games" | "game_docs" | "agents", version: 1, generated_at
+//   ENVELOPE {feed: "hosts" | "repos" | "projects" | "briefing" | "games" | "game_docs" | "agents" | "reading_now", version: 1, generated_at
 //            (UTC ISO), host: "rig", items: [...]}. Anything else is a 400.
 //   ORDER    Idempotent on (feed, generated_at): a repeat is 200
 //            {duplicate: true}. An older generated_at than the newest stored
@@ -40,6 +40,11 @@
 //            name). An item without a known kind, a name or `does` is a 400.
 //            Read back by readAgents() for /work/api/commands.
 //
+//   READING  (the agreed changes, 25 Dec 2026; Homie's library) the books he
+//            is reading now, the whole list each time: [{title, author?}], at
+//            most 20, key (title, author). Served to the public site by
+//            readReadingNow() at GET /api/reading: title and author only.
+//
 // The board reads it back through /work/api/feeds: hosts with an alert, repos
 // dirty, ahead, behind or with a failed fetch, and each feed's age. A feed
 // whose last snapshot is over 36 hours old is stale.
@@ -51,7 +56,7 @@ import { accessTokenValid } from './access';
 import type { D1Database, D1Statement } from './db';
 import { ingestGameDocs } from './game-docs';
 
-export const FEEDS = ['hosts', 'repos', 'projects', 'briefing', 'games', 'game_docs', 'agents'] as const;
+export const FEEDS = ['hosts', 'repos', 'projects', 'briefing', 'games', 'game_docs', 'agents', 'reading_now'] as const;
 export type Feed = (typeof FEEDS)[number];
 
 export const MAX_BODY = 1_000_000;
@@ -243,6 +248,17 @@ const TABLES: Record<
       ['twin', (i) => str(i.twin, 100)],
     ],
   },
+  // The public site's Reading: what he is reading now, from his library.
+  reading_now: {
+    table: 'feed_reading_now',
+    key: 'title',
+    columns: [
+      ['id', (i) => (str(i.title, 200) ? `${str(i.title, 200)}|${str(i.author, 200) ?? ''}` : null)],
+      ['title', (i) => str(i.title, 200)],
+      ['author', (i) => str(i.author, 200)],
+      ['position', (i) => (typeof i.position === 'number' ? i.position : 0)],
+    ],
+  },
 };
 
 export interface IngestEnv {
@@ -309,6 +325,9 @@ export async function handleIngest(
   const spec = TABLES[feed as Exclude<Feed, 'games' | 'game_docs'>];
   if (feed === 'agents' && envelope.items.length > 300) return answer({ error: 'At most 300 items' }, 400);
   if (feed === 'briefing' && envelope.items.length !== 1) return answer({ error: 'The briefing is one item' }, 400);
+  if (feed === 'reading_now' && envelope.items.length > 20) return answer({ error: 'At most 20 books' }, 400);
+  // Their order is the list's order: the library sends the book first that it wants first.
+  if (feed === 'reading_now') envelope.items.forEach((item, n) => { if (item && typeof item === 'object') (item as Row).position = n; });
   const rows: unknown[][] = [];
   const seen = new Set<string>();
   for (const item of envelope.items) {
@@ -674,4 +693,15 @@ export async function readAgents(db: D1Database, now: Date = new Date()): Promis
     stale: !run || now.getTime() - Date.parse(run.generated_at) > STALE_HOURS * 3_600_000,
     commands,
   };
+}
+
+/** The public site's Reading list, as GET /api/reading serves it. */
+export async function readReadingNow(db: D1Database): Promise<{ books: Array<{ title: string; author: string | null }>; generatedAt: string | null }> {
+  const rows = await db
+    .prepare('SELECT title, author FROM feed_reading_now ORDER BY position, title')
+    .all<{ title: string; author: string | null }>();
+  const run = await db
+    .prepare("SELECT generated_at FROM feed_runs WHERE feed = 'reading_now' ORDER BY generated_at DESC LIMIT 1")
+    .first<{ generated_at: string }>();
+  return { books: rows.results.map((r) => ({ title: r.title, author: r.author })), generatedAt: run?.generated_at ?? null };
 }

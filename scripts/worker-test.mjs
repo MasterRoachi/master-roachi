@@ -326,6 +326,7 @@ function sqliteD1() {
   sqlite.exec(fs.readFileSync('migrations/0036_agents_feed.sql', 'utf8'));
   sqlite.exec(fs.readFileSync('migrations/0037_project_cards.sql', 'utf8'));
   sqlite.exec(fs.readFileSync('migrations/0041_morning_reminders.sql', 'utf8'));
+  sqlite.exec(fs.readFileSync('migrations/0042_reading_now.sql', 'utf8'));
   const d1 = {
     sqlite,
     broken: false,
@@ -6243,6 +6244,28 @@ check('other paths hit ASSETS', (await res.text()) === '404 page', '');
   r = await worker.fetch(new Request('https://work.masterroachi.com/work/api/commands', { headers: { 'cf-access-jwt-assertion': 'stub-jwt' } }), wEnv);
   got = await r.json();
   check('commands api: serves the list through Access', r.status === 200 && got.commands.length === 1 && got.commands[0].name === 'Madeup', JSON.stringify(got).slice(0, 120));
+  // The public site's Reading, from the library (25 Dec 2026).
+  const reading = (generated_at, items) => ({ feed: 'reading_now', version: 1, generated_at, host: 'rig', items });
+  r = await post(reading('2026-12-25T20:00:00Z', Array.from({ length: 21 }, (_, n) => ({ title: `Book ${n}` }))));
+  check('reading: more than 20 books is a 400', r.status === 400, String(r.status));
+  r = await post(reading('2026-12-25T20:00:00Z', [{ author: 'No Title' }]));
+  check('reading: a book without a title is a 400', r.status === 400, String(r.status));
+  r = await post(reading('2026-12-25T20:00:00Z', [{ title: 'Second Made-up Book', author: 'A. Writer', notes: 'private' }, { title: 'First Made-up Book' }]));
+  check('reading: a good list is stored', r.status === 200 && db.sqlite.prepare('select count(*) n from feed_reading_now').get().n === 2, String(r.status));
+  r = await worker.fetch(new Request('https://masterroachi.com/api/reading'), wEnv);
+  got = await r.json();
+  check(
+    'reading api: public, in the order sent, title and author only',
+    r.status === 200 && JSON.stringify(got.books) === JSON.stringify([{ title: 'Second Made-up Book', author: 'A. Writer' }, { title: 'First Made-up Book', author: null }]) &&
+      got.generatedAt === '2026-12-25T20:00:00Z' && (r.headers.get('cache-control') ?? '').includes('max-age'),
+    JSON.stringify(got),
+  );
+  r = await worker.fetch(new Request('https://masterroachi.com/api/reading', { method: 'POST', body: '{}' }), wEnv);
+  check('reading api: read only', r.status === 405, String(r.status));
+  r = await post(reading('2026-12-25T21:00:00Z', []));
+  r = await worker.fetch(new Request('https://masterroachi.com/api/reading'), wEnv);
+  got = await r.json();
+  check('reading api: an empty list empties it', got.books.length === 0, JSON.stringify(got));
   r = await worker.fetch(new Request('https://work.masterroachi.com/work/api/briefing'), wEnv);
   check('briefing api: refused without Access', !(r.headers.get('content-type') ?? '').includes('application/json'), String(r.status));
   r = await worker.fetch(new Request('https://work.masterroachi.com/work/api/briefing', { headers: { 'cf-access-jwt-assertion': 'stub-jwt' } }), wEnv);
