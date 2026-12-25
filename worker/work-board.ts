@@ -34,20 +34,49 @@ import type { D1Database } from './db';
 
 const OWNER = 'MasterRoachi';
 
-/** Who keeps each group, as work-issue files it (~/.local/bin/work-issue, KEEPER). */
+/**
+ * Who keeps each group, as work-issue files it (~/.local/bin/work-issue,
+ * KEEPER). The groups follow his categories of 26 Dec 2026, Work, Family and
+ * Projects: work and family are their own; the rest are Projects' sub-levels.
+ */
 export const KEEPERS: Record<string, string> = {
+  work: 'Sigma-T4',
+  family: 'Homie',
   games: 'Aeowyn & Theodyn',
-  world: 'Bjorn',
+  terrath: 'Bjorn',
   orthodox: 'Orthobot',
   site: 'Fjord',
   tools: 'Omega',
-  home: 'Homie',
-  clients: 'Sigma-T4',
-  overseer: 'Claude',
+  pc: 'Claude',
 };
 
 /** The groups in the order the page lists them (the Work project's own order). */
-export const GROUP_ORDER = ['games', 'world', 'orthodox', 'site', 'tools', 'home', 'clients', 'overseer'];
+export const GROUP_ORDER = ['work', 'family', 'games', 'terrath', 'orthodox', 'site', 'tools', 'pc'];
+
+/**
+ * The labels from before 26 Dec 2026, read as their new names, so nothing
+ * drops off the board while the rig renames them.
+ */
+export const OLD_GROUPS: Record<string, string> = {
+  clients: 'work',
+  home: 'family',
+  world: 'terrath',
+  overseer: 'pc',
+};
+
+/**
+ * A keeper:<name> label wins over the group's keeper (Kame is Tools' but
+ * Homie's). The name is shown as the keeper list spells it when it is one of
+ * them, else with a capital.
+ */
+function keeperFrom(labels: string[], group: string): string | null {
+  const named = labels.find((l) => l.toLowerCase().startsWith('keeper:'))?.slice('keeper:'.length).trim();
+  if (!named) return KEEPERS[group] ?? null;
+  const known = Object.values(KEEPERS)
+    .flatMap((k) => k.split(' & '))
+    .find((k) => k.toLowerCase() === named.toLowerCase());
+  return (known ?? named.charAt(0).toUpperCase() + named.slice(1)).slice(0, 40);
+}
 
 export type WorkStatus = 'Waiting on you' | 'Answered' | 'Doing' | 'Up next' | 'Inbox' | 'Open' | 'Waiting on others';
 
@@ -96,8 +125,9 @@ export function toItem(issue: GitHubIssue): WorkItem | null {
   if (issue.pull_request) return null;
   const repo = issue.repository_url.replace(/^https:\/\/api\.github\.com\/repos\//, '');
   const labels = issue.labels.map((l) => (typeof l === 'string' ? l : l.name ?? '')).filter(Boolean);
-  const group = labels.find((l) => l.startsWith('group:'))?.slice('group:'.length).toLowerCase();
-  if (!group) return null;
+  const label = labels.find((l) => l.startsWith('group:'))?.slice('group:'.length).toLowerCase();
+  if (!label) return null;
+  const group = OLD_GROUPS[label] ?? label;
   const status: WorkStatus = labels.includes('answered')
     ? 'Answered'
     : labels.includes('needs-decision')
@@ -118,7 +148,7 @@ export function toItem(issue: GitHubIssue): WorkItem | null {
     url: issue.html_url,
     status,
     group,
-    keeper: KEEPERS[group] ?? null,
+    keeper: keeperFrom(labels, group),
     labels,
     recommended: recommendation(issue.body),
     created_at: issue.created_at,

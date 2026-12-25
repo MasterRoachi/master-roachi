@@ -2,7 +2,7 @@
 
 import { useState, type CSSProperties } from 'react';
 import { getJson } from '../home/live';
-import { GROUP_COLOURS, POSTERS, projectName, repoName } from '@/lib/work-posters';
+import { GROUP_COLOURS, GROUP_NAMES, POSTERS, projectName, repoName } from '@/lib/work-posters';
 import styles from './dashboard.module.css';
 
 // What Today's band (Waiting.tsx) and the board below it (Dashboard.tsx)
@@ -124,7 +124,7 @@ export function ago(iso: string): string {
 }
 
 /** "Site", from "site". */
-export const groupName = (group: string) => group.charAt(0).toUpperCase() + group.slice(1);
+export const groupName = (group: string) => GROUP_NAMES[group] ?? group.charAt(0).toUpperCase() + group.slice(1);
 
 /** The issue's short reference, as GitHub writes it. */
 export const ref = (item: Item) => `${repoName(item.repo)}#${item.number}`;

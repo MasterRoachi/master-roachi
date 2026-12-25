@@ -31,14 +31,26 @@ export const POSTERS: Record<string, Poster> = {
 
 /** Each group's colour, as work-issue gives its group: label on GitHub. */
 export const GROUP_COLOURS: Record<string, string> = {
-  overseer: '#9e9e9e',
+  work: '#ad1457',
+  family: '#d84315',
   games: '#7b3fe4',
-  world: '#2e7d32',
+  terrath: '#2e7d32',
   orthodox: '#b8860b',
   site: '#1565c0',
   tools: '#546e7a',
-  home: '#d84315',
-  clients: '#ad1457',
+  pc: '#9e9e9e',
+};
+
+/** Each group's name on the page (his categories, 26 Dec 2026). The rest are Projects' sub-levels. */
+export const GROUP_NAMES: Record<string, string> = {
+  work: 'Work',
+  family: 'Family',
+  games: 'Games',
+  terrath: 'Terrath',
+  orthodox: 'Orthodox',
+  site: 'Site',
+  tools: 'Tools',
+  pc: 'PC and agents',
 };
 
 /** A repository's short name, from owner/name. */

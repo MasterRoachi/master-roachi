@@ -3071,7 +3071,15 @@ check('other paths hit ASSETS', (await res.text()) === '404 page', '');
   check('board: Omega\'s status labels name Inbox, Up next and Doing', wb.toItem(issue(1, ['group:site', 'status:inbox'])).status === 'Inbox' && wb.toItem(issue(1, ['group:site', 'status:up-next'])).status === 'Up next' && wb.toItem(issue(1, ['group:site', 'status:doing'])).status === 'Doing', '');
   check('board: the waiting labels win over a status label', wb.toItem(issue(1, ['group:site', 'status:doing', 'needs-decision'])).status === 'Waiting on you' && wb.toItem(issue(1, ['group:site', 'status:inbox', 'waiting'])).status === 'Waiting on others', '');
   check('board: answered wins over everything, as Answered', wb.toItem(issue(1, ['group:site', 'answered', 'needs-decision', 'status:doing'])).status === 'Answered', '');
-  check('board: the group and its keeper come from the group: label', wb.toItem(issue(1, ['group:world'])).group === 'world' && wb.toItem(issue(1, ['group:world'])).keeper === 'Bjorn' && wb.toItem(issue(1, ['group:site'])).repo === 'MasterRoachi/example', '');
+  check('board: the group and its keeper come from the group: label', wb.toItem(issue(1, ['group:terrath'])).group === 'terrath' && wb.toItem(issue(1, ['group:terrath'])).keeper === 'Bjorn' && wb.toItem(issue(1, ['group:site'])).repo === 'MasterRoachi/example', '');
+  // His categories of 26 Dec 2026: the old labels read as the new ones while the rig renames them.
+  check(
+    'board: an old label is read as its new group, with its keeper',
+    [['clients', 'work', 'Sigma-T4'], ['home', 'family', 'Homie'], ['world', 'terrath', 'Bjorn'], ['overseer', 'pc', 'Claude']].every(([o, n, k]) => wb.toItem(issue(1, [`group:${o}`])).group === n && wb.toItem(issue(1, [`group:${o}`])).keeper === k),
+    JSON.stringify(wb.toItem(issue(1, ['group:clients']))),
+  );
+  check('board: a keeper: label wins over the group\'s keeper, spelt as the list spells it', wb.toItem(issue(1, ['group:tools', 'keeper:homie'])).keeper === 'Homie' && wb.toItem(issue(1, ['group:games', 'keeper:theodyn'])).keeper === 'Theodyn' && wb.toItem(issue(1, ['group:tools'])).keeper === 'Omega', '');
+  check('board: the groups list in his order', wb.GROUP_ORDER.join(' ') === 'work family games terrath orthodox site tools pc', wb.GROUP_ORDER.join(' '));
   check('board: an issue with no group, and a pull request, are not work', wb.toItem(issues[4]) === null && wb.toItem(issues[5]) === null, '');
 
   const db = sqliteD1();
@@ -3100,7 +3108,7 @@ check('other paths hit ASSETS', (await res.text()) === '404 page', '');
   await wb.pollWork(db, 'tok', new Date(), github([issues]));
   const board = await wb.readBoard(db);
   check('board: Waiting on you first, oldest first, with its recommendation', board.waiting.map((i) => i.number).join() === '1,3' && board.waiting[1].recommended === 'take option A.', JSON.stringify(board.waiting.map((i) => [i.number, i.recommended])));
-  check('board: the groups in the Work project\'s order', board.groups.map((g) => g.group).join() === 'world,site', board.groups.map((g) => g.group).join());
+  check('board: the groups in the Work project\'s order', board.groups.map((g) => g.group).join() === 'terrath,site', board.groups.map((g) => g.group).join());
   check('board: each group by status: waiting on you, doing, waiting on others', board.groups[1].items.map((i) => i.status).join('|') === 'Waiting on you|Doing|Waiting on others', board.groups[1].items.map((i) => i.status).join('|'));
   check('board: labels come back as a list', Array.isArray(board.groups[1].items[0].labels), '');
   check('board: no cards yet is an empty map', JSON.stringify(board.cards) === '{}', JSON.stringify(board.cards));
