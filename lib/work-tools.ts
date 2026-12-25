@@ -61,6 +61,7 @@ export type ToolKey =
   | 'writing'
   | 'clients'
   | 'ohana'
+  | 'ideas'
   | 'kame-now'
   | 'kame-tasks'
   | 'kame-review'
@@ -144,6 +145,8 @@ export const WORK_APPS: WorkApp[] = [
         what: 'The design business: today, the pipeline, accounts and the map.',
         outside: true,
       },
+      // One page of ideas: games, apps and Terrath pitches (25 Dec 2026).
+      { key: 'ideas', href: '/work/ideas/', name: 'Ideas', what: 'Games, apps and Terrath pitches, kept in one list.' },
       // Moved here from Tools on 26 Dec 2026 (his word: "for now just add
       // ohana to the admin list").
       {
@@ -174,6 +177,7 @@ export const WORK_APPS: WorkApp[] = [
       '/work/api/answer',
       // What Kame is timing, for Today (25 Dec 2026).
       '/work/api/kame',
+      '/work/api/ideas',
     ],
     previews: ['/projects/', '/writing/', '/store/'],
   },

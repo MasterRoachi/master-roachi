@@ -13,7 +13,7 @@
 //            list is the WORK_INGEST_BLOCK secret (comma-separated), never
 //            this file: the repository is public and must not name what it
 //            keeps out. Unset, every POST is refused (503), failing closed.
-//   ENVELOPE {feed: "hosts" | "repos" | "projects" | "briefing" | "games" | "game_docs" | "agents" | "reading_now", version: 1, generated_at
+//   ENVELOPE {feed: "hosts" | "repos" | "projects" | "briefing" | "games" | "game_docs" | "agents" | "reading_now" | "ideas", version: 1, generated_at
 //            (UTC ISO), host: "rig", items: [...]}. Anything else is a 400.
 //   ORDER    Idempotent on (feed, generated_at): a repeat is 200
 //            {duplicate: true}. An older generated_at than the newest stored
@@ -53,10 +53,11 @@
 // tests or anything else here: it is read at runtime only.
 
 import { accessTokenValid } from './access';
+import { ingestIdeas, seedRows } from './ideas';
 import type { D1Database, D1Statement } from './db';
 import { ingestGameDocs } from './game-docs';
 
-export const FEEDS = ['hosts', 'repos', 'projects', 'briefing', 'games', 'game_docs', 'agents', 'reading_now'] as const;
+export const FEEDS = ['hosts', 'repos', 'projects', 'briefing', 'games', 'game_docs', 'agents', 'reading_now', 'ideas'] as const;
 export type Feed = (typeof FEEDS)[number];
 
 export const MAX_BODY = 1_000_000;
@@ -155,7 +156,7 @@ function agentId(i: Row): string | null {
 
 /** Each feed's table, its key, and how one item becomes its columns. */
 const TABLES: Record<
-  Exclude<Feed, 'games' | 'game_docs'>,
+  Exclude<Feed, 'games' | 'game_docs' | 'ideas'>,
   { table: string; key: string; columns: Array<[string, (item: Row) => unknown]> }
 > = {
   hosts: {
@@ -322,7 +323,21 @@ export async function handleIngest(
 
   if (feed === 'games') return ingestGame(env.DB, envelope.items, generatedAt, now);
   if (feed === 'game_docs') return ingestGameDocs(env.DB, envelope.items, generatedAt, now, answer, KEEP_RUNS);
-  const spec = TABLES[feed as Exclude<Feed, 'games' | 'game_docs'>];
+  if (feed === 'ideas') {
+    // The ideas page's seed (worker/ideas.ts): it only adds keys not already
+    // there, so it never undoes an edit or a drop made on the page.
+    const checked = seedRows(envelope.items);
+    if ('error' in checked) return answer({ error: checked.error }, 400);
+    const repeatRun = await env.DB.prepare('SELECT 1 AS hit FROM feed_runs WHERE feed = ?1 AND generated_at = ?2').bind(feed, generatedAt).first();
+    if (repeatRun) return answer({ duplicate: true }, 200);
+    const added = await ingestIdeas(env.DB, checked.rows);
+    await env.DB
+      .prepare('INSERT INTO feed_runs (feed, generated_at, received_at, host, items) VALUES (?1, ?2, ?3, ?4, ?5)')
+      .bind(feed, generatedAt, now.toISOString(), 'rig', checked.rows.length)
+      .run();
+    return answer({ stored: added, sent: checked.rows.length, feed, generated_at: generatedAt }, 200);
+  }
+  const spec = TABLES[feed as Exclude<Feed, 'games' | 'game_docs' | 'ideas'>];
   if (feed === 'agents' && envelope.items.length > 300) return answer({ error: 'At most 300 items' }, 400);
   if (feed === 'briefing' && envelope.items.length !== 1) return answer({ error: 'The briefing is one item' }, 400);
   if (feed === 'reading_now' && envelope.items.length > 20) return answer({ error: 'At most 20 books' }, 400);

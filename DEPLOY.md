@@ -452,6 +452,10 @@ with RPC, each on a `Today` entrypoint whose contract is `worker/today-rpc.ts`
   list reaches D1 or this repository. Each item's link must be https on its
   own source's host, or it is dropped. A source that throws, hangs past 3
   seconds or answers in the wrong shape is said on the page.
+- **Ideas (feed `ideas`, 26 Dec 2026):** the ideas page's seed, sent once
+  over the ingest like any feed: `{key, title, kind: game|app|terrath, what,
+  by}`. It only adds keys not already in `ideas` (migration 0044) and never
+  edits or removes one, so it cannot undo his edits or drops on the page.
 - **Kame inside Work:** /work/kame/ is Work's own page (app/work/kame/),
   holding Kame in a frame at /work/kame/app/#<view>, with Kame's four views in
   the sidebar (26 Dec 2026). `kameRoute()` in worker/index.ts hands every

@@ -66,6 +66,13 @@ const TOOLS: Record<ToolKey, React.ReactNode> = {
       <path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z" />
     </>
   ),
+  // Ideas: a light bulb.
+  ideas: (
+    <>
+      <path d="M9 17.5h6M10 20.5h4" />
+      <path d="M12 3.5a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V17.5h5v-1.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3.5z" />
+    </>
+  ),
   // A roof over a heart: home, and the people in it.
   ohana: (
     <>

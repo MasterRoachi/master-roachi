@@ -338,6 +338,7 @@ function sqliteD1() {
   sqlite.exec(fs.readFileSync('migrations/0041_morning_reminders.sql', 'utf8'));
   sqlite.exec(fs.readFileSync('migrations/0042_reading_now.sql', 'utf8'));
   sqlite.exec(fs.readFileSync('migrations/0043_order_sale_reports.sql', 'utf8'));
+  sqlite.exec(fs.readFileSync('migrations/0044_ideas.sql', 'utf8'));
   const d1 = {
     sqlite,
     broken: false,
@@ -4516,6 +4517,39 @@ check('other paths hit ASSETS', (await res.text()) === '404 page', '');
   r = await worker.fetch(new Request('https://masterroachi.com/api/reading'), wEnv);
   got = await r.json();
   check('reading api: an empty list empties it', got.books.length === 0, JSON.stringify(got));
+  // The ideas page (25 Dec 2026): seeded once from the rig, then kept on the page.
+  {
+    const seed = (generated_at, items) => ({ feed: 'ideas', version: 1, generated_at, host: 'rig', items });
+    r = await post(seed('2026-12-26T08:00:00Z', [{ key: 'a', title: 'Made-up Game', kind: 'game' }, { key: 'b', title: 'Made-up Pitch', kind: 'terrath', what: 'One line. Then a second line.' }]));
+    got = await r.json();
+    check('ideas: the seed is stored', r.status === 200 && got.stored === 2, JSON.stringify(got));
+    r = await post(seed('2026-12-26T08:00:00Z', [{ key: 'a', title: 'x', kind: 'nope' }]));
+    check('ideas: a kind not game, app or terrath is a 400', r.status === 400, String(r.status));
+    const ideasCall = (body) => worker.fetch(new Request('https://work.masterroachi.com/work/api/ideas', body ? { method: 'POST', headers: { 'cf-access-jwt-assertion': 'stub-jwt', 'content-type': 'application/json' }, body: JSON.stringify(body) } : { headers: { 'cf-access-jwt-assertion': 'stub-jwt' } }), wEnv);
+    r = await ideasCall({ action: 'edit', key: 'a', title: 'Renamed Game', kind: 'game', what: 'Now with a line' });
+    check('ideas api: an edit is saved', r.status === 200, String(r.status));
+    r = await ideasCall({ action: 'drop', key: 'b' });
+    r = await post(seed('2026-12-26T09:00:00Z', [{ key: 'a', title: 'Made-up Game', kind: 'game' }, { key: 'b', title: 'Made-up Pitch', kind: 'terrath' }, { key: 'c', title: 'New App', kind: 'app' }]));
+    got = await r.json();
+    check('ideas: a second seed adds only the new key, undoing no edit or drop', got.stored === 1, JSON.stringify(got));
+    r = await ideasCall();
+    got = await r.json();
+    check(
+      'ideas api: the list hides the dropped one and keeps the edit, in seed order',
+      JSON.stringify(got.ideas.map((i) => [i.key, i.title])) === JSON.stringify([['a', 'Renamed Game'], ['c', 'New App']]) && got.dropped === 1,
+      JSON.stringify(got),
+    );
+    r = await ideasCall({ action: 'restore', key: 'b' });
+    r = await ideasCall({ action: 'add', title: 'His Own Idea', kind: 'app' });
+    got = await r.json();
+    check('ideas api: he can add one, and bring a dropped one back', r.status === 200 && typeof got.added === 'string' && db.sqlite.prepare('select count(*) n from ideas where dropped = 0').get().n === 4, JSON.stringify(got));
+    r = await ideasCall({ action: 'add', title: '', kind: 'app' });
+    check('ideas api: an idea needs a title', r.status === 400, String(r.status));
+    r = await worker.fetch(new Request('https://work.masterroachi.com/work/api/ideas', { method: 'POST', headers: { 'cf-access-jwt-assertion': 'stub-jwt', origin: 'https://evil.example', 'content-type': 'application/json' }, body: JSON.stringify({ action: 'drop', key: 'a' }) }), wEnv);
+    check('ideas api: a write from another site is refused', r.status === 403, String(r.status));
+    r = await worker.fetch(new Request('https://work.masterroachi.com/work/api/ideas'), wEnv);
+    check('ideas api: not without Access', r.status !== 200 || !(await r.text()).includes('Renamed'), String(r.status));
+  }
   // Kame inside Work (25 Dec 2026): /work/kame/ goes to Kame's binding with the
   // verified email, the browser's own copy dropped, the response untouched.
   {

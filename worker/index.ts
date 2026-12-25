@@ -16,6 +16,7 @@ import { collectionFor, newPath, pathAllowed, setDraft } from '../lib/collection
 import type { D1Database } from './db';
 import { secured } from './security-headers';
 import { sketchesApi } from './sketches';
+import { ideasApi } from './ideas';
 import {
   fetchCatalogue,
   listCatalogue,
@@ -1674,6 +1675,14 @@ async function handle(request: Request, env: Env): Promise<Response> {
 
     // What is due in the CRM and Ohana, read now and never stored, and the
     // morning reminder's last run. See worker/due.ts.
+    // The ideas page (worker/ideas.ts). Writes only from work.'s own pages.
+    if (route === '/work/api/ideas') {
+      if (!(await privateAllowed(request, url, env))) return env.ASSETS.fetch(request);
+      const origin = request.headers.get('origin');
+      if (request.method !== 'GET' && origin && origin !== `https://${url.hostname}` && !isLocal(url.hostname)) return json({ error: 'Not from here' }, 403);
+      return ideasApi(request, env.DB);
+    }
+
     // What Kame is timing now, and today's protected hours, for Today.
     if (route === '/work/api/kame') {
       if (!(await privateAllowed(request, url, env))) return env.ASSETS.fetch(request);
