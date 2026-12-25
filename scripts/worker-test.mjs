@@ -3795,25 +3795,6 @@ check('other paths hit ASSETS', (await res.text()) === '404 page', '');
 
 // --- the three apps on their own addresses (2026-11-10) -----------------------
 {
-  // The Library of Wyggzantium moved out to orthobro (17 Dec 2026): its old
-  // apex addresses forward there, and nothing else is its business here.
-  const libBundle = path.join(os.tmpdir(), 'master-roachi-library-bundle.mjs');
-  execFileSync(
-    'npx',
-    ['esbuild', 'worker/library.ts', '--bundle', '--format=esm', '--platform=neutral', `--outfile=${libBundle}`],
-    { stdio: 'pipe', shell: true },
-  );
-  const lib = await import(pathToFileURL(libBundle).href);
-  const at = (u) => lib.routeLibrary(new URL(u));
-  const NEW = 'https://orthobro.masterroachi.com/wyggzantium/';
-
-  check('library: on the apex its page forwards to its new home, for now', ['https://masterroachi.com/wyggzantium', 'https://masterroachi.com/wyggzantium/', 'https://masterroachi.com/wyggzantium/index.html'].every((u) => at(u)?.location === NEW && at(u)?.permanent === false), JSON.stringify(at('https://masterroachi.com/wyggzantium')));
-  check('library: on the apex its hall forwards there, the find kept', ['https://masterroachi.com/wyggzantium/hall', 'https://masterroachi.com/wyggzantium/hall/index.html'].every((u) => at(u)?.location.startsWith(`${NEW}hall`)) && at('https://masterroachi.com/wyggzantium/hall/?find=anf-03')?.location === `${NEW}hall/?find=anf-03`, JSON.stringify(at('https://masterroachi.com/wyggzantium/hall/?find=anf-03')));
-  check('library: its old files forward to the same path there', at('https://masterroachi.com/wyggzantium/covers/abc.jpg')?.location === `${NEW}covers/abc.jpg`, JSON.stringify(at('https://masterroachi.com/wyggzantium/covers/abc.jpg')));
-  check('library: the rest of the site, wigga., the apps and localhost are not its business', at('https://masterroachi.com/') === null && at('https://masterroachi.com/wyggzantiumx') === null && at('https://wigga.masterroachi.com/wyggzantium/') === null && at('https://admin.masterroachi.com/work/') === null && at('http://localhost:3100/wyggzantium/') === null, '');
-}
-
-{
   const appsBundle = path.join(os.tmpdir(), 'master-roachi-apps-bundle.mjs');
   execFileSync(
     'npx',

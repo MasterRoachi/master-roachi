@@ -47,7 +47,6 @@ import type { LeadsRpc } from './enquiry-rpc';
 import { handleEnquiry } from './enquiry';
 import { accessEmail, accessTokenValid } from './access';
 import { manifestFor, previewPage, routeApexWork, routeApp } from './apps';
-import { routeLibrary } from './library';
 import { isWorkHost, WORK_HOST } from '../lib/work-tools';
 import { pollWork, readBoard } from './work-board';
 import { handleIngest, readAgents, readBriefing, readReadingNow, readRig } from './feeds';
@@ -847,11 +846,6 @@ async function handle(request: Request, env: Env): Promise<Response> {
       url.protocol = 'https:';
       return Response.redirect(url.toString(), 301);
     }
-
-    // The Library of Wyggzantium moved out (17 Dec 2026): its old apex
-    // addresses forward to its new home. See worker/library.ts.
-    const library = routeLibrary(url);
-    if (library) return Response.redirect(library.location, library.permanent ? 301 : 302);
 
     // Public pages taken down for good forward to their index, so an old link
     // lands somewhere. The Prospector's page went on 25 Dec 2026 (his agreed

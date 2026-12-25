@@ -140,12 +140,10 @@ off.
 
 ## Not ours, kept here until it moves
 
-- **The Library of Wyggzantium** left on 17 Dec 2026 (his word): Orthobot
-  keeps it in its own repository and Worker, served at
-  orthobro.masterroachi.com/wyggzantium/, with wigga. on orthobro. All that
-  is left here is `worker/library.ts`, which forwards the apex's old
-  `/wyggzantium/…` addresses there (302 for now). `/work/api/library` and
-  `library_books` are the reading tool's, not the Library's.
+- **The Library of Wyggzantium** left on 17 Dec 2026 and was taken down on
+  26 Dec 2026 (Orthobot, on his yes): wigga. and orthobro's /wyggzantium/ no
+  longer answer, so the apex's forward (`worker/library.ts`) went too, and
+  /wyggzantium/ is a plain 404 here.
 - Outreach, the CRM at clients., pay. and notes. are Sigma-T4's (the 2027
   rebuild); their doors on work. stay.
 
