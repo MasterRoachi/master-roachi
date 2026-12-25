@@ -53,7 +53,7 @@ export const WORK_INSTALL = {
   icons: 'admin',
 } as const;
 
-export type WorkAppKey = 'admin' | 'learn' | 'tools' | 'kame' | 'clients' | 'games';
+export type WorkAppKey = 'admin' | 'learn' | 'tools' | 'kame' | 'work' | 'family' | 'projects';
 
 export type ToolKey =
   | 'shop'
@@ -62,10 +62,9 @@ export type ToolKey =
   | 'clients-accounts'
   | 'clients-pipeline'
   | 'clients-money'
-  | 'clients-finder'
-  | 'clients-map'
-  | 'clients-settings'
   | 'ohana'
+  | 'library'
+  | 'family-tree'
   | 'ideas'
   | 'kame-now'
   | 'kame-tasks'
@@ -89,9 +88,9 @@ export interface WorkTool {
   view?: string;
 }
 
-/** A framed app's view names, in menu order (for its page's frame). */
-export function viewsOf(key: WorkAppKey): string[] {
-  return (WORK_APPS.find((a) => a.key === key)?.tools ?? []).flatMap((t) => (t.view ? [t.view] : []));
+/** A framed app's view names, in menu order, from its page's address (for the frame). */
+export function viewsAt(href: string): string[] {
+  return WORK_APPS.flatMap((a) => a.tools).flatMap((t) => (t.href === href && t.view ? [t.view] : []));
 }
 
 /** Where a tool's link goes: its page, and for one of a framed app's views, the view. */
@@ -139,25 +138,11 @@ export const WORK_APPS: WorkApp[] = [
     legacyHost: 'admin.masterroachi.com',
     mark: 'admin',
     accent: 'oklch(82% 0.16 85)',
-    tools: [
-      { key: 'shop', href: '/work/shop/', name: 'Shop', what: 'Orders, and what each design is in your own words.' },
-      // "Project pages", not "Projects" (his pick, 16 Dec 2026, work review
-      // p13): Today's wall of repositories is called Projects. The address
-      // stays /work/projects/.
-      { key: 'projects', href: '/work/projects/', name: 'Project pages', what: 'The project pages behind /projects.' },
-      { key: 'writing', href: '/work/writing/', name: 'Writing', what: 'Posts. Editing one commits it, and the commit publishes it.' },
-      // One page of ideas: games, apps and Terrath pitches (25 Dec 2026).
-      { key: 'ideas', href: '/work/ideas/', name: 'Ideas', what: 'Games, apps and Terrath pitches, kept in one list.' },
-      // Moved here from Tools on 26 Dec 2026 (his word: "for now just add
-      // ohana to the admin list").
-      {
-        key: 'ohana',
-        href: 'https://ohana.masterroachi.com/',
-        name: 'Ohana',
-        what: 'For the two of you.',
-        outside: true,
-      },
-    ],
+    // Admin went as a section name on 26 Dec 2026 (his yes to Work, Family
+    // and Projects): its pages are under Work and Projects now. Kept with no
+    // tools, first, because it holds what is the whole backend's: the API and
+    // preview lists, admin.'s old address, and the gold Today is drawn in.
+    tools: [],
     apis: [
       '/work/api/content',
       '/work/api/orders',
@@ -215,39 +200,12 @@ export const WORK_APPS: WorkApp[] = [
   },
 ];
 
-// GAMES (his pick, 16 Dec 2026, g1): a section of its own, listing each game.
-// The games are not written here: the repository is public and two of them
-// are not. The section has one page, /work/games/, which lists them and draws
-// each with ?g=<key> from what the rig sent (worker/games.ts); the menus list
-// them from /work/api/games under the section's name. It has no mark of its
-// own yet, so the phone top bar wears Work's keys.
-// Clients, the CRM, inside Work since 26 Dec 2026 (his word, "it should fully
-// fold into the work dashboard"): its views under its name, each opening
-// /work/clients/ with the CRM in a frame (Sigma-T4's Worker `work-clients`,
-// answering /work/clients/app/ over the Inside binding). Its home's follow-ups
-// and unpaid invoices are on Today. The section's name waits on his choice of
-// categories (Homie, 26 Dec).
-WORK_APPS.push({
-  key: 'clients',
-  name: 'Clients',
-  what: 'The design business: clients, leads, money and the map.',
-  legacyHost: null,
-  mark: 'admin',
-  accent: 'oklch(78% 0.14 60)',
-  tools: [
-    { key: 'clients-accounts', href: '/work/clients/', view: 'accounts', name: 'Clients', what: 'Every client, their plan, what they owe and their sites.' },
-    { key: 'clients-pipeline', href: '/work/clients/', view: 'pipeline', name: 'Leads', what: 'Prospects, by stage.' },
-    { key: 'clients-money', href: '/work/clients/', view: 'money', name: 'Money', what: 'Invoices, quotes, payments, plans and payment links.' },
-    { key: 'clients-finder', href: '/work/clients/', view: 'finder', name: 'Lead finder', what: 'Searches for new leads, and today’s free calls.' },
-    { key: 'clients-map', href: '/work/clients/', view: 'map', name: 'Map', what: 'Clients and leads on a map.' },
-    { key: 'clients-settings', href: '/work/clients/', view: 'settings', name: 'Settings', what: 'Billing details, the NCC check and CSV import.' },
-  ],
-  apis: ['/work/api/version'],
-});
+// THE MENU (his yes, 26 Dec 2026: "change everything to Work, Family and
+// Projects"): Today, then Kame, Work, Family and Projects, in this order.
 
-// Kame, a section of its own since 26 Dec 2026 (his word): its four views
-// under its name, each opening /work/kame/ with Kame's own page in a frame
-// (Homie's Worker `kame`, answering /work/kame/app/ over the Inside binding).
+// Kame (his word, 26 Dec 2026): its four views under its name, each opening
+// /work/kame/ with Kame's own page in a frame (Homie's Worker `kame`,
+// answering /work/kame/app/ over the Inside binding).
 WORK_APPS.push({
   key: 'kame',
   name: 'Kame',
@@ -264,14 +222,61 @@ WORK_APPS.push({
   apis: ['/work/api/version'],
 });
 
+// Work: the business. Clients, Leads and Invoices are the CRM inside Work
+// (his word, 26 Dec 2026, "it should fully fold into the work dashboard"):
+// each opens /work/clients/ with the CRM in a frame (Sigma-T4's Worker
+// `work-clients`, answering /work/clients/app/ over the Inside binding). Its
+// home's follow-ups and unpaid invoices are on Today.
 WORK_APPS.push({
-  key: 'games',
-  name: 'Games',
-  what: 'Every game: where it stands, and what is waiting.',
+  key: 'work',
+  name: 'Work',
+  what: 'The business: clients, leads, invoices and the shop.',
+  legacyHost: null,
+  mark: 'admin',
+  accent: 'oklch(82% 0.16 85)',
+  tools: [
+    { key: 'clients-accounts', href: '/work/clients/', view: 'accounts', name: 'Clients', what: 'Every client, their plan, what they owe and their sites.' },
+    { key: 'clients-pipeline', href: '/work/clients/', view: 'pipeline', name: 'Leads', what: 'Prospects, by stage.' },
+    { key: 'clients-money', href: '/work/clients/', view: 'money', name: 'Invoices', what: 'Invoices, quotes, payments, plans and payment links.' },
+    { key: 'shop', href: '/work/shop/', name: 'Shop', what: 'Orders, and what each design is in your own words.' },
+  ],
+  apis: ['/work/api/version'],
+});
+
+// Family: his and his wife's own apps, each on its own address, so plain
+// links.
+WORK_APPS.push({
+  key: 'family',
+  name: 'Family',
+  what: 'The apps the two of you use.',
+  legacyHost: null,
+  mark: 'tools',
+  accent: 'oklch(78% 0.13 20)',
+  tools: [
+    { key: 'ohana', href: 'https://ohana.masterroachi.com/', name: 'Ohana', what: 'For the two of you.', outside: true },
+    { key: 'library', href: 'https://library.masterroachi.com/', name: 'Library', what: 'Books, courses and cards.', outside: true },
+    { key: 'family-tree', href: 'https://family.masterroachi.com/', name: 'Family tree', what: 'The family, as far back as it is known.', outside: true },
+  ],
+  apis: [],
+});
+
+// Projects: the things he makes. Games lists each game (his pick, 16 Dec
+// 2026, g1) from what the rig sent, never written here: the repository is
+// public and two of them are not. "Site pages" is the editor for the public
+// site's project pages; the address stays /work/projects/.
+WORK_APPS.push({
+  key: 'projects',
+  name: 'Projects',
+  what: 'Games, ideas, the site’s pages and the writing.',
   legacyHost: null,
   mark: 'admin',
   accent: 'oklch(72% 0.17 300)',
-  tools: [{ key: 'games', href: '/work/games/', name: 'All games', what: 'Every game: where it stands, and what is waiting.' }],
+  tools: [
+    { key: 'games', href: '/work/games/', name: 'Games', what: 'Every game: where it stands, and what is waiting.' },
+    { key: 'ideas', href: '/work/ideas/', name: 'Ideas', what: 'Games, apps and Terrath pitches, kept in one list.' },
+    { key: 'projects', href: '/work/projects/', name: 'Site pages', what: 'The project pages behind masterroachi.com/projects.' },
+    { key: 'writing', href: '/work/writing/', name: 'Writing', what: 'Posts. Editing one commits it, and the commit publishes it.' },
+  ],
   apis: [
     '/work/api/games',
     '/work/api/game-media',
@@ -279,11 +284,6 @@ WORK_APPS.push({
     '/work/api/checklists',
     '/work/api/game-files',
     '/work/api/game-docs',
-    '/work/api/board',
-    '/work/api/feeds',
-    '/work/api/briefing',
-    '/work/api/answer',
-    '/work/api/version',
   ],
 });
 

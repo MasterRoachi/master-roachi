@@ -51,28 +51,6 @@ const TOOLS: Record<ToolKey, React.ReactNode> = {
       <path d="M14.5 9.2c-.5-.8-1.4-1.2-2.5-1.2-1.5 0-2.5.8-2.5 2s1 1.7 2.5 2 2.5.8 2.5 2-1 2-2.5 2c-1.1 0-2-.4-2.5-1.2M12 6.5V8M12 16v1.5" />
     </>
   ),
-  // Lead finder: a magnifying glass.
-  'clients-finder': (
-    <>
-      <circle cx="10.5" cy="10.5" r="6" />
-      <path d="M15 15l5.5 5.5" />
-    </>
-  ),
-  // Map: a pin.
-  'clients-map': (
-    <>
-      <path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z" />
-      <circle cx="12" cy="10" r="2.3" />
-    </>
-  ),
-  // Settings: two sliders.
-  'clients-settings': (
-    <>
-      <path d="M4 8h16M4 16h16" />
-      <circle cx="9" cy="8" r="2" />
-      <circle cx="15" cy="16" r="2" />
-    </>
-  ),
   // Kame's views. Now: a focus dial, a ring, its top mark and a hand part-way round.
   'kame-now': (
     <>
@@ -106,6 +84,25 @@ const TOOLS: Record<ToolKey, React.ReactNode> = {
     <>
       <path d="M9 17.5h6M10 20.5h4" />
       <path d="M12 3.5a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V17.5h5v-1.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3.5z" />
+    </>
+  ),
+  // Library: three books on a shelf.
+  library: (
+    <>
+      <path d="M3.5 20.5h17" />
+      <rect x="5" y="5" width="3.5" height="15.5" rx=".5" />
+      <rect x="9.5" y="7" width="3.5" height="13.5" rx=".5" />
+      <path d="M14.6 8.4l3.3-.9 3.1 12.1-3.3.9z" />
+    </>
+  ),
+  // Family tree: a tree, three branches from one trunk.
+  'family-tree': (
+    <>
+      <circle cx="12" cy="5" r="2" />
+      <circle cx="5.5" cy="17" r="2" />
+      <circle cx="12" cy="19" r="2" />
+      <circle cx="18.5" cy="17" r="2" />
+      <path d="M12 7v10M12 11c-3 0-6.5 1.5-6.5 4M12 11c3 0 6.5 1.5 6.5 4" />
     </>
   ),
   // A roof over a heart: home, and the people in it.
@@ -150,8 +147,8 @@ const APPS: Record<WorkAppKey, React.ReactNode> = {
       <path d="M8 3.5c0 4.5 4 5.5 4 8.5s-4 4-4 8.5M16 3.5c0 4.5-4 5.5-4 8.5s4 4 4 8.5" />
     </>
   ),
-  // Clients' section: the briefcase.
-  clients: (
+  // Work's section: the briefcase.
+  work: (
     <>
       <rect x="3" y="7" width="18" height="13" rx="2" />
       <path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7" />
@@ -167,7 +164,15 @@ const APPS: Record<WorkAppKey, React.ReactNode> = {
       <path d="M12 13l3.5-3.5" />
     </>
   ),
-  games: (
+  // Family: a roof over a heart, as Ohana's.
+  family: (
+    <>
+      <path d="M3.5 11L12 4l8.5 7" />
+      <path d="M5.5 9.5V20h13V9.5" />
+      <path d="M12 17.5s-3-1.8-3-3.6a1.5 1.5 0 0 1 3-.4 1.5 1.5 0 0 1 3 .4c0 1.8-3 3.6-3 3.6z" />
+    </>
+  ),
+  projects: (
     <>
       <rect x="4" y="4" width="16" height="16" rx="3" />
       <circle cx="8.5" cy="8.5" r=".8" />

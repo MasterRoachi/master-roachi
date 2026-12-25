@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
+import { Fragment, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { appForPath, isFront, toolFor, toolHref, WORK_APPS, WORK_FRONT, WORK_FRONT_NAME, WORK_INSTALL, type ToolKey, type WorkApp, type WorkTool } from '@/lib/work-tools';
@@ -124,7 +124,8 @@ export default function WorkHeader() {
                   </>
                 );
                 return (
-                  <li key={tool.key}>
+                  <Fragment key={tool.key}>
+                  <li>
                     {tool.outside ? (
                       <a className={styles.door} href={tool.href}>
                         {face}
@@ -139,20 +140,22 @@ export default function WorkHeader() {
                       </Link>
                     )}
                   </li>
+                  {/* Each game under Games (g1), from what the rig sent. */}
+                  {tool.key === 'games' &&
+                    (games ?? []).map((game) => (
+                      <li key={game.key}>
+                        <Link className={styles.door} href={gameHref(game)} onClick={() => setOpen(false)}>
+                          <DoorIcon tool="games" />
+                          <span className={styles.doorText}>
+                            <span className={styles.doorName}>{game.name}</span>
+                            {game.premise && <span className={styles.doorWhat}>{game.premise}</span>}
+                          </span>
+                        </Link>
+                      </li>
+                    ))}
+                  </Fragment>
                 );
               })}
-              {section.key === 'games' &&
-                (games ?? []).map((game) => (
-                  <li key={game.key}>
-                    <Link className={styles.door} href={gameHref(game)} onClick={() => setOpen(false)}>
-                      <DoorIcon tool="games" />
-                      <span className={styles.doorText}>
-                        <span className={styles.doorName}>{game.name}</span>
-                        {game.premise && <span className={styles.doorWhat}>{game.premise}</span>}
-                      </span>
-                    </Link>
-                  </li>
-                ))}
             </ul>
           </div>
         ))}
@@ -298,7 +301,8 @@ function SideNav({
                 const n = counts[tool.key];
                 const badge = n ? <span className={styles.count}>{n}</span> : null;
                 return (
-                  <li key={tool.key}>
+                  <Fragment key={tool.key}>
+                  <li>
                     {tool.outside ? (
                       <a href={tool.href} style={sheen(at)} onPointerMove={trackSheen}>
                         <span className={styles.sheen}>{tool.name} ↗</span>
@@ -320,16 +324,17 @@ function SideNav({
                       </Link>
                     )}
                   </li>
+                  {tool.key === 'games' &&
+                    games.map((game, n) => (
+                      <li key={game.key} className={styles.sub}>
+                        <Link href={gameHref(game)} style={sheen(ALL_TOOLS.length + 1 + n)} onPointerMove={trackSheen}>
+                          <span className={styles.sheen}>{game.name}</span>
+                        </Link>
+                      </li>
+                    ))}
+                  </Fragment>
                 );
               })}
-              {section.key === 'games' &&
-                games.map((game, n) => (
-                  <li key={game.key}>
-                    <Link href={gameHref(game)} style={sheen(ALL_TOOLS.length + 1 + n)} onPointerMove={trackSheen}>
-                      <span className={styles.sheen}>{game.name}</span>
-                    </Link>
-                  </li>
-                ))}
             </ul>
           </div>
         ))}

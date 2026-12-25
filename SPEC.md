@@ -22,12 +22,13 @@ off.
   `/about`, `/store`, `/policies`, plus rss, sitemap and robots (archive,
   "Site Map").
 - **work.masterroachi.com** is his private back office behind Cloudflare
-  Access: one app with three sections in the menu, Admin (shop, project
-  pages, writing, ideas, and Ohana as an outside link), Clients (the CRM's
-  six views, framed at /work/clients/), Kame (Now, Tasks, Review and Rule,
-  framed at /work/kame/) and Games. The section names wait on his choice of
-  categories (26 Dec). admin., learn. and tools. 301 to it. Learn, Cards, Reading and
-  Habits left on 25 Dec 2026 (the library and Ohana have them), and their
+  Access. The menu, his yes of 26 Dec 2026: Today; Kame (Now, Tasks,
+  Review, Rule, framed at /work/kame/); Work (Clients, Leads and Invoices,
+  the CRM framed at /work/clients/, and Shop); Family (Ohana, the Library and
+  the family tree, their own apps); Projects (Games with each game, Ideas, Site pages,
+  Writing). Issues group the same way: work, family, then Projects' games,
+  terrath, orthodox, site, tools and pc. admin., learn. and tools. 301 to
+  it. Learn, Cards, Reading and Habits left on 25 Dec 2026 (the library and Ohana have them), and their
   tables were dropped on 26 Dec (migration 0045, exported first). The
   Sketchpad, Commands, Tools and the Notebook's door went the same days.
 - **Today** (`/work/`, where `/` and the installed app open) is the one front

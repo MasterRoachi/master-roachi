@@ -27,6 +27,7 @@ export default function Framed({
   appKey,
   title,
   views,
+  aliases = {},
   fallback,
 }: {
   /** The app's folder on work., e.g. /work/kame/. */
@@ -35,6 +36,8 @@ export default function Framed({
   appKey: string;
   title: string;
   views: readonly string[];
+  /** Views the app has that the menu does not, and the menu entry each belongs under. */
+  aliases?: Record<string, string>;
   /** The view to open when the address names none. */
   fallback: string;
 }) {
@@ -55,11 +58,12 @@ export default function Framed({
       if (event.origin !== window.location.origin || event.source !== frame.current?.contentWindow) return;
       const said = (event.data as Record<string, { view?: unknown; title?: unknown } | undefined> | null)?.[appKey];
       if (!said) return;
-      if (typeof said.view === 'string' && views.includes(said.view)) {
+      const shown = typeof said.view === 'string' ? (views.includes(said.view) ? said.view : aliases[said.view]) : undefined;
+      if (shown && views.includes(shown)) {
         const named = viewOf(window.location.hash, views);
         // A hash naming another view follows the app; a deep link is left as it is.
-        if ((named || window.location.hash.length <= 1) && named !== said.view) history.replaceState(history.state, '', `#${said.view}`);
-        announceView(said.view);
+        if ((named || window.location.hash.length <= 1) && named !== shown) history.replaceState(history.state, '', `#${shown}`);
+        announceView(shown);
       }
       if (typeof said.title === 'string' && said.title) document.title = said.title.slice(0, 120);
     };
@@ -69,7 +73,7 @@ export default function Framed({
       window.removeEventListener('hashchange', onHash);
       window.removeEventListener('message', onMessage);
     };
-  }, [base, appKey, views, fallback]);
+  }, [base, appKey, views, aliases, fallback]);
 
   return (
     <div className={styles.pane}>

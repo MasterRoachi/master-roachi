@@ -371,6 +371,13 @@
     font-weight: 600;
   }
 
+  /* Each game under Projects' Games, set in a step (26 Dec 2026). */
+  .sideList .sub a {
+    min-height: 32px;
+    padding-left: 1.4rem;
+    font-size: 0.85rem;
+  }
+
   .sideList a[aria-current='page'] .sheen {
     text-decoration: underline;
     text-decoration-color: var(--sheen);
