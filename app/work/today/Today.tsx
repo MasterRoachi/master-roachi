@@ -110,7 +110,7 @@ export default function Today() {
       <ProjectRail board={board} all={all} rig={rig} gamePages={gamePages} onOpen={setOpenRepo} />
       <div className={t.split}>
         <Waiting waiting={waiting} loaded={!!board} cards={board?.cards} onAnswered={onAnswered} onOpen={setOpenRepo} />
-        <Desk read={read} rig={<RigPanel rig={rig} />} rigFlags={rigFlags(rig)} />
+        <Desk read={read} board={board} rig={<RigPanel rig={rig} />} rigFlags={rigFlags(rig)} />
       </div>
       <Drawer board={board} all={all} rig={rig} plans={plans} openRepo={openRepo} onOpen={setOpenRepo} />
     </div>

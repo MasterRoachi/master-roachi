@@ -2,6 +2,8 @@
 
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { getJson } from '../home/live';
+import { repoName } from '@/lib/work-posters';
+import type { Board, Item } from './parts';
 import styles from './briefing.module.css';
 import t from './today.module.css';
 
@@ -16,8 +18,8 @@ import t from './today.module.css';
 // Since his ask of 21 Dec 2026 (the page was "a very long scroll") it is in
 // two pieces: the HEADER, one strip with the day, the greeting, the saint,
 // the quote folded to a line, and the board's counts; and the DESK, a panel
-// of tabs beside Waiting on you: Today's steps as a run to tick through, one
-// project at a time; the week; the panels and the loose ends; and the rig.
+// of tabs beside Waiting on you: the next steps as a run to tick through, one
+// keeper at a time, worked out live from the issues since 25 Dec 2026; the week; the panels and the loose ends; and the rig.
 //
 // Left out, by his picks of 16 Dec 2026 (work review):
 //   - the links row (p5): three of its five bounced back to this page, and
@@ -167,7 +169,32 @@ interface Step {
   who: string;
   what: string;
   note: string;
+  url?: string;
 }
+
+/**
+ * Today's steps, worked out live from the issues (the agreed changes of 25 Dec
+ * 2026: "straight from your issues, not from the last morning check-in"):
+ * what is Doing, then his answered questions to act on, then Up next, each
+ * keeper's in turn. The board is read from GitHub every ten minutes, so a
+ * closed issue leaves the run by itself.
+ */
+const STEP_ORDER: Partial<Record<Item['status'], number>> = { Doing: 0, Answered: 1, 'Up next': 2 };
+
+function stepsFrom(board: Board | null): Step[] {
+  const items = (board?.groups ?? []).flatMap((g) => g.items).filter((i) => STEP_ORDER[i.status] !== undefined);
+  items.sort((a, b) => (STEP_ORDER[a.status] ?? 9) - (STEP_ORDER[b.status] ?? 9) || a.updated_at.localeCompare(b.updated_at));
+  return items.map((i) => ({
+    key: `${i.repo}#${i.number}`,
+    who: i.keeper ?? i.group,
+    what: i.title,
+    note: `${repoName(i.repo)}#${i.number}${i.status === 'Up next' ? '' : ` · ${i.status === 'Answered' ? 'answered' : 'doing'}`}`,
+    url: i.url,
+  }));
+}
+
+/** Today's date in Johannesburg, for the day's ticks. */
+const sastToday = () => new Date(Date.now() + 2 * 3_600_000).toISOString().slice(0, 10);
 
 /** Ticks on Today's steps live in this browser, a day at a time: the briefing is rebuilt each morning. */
 const TICKS = 'today-steps:';
@@ -254,7 +281,17 @@ function Run({ steps, date }: { steps: Step[]; date: string | null }) {
                 <input type="checkbox" checked={on} onChange={() => toggle(s.key)} />
                 <span>
                   {s.what}
-                  {s.note && <small>{s.note}</small>}
+                  {s.note && (
+                    <small>
+                      {s.url?.startsWith('https://') ? (
+                        <a href={s.url} target="_blank" rel="noopener noreferrer">
+                          {s.note}
+                        </a>
+                      ) : (
+                        s.note
+                      )}
+                    </small>
+                  )}
                 </span>
               </label>
             </li>
@@ -271,21 +308,15 @@ function Run({ steps, date }: { steps: Step[]; date: string | null }) {
 }
 
 /** The desk beside Waiting on you: Today's run, the week, the panels, the loose ends and the rig, as tabs. */
-export function Desk({ read, rig, rigFlags }: { read: BriefingRead | null; rig: ReactNode; rigFlags: number }) {
+export function Desk({ read, board, rig, rigFlags }: { read: BriefingRead | null; board: Board | null; rig: ReactNode; rigFlags: number }) {
   const b = read?.briefing ?? null;
-  const steps: Step[] = list(b?.session).map((s, n) => ({
-    key: `${n}:${text(s.who)}:${text(s.what)}`,
-    who: text(s.who),
-    what: text(s.what),
-    note: text(s.note),
-  }));
-  const titles = (b?.titles ?? {}) as Obj;
+  const steps = useMemo(() => stepsFrom(board), [board]);
   const days = list((b?.agenda as Obj | undefined)?.days);
   const panels = list(b?.panels).filter((p) => !DROPPED_PANELS.includes(text(p.id)) && list(p.rows).length);
   const findings = list(b?.findings);
 
   const tabs: Array<{ id: string; label: string; count?: number | string; body: ReactNode }> = [];
-  if (steps.length) tabs.push({ id: 'today', label: text(titles.session) || 'Today', count: steps.length, body: <Run steps={steps} date={read?.date ?? null} /> });
+  if (steps.length) tabs.push({ id: 'today', label: 'Next steps', count: steps.length, body: <Run steps={steps} date={sastToday()} /> });
   if (days.length) {
     tabs.push({
       id: 'week',
