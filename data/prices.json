@@ -1,0 +1,107 @@
+{
+  "schema": 1,
+  "source": "Outreach docs/prices.json, the shown prices only (scripts/prices.mjs)",
+  "amounts": "cents",
+  "websites": {
+    "builds": [
+      {
+        "code": "essentials",
+        "list_cents": 395000,
+        "monthly_cents": 49900
+      },
+      {
+        "code": "business",
+        "list_cents": 895000,
+        "monthly_cents": 79900
+      },
+      {
+        "code": "booking",
+        "list_cents": 1450000,
+        "monthly_cents": 129900
+      },
+      {
+        "code": "shop",
+        "list_cents": 1950000,
+        "monthly_cents": 199900
+      }
+    ],
+    "care": [
+      {
+        "code": "care",
+        "monthly_cents": 29000
+      },
+      {
+        "code": "care_plus",
+        "monthly_cents": 49000
+      },
+      {
+        "code": "care_shop",
+        "monthly_cents": 89000
+      }
+    ]
+  },
+  "software": {
+    "tiers": [
+      {
+        "code": "automate",
+        "list_cents": 650000,
+        "typical_from_cents": 650000,
+        "typical_to_cents": 1800000,
+        "scoping_cents": 0
+      },
+      {
+        "code": "business_tool",
+        "list_cents": 3500000,
+        "typical_from_cents": 3500000,
+        "typical_to_cents": 8500000,
+        "scoping_cents": 350000
+      },
+      {
+        "code": "phone_app",
+        "list_cents": 6500000,
+        "scoping_cents": 550000
+      },
+      {
+        "code": "phone_app_mid",
+        "list_cents": 12000000,
+        "scoping_cents": 550000
+      }
+    ],
+    "support": [
+      {
+        "code": "watch",
+        "monthly_cents": 39000
+      },
+      {
+        "code": "tool_care",
+        "monthly_cents": 89000
+      },
+      {
+        "code": "app_care",
+        "monthly_cents": 149000
+      }
+    ],
+    "rates": [
+      {
+        "code": "small_fix",
+        "cents": 110000
+      },
+      {
+        "code": "health_check",
+        "cents": 350000
+      },
+      {
+        "code": "hour",
+        "cents": 55000
+      },
+      {
+        "code": "day",
+        "cents": 400000
+      },
+      {
+        "code": "hands_10h",
+        "cents": 495000
+      }
+    ]
+  }
+}

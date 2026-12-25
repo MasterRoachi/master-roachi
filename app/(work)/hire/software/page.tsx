@@ -5,6 +5,7 @@ import ContactWays from '../ContactWays';
 import CarePlans, { type Plan } from '../CarePlans';
 import PriceTiers, { type Tier } from '../PriceTiers';
 import styles from '../hire.module.css';
+import { rand, rate, support, tier } from '@/lib/prices';
 
 // The Software tab of Work (his ask, 18 Nov 2026): freelance work beyond
 // websites, such as phone apps, web apps, tools and automation. Built in the
@@ -29,29 +30,33 @@ const WHATSAPP = `https://wa.me/${PHONE_INTL}?text=${encodeURIComponent("Hi, I'd
 
 const FIXED = 'Fixed price, quoted in writing.';
 
+// Prices from Outreach's price file (data/prices.json, lib/prices.ts); change
+// them there, never here.
+const R = (cents: number) => `R${rand(cents)}`;
+
 const KINDS: Tier[] = [
   {
     name: 'Fixes and checks',
     for: 'Something on your site or app is broken or slow, or you want to know what state it is in.',
-    once: { label: 'From', amount: '1,100', note: 'A 2-hour minimum, then R550 an hour.' },
-    gets: ['A health check with a priced fix list, R3,500', 'By the day, R4,000', 'Or a second pair of hands, from R4,950 a month'],
+    once: { label: 'From', amount: rand(rate('small_fix')), note: `A 2-hour minimum, then ${R(rate('hour'))} an hour.` },
+    gets: [`A health check with a priced fix list, ${R(rate('health_check'))}`, `By the day, ${R(rate('day'))}`, `Or a second pair of hands, from ${R(rate('hands_10h'))} a month`],
   },
   {
     name: 'Automation',
     for: 'The jobs nobody should do by hand: syncing, reports, reminders, a spreadsheet that outgrew itself.',
-    once: { label: 'From', amount: '6,500', note: FIXED },
-    gets: ['Two systems connected, or one job automated', 'Runs on a schedule, and tells you when it fails', 'Most come to R6,500–R18,000'],
+    once: { label: 'From', amount: rand(tier('automate').list_cents), note: FIXED },
+    gets: ['Two systems connected, or one job automated', 'Runs on a schedule, and tells you when it fails', `Most come to ${R(tier('automate').typical_from_cents ?? 0)}–${R(tier('automate').typical_to_cents ?? 0)}`],
   },
   {
     name: 'A business tool',
     for: 'A web app your staff or clients sign in to: job cards, quotes, stock, bookings, a client portal.',
-    once: { label: 'From', amount: '35,000', note: FIXED },
+    once: { label: 'From', amount: rand(tier('business_tool').list_cents), note: FIXED },
     gets: ['Logins and roles for your people', 'Your records, searchable, with exports', 'Works on a phone as well as a desk'],
   },
   {
     name: 'A phone app',
     for: 'Android and iPhone from one codebase, for your customers or your staff in the field.',
-    once: { label: 'From', amount: '65,000', note: FIXED },
+    once: { label: 'From', amount: rand(tier('phone_app').list_cents), note: FIXED },
     gets: ['Sign-in, 4–8 screens and its own back end', 'Notifications', 'Published to both stores, in your name'],
   },
 ];
@@ -65,7 +70,7 @@ const STEPS = [
   {
     when: 'Free, or paid for apps and tools',
     title: 'A written scope and quote',
-    what: 'The screens, the features, the price and the dates, in writing. For a business tool (R3,500) or an app (R5,500) this is a paid step, credited to the build if you go ahead within 60 days.',
+    what: `The screens, the features, the price and the dates, in writing. For a business tool (${R(tier('business_tool').scoping_cents)}) or an app (${R(tier('phone_app').scoping_cents)}) this is a paid step, credited to the build if you go ahead within 60 days.`,
   },
   {
     when: 'Every week or two',
@@ -75,15 +80,15 @@ const STEPS = [
 ];
 
 const SUPPORT: Plan[] = [
-  { name: 'Watch', price: '390', time: '30 min', done: '2 days', what: 'For an automation: watched, and fixed when the other side changes.' },
+  { name: 'Watch', price: rand(support('watch').monthly_cents), time: '30 min', done: '2 days', what: 'For an automation: watched, and fixed when the other side changes.' },
   {
     name: 'Tool Care',
-    price: '890',
+    price: rand(support('tool_care').monthly_cents),
     time: '90 min',
     done: 'Next day',
     what: 'For a business tool: hosting included, backups and updates.',
   },
-  { name: 'App Care', price: '1,490', time: '2 hours', done: 'Next day', what: 'For a phone app: the yearly store updates, and crashes watched.' },
+  { name: 'App Care', price: rand(support('app_care').monthly_cents), time: '2 hours', done: 'Next day', what: 'For a phone app: the yearly store updates, and crashes watched.' },
 ];
 
 const OWN = [
@@ -100,7 +105,7 @@ const FAQ = [
   },
   {
     q: 'What does it cost to keep an app running?',
-    a: 'App Care is R1,490 a month. On top of that, the stores and services are in your name and paid by you at cost: Apple about R1,800 a year, Google about R450 once, and the app’s database service from about R450 a month.',
+    a: `App Care is ${R(support('app_care').monthly_cents)} a month. On top of that, the stores and services are in your name and paid by you at cost: Apple about R1,800 a year, Google about R450 once, and the app’s database service from about R450 a month.`,
   },
   {
     q: 'Do you work on code someone else wrote?',

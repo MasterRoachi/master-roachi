@@ -5,6 +5,7 @@ import ContactWays from './ContactWays';
 import CarePlans, { type Plan } from './CarePlans';
 import PriceTiers, { type Tier } from './PriceTiers';
 import styles from './hire.module.css';
+import { build, care, rand } from '@/lib/prices';
 
 // The design business, for the people his outreach reaches (2026-11-10).
 // Since 18 Nov 2026 the Websites tab of Work (app/(work)/layout.tsx); the
@@ -16,9 +17,9 @@ import styles from './hire.module.css';
 // (https://claude.ai/artifact/KcQGVpMrL2qvBweSZpKrh8). His rulings: prices
 // shown; the founding offer NOT shown; the client sites stay as "in progress".
 //
-// The prices are the price sheet he approved on 5 Nov (outreach docs/PLAN.md
-// §1.1, Q3). Change them there first, then here. A price on this page is a
-// starting price: the written quote is the figure.
+// The prices come from Outreach's price file, copied by `npm run
+// prices` to data/prices.json (lib/prices.ts); change them there, never here. A price on
+// this page is a starting price: the written quote is the figure.
 //
 // Never promise a ranking. Google's own wording is that nobody can guarantee
 // one; the page says what he does (a site Google can read, the Business
@@ -45,30 +46,30 @@ const TIERS: Tier[] = [
   {
     name: 'One page',
     for: 'For a business that needs to be findable and reachable.',
-    once: { label: 'From', amount: '3,950', note: HALF },
-    monthly: { label: 'A month', amount: '499', unit: '/month', note: 'Care included. Yours after 24 months, then R290 a month.' },
+    once: { label: 'From', amount: rand(build('essentials').list_cents), note: HALF },
+    monthly: { label: 'A month', amount: rand(build('essentials').monthly_cents), unit: '/month', note: `Care included. Yours after 24 months, then R${rand(care('care').monthly_cents)} a month.` },
     gets: ['What you do, your hours and a map', 'A WhatsApp button and an enquiry form', 'Your Google profile tidied up'],
   },
   {
     name: 'A business site',
     for: 'Most businesses: room for a menu or a price list.',
-    once: { label: 'From', amount: '8,950', note: HALF },
-    monthly: { label: 'A month', amount: '799', unit: '/month', note: 'Care included. Yours after 24 months, then R290 a month.' },
+    once: { label: 'From', amount: rand(build('business').list_cents), note: HALF },
+    monthly: { label: 'A month', amount: rand(build('business').monthly_cents), unit: '/month', note: `Care included. Yours after 24 months, then R${rand(care('care').monthly_cents)} a month.` },
     gets: ['Four to six pages', 'A menu or price list, and an enquiry form', 'Your Google profile set up properly'],
     pick: true,
   },
   {
     name: 'Bookings',
     for: 'Salons, guest houses, practices: people book a time.',
-    once: { label: 'From', amount: '14,500', note: THIRDS },
-    monthly: { label: 'A month', amount: '1,299', unit: '/month', note: 'Care Plus included. Yours after 24 months, then R490 a month.' },
+    once: { label: 'From', amount: rand(build('booking').list_cents), note: THIRDS },
+    monthly: { label: 'A month', amount: rand(build('booking').monthly_cents), unit: '/month', note: `Care Plus included. Yours after 24 months, then R${rand(care('care_plus').monthly_cents)} a month.` },
     gets: ['A business site, plus booking requests or slots', 'A deposit paid by card', 'A page where you manage it all'],
   },
   {
     name: 'A shop',
     for: 'Sell your products online, with courier rates.',
-    once: { label: 'From', amount: '19,500', note: THIRDS },
-    monthly: { label: 'From, a month', amount: '1,999', unit: '/month', note: 'Care Shop included. Yours after 24 months, then R890 a month.' },
+    once: { label: 'From', amount: rand(build('shop').list_cents), note: THIRDS },
+    monthly: { label: 'From, a month', amount: rand(build('shop').monthly_cents), unit: '/month', note: `Care Shop included. Yours after 24 months, then R${rand(care('care_shop').monthly_cents)} a month.` },
     gets: ['Up to 50 products, loaded for you', 'Card checkout and courier rates', 'A page for your orders'],
   },
 ];
@@ -92,16 +93,16 @@ const STEPS = [
 ];
 
 const CARE: Plan[] = [
-  { name: 'Care', price: '290', time: '30 min', done: '2 days', what: 'Hosting, updates and backups, and small changes.' },
+  { name: 'Care', price: rand(care('care').monthly_cents), time: '30 min', done: '2 days', what: 'Hosting, updates and backups, and small changes.' },
   {
     name: 'Care Plus',
-    price: '490',
+    price: rand(care('care_plus').monthly_cents),
     time: '90 min',
     done: 'Next day',
     what: 'Adds your Google profile kept up, and a report each month.',
     pick: true,
   },
-  { name: 'Care Shop', price: '890', time: '3 hours', done: 'Next day', what: 'For a shop: adds a test order and payment checks each month.' },
+  { name: 'Care Shop', price: rand(care('care_shop').monthly_cents), time: '3 hours', done: 'Next day', what: 'For a shop: adds a test order and payment checks each month.' },
 ];
 
 const OWN = [
@@ -180,7 +181,7 @@ export default function HirePage() {
             tiers={TIERS}
             cta="Start with this"
             small={{
-              once: 'A care plan is offered with every build, from R290 a month, and you can leave it off. VAT not applicable. Add-ons, such as extra pages, copywriting or an Afrikaans version, are on the quote.',
+              once: `A care plan is offered with every build, from R${rand(care('care').monthly_cents)} a month, and you can leave it off. VAT not applicable. Add-ons, such as extra pages, copywriting or an Afrikaans version, are on the quote.`,
               monthly: 'Monthly plans run for 12 months at least. After 24 the site is yours outright and the fee drops to its care plan. VAT not applicable. Add-ons are on the quote.',
             }}
           />
