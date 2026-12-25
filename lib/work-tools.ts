@@ -53,13 +53,18 @@ export const WORK_INSTALL = {
   icons: 'admin',
 } as const;
 
-export type WorkAppKey = 'admin' | 'learn' | 'tools' | 'kame' | 'games';
+export type WorkAppKey = 'admin' | 'learn' | 'tools' | 'kame' | 'clients' | 'games';
 
 export type ToolKey =
   | 'shop'
   | 'projects'
   | 'writing'
-  | 'clients'
+  | 'clients-accounts'
+  | 'clients-pipeline'
+  | 'clients-money'
+  | 'clients-finder'
+  | 'clients-map'
+  | 'clients-settings'
   | 'ohana'
   | 'ideas'
   | 'kame-now'
@@ -77,14 +82,19 @@ export interface WorkTool {
   /** Another origin: a plain <a>, never next/link. */
   outside?: boolean;
   /**
-   * One of Kame's views, shown in the frame on /work/kame/: the link is
-   * /work/kame/#<view>, a plain <a>, so on that page only the hash changes and
-   * the page passes it to the frame (app/work/kame/Kame.tsx).
+   * One of a framed app's views (Kame, Clients): the link is <href>#<view>, a
+   * plain <a>, so on that page only the hash changes and the page passes it to
+   * the frame (app/work/frame/Framed.tsx).
    */
   view?: string;
 }
 
-/** Where a tool's link goes: its page, and for one of Kame's views, the view. */
+/** A framed app's view names, in menu order (for its page's frame). */
+export function viewsOf(key: WorkAppKey): string[] {
+  return (WORK_APPS.find((a) => a.key === key)?.tools ?? []).flatMap((t) => (t.view ? [t.view] : []));
+}
+
+/** Where a tool's link goes: its page, and for one of a framed app's views, the view. */
 export function toolHref(tool: WorkTool): string {
   return tool.view ? `${tool.href}#${tool.view}` : tool.href;
 }
@@ -136,15 +146,6 @@ export const WORK_APPS: WorkApp[] = [
       // stays /work/projects/.
       { key: 'projects', href: '/work/projects/', name: 'Project pages', what: 'The project pages behind /projects.' },
       { key: 'writing', href: '/work/writing/', name: 'Writing', what: 'Posts. Editing one commits it, and the commit publishes it.' },
-      {
-        key: 'clients',
-        href: 'https://clients.masterroachi.com/',
-        name: 'Clients',
-        // The CRM's four screens since 9 Nov: Today (its home), Pipeline,
-        // Accounts and Map. It has no Renewals page.
-        what: 'The design business: today, the pipeline, accounts and the map.',
-        outside: true,
-      },
       // One page of ideas: games, apps and Terrath pitches (25 Dec 2026).
       { key: 'ideas', href: '/work/ideas/', name: 'Ideas', what: 'Games, apps and Terrath pitches, kept in one list.' },
       // Moved here from Tools on 26 Dec 2026 (his word: "for now just add
@@ -220,6 +221,30 @@ export const WORK_APPS: WorkApp[] = [
 // each with ?g=<key> from what the rig sent (worker/games.ts); the menus list
 // them from /work/api/games under the section's name. It has no mark of its
 // own yet, so the phone top bar wears Work's keys.
+// Clients, the CRM, inside Work since 26 Dec 2026 (his word, "it should fully
+// fold into the work dashboard"): its views under its name, each opening
+// /work/clients/ with the CRM in a frame (Sigma-T4's Worker `work-clients`,
+// answering /work/clients/app/ over the Inside binding). Its home's follow-ups
+// and unpaid invoices are on Today. The section's name waits on his choice of
+// categories (Homie, 26 Dec).
+WORK_APPS.push({
+  key: 'clients',
+  name: 'Clients',
+  what: 'The design business: clients, leads, money and the map.',
+  legacyHost: null,
+  mark: 'admin',
+  accent: 'oklch(78% 0.14 60)',
+  tools: [
+    { key: 'clients-accounts', href: '/work/clients/', view: 'accounts', name: 'Clients', what: 'Every client, their plan, what they owe and their sites.' },
+    { key: 'clients-pipeline', href: '/work/clients/', view: 'pipeline', name: 'Leads', what: 'Prospects, by stage.' },
+    { key: 'clients-money', href: '/work/clients/', view: 'money', name: 'Money', what: 'Invoices, quotes, payments, plans and payment links.' },
+    { key: 'clients-finder', href: '/work/clients/', view: 'finder', name: 'Lead finder', what: 'Searches for new leads, and today’s free calls.' },
+    { key: 'clients-map', href: '/work/clients/', view: 'map', name: 'Map', what: 'Clients and leads on a map.' },
+    { key: 'clients-settings', href: '/work/clients/', view: 'settings', name: 'Settings', what: 'Billing details, the NCC check and CSV import.' },
+  ],
+  apis: ['/work/api/version'],
+});
+
 // Kame, a section of its own since 26 Dec 2026 (his word): its four views
 // under its name, each opening /work/kame/ with Kame's own page in a frame
 // (Homie's Worker `kame`, answering /work/kame/app/ over the Inside binding).

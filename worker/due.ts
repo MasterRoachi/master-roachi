@@ -49,6 +49,12 @@ export interface DueSource {
   items: DueItem[];
   /** How many it holds in all, for "and N more". */
   total: number;
+  /**
+   * The CRM's unpaid invoices, as counts and a link only (Sigma-T4's unpaid(),
+   * 26 Dec 2026: what the CRM's own home showed, now that it is inside Work).
+   * Absent when the source has no such method or its answer did not check.
+   */
+  unpaid?: { overdue: number; unpaid: number; url: string };
 }
 
 /**
@@ -60,15 +66,28 @@ export interface OhanaRpc extends TodayRpc {
   notify(text: string, url: string): Promise<number>;
 }
 
+/** The CRM's entrypoint adds unpaid invoice counts (no names, no amounts). */
+export interface ClientsRpc extends TodayRpc {
+  unpaid?(): Promise<{ overdue: number; unpaid: number; url: string }>;
+}
+
 export interface DueEnv {
-  CLIENTS_DUE?: TodayRpc;
+  CLIENTS_DUE?: ClientsRpc;
   OHANA_DUE?: OhanaRpc;
 }
 
-const SOURCES: Array<{ key: string; name: string; binding: keyof DueEnv; host: string }> = [
+const SOURCES: Array<{ key: string; name: string; binding: keyof DueEnv; host: string; inside?: string }> = [
   { key: 'ohana', name: 'Ohana', binding: 'OHANA_DUE', host: 'ohana.masterroachi.com' },
-  { key: 'clients', name: 'The CRM', binding: 'CLIENTS_DUE', host: 'clients.masterroachi.com' },
+  // Inside Work since 26 Dec 2026: its links may be to its own host, which
+  // forwards, or to its folder on work.
+  { key: 'clients', name: 'The CRM', binding: 'CLIENTS_DUE', host: 'clients.masterroachi.com', inside: '/work/clients/' },
 ];
+
+/** Whether a link is a source's own: its host, or its folder on work. */
+function ownLink(link: URL, host: string, inside?: string): boolean {
+  if (link.hostname === host) return true;
+  return !!inside && link.hostname === 'work.masterroachi.com' && link.pathname.startsWith(inside);
+}
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -80,7 +99,7 @@ function isDay(s: string): boolean {
 }
 
 /** One item as the page may show it, or null when it is not fit to. */
-export function cleanItem(raw: unknown, host: string): DueItem | null {
+export function cleanItem(raw: unknown, host: string, inside?: string): DueItem | null {
   if (!raw || typeof raw !== 'object') return null;
   const { kind, title, due, url } = raw as Record<string, unknown>;
   if (typeof kind !== 'string' || typeof title !== 'string' || typeof url !== 'string') return null;
@@ -91,7 +110,7 @@ export function cleanItem(raw: unknown, host: string): DueItem | null {
   } catch {
     return null;
   }
-  if (link.protocol !== 'https:' || link.hostname !== host || link.username || link.password) return null;
+  if (link.protocol !== 'https:' || !ownLink(link, host, inside) || link.username || link.password) return null;
   const k = kind.trim().slice(0, 40);
   const t = title.trim().slice(0, 140);
   if (!k || !t) return null;
@@ -109,7 +128,7 @@ function within<T>(promise: Promise<T>, ms: number): Promise<T> {
 
 /** One source, asked and checked. Never throws. */
 export async function askSource(
-  source: { key: string; name: string; host: string },
+  source: { key: string; name: string; host: string; inside?: string },
   rpc: TodayRpc | undefined,
   ms: number = DUE_TIMEOUT_MS,
 ): Promise<DueSource> {
@@ -127,10 +146,31 @@ export async function askSource(
   }
   const items = result.tasks
     .slice(0, DUE_MAX)
-    .map((t) => cleanItem(t, source.host))
+    .map((t) => cleanItem(t, source.host, source.inside))
     .filter((i): i is DueItem => i !== null);
   const total = typeof result.total === 'number' && Number.isInteger(result.total) && result.total >= items.length ? result.total : items.length;
-  return { ...base, ok: true, error: null, items, total };
+  const out: DueSource = { ...base, ok: true, error: null, items, total };
+  const withUnpaid = rpc as ClientsRpc;
+  if (typeof withUnpaid.unpaid === 'function') {
+    try {
+      const u = await within(Promise.resolve().then(() => withUnpaid.unpaid!()), ms);
+      const count = (n: unknown) => (typeof n === 'number' && Number.isInteger(n) && n >= 0 && n < 100_000 ? n : null);
+      const overdue = count(u?.overdue);
+      const unpaid = count(u?.unpaid);
+      let link: URL | null = null;
+      try {
+        link = typeof u?.url === 'string' ? new URL(u.url) : null;
+      } catch {
+        link = null;
+      }
+      if (overdue !== null && unpaid !== null && link && link.protocol === 'https:' && ownLink(link, source.host, source.inside) && !link.username && !link.password) {
+        out.unpaid = { overdue, unpaid, url: link.toString() };
+      }
+    } catch {
+      // The counts are extra: without them the list still stands.
+    }
+  }
+  return out;
 }
 
 /** Every source at once, in the page's order. */

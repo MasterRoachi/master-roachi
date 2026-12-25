@@ -1,8 +1,9 @@
 import type { Metadata } from 'next';
 import { pageMeta } from '@/lib/seo';
-import Kame from './Kame';
+import { viewsOf } from '@/lib/work-tools';
+import Framed from '../frame/Framed';
 
-// Kame, in Work's own frame since 26 Dec 2026: see Kame.tsx.
+// Kame, in Work's own frame since 26 Dec 2026: see ../frame/Framed.tsx.
 
 export const metadata: Metadata = pageMeta({
   path: '/work/kame/',
@@ -12,5 +13,5 @@ export const metadata: Metadata = pageMeta({
 });
 
 export default function WorkKamePage() {
-  return <Kame />;
+  return <Framed base="/work/kame/" appKey="kame" title="Kame" views={viewsOf('kame')} fallback="now" />;
 }

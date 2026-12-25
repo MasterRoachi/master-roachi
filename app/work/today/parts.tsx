@@ -70,6 +70,8 @@ export interface DueSource {
   error: string | null;
   items: DueItem[];
   total: number;
+  /** The CRM's unpaid invoices: counts and a link only (worker/due.ts). */
+  unpaid?: { overdue: number; unpaid: number; url: string };
 }
 export interface Due {
   /** The server's day in Johannesburg, so "late" is counted from the same day the CRM uses. */

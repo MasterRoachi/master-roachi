@@ -2923,6 +2923,7 @@ check('other paths hit ASSETS', (await res.text()) === '404 page', '');
   check('apps: Learn, Cards, Reading and Habits forward to their new homes', at(`${W}/work/curriculums/?open=3`)?.location === 'https://library.masterroachi.com/courses' && at(`${W}/work/cards/`)?.location === 'https://library.masterroachi.com/courses' && at(`${W}/work/reading/?book=1`)?.location === 'https://library.masterroachi.com/yours' && at(`${W}/work/habits`)?.location === 'https://ohana.masterroachi.com/habits' && at(`${W}/work/cards/index.txt`)?.permanent === true, JSON.stringify(at(`${W}/work/cards/`)));
   check('apps: but not a page that only starts the same', kind(`${W}/work/cardsx/`) === 'notfound', '');
   check('apps: Kame\'s page in Work\'s frame is served, payload and all (26 Dec 2026)', kind(`${W}/work/kame/`) === 'pass' && kind(`${W}/work/kame/index.txt`) === 'pass', '');
+  check('apps: and Clients\' page too', kind(`${W}/work/clients/`) === 'pass' && kind(`${W}/work/clients/index.txt`) === 'pass', '');
   check('apps: the Tools section has no tools left, and tools. still forwards', at('https://tools.masterroachi.com/work/kame/')?.location === `${W}/work/kame/`, JSON.stringify(at('https://tools.masterroachi.com/work/kame/')));
   // Work review p9 (16 Dec 2026): the folded homes, the old dashboard and the
   // retired pages forward rather than answer "not found".
@@ -3180,6 +3181,16 @@ check('other paths hit ASSETS', (await res.text()) === '404 page', '');
   check('due: a source that hangs is cut off and said', got.ok === false && got.error === 'didn’t answer in time', JSON.stringify(got));
   got = await due.askSource(src, { openTasks: async () => [task()] });
   check('due: the wrong shape is said', got.ok === false && /shape/.test(got.error), JSON.stringify(got));
+  // Inside Work since 26 Dec 2026: the CRM's links may be to its folder on work., and it adds unpaid counts.
+  const inside = { ...src, inside: '/work/clients/' };
+  got = await due.askSource(inside, { openTasks: async () => ({ tasks: [task({ url: 'https://work.masterroachi.com/work/clients/#/b/3/' }), task({ url: 'https://work.masterroachi.com/work/shop/' })], total: 2 }) });
+  check('due: a CRM link to its folder on work. passes, any other work. page does not', got.items.length === 1 && got.items[0].url.includes('/work/clients/'), JSON.stringify(got.items));
+  got = await due.askSource(inside, { openTasks: async () => ({ tasks: [], total: 0 }), unpaid: async () => ({ overdue: 1, unpaid: 3, url: 'https://work.masterroachi.com/work/clients/#money' }) });
+  check('due: the CRM\'s unpaid counts come with the list', got.ok && got.unpaid?.unpaid === 3 && got.unpaid?.overdue === 1, JSON.stringify(got));
+  got = await due.askSource(inside, { openTasks: async () => ({ tasks: [], total: 0 }), unpaid: async () => ({ overdue: 1, unpaid: 3, url: 'https://evil.example/' }) });
+  check('due: unpaid counts with a link off its own are left out', got.ok && got.unpaid === undefined, JSON.stringify(got));
+  got = await due.askSource(inside, { openTasks: async () => ({ tasks: [task()], total: 1 }), unpaid: async () => { throw new Error('down'); } });
+  check('due: a failing unpaid() leaves the list standing', got.ok && got.items.length === 1 && got.unpaid === undefined, JSON.stringify(got));
 
   const ok = (total) => ({ key: 'x', name: 'X', ok: true, error: null, items: [], total });
   const down = { key: 'ohana', name: 'Ohana', ok: false, error: 'didn’t answer', items: [], total: 0 };
@@ -3678,6 +3689,22 @@ check('other paths hit ASSETS', (await res.text()) === '404 page', '');
       check('kame: a path that only starts the same is not Kame\'s', kameSeen.length === 2, '');
       r = await worker.fetch(new Request('https://masterroachi.com/work/kame/', { headers: { 'cf-access-jwt-assertion': signedIn } }), kEnv);
       check('kame: only on work.', kameSeen.length === 2, '');
+      // Clients inside Work (26 Dec 2026): the same join, to the CRM's Inside.
+      const crmSeen = [];
+      const crm = { fetch: async (req) => { crmSeen.push({ url: req.url, email: req.headers.get('x-work-email'), origin: req.headers.get('origin') }); return new Response('crm', { headers: { 'content-security-policy': "frame-ancestors 'self'" } }); } };
+      const cEnv = { ...kEnv, CLIENTS: crm };
+      r = await worker.fetch(new Request('https://work.masterroachi.com/work/clients/app/api/invoices?x=1', { method: 'POST', headers: { 'cf-access-jwt-assertion': signedIn, origin: 'https://work.masterroachi.com', 'x-work-email': 'forged@else.com' }, body: '{}' }), cEnv);
+      check(
+        'clients: /work/clients/app/ goes to the CRM with the verified email, origin kept, its headers untouched',
+        (await r.text()) === 'crm' && crmSeen.length === 1 && crmSeen[0].email === 'him@example.com' && crmSeen[0].origin === 'https://work.masterroachi.com' && crmSeen[0].url.endsWith('/work/clients/app/api/invoices?x=1') && r.headers.get('content-security-policy') === "frame-ancestors 'self'",
+        JSON.stringify(crmSeen),
+      );
+      for (const p of ['/work/clients/', '/work/clients/index.txt', '/work/kame/app/']) {
+        await worker.fetch(new Request(`https://work.masterroachi.com${p}`, { headers: { 'cf-access-jwt-assertion': signedIn } }), cEnv);
+      }
+      check('clients: but Work\'s own page there stays Work\'s, and Kame\'s paths stay Kame\'s', crmSeen.length === 1, String(crmSeen.length));
+      r = await worker.fetch(new Request('https://work.masterroachi.com/work/clients/app/', { headers: { 'cf-access-jwt-assertion': 'stub-jwt' } }), cEnv);
+      check('clients: an unverified token never reaches the CRM', crmSeen.length === 1 && r.status !== 200, String(r.status));
     } finally {
       globalThis.fetch = realFetchK;
     }

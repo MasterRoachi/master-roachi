@@ -365,7 +365,8 @@ with RPC, each on a `Today` entrypoint whose contract is `worker/today-rpc.ts`
 
 | Binding | Worker | Keeper |
 | --- | --- | --- |
-| `CLIENTS_DUE` | `work-clients` | Sigma-T4 |
+| `CLIENTS_DUE` | `work-clients` (also `unpaid()`, counts and a link only, since 26 Dec 2026) | Sigma-T4 |
+| `CLIENTS` | `work-clients`, entrypoint `Inside`: everything under work.'s /work/clients/ but Work's own page there (26 Dec 2026) | Sigma-T4 |
 | `OHANA_DUE` | `ohana` (also `notify(text, url)`, its web push) | Homie |
 | `KAME` | `kame`, entrypoint `Inside`: everything under work.'s /work/kame/ but Work's own page there, the framed app at /work/kame/app/ above all | Homie |
 | `KAME_TODAY` | `kame`, entrypoint `Today`: `now()`, the running block and today's protected hours, read by `/work/api/kame` | Homie |
@@ -382,11 +383,11 @@ with RPC, each on a `Today` entrypoint whose contract is `worker/today-rpc.ts`
   over the ingest like any feed: `{key, title, kind: game|app|terrath, what,
   by}`. It only adds keys not already in `ideas` (migration 0044) and never
   edits or removes one, so it cannot undo his edits or drops on the page.
-- **Kame inside Work:** /work/kame/ is Work's own page (app/work/kame/),
-  holding Kame in a frame at /work/kame/app/#<view>, with Kame's four views in
-  the sidebar (26 Dec 2026). `kameRoute()` in worker/index.ts hands every
-  other path under /work/kame/ on work. (`isKamePath`) to `KAME` before
-  anything else, with
+- **Kame and Clients inside Work:** /work/kame/ and /work/clients/ are
+  Work's own pages (app/work/frame/Framed.tsx), each holding its app in a frame
+  at <folder>app/<hash>, with the app's views in the sidebar (26 Dec 2026).
+  `framedRoute()` in worker/index.ts hands every other path under either
+  folder on work. (`framedPath`) to `KAME` or `CLIENTS` before anything else, with
   `X-Work-Email` set from the verified Access token and any browser copy
   dropped; an unverified request never reaches it. Its responses go back
   untouched (its own headers, its service worker at /work/kame/sw.js). Kame

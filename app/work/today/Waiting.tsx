@@ -200,11 +200,20 @@ function DueSourceList({ source, today }: { source: DueSource; today: string }) 
       </li>
     );
   }
-  if (!source.items.length) return null;
+  const u = source.unpaid && source.unpaid.unpaid > 0 ? source.unpaid : null;
+  if (!source.items.length && !u) return null;
   return (
     <li className={styles.dueSource}>
       <b>{source.name}</b>
       <ul>
+        {u && (
+          <li>
+            <a href={u.url}>
+              {u.unpaid === 1 ? '1 invoice unpaid' : `${u.unpaid} invoices unpaid`}
+            </a>
+            {u.overdue > 0 && <span className={styles.dueLate}> {u.overdue} overdue</span>}
+          </li>
+        )}
         {source.items.slice(0, SHOWN).map((i, k) => (
           <li key={k}>
             <a href={i.url}>{i.title}</a> <span className={dueWhen(i.due, today).endsWith('late') ? styles.dueLate : styles.dueWhen}>{dueWhen(i.due, today)}</span>
@@ -261,7 +270,7 @@ function DueElsewhere() {
   const [due] = useLive(loadDue);
   if (!due) return null;
   const today = due.today;
-  const shown = due.sources.filter((s) => !s.ok || s.items.length);
+  const shown = due.sources.filter((s) => !s.ok || s.items.length || (s.unpaid?.unpaid ?? 0) > 0);
   const r = due.reminder;
   return (
     <div className={styles.due} aria-label="Due elsewhere">

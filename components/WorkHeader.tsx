@@ -1,10 +1,10 @@
 'use client';
 
-import { useEffect, useId, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { appForPath, isFront, toolFor, toolHref, WORK_APPS, WORK_FRONT, WORK_FRONT_NAME, WORK_INSTALL, type ToolKey, type WorkApp, type WorkTool } from '@/lib/work-tools';
-import { useKameView } from '@/app/work/kame/view';
+import { useFramedView } from '@/app/work/frame/view';
 import DoorIcon, { AppIcon } from '@/app/work/DoorIcon';
 import { COUNTS, gameList, onRelease, type GameEntry } from '@/app/work/home/sources';
 import { useLive } from '@/app/work/home/live';
@@ -179,14 +179,16 @@ function AppMark({ app, className }: { app: WorkApp; className: string }) {
 }
 
 /**
- * The tool this page is: on /work/kame/, the view the hash names; anywhere
- * else, the page's own.
+ * The tool this page is: on a framed app's page (Kame, Clients), the view
+ * showing; anywhere else, the page's own.
  */
 function useHere(path: string): WorkTool | null {
-  const view = useKameView();
   const tool = toolFor(path);
+  const siblings = useMemo(() => (tool?.view ? ALL_TOOLS.filter((t) => t.href === tool.href) : []), [tool]);
+  const views = useMemo(() => siblings.flatMap((t) => (t.view ? [t.view] : [])), [siblings]);
+  const view = useFramedView(views);
   if (!tool?.view) return tool;
-  return WORK_APPS.flatMap((a) => a.tools).find((t) => t.href === tool.href && t.view === view) ?? tool;
+  return siblings.find((t) => t.view === view) ?? tool;
 }
 
 /** Every tool on work., in the sidebar's order. */

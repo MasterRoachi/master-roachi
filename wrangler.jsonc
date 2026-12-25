@@ -192,7 +192,9 @@
 		{ "binding": "OHANA_DUE", "service": "ohana", "entrypoint": "Today" },
 		// Kame inside Work (25 Dec 2026): /work/kame/ goes to Inside, Today asks Today.
 		{ "binding": "KAME", "service": "kame", "entrypoint": "Inside" },
-		{ "binding": "KAME_TODAY", "service": "kame", "entrypoint": "Today" }
+		{ "binding": "KAME_TODAY", "service": "kame", "entrypoint": "Today" },
+		// Clients inside Work (26 Dec 2026): /work/clients/app/ goes to the CRM's Inside.
+		{ "binding": "CLIENTS", "service": "work-clients", "entrypoint": "Inside" }
 	],
 
 	"kv_namespaces": [

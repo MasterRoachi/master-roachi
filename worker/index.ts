@@ -54,7 +54,7 @@ import { readGame, readGames, serveGameMedia, type MediaBucket } from './games';
 import { checklistCounts, readChecklist, readChecklists, readFiles, readSection, serveFile, setTick } from './workshop';
 import { readDoc, readDocSet } from './game-docs';
 import { handleAnswer } from './answer';
-import { lastReminder, MORNING_CRON, readDue, sastDay, sendMorningReminder, type OhanaRpc } from './due';
+import { lastReminder, MORNING_CRON, readDue, sastDay, sendMorningReminder, type ClientsRpc, type OhanaRpc } from './due';
 import type { TodayRpc } from './today-rpc';
 
 /** The work dashboard's poll; wrangler.jsonc's triggers carry the same string. */
@@ -241,7 +241,7 @@ interface Env {
    * `Today` entrypoints, read-only, asked at request time and never stored.
    * Ohana's also sends the one morning reminder. See worker/due.ts.
    */
-  CLIENTS_DUE?: TodayRpc;
+  CLIENTS_DUE?: ClientsRpc;
   OHANA_DUE?: OhanaRpc;
 
   /**
@@ -252,6 +252,13 @@ interface Env {
    */
   KAME?: { fetch(request: Request): Promise<Response> };
   KAME_TODAY?: { now(): Promise<unknown> };
+
+  /**
+   * Clients inside Work (his word, 26 Dec 2026; Sigma-T4's Worker
+   * `work-clients`): `Inside` answers everything under /work/clients/app/.
+   * Its Today entrypoint stays CLIENTS_DUE.
+   */
+  CLIENTS?: { fetch(request: Request): Promise<Response> };
 
   /**
    * The Access application(s) in front of /work and the three apps: the team
@@ -464,29 +471,41 @@ async function resendSales(env: Env): Promise<void> {
 }
 
 /**
- * Whether a path under /work/kame/ is Kame's, not this build's. Since 26 Dec
- * 2026 /work/kame/ itself is Work's own page, holding Kame in a frame
- * (app/work/kame/), so that page's files stay here: the page, its payload and
- * Next's segment files. Everything else under the folder is Kame's, the
- * framed app at /work/kame/app/ above all, and its service worker.
+ * The apps Work shows in a frame (his word, 26 Dec 2026: Kame, then Clients,
+ * "in the same place as the other content on work"). Each is another Worker,
+ * reached over a service binding: its folder on work. is a page of this build
+ * holding a frame at <folder>app/#<view>, and every other path under the
+ * folder is the app's own.
  */
-export function isKamePath(path: string): boolean {
-  if (!path.startsWith('/work/kame/')) return false;
-  const rest = path.slice('/work/kame/'.length);
-  return rest !== '' && rest !== 'index.html' && rest !== 'index.txt' && !rest.startsWith('__next');
+const FRAMED: Array<{ base: string; binding: 'KAME' | 'CLIENTS' }> = [
+  { base: '/work/kame/', binding: 'KAME' },
+  { base: '/work/clients/', binding: 'CLIENTS' },
+];
+
+/**
+ * Whether a path is a framed app's, not this build's: under its folder, but
+ * not the folder's own page, its payload or Next's segment files.
+ */
+export function framedPath(path: string): (typeof FRAMED)[number] | null {
+  const app = FRAMED.find((a) => path.startsWith(a.base));
+  if (!app) return null;
+  const rest = path.slice(app.base.length);
+  return rest !== '' && rest !== 'index.html' && rest !== 'index.txt' && !rest.startsWith('__next') ? app : null;
 }
 
 /**
- * Kame's paths on work. (isKamePath): handed whole to Kame's Worker over its
- * binding, with the email from the verified Access token as X-Work-Email (any
- * copy the browser sent is dropped). Kame answers 401 to anyone but him. Its
- * responses go back untouched, its own headers and service worker included:
- * this is called before secured(). Null for any other address.
+ * A framed app's paths on work. (framedPath): handed whole to its Worker over
+ * its binding, with the email from the verified Access token as X-Work-Email
+ * (any copy the browser sent is dropped). The app answers 401 to anyone but
+ * him. Its responses go back untouched, its own headers and service worker
+ * included: this is called before secured(). Null for any other address.
  */
-async function kameRoute(request: Request, env: Env): Promise<Response | null> {
+async function framedRoute(request: Request, env: Env): Promise<Response | null> {
   const url = new URL(request.url);
-  if (url.hostname !== WORK_HOST || !isKamePath(url.pathname)) return null;
-  if (!env.KAME) return null;
+  if (url.hostname !== WORK_HOST) return null;
+  const app = framedPath(url.pathname);
+  const target = app ? env[app.binding] : undefined;
+  if (!target) return null;
   let email: string | null = null;
   for (const aud of (env.WORK_ACCESS_AUD ?? '').split(',').map((a) => a.trim()).filter(Boolean)) {
     email = await accessEmail(request, env.WORK_ACCESS_TEAM, aud);
@@ -497,7 +516,7 @@ async function kameRoute(request: Request, env: Env): Promise<Response | null> {
   headers.delete('x-work-email');
   headers.set('x-work-email', email);
   // The same request, method, query and body, with only the headers changed.
-  return env.KAME.fetch(new Request(request, { headers, redirect: 'manual' }));
+  return target.fetch(new Request(request, { headers, redirect: 'manual' }));
 }
 
 async function quoteFor(
@@ -2088,8 +2107,8 @@ const RETIRED_PAGES: Record<string, string> = {
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
-    const kame = await kameRoute(request, env);
-    if (kame) return kame;
+    const framed = await framedRoute(request, env);
+    if (framed) return framed;
     return secured(await handle(request, env));
   },
 
