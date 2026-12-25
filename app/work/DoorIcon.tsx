@@ -80,21 +80,6 @@ const TOOLS: Record<ToolKey, React.ReactNode> = {
       <path d="M9 15l2 2 4-4.5" />
     </>
   ),
-  // A pencil over a page with a line drawn on it.
-  sketchpad: (
-    <>
-      <path d="M4 20V5.5A1.5 1.5 0 0 1 5.5 4H14" />
-      <path d="M7 16c2-3 4-3 5.5-1.5" />
-      <path d="M19.5 6.5l-8 8-2.5.5.5-2.5 8-8a1.4 1.4 0 0 1 2 2z" />
-    </>
-  ),
-  // A terminal window with a prompt and a cursor.
-  commands: (
-    <>
-      <rect x="3" y="4.5" width="18" height="15" rx="2" />
-      <path d="M7 10l3 2.5L7 15M12.5 15.5H17" />
-    </>
-  ),
   // A focus dial: a ring, its top mark, and a hand part-way round.
   kame: (
     <>

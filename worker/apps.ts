@@ -49,8 +49,13 @@ function isAsset(path: string): boolean {
 const MOVED: Record<string, string> = {
   // Products became Shop on 2026-10-19.
   '/work/store/': '/work/shop/',
-  // The Scratchpad became the Sketchpad on 2026-10-08.
-  '/work/scratchpad/': '/work/sketchpad/',
+  // The Scratchpad became the Sketchpad on 2026-10-08, and the Sketchpad went
+  // on 25 Dec 2026 (the agreed changes: it held no sketches). Its drawing code
+  // stays for Cards' notes and Reading's book sketches; the table is kept.
+  '/work/scratchpad/': '/work/',
+  '/work/sketchpad/': '/work/',
+  // Commands became a button in the rig's dock on 25 Dec 2026.
+  '/work/commands/': '/work/',
   // Boards went on 16 Dec 2026, and the three section homes and the work
   // dashboard folded into Today the same day (work review p1). An installed
   // Learn or Tools icon from before 16 Dec opens its old home, so lands here.

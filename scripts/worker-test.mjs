@@ -5554,11 +5554,11 @@ check('other paths hit ASSETS', (await res.text()) === '404 page', '');
   check('apps: "/" opens Today, at /work/', at(`${W}/`)?.location === `${W}/work/` && at(`${W}/`)?.permanent === false, JSON.stringify(at(`${W}/`)));
   check('apps: which is served, payload and all', kind(`${W}/work/`) === 'pass' && kind(`${W}/work/index.txt`) === 'pass', '');
   check('apex: and the old /work address of it forwards to work.', apps.routeApexWork(new URL('https://masterroachi.com/work/dashboard/'))?.location === `${W}/work/`, JSON.stringify(apps.routeApexWork(new URL('https://masterroachi.com/work/dashboard/'))));
-  check('apps: work. serves Today and every section\'s tools', [`${W}/work/`, `${W}/work/shop/`, `${W}/work/cards/`, `${W}/work/sketchpad/`].every((u) => kind(u) === 'pass'), '');
+  check('apps: work. serves Today and every section\'s tools', [`${W}/work/`, `${W}/work/shop/`, `${W}/work/cards/`].every((u) => kind(u) === 'pass'), '');
   // Work review p9 (16 Dec 2026): the folded homes, the old dashboard and the
   // retired pages forward rather than answer "not found".
   check('apps: the folded homes and the old dashboard forward to Today, for good', [`${W}/work/learn/`, `${W}/work/tools/`, `${W}/work/dashboard/`, `${W}/work/boards/`, `${W}/work/learn`].every((u) => at(u)?.location === `${W}/work/` && at(u)?.permanent === true), JSON.stringify(at(`${W}/work/learn/`)));
-  check('apps: the Scratchpad forwards to the Sketchpad, query kept', at(`${W}/work/scratchpad/?open=a`)?.location === `${W}/work/sketchpad/?open=a`, JSON.stringify(at(`${W}/work/scratchpad/?open=a`)));
+  check('apps: the Scratchpad and the Sketchpad forward to Today, query kept', at(`${W}/work/scratchpad/?open=a`)?.location === `${W}/work/?open=a` && at(`${W}/work/sketchpad/`)?.location === `${W}/work/`, JSON.stringify(at(`${W}/work/scratchpad/?open=a`)));
   check('apps: an old Learn icon lands on Today', at('https://learn.masterroachi.com/work/learn/')?.location === `${W}/work/learn/` && at(`${W}/work/learn/`)?.location === `${W}/work/`, '');
   check('apps: a folded home\'s old payload is not found, not forwarded', kind(`${W}/work/learn/index.txt`) === 'notfound', '');
   check('apps: and the RSC payloads in those folders', kind(`${W}/work/cards/index.txt`) === 'pass' && kind(`${W}/work/index.txt`) === 'pass', '');
