@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { orderWaiting } from '@/lib/order-waiting';
+import { orderPrimary, orderWaiting, type Primary } from '@/lib/order-waiting';
 import { artistCut } from '@/lib/artist-cut';
 import styles from './orders.module.css';
 import ui from '../ui.module.css';
@@ -52,6 +52,8 @@ interface Order {
   paid_at: string | null;
   fulfilled_at: string | null;
   dismissed_at: string | null;
+  /** The day he marked a full refund (YYYY-MM-DD); the till is told, for Ohana. */
+  refunded_on: string | null;
   /** When the personal details were blanked: 30 days after submission. */
   redacted_at: string | null;
   /** Set once it has been sent to Printful, as a draft. */
@@ -257,34 +259,23 @@ const waiting = (order: Order): boolean => orderWaiting(order);
 
 /** The status as one short phrase, with where it is in Printful when that matters. */
 function stateOf(order: Order): string {
+  if (order.refunded_on) return 'Refunded';
   if (order.status === 'paid' && order.printful_status === 'draft') return 'Paid · confirm in Printful';
   if (order.status === 'paid' && order.printful_id !== null) return `Paid · Printful ${order.printful_status ?? ''}`.trim();
   if (order.status === 'paid') return 'Paid · to send';
   return LABEL[order.status];
 }
 
-/** The one big next step for an order, if it has one. */
-type Primary = { kind: 'send' } | { kind: 'mark'; to: Status; label: string } | null;
-
-/*
- * One gold button per order (his pick, 2026-11-10, Shop orders: A). Received:
- * Mark paid. Paid and not yet sent: Send to Printful where Printful is set up
- * and the address is still there, Mark fulfilled otherwise. An order already
- * with Printful has no button of its own, because the next move is Printful's
- * or is made in Printful; Mark fulfilled for it is under More.
- */
-function primaryOf(order: Order, printful: boolean): Primary {
-  if (order.status === 'received') return { kind: 'mark', to: 'paid', label: 'Mark paid' };
-  if (order.status === 'paid' && order.printful_id === null) {
-    return printful && !order.redacted_at
-      ? { kind: 'send' }
-      : { kind: 'mark', to: 'fulfilled', label: 'Mark fulfilled' };
-  }
-  return null;
-}
+const primaryOf = (order: Order, printful: boolean): Primary => orderPrimary(order, printful);
 
 /** Where an order without a gold button stands, in a line. */
 function hintOf(order: Order): string | null {
+  if (order.refunded_on) {
+    if (order.printful_id !== null && order.printful_status === 'draft') {
+      return `Refunded in full on ${order.refunded_on}. It is still a draft in Printful: cancel it there so it is not printed.`;
+    }
+    return `Refunded in full on ${order.refunded_on}.`;
+  }
   if (order.status === 'paid' && order.printful_status === 'draft') {
     return 'In Printful as a draft. Confirm it there to have it printed and charged.';
   }
@@ -494,6 +485,26 @@ export default function Orders() {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ action: 'status', ref, status }),
+      });
+      const data = (await response.json().catch(() => ({}))) as { order?: Order; error?: string };
+      if (!response.ok || !data.order) throw new Error(data.error ?? `Could not save (${response.status}).`);
+      setOrders((current) => (current ?? []).map((o) => (o.ref === ref ? data.order! : o)));
+    } catch (error) {
+      setNote(error instanceof Error ? error.message : 'Could not save.');
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function refund(ref: string) {
+    if (!window.confirm('Mark this order refunded in full? This only records the refund: it does not pay the buyer back. Do that in PayFast. Ohana is told, and it cannot be undone here.')) return;
+    setBusy(ref);
+    setNote(null);
+    try {
+      const response = await fetch('/work/api/orders', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ action: 'refund', ref }),
       });
       const data = (await response.json().catch(() => ({}))) as { order?: Order; error?: string };
       if (!response.ok || !data.order) throw new Error(data.error ?? `Could not save (${response.status}).`);
@@ -901,7 +912,7 @@ export default function Orders() {
 
         {more && (
           <div className={styles.more}>
-            {steps.length > 0 && (
+            {(steps.length > 0 || ((order.status === 'paid' || order.status === 'fulfilled') && !order.refunded_on)) && (
               <div className={styles.actions}>
                 {steps.map((step) => (
                   <button
@@ -914,6 +925,16 @@ export default function Orders() {
                     {step.label}
                   </button>
                 ))}
+                {(order.status === 'paid' || order.status === 'fulfilled') && !order.refunded_on && (
+                  <button
+                    type="button"
+                    className={ui.button}
+                    disabled={busy === order.ref}
+                    onClick={() => void refund(order.ref)}
+                  >
+                    Mark refunded
+                  </button>
+                )}
               </div>
             )}
 

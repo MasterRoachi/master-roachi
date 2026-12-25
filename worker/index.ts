@@ -357,7 +357,7 @@ const ORDER_COLUMNS = `id, ref, created_at, product, product_id, size, price, na
   printful_id, printful_status, sent_at, carrier, tracking_number, tracking_url,
   address1, address2, city, state_code, zip, country_code,
   item_amount, shipping_amount, total, currency, shipping_method, shipping_name, pf_payment_id,
-  artist, artist_share, item_cost, color`;
+  artist, artist_share, item_cost, color, refunded_on`;
 
 /** What a checkout costs, worked out here and never taken from the browser. */
 interface Quote {
@@ -396,8 +396,9 @@ class QuoteError extends Error {
  * cost and the artist's share, in cents (the agreed changes of 25 Dec 2026:
  * shop sales reach Ohana through the till, the way invoices do). The till
  * keeps the latest call and refuses an unpaid order, so this is safe to send
- * again. Never throws and never holds up the page: a till without the method
- * yet, or one that refuses, is passed over.
+ * again. Only a yes from the till marks it sent (costs_sent_at); anything else
+ * (no till, no method yet, a refusal, a throw) leaves it for resendSales.
+ * Never throws and never holds up the page.
  */
 async function reportSaleCosts(env: Env, ref: string): Promise<void> {
   const till = env.TILL;
@@ -413,16 +414,68 @@ async function reportSaleCosts(env: Env, ref: string): Promise<void> {
     const cents = (rand: number | null) => (rand === null ? null : Math.round(rand * 100));
     // No artist (his own work) is a known nothing, not an unknown.
     const artist = order.artist_share === null ? (order.item_amount === null ? null : 0) : artistCut(order);
-    await till.saleCosts({
+    const answer = await till.saleCosts({
       project: 'store',
       ref,
       artistCents: cents(artist),
       printingCents: cents(order.item_cost),
       currency: 'ZAR',
     });
+    if (answer && answer.ok === true) {
+      await env.DB.prepare('update orders set costs_sent_at = ?2, sale_refused = null where ref = ?1').bind(ref, new Date().toISOString()).run();
+    } else if (answer && answer.ok === false) {
+      // A real no (no payment there, not a sale): kept, and not sent again.
+      await env.DB.prepare('update orders set sale_refused = ?2 where ref = ?1').bind(ref, String(answer.error ?? 'refused').slice(0, 200)).run();
+    }
   } catch {
-    // The till's own record is what Ohana reads; a miss is sent again on the
-    // next refresh of the orders page.
+    // Left unsent; resendSales tries again.
+  }
+}
+
+/** Tells the till a paid order was refunded in full, on the day he marked. Same rules as reportSaleCosts. */
+async function reportRefund(env: Env, ref: string): Promise<void> {
+  const till = env.TILL;
+  if (!till || typeof till.saleRefunded !== 'function' || !env.DB) return;
+  try {
+    const order = await env.DB.prepare('select refunded_on from orders where ref = ?1')
+      .bind(ref)
+      .first<{ refunded_on: string | null }>();
+    if (!order?.refunded_on) return;
+    const answer = await till.saleRefunded({ project: 'store', ref, refundedOn: order.refunded_on });
+    if (answer && answer.ok === true) {
+      await env.DB.prepare('update orders set refund_sent_at = ?2, refund_refused = null where ref = ?1').bind(ref, new Date().toISOString()).run();
+    } else if (answer && answer.ok === false) {
+      await env.DB.prepare('update orders set refund_refused = ?2 where ref = ?1').bind(ref, String(answer.error ?? 'refused').slice(0, 200)).run();
+    }
+  } catch {
+    // Left unsent; resendSales tries again.
+  }
+}
+
+/**
+ * Sends the till whatever it has not yet said yes to: costs known but unsent,
+ * refunds marked but unsent. From the orders page and the daily cron, so a
+ * sale costed before the till could take it still reaches Ohana. A handful at
+ * a time; tens of orders at most exist. Only orders paid through the till
+ * (a PayFast payment id), and never one the till has already refused, so an
+ * order it will always turn down cannot hold up the newer ones.
+ */
+async function resendSales(env: Env): Promise<void> {
+  if (!env.TILL || !env.DB) return;
+  try {
+    const costs = await env.DB.prepare(
+      `select ref from orders where status in ('paid', 'fulfilled') and item_cost is not null
+         and pf_payment_id is not null and costs_sent_at is null and sale_refused is null
+         order by id limit 20`,
+    ).all<{ ref: string }>();
+    for (const row of costs.results) await reportSaleCosts(env, row.ref);
+    const refunds = await env.DB.prepare(
+      `select ref from orders where refunded_on is not null and pf_payment_id is not null
+         and refund_sent_at is null and refund_refused is null order by id limit 20`,
+    ).all<{ ref: string }>();
+    for (const row of refunds.results) await reportRefund(env, row.ref);
+  } catch {
+    // The next run tries again.
   }
 }
 
@@ -2027,13 +2080,14 @@ async function handle(request: Request, env: Env): Promise<Response> {
                   )
                   .bind(row.ref, state.status, state.carrier, state.trackingNumber, state.trackingUrl, now, state.itemCost)
                   .run();
-                // The cost arrived only now: tell the till.
-                if (row.item_cost === null && state.itemCost !== null) await reportSaleCosts(env, row.ref);
               } catch {
                 refreshFailed = true;
               }
             }
           }
+
+          // Anything the till has not yet said yes to, costs or refunds.
+          await resendSales(env);
 
           const orders = await db
             .prepare(`select ${ORDER_COLUMNS} from orders order by created_at desc, id desc`)
@@ -2073,6 +2127,7 @@ async function handle(request: Request, env: Env): Promise<Response> {
               printful_id: number | null;
               redacted_at: string | null;
               shipping_method: string | null;
+              refunded_on: string | null;
             }>();
 
           if (body.action === 'send') {
@@ -2084,6 +2139,7 @@ async function handle(request: Request, env: Env): Promise<Response> {
             // or a double click must not create a second Printful order.
             if (order.printful_id !== null) return json({ error: 'Already sent to Printful.' }, 409);
             if (order.status !== 'paid') return json({ error: 'Only a Paid order can be sent.' }, 409);
+            if (order.refunded_on) return json({ error: 'It was refunded, so it is not sent.' }, 409);
             if (order.redacted_at) return json({ error: 'The address has been removed.' }, 409);
 
             const given = body.recipient ?? {};
@@ -2125,6 +2181,23 @@ async function handle(request: Request, env: Env): Promise<Response> {
               const message = error instanceof Error ? error.message : 'Printful refused it.';
               return json({ error: message }, error instanceof PrintfulError ? 502 : 500);
             }
+            return json({ order: await one(ref) }, 200);
+          }
+
+          // A full refund, marked by him (the store hears of refunds from no
+          // one else): the first day stands, and the till is told for Ohana.
+          if (body.action === 'refund') {
+            const ref = typeof body.ref === 'string' ? body.ref : '';
+            const order = ref ? await one(ref) : null;
+            if (!order) return json({ error: 'no such order' }, 404);
+            if (order.status !== 'paid' && order.status !== 'fulfilled') {
+              return json({ error: 'Only a paid order can be refunded.' }, 409);
+            }
+            await db
+              .prepare('update orders set refunded_on = coalesce(refunded_on, ?2) where ref = ?1')
+              .bind(ref, sastDay(new Date()))
+              .run();
+            await reportRefund(env, ref);
             return json({ order: await one(ref) }, 200);
           }
 
@@ -3454,6 +3527,7 @@ export default {
     if (env.DB) {
       const db = env.DB;
       ctx.waitUntil(redactOrders(db).catch(() => undefined));
+      ctx.waitUntil(resendSales(env));
     }
 
     ctx.waitUntil(

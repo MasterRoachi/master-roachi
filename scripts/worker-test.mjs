@@ -35,6 +35,16 @@ execFileSync(
 );
 const sketch = await import(pathToFileURL(sketchBundle).href);
 
+// Which orders are his to act on, and their gold button: a refunded order must
+// never be sent to print or sit on Today as work.
+const waitingBundle = path.join(os.tmpdir(), 'master-roachi-order-waiting-bundle.mjs');
+execFileSync(
+  'npx',
+  ['esbuild', 'lib/order-waiting.ts', '--bundle', '--format=esm', '--platform=neutral', `--outfile=${waitingBundle}`],
+  { stdio: 'pipe', shell: true },
+);
+const orderWaitingLib = await import(pathToFileURL(waitingBundle).href);
+
 // Same reasoning for the habit grid's week maths: pure, and wrong in a way
 // nothing would announce — a misread weekday shifts the weekend shading and a
 // misread week boundary miscounts every weekly habit.
@@ -327,6 +337,7 @@ function sqliteD1() {
   sqlite.exec(fs.readFileSync('migrations/0037_project_cards.sql', 'utf8'));
   sqlite.exec(fs.readFileSync('migrations/0041_morning_reminders.sql', 'utf8'));
   sqlite.exec(fs.readFileSync('migrations/0042_reading_now.sql', 'utf8'));
+  sqlite.exec(fs.readFileSync('migrations/0043_order_sale_reports.sql', 'utf8'));
   const d1 = {
     sqlite,
     broken: false,
@@ -647,6 +658,61 @@ function sqliteD1() {
   await markIn(throwRef, 'paid');
   sent = await sendIt(throwRef, address, costTill(async () => { throw new Error('till down'); }));
   check('sale costs: a till that throws does not stop the order being sent', sent.status === 200 && sent.body.order?.printful_id === 9001, JSON.stringify(sent));
+  const sentAt = (ref) => ordersDb.sqlite.prepare('select costs_sent_at c from orders where ref = ?').get(ref).c;
+  check('sale costs: a yes from the till marks it sent, a throw leaves it unsent', !!sentAt(costRef) && !!sentAt(ownRef) && sentAt(throwRef) === null, '');
+  const refuseRef = seed({ ref: 'COSTREFUSE', name: 'Refuse Buyer', size: 'M' });
+  ordersDb.sqlite.prepare('update orders set color = ? where ref = ?').run('White', refuseRef);
+  await markIn(refuseRef, 'paid');
+  sent = await sendIt(refuseRef, address, costTill(async () => ({ ok: false, error: 'no payment for this order' })));
+  check('sale costs: a refusal leaves it unsent, and keeps the till\'s answer', sent.status === 200 && sentAt(refuseRef) === null && ordersDb.sqlite.prepare('select sale_refused r from orders where ref = ?').get(refuseRef).r === 'no payment for this order', '');
+  // Paid through the till: these have PayFast's payment id. A hand-marked one has none.
+  const handRef = seed({ ref: 'COSTHAND', name: 'Hand Buyer', size: 'M' });
+  ordersDb.sqlite.prepare("update orders set status = 'paid', item_cost = 200 where ref = ?").run(handRef);
+  for (const r of [costRef, ownRef, throwRef, refuseRef]) ordersDb.sqlite.prepare('update orders set pf_payment_id = ? where ref = ?').run(`pf-${r}`, r);
+  // The orders page sends again whatever the till has not said yes to.
+  const resent = [];
+  res = await worker.fetch(access('https://work.masterroachi.com/work/api/orders'), costTill(async (r) => { resent.push(r.ref); return { ok: true }; }));
+  check(
+    'sale costs: the orders page resends the unsent ones, never a refused or a hand-paid one',
+    res.status === 200 && JSON.stringify(resent) === JSON.stringify([throwRef]) && sentAt(throwRef) && sentAt(refuseRef) === null && sentAt(handRef) === null,
+    JSON.stringify(resent),
+  );
+  // A full refund, marked by him.
+  const refunds = [];
+  const refundTill = { ...printfulEnv, TILL: { createPayment: async () => ({ ok: false, error: 'unused' }), saleCosts: async () => ({ ok: true }), saleRefunded: async (r) => { refunds.push(r); return { ok: true }; } } };
+  const refundIt = async (ref, useEnv = refundTill) => {
+    const response = await worker.fetch(
+      new Request('https://work.masterroachi.com/work/api/orders', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'cf-access-jwt-assertion': 'stub-jwt' },
+        body: JSON.stringify({ action: 'refund', ref }),
+      }),
+      useEnv,
+    );
+    return { status: response.status, body: await response.json() };
+  };
+  const unpaidRef = seed({ ref: 'COSTUNPAID', name: 'Unpaid Buyer', size: 'M' });
+  let refunded = await refundIt(unpaidRef);
+  check('refund: an unpaid order cannot be refunded', refunded.status === 409 && refunds.length === 0, JSON.stringify(refunded));
+  refunded = await refundIt(costRef);
+  check(
+    'refund: a paid order is marked refunded today and the till told',
+    refunded.status === 200 && /^\d{4}-\d{2}-\d{2}$/.test(refunded.body.order?.refunded_on ?? '') &&
+      refunds.length === 1 && refunds[0].ref === costRef && refunds[0].refundedOn === refunded.body.order.refunded_on && refunds[0].project === 'store',
+    JSON.stringify({ refunded, refunds }),
+  );
+  ordersDb.sqlite.prepare("update orders set refunded_on = '2026-01-01', refund_sent_at = null where ref = ?").run(costRef);
+  refunded = await refundIt(costRef, printfulEnv);
+  check('refund: the first day stands, and with no till it stays unsent', refunded.body.order?.refunded_on === '2026-01-01' && ordersDb.sqlite.prepare('select refund_sent_at r from orders where ref = ?').get(costRef).r === null, JSON.stringify(refunded));
+  const noSendRef = seed({ ref: 'COSTNOSEND', name: 'No Send Buyer', size: 'M' });
+  ordersDb.sqlite.prepare('update orders set color = ? where ref = ?').run('White', noSendRef);
+  await markIn(noSendRef, 'paid');
+  await refundIt(noSendRef);
+  const postsBefore = printfulCalls.filter((c) => c.method === 'POST').length;
+  sent = await sendIt(noSendRef, address);
+  check('refund: a refunded order cannot be sent to Printful', sent.status === 409 && printfulCalls.filter((c) => c.method === 'POST').length === postsBefore, JSON.stringify(sent));
+  res = await worker.fetch(access('https://work.masterroachi.com/work/api/orders'), refundTill);
+  check('refund: the orders page resends an unsent refund', refunds.at(-1)?.refundedOn === '2026-01-01' && !!ordersDb.sqlite.prepare('select refund_sent_at r from orders where ref = ?').get(costRef).r, JSON.stringify(refunds.at(-1)));
   remote = { id: 9001, status: 'draft', shipments: [] };
 
   // --- quote, checkout, and PayFast's notification ------------------------
@@ -939,6 +1005,15 @@ function sqliteD1() {
     res.status === 301 && res.headers.get('location') === 'https://work.masterroachi.com/work/shop/',
     `${res.status} ${res.headers.get('location')}`,
   );
+}
+
+// --- a refunded order is no one's work -----------------------------------
+{
+  const paidUnsent = { status: 'paid', printful_id: null, printful_status: null, redacted_at: null };
+  const draft = { status: 'paid', printful_id: 7, printful_status: 'draft', redacted_at: null };
+  check('waiting: paid and unsent is waiting, refunded is not', orderWaitingLib.orderWaiting(paidUnsent) && !orderWaitingLib.orderWaiting({ ...paidUnsent, refunded_on: '2026-12-25' }), '');
+  check('waiting: a refunded Printful draft is not waiting', orderWaitingLib.orderWaiting(draft) && !orderWaitingLib.orderWaiting({ ...draft, refunded_on: '2026-12-25' }), '');
+  check('primary: paid and unsent offers Send, refunded offers nothing', orderWaitingLib.orderPrimary(paidUnsent, true)?.kind === 'send' && orderWaitingLib.orderPrimary({ ...paidUnsent, refunded_on: '2026-12-25' }, true) === null, '');
 }
 
 // --- retired public pages forward to their index ---------------------------
