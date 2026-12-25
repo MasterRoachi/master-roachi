@@ -6,7 +6,8 @@ import PageHeader from '@/components/PageHeader';
 import Link from 'next/link';
 import PostCard from '@/components/PostCard';
 import { getWriting, toSummary } from '@/lib/content';
-import { orthodoxWork, orthodoxReading } from '@/lib/pursuits';
+import { orthodoxWork } from '@/lib/pursuits';
+import { ReadingShelf } from '@/components/ReadingNow';
 import { getVideos } from '@/lib/videos';
 import CyclingQuote from '@/components/CyclingQuote';
 import ComingSoon from '@/components/ComingSoon';
@@ -42,8 +43,6 @@ export default function OrthodoxyPage() {
   const videos = getVideos('orthodoxy');
   const upcoming = orthodoxWork.filter((w) => w.upcoming);
   const published = orthodoxWork.filter((w) => !w.upcoming);
-
-  const reading = orthodoxReading.filter((r) => r.status !== 'finished');
 
   return (
     <div
@@ -160,42 +159,18 @@ export default function OrthodoxyPage() {
           </section>
         )}
 
-        {reading.length > 0 && (
-          <section className={styles.section}>
-            <p className="eyebrow">Study</p>
-            <h2 className="section-title">Reading</h2>
-            <ul className={styles.shelf}>
-              {reading.map((item) => (
-                <li key={item.title} data-status={item.status}>
-                  <span className={styles.spine}>
-                    {item.cover ? (
-                      <img
-                        src={item.cover}
-                        alt=""
-                        width={400}
-                        height={600}
-                        loading="lazy"
-                        decoding="async"
-                      />
-                    ) : (
-                      /* No cover exists for this one anywhere. A plate with
-                         the title on it is honest and looks deliberate; a
-                         stock book graphic would be neither. */
-                      <span className={styles.plate}>{item.title}</span>
-                    )}
-                  </span>
-                  <span className={styles.bookTitle}>{item.title}</span>
-                  {item.author && (
-                    <span className={styles.bookAuthor}>{item.author}</span>
-                  )}
-                  <span className={styles.bookStatus}>
-                    {item.status === 'reading' ? 'Open' : 'Next'}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
+        {/* What he is reading now, from his library (components/ReadingNow.tsx). */}
+        <ReadingShelf
+          sectionClass={styles.section}
+          classes={{
+            shelf: styles.shelf,
+            spine: styles.spine,
+            plate: styles.plate,
+            title: styles.bookTitle,
+            author: styles.bookAuthor,
+            status: styles.bookStatus,
+          }}
+        />
 
         {articles.length > 0 && (
           <section className={styles.section}>

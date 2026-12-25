@@ -12,7 +12,8 @@ import {
   toSummary,
   toProjectSummary,
 } from '@/lib/content';
-import { currentlyReading, currentFocus } from '@/lib/pursuits';
+import { currentFocus } from '@/lib/pursuits';
+import { NowReading } from '@/components/ReadingNow';
 import { getSteam, steamIcon } from '@/lib/steam';
 import { site, navLinks } from '@/lib/site';
 import { pageMeta } from '@/lib/seo';
@@ -98,7 +99,7 @@ export default function HomePage() {
 
       {/* What is actually happening right now. Building comes from the project
           files and playing comes from Steam, so neither can drift out of date
-          on its own — only the reading line is maintained by hand. */}
+          on its own, and reading comes from his library. */}
       <section className={styles.now}>
         <div className={`shell ${styles.nowInner}`}>
           <p className={styles.nowLabel}>Right now</p>
@@ -145,24 +146,13 @@ export default function HomePage() {
               </dd>
             </div>
 
-            {currentlyReading && (
-              <div
-                className={styles.nowItem}
-                style={
-                  { '--now': accentOf('Foundations') } as React.CSSProperties
-                }
-              >
-                <dt>Reading</dt>
-                <dd>
-                  <Link href="/orthodoxy/" className={styles.nowValue}>
-                    {currentlyReading.title}
-                    <span className={styles.nowSub}>
-                      {currentlyReading.author}
-                    </span>
-                  </Link>
-                </dd>
-              </div>
-            )}
+            {/* From his library, read in the browser: components/ReadingNow.tsx. */}
+            <NowReading
+              className={styles.nowItem}
+              valueClass={styles.nowValue}
+              subClass={styles.nowSub}
+              accent={accentOf('Foundations')}
+            />
           </dl>
         </div>
       </section>

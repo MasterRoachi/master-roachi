@@ -10,7 +10,6 @@ import SocialLinks from '@/components/SocialLinks';
 import { quotes } from '@/lib/quotes';
 import { getOwnProjects, getWriting } from '@/lib/content';
 import { getPerfectRuns } from '@/lib/perfect';
-import { orthodoxReading } from '@/lib/pursuits';
 import { getStore } from '@/lib/store';
 import { site, navLinks } from '@/lib/site';
 import styles from './about.module.css';
@@ -52,10 +51,6 @@ export default function AboutPage() {
 
   const projects = getOwnProjects().length;
   const written = getWriting().length;
-  // The books Foundations shows: it lists what is being read and set aside,
-  // not what is finished, so counting all of them said 6 beside a shelf of 5
-  // (the audit's fourteenth finding, 11 Nov).
-  const books = orthodoxReading.filter((r) => r.status !== 'finished').length;
   const rail = getStore().products.length;
 
   const facets: Facet[] = [
@@ -80,8 +75,11 @@ export default function AboutPage() {
       body: 'Orthodoxy as a question, not an aesthetic.',
       href: '/orthodoxy/',
       accent: accentOf('Foundations'),
-      count: String(books),
-      unit: plural(books, 'book', 'books'),
+      // The books open now, from his library, counted in the browser
+      // (components/ReadingNow.tsx); a dash until the list arrives.
+      count: '–',
+      unit: 'books',
+      live: 'reading',
     },
     {
       title: 'Thoughts',

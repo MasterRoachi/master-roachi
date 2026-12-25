@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import type { PointerEvent } from 'react';
 import styles from './AboutFacets.module.css';
+import { useReadingNow } from './ReadingNow';
 
 // The five sections of the site, as doors rather than a paragraph.
 //
@@ -25,9 +26,12 @@ export interface Facet {
   /** The number off that page, and what it counts. */
   count: string;
   unit: string;
+  /** Counted in the browser instead: 'reading' is the books open now, from his library. */
+  live?: 'reading';
 }
 
 export default function AboutFacets({ facets }: { facets: Facet[] }) {
+  const reading = useReadingNow();
   const onMove = (e: PointerEvent<HTMLAnchorElement>) => {
     const el = e.currentTarget;
     const r = el.getBoundingClientRect();
@@ -59,8 +63,8 @@ export default function AboutFacets({ facets }: { facets: Facet[] }) {
           onPointerLeave={onLeave}
         >
           <p className={styles.count}>
-            <span className={styles.number}>{f.count}</span>
-            <span className={styles.unit}>{f.unit}</span>
+            <span className={styles.number}>{f.live === 'reading' ? (reading ? String(reading.length) : f.count) : f.count}</span>
+            <span className={styles.unit}>{f.live === 'reading' && reading ? (reading.length === 1 ? 'book' : 'books') : f.unit}</span>
           </p>
           {/* h2, not h3: with the section headings gone these are the only
               headings under the page title, and skipping a level makes the

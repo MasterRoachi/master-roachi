@@ -27,19 +27,6 @@ export type TierRank = 'Z' | 'S' | 'A' | 'B' | 'C';
 export const TIERS: TierRank[] = ['Z', 'S', 'A', 'B', 'C'];
 
 /**
- * What is currently being read. Nothing derives this, so it is set by hand.
- * Set to null and the row disappears rather than showing something stale.
- */
-export const currentlyReading: {
-  title: string;
-  author: string;
-  note?: string;
-} | null = {
-  title: 'The Odyssey',
-  author: 'Homer',
-};
-
-/**
  * The current focus, in a few words. Falls back to the heaviest in-progress
  * project when null, which is true often enough to be a sensible default.
  */
@@ -99,54 +86,6 @@ export const tierList: Game[] = [
   { title: 'Maneater', appid: 629820, tier: 'B' },
   { title: "Mario's Picross", tier: 'B' },
   { title: 'Doodle God', appid: 348360, tier: 'C' },
-];
-
-/**
- * What is being read on the Orthodox side, which no API knows. Kept separate
- * from `currentlyReading` on the homepage: that is whatever book is open, this
- * is the study.
- */
-export interface ReadingItem {
-  title: string;
-  author?: string;
-  /**
-   * Cover art under public/books/. Sourced from Open Library and served from
-   * here rather than hotlinked: they are a nonprofit, and three small files
-   * cost them nothing if we host them ourselves. Absent is fine — the shelf
-   * draws a plate with the title instead of a broken image.
-   */
-  cover?: string;
-  /** Where he is with it, or why it is on the list. */
-  note?: string;
-  status: 'reading' | 'next' | 'finished';
-}
-
-export const orthodoxReading: ReadingItem[] = [
-  {
-    title: 'On the Incarnation',
-    author: 'Athanasius',
-    cover: '/books/on-the-incarnation.webp',
-    status: 'reading',
-  },
-  {
-    title: 'The Odyssey',
-    author: 'Homer',
-    status: 'reading',
-  },
-  {
-    title: 'The Iliad',
-    author: 'Homer',
-    cover: '/books/the-iliad.webp',
-    status: 'finished',
-  },
-  {
-    title: "The Hitchhiker's Guide to the Galaxy",
-    author: 'Douglas Adams',
-    cover: '/books/hitchhikers-guide.webp',
-    status: 'reading',
-  },
-  { title: 'The God Kings and the Titans', author: 'James R. Bailey', status: 'reading' },
-  { title: 'Change in South Africa', author: 'D. J. van Vuuren', status: 'reading' },
 ];
 
 export interface VideoOrArticle {
