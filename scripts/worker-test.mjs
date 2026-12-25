@@ -911,6 +911,14 @@ function sqliteD1() {
   );
 }
 
+// --- retired public pages forward to their index ---------------------------
+for (const u of ['https://masterroachi.com/projects/the-prospector/', 'https://masterroachi.com/projects/the-prospector', 'https://masterroachi.com/projects/the-prospector/index.html']) {
+  res = await worker.fetch(get(u), env);
+  check(`retired: ${u} forwards to /projects/`, res.status === 301 && res.headers.get('location') === 'https://masterroachi.com/projects/', `${res.status} ${res.headers.get('location')}`);
+}
+res = await worker.fetch(get('https://masterroachi.com/projects/the-prospectorx/'), env);
+check('retired: a near miss is not forwarded', res.status !== 301, String(res.status));
+
 // --- the poll still works --------------------------------------------------
 res = await worker.fetch(get('https://masterroachi.com/api/vote'), { ...env, VOTES: undefined });
 body = await res.json();

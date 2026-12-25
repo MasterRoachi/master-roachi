@@ -742,6 +742,14 @@ async function handle(request: Request, env: Env): Promise<Response> {
     const library = routeLibrary(url);
     if (library) return Response.redirect(library.location, library.permanent ? 301 : 302);
 
+    // Public pages taken down for good forward to their index, so an old link
+    // lands somewhere. The Prospector's page went on 25 Dec 2026 (his agreed
+    // changes: "the outdated Prospector page").
+    if (url.hostname === APEX) {
+      const gone = RETIRED_PAGES[url.pathname.replace(/(?:\/index\.html|\/)?$/, '/')];
+      if (gone) return Response.redirect(new URL(gone, url).toString(), 301);
+    }
+
     // The backend on work.masterroachi.com (16 Dec 2026), and the old app
     // addresses forwarding to it; see worker/apps.ts. Every other hostname
     // carries on below exactly as before.
@@ -3342,6 +3350,11 @@ async function handle(request: Request, env: Env): Promise<Response> {
 
     return json({ error: 'Method not allowed.' }, 405);
 }
+
+/** Retired public pages and where each now forwards. */
+const RETIRED_PAGES: Record<string, string> = {
+  '/projects/the-prospector/': '/projects/',
+};
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
