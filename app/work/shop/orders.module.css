@@ -71,7 +71,7 @@
   padding: 1rem 1.15rem 1.1rem;
   border-radius: 16px;
   border: 1px solid var(--line);
-  background: oklch(13% 0.025 265 / 0.9);
+  background: oklch(13% 0.012 75 / 0.9);
 }
 
 .tileK {
@@ -142,7 +142,7 @@
     padding: 1.1rem 1.15rem 1.2rem;
     border-radius: 16px;
     border: 1px solid var(--line);
-    background: oklch(13% 0.025 265 / 0.9);
+    background: oklch(13% 0.012 75 / 0.9);
   }
 }
 
@@ -436,7 +436,7 @@
     max-height: calc(100dvh - 9rem);
     overflow-y: auto;
     scrollbar-width: none;
-    background: oklch(13% 0.025 265 / 0.9);
+    background: oklch(13% 0.012 75 / 0.9);
     border: 1px solid var(--line);
     border-radius: 16px;
     padding: 1.1rem 1.15rem 1.2rem;
@@ -656,7 +656,7 @@
   padding: 0.9rem 1.15rem;
   border-radius: 16px;
   border: 1px solid var(--line);
-  background: oklch(13% 0.025 265 / 0.9);
+  background: oklch(13% 0.012 75 / 0.9);
 }
 
 .payoutsHead {

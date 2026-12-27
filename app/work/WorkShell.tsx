@@ -9,8 +9,9 @@ import styles from './work.module.css';
 // and background etc").
 //
 // ONE COLOUR AND ONE SKY (the shared frame, point 10, agreed with Homie on
-// 27 Dec 2026, command#78): Work is amber on the blue nebula, on every page,
-// whatever its section. --accent, --accent-a and --accent-dim carry it, so
+// 27 Dec 2026, command#78): Work is gold on a gold nebula, on every page,
+// whatever its section (his note, 27 Dec: each app's nebula matches its
+// accent). --accent, --accent-a and --accent-dim carry it, so
 // every page (all written against --accent) takes it without a change. The
 // nebula is strong at the right edge and faint behind the words; it replaces
 // the starfield.
@@ -55,7 +56,7 @@ const STYLE = {
 } as CSSProperties;
 
 export default function WorkShell({ children, className }: { children: ReactNode; className?: string }) {
-  // The live sky (frame/sky.ts), loaded after the page is up; the still
+  // The live gold sky (frame/sky.ts), loaded after the page is up; the still
   // picture shows until it draws, and stays where WebGL is missing.
   const sky = useRef<HTMLDivElement>(null);
   useEffect(() => {

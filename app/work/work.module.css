@@ -10,7 +10,7 @@
   position: relative;
   /* Lining numerals throughout (the frame, point 6). */
   font-variant-numeric: lining-nums;
-  background: oklch(8% 0.02 265);
+  background: oklch(8% 0.01 75);
   /* dvh, not vh: on a phone the toolbar comes and goes and vh does not know. */
   height: 100dvh;
   display: flex;
@@ -25,7 +25,7 @@
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  background: url('/work/sky-blue.webp') 100% 0 / cover no-repeat;
+  background: url('/work/sky-gold.webp') 100% 0 / cover no-repeat;
 }
 
 .shell > :not(.sky) {

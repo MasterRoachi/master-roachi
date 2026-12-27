@@ -60,7 +60,7 @@
     padding: 1.1rem 1.15rem 1.2rem;
     border-radius: 16px;
     border: 1px solid var(--line);
-    background: oklch(13% 0.025 265 / 0.9);
+    background: oklch(13% 0.012 75 / 0.9);
   }
 
   .listCol {
@@ -175,7 +175,7 @@
   margin: 0 auto 0.6rem;
   border: 1px solid var(--line);
   border-radius: 16px;
-  background: oklch(13% 0.025 265 / 0.9);
+  background: oklch(13% 0.012 75 / 0.9);
   overflow: hidden;
 }
 
@@ -367,7 +367,7 @@
     padding: 0.9rem 1.15rem 0;
     border: 1px solid var(--line);
     border-radius: 16px;
-    background: oklch(13% 0.025 265 / 0.9);
+    background: oklch(13% 0.012 75 / 0.9);
   }
 }
 
@@ -473,7 +473,7 @@
   padding: 7px 12px;
   border: 1px solid oklch(100% 0 0 / 0.14);
   border-radius: 99px;
-  background: none;
+  background: oklch(11% 0.01 75 / 0.92);
   color: var(--muted);
   font: inherit;
   font-size: 15px;
@@ -1049,7 +1049,7 @@
    they are sections split by a hairline (no cards inside cards). */
 .preview,
 .prosePanel {
-  background: oklch(13% 0.025 265 / 0.9);
+  background: oklch(13% 0.012 75 / 0.9);
   border: 1px solid var(--line);
   border-radius: 16px;
   padding: 1.1rem 1.15rem 1.2rem;
@@ -1446,7 +1446,7 @@
   padding: 6px 12px;
   border: 1px solid oklch(100% 0 0 / 0.14);
   border-radius: 99px;
-  background: none;
+  background: oklch(11% 0.01 75 / 0.92);
   color: var(--muted);
   font: inherit;
   font-size: 14px;

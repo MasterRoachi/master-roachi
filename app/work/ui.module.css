@@ -29,8 +29,8 @@
   padding: 1.1rem 1.15rem 1.2rem;
   border-radius: 16px;
   border: 1px solid oklch(100% 0 0 / 0.11);
-  /* Today's panel ground: a little of the blue sky in it. */
-  background: oklch(13% 0.025 265 / 0.9);
+  /* The panel ground: near-black with a little of the gold sky in it. */
+  background: oklch(13% 0.012 75 / 0.9);
 }
 
 /* A panel that is itself a link or a button. Give its element the global
@@ -280,7 +280,7 @@ li:has(> .rowOn) + li > .row {
   padding: 7px 14px;
   border: 1px solid oklch(100% 0 0 / 0.14);
   border-radius: 99px;
-  background: none;
+  background: oklch(11% 0.01 75 / 0.92);
   color: var(--muted);
   font: inherit;
   font-size: 15px;

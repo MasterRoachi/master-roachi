@@ -1,17 +1,20 @@
-// The sky behind every page of Work: a nebula in Work's blue that slowly
+// The sky behind every page of Work: a nebula in Work's gold that slowly
 // churns, stars in three depths that twinkle and shift a little with the
 // pointer, and now and then a shooting star. Orthobro's live sky, as Homie
-// carried it into Ohana (dd0d870) and the library (baa215a), in Work's colours
-// (his yes, 27 Dec 2026). Drawn into WorkShell's .sky, which keeps the still
+// carried it into Ohana (dd0d870) and the library (baa215a), in Work's gold
+// (his note, 27 Dec 2026: each app's nebula matches its accent). Drawn into WorkShell's .sky, which keeps the still
 // picture where WebGL is missing. Our own code, nothing fetched. With reduced
 // motion it stands still: one frame of each, drawn again only on a resize.
 
-// Work's blue: deep navy, royal blue, a violet edge, pale blue light.
+// Work's gold, built round its accent (#f5b83d): deep bronze, amber, old
+// gold, gold, pale gold. No red, so it never reads as the library's crimson.
 const COLS =
-  'const vec3 C0 = vec3(0.02, 0.05, 0.24); const vec3 C1 = vec3(0.1, 0.22, 0.8); const vec3 C2 = vec3(0.36, 0.26, 0.86); const vec3 C3 = vec3(0.6, 0.76, 1.0); const vec3 C4 = vec3(0.86, 0.92, 1.0);';
-const TINTS = ['255,255,255', '200,215,255', '215,225,255', '230,220,255'];
-const TRAIL = '180,200,255';
-const HEAD = '240,245,255';
+  'const vec3 C0 = vec3(0.12, 0.06, 0.01); const vec3 C1 = vec3(0.5, 0.3, 0.05); const vec3 C2 = vec3(0.66, 0.46, 0.1); const vec3 C3 = vec3(0.96, 0.74, 0.26); const vec3 C4 = vec3(1.0, 0.93, 0.72);';
+/** Kept dark, so gold buttons and small words stay readable over it. */
+const STRENGTH = '0.3';
+const TINTS = ['255,255,255', '255,244,222', '255,234,196', '255,224,170'];
+const TRAIL = '255,206,130';
+const HEAD = '255,248,228';
 
 const FRAGMENT = `
   precision highp float;
@@ -45,7 +48,7 @@ const FRAGMENT = `
     vec3 sky = col * glow;
     sky += mix(col, C4, 0.4) * pow(smoothstep(0.55, 0.9, f), 3.0) * 3.2 * where;
     sky += col * pow(smoothstep(0.45, 0.85, r.y), 2.0) * 2.2 * where * dust;
-    sky = vec3(1.0) - exp(-sky * 1.35);
+    sky = vec3(1.0) - exp(-sky * 1.35 * ${STRENGTH});
     gl_FragColor = vec4(sky, 1.0);
   }`;
 

@@ -184,7 +184,7 @@
   width: 100%;
   height: 100%;
   align-content: start;
-  background: oklch(13% 0.025 265 / 0.9);
+  background: oklch(13% 0.012 75 / 0.9);
   border: 1px solid var(--line);
   border-radius: 16px;
   color: var(--ink);
@@ -371,7 +371,7 @@
     padding: 1.1rem 1.15rem 1.2rem;
     border-radius: 16px;
     border: 1px solid var(--line);
-    background: oklch(13% 0.025 265 / 0.9);
+    background: oklch(13% 0.012 75 / 0.9);
   }
 
   .aside,
@@ -685,7 +685,7 @@
 /* The right-hand column: the search result, then the page. */
 /* A panel, as ui.module.css's. */
 .preview {
-  background: oklch(13% 0.025 265 / 0.9);
+  background: oklch(13% 0.012 75 / 0.9);
   border: 1px solid var(--line);
   border-radius: 16px;
   padding: 1.1rem 1.15rem 1.2rem;
