@@ -77,34 +77,49 @@ function GameList() {
   if (games === undefined) return <p className={styles.muted}>Reading the games…</p>;
   if (games === null) return <p className={styles.muted}>The games could not be read. Try again in a moment.</p>;
   if (!games.length) return <p className={styles.muted}>No game has sent its page yet. The rig sends each one after a wrap-up, and nightly.</p>;
+  return <GameTiles games={games} />;
+}
+
+/**
+ * The games as tiles (his pick of Cockpit, 27 Dec 2026, command#78: "smaller
+ * tiles with their own art, the stage, and what waits"). The name is said
+ * once, over the picture; a badge says how many of its questions wait on him.
+ */
+function GameTiles({ games }: { games: GameEntry[] }) {
+  const [board] = useLive(loadBoard);
+  const waits = useMemo(() => {
+    const out: Record<string, number> = {};
+    for (const item of board?.groups.flatMap((g) => g.items) ?? []) {
+      if (item.status === 'Waiting on you') out[item.repo.toLowerCase()] = (out[item.repo.toLowerCase()] ?? 0) + 1;
+    }
+    return out;
+  }, [board]);
   return (
     <ul className={styles.list}>
-      {games.map((game) => (
-        <li key={game.key} style={gameStyle(game)}>
-          <Link href={`/work/games/?g=${encodeURIComponent(game.key)}`} className={`${styles.listCard} card-link`}>
-            <Poster game={game} />
-            <span className={styles.listText}>
-              <span className={styles.listHeading}>
+      {games.map((game) => {
+        const n = game.repo ? (waits[game.repo.toLowerCase()] ?? 0) : 0;
+        return (
+          <li key={game.key} style={gameStyle(game)}>
+            <Link href={`/work/games/?g=${encodeURIComponent(game.key)}`} className={`${styles.listCard} card-link`}>
+              <Poster game={game} plain />
+              {n > 0 && <em className={styles.waits}>{n === 1 ? '1 waits' : `${n} wait`}</em>}
+              <span className={styles.tileText}>
                 <b>{game.name}</b>
-                {game.state && game.state !== 'active' && <span className={styles.statePaused}>{game.state}</span>}
+                <small>
+                  {game.state && game.state !== 'active' ? `${game.state} · ` : ''}
+                  {game.premise ? game.premise.replace(/\[([^\]]+)\]\([^)\s]+\)/g, '$1') : `page from ${ago(game.generatedAt)}`}
+                </small>
               </span>
-              {game.premise && (
-                <span className={styles.listPremise}>
-                  {/* Keep link labels, since the whole card is already a link. */}
-                  <Inline text={game.premise.replace(/\[([^\]]+)\]\([^)\s]+\)/g, '$1')} />
-                </span>
-              )}
-              <span className={styles.listFoot}>page from {ago(game.generatedAt)}</span>
-            </span>
-          </Link>
-        </li>
-      ))}
+            </Link>
+          </li>
+        );
+      })}
     </ul>
   );
 }
 
 /** Use the page's poster or the same public artwork as Today. */
-function Poster({ game, hero = false }: { game: GameEntry; hero?: boolean }) {
+function Poster({ game, hero = false, plain = false }: { game: GameEntry; hero?: boolean; plain?: boolean }) {
   const [failed, setFailed] = useState(false);
   const src = game.poster ? mediaUrl(game.poster, hero ? 'l' : 's') : POSTERS[repoName(game.repo ?? game.key)]?.src;
   const loading = hero ? 'eager' : 'lazy';
@@ -117,7 +132,7 @@ function Poster({ game, hero = false }: { game: GameEntry; hero?: boolean }) {
         </>
       ) : (
         // On a game's own page the name is the heading right beside it, so its cover keeps only the pattern.
-        <span className={styles.coverTitle}>{!hero && <b className={game.name.length > 32 ? styles.longTitle : undefined}>{game.name}</b>}</span>
+        <span className={styles.coverTitle}>{!hero && !plain && <b className={game.name.length > 32 ? styles.longTitle : undefined}>{game.name}</b>}</span>
       )}
     </span>
   );

@@ -58,6 +58,26 @@
   flex-wrap: wrap;
 }
 
+/* The phone: the words take the whole width, and the buttons come under
+   them only for the idea tapped. */
+@media (max-width: 819px) {
+  .idea {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .text {
+    cursor: pointer;
+  }
+
+  .actions {
+    display: none;
+  }
+
+  .ideaOn .actions {
+    display: flex;
+  }
+}
+
 .form {
   display: grid;
   gap: 0.6rem;

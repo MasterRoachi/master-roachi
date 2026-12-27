@@ -21,7 +21,7 @@ import styles from './WorkHeader.module.css';
 //      never scrolls: the app's name, plain-word groups under small headings
 //      in the accent, counts on the right, the open row filled. Anything long
 //      gets a page of its own (Work's games are on the Games page now);
-//   3. on the phone a bar of five at the foot, 78px and the safe area, an icon
+//   3. on the phone a bar of five at the foot, 62px and the safe area, an icon
 //      over a word in each, Add raised in the middle. No floating +, and no
 //      title that opens a list (which replaces his pick of 10 Nov 2026);
 //   4. one Add: "+ Add" in the menu's foot on the PC, the middle of the bar on

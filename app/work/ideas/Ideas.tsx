@@ -50,6 +50,9 @@ export default function Ideas() {
   const [ideas, setIdeas] = useState<Idea[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [editing, setEditing] = useState<string | null>(null);
+  // On the phone an idea's buttons show only once it is tapped, so its words
+  // keep the full width (his pick of Cockpit, 27 Dec 2026, command#78).
+  const [chosen, setChosen] = useState<string | null>(null);
   const [adding, setAdding] = useState<Kind | null>(null);
   const [lastDropped, setLastDropped] = useState<Idea | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -125,8 +128,8 @@ export default function Ideas() {
                     />
                   </li>
                 ) : (
-                  <li key={idea.key} className={styles.idea}>
-                    <div className={styles.text}>
+                  <li key={idea.key} className={`${styles.idea} ${chosen === idea.key ? styles.ideaOn : ''}`}>
+                    <div className={styles.text} onClick={() => setChosen(chosen === idea.key ? null : idea.key)}>
                       <p className={styles.title}>{idea.title}</p>
                       {idea.what && (
                         <p className={styles.what}>

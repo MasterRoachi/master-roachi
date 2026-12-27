@@ -31,26 +31,22 @@ off.
   it. Learn, Cards, Reading and Habits left on 25 Dec 2026 (the library and Ohana have them), and their
   tables were dropped on 26 Dec (migration 0045, exported first). The
   Sketchpad, Commands, Tools and the Notebook's door went the same days.
-- **Today** (`/work/`, where `/` and the installed app open) is the one front
-  page since his work review of 16 Dec 2026, which folded the doors page, the
-  Learn and Tools homes and the work dashboard into it. Laid out again on
-  his ask of 21 Dec 2026 ("a very long scroll") to fit about one screen: a
-  header strip (day, greeting, saint, the quote folded, the board's counts);
-  the **projects rail**, one row of cards, each project's own art from Codex
-  (`npm run project-cards -- <folder> --local|--remote`, private R2 and
-  `project_cards`; the cards' folder is ~/Work/Site/project-cards), with
-  group chips, search, badges and red edges for failed checks and stale work;
-  then side by side **Waiting on you** as a deck, one decision at a time with
-  Take the recommendation / Answer…, quick answers first and the
-  `needs-time` questions after, the tools' tiles and **Due elsewhere** (the
-  CRM's and Ohana's `Today` entrypoints, read live, never stored, with the
-  06:30 morning reminder's last run; DEPLOY.md) under it, and the
-  **desk**, tabs for Today's steps (a run ticked off per project, ticks kept
-  in the browser for the day), the week, the panels, loose ends and the rig
-  with the site card. A card opens the drawer (the check-in's progress, now
-  and left, the check, Dependabot, the issues) or a game's page. The old addresses
-  forward to Today (`worker/apps.ts`, MOVED). Reading's "note becomes a
-  post" was dropped on his word the same day (work review p11).
+- **Today** (`/work/`, where `/` and the installed app open) is a Cockpit
+  since his pick of 27 Dec 2026 (command#78, the looks page): one fixed
+  screen of three, Waiting on you (decisions answered in place, orders, what
+  the CRM and Ohana say is due, the late first), Next steps (Doing and Up
+  next, ticked for the day in the browser) and Kame with the day. Lists page
+  rather than scroll; on the phone the three swipe. The title line's
+  Morning briefing button opens **Projects and PC** (`/work/board/`), which
+  holds what Today held from 16 to 27 Dec: the briefing's header, the
+  projects rail with its drawer, and the desk (the week, the panels, loose
+  ends, the rig). The old addresses forward to Today (`worker/apps.ts`).
+- **The frame** (agreed with Homie, 27 Dec 2026, on command#78; Ohana and
+  the library build the same): phone below 820px; a 236px menu on the PC
+  that never scrolls (games only on the Games page), "+ Add" and the Family
+  doors in its foot; a bar of five on the phone (Today, Kame, Add, Work,
+  Projects), 62px; one title line in Cormorant; Back by a depth counter
+  (`app/work/frame/back.ts`); no scrollbars; amber on the blue nebula.
 - **Games** (`/work/games/`, command#40, his picks of 16 Dec 2026, g1-g6) is
   a section of its own: the menus list each game, and a game's poster on
   Today opens its page. One page draws every game on one template, the twelve
@@ -120,8 +116,8 @@ off.
    behind framed Clients is the CRM's own (Sigma-T4).
 5. command#67: the 06:30 morning reminder reached no phone before Ohana's
    fix of 25 Dec; check what the next run records.
-6. command#78: the running list for the redesign of Work (Homie's design
-   review, 26 Dec, comes first).
+6. command#78: Work's redesign. The frame and Cockpit are live (87e9ac5);
+   left: the Add sheet's own forms, and Clients' single title (Sigma-T4's).
 
 ## Waiting on him
 

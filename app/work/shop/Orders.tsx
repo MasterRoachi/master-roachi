@@ -378,7 +378,7 @@ export default function Orders() {
     };
   }, []);
 
-  // The deep link from Today's Waiting on you band (his pick, 16 Dec 2026,
+  // The deep link from Today's Waiting on you (his pick, 16 Dec 2026,
   // work review p8): ?order=<ref> opens that order. Read once, when the
   // orders first arrive, then taken out of the address so a reload shows the
   // list.
@@ -388,7 +388,15 @@ export default function Orders() {
     linked.current = true;
     const url = new URL(window.location.href);
     const wanted = url.searchParams.get('order');
-    if (wanted === null) return;
+    if (wanted === null) {
+      // No link: on the PC the order that needs him is open already, so the
+      // pane is never an empty box (his pick of Cockpit, 27 Dec 2026,
+      // command#78). The phone keeps the list, where an open order fills it.
+      const first = orders.find(waiting);
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- as below: once, when the orders arrive.
+      if (first && window.matchMedia('(min-width: 820px)').matches) setOpen(first.ref);
+      return;
+    }
     url.searchParams.delete('order');
     window.history.replaceState(null, '', url.pathname + url.search + url.hash);
     // The URL is read once, when the orders arrive, and is not state to derive from.

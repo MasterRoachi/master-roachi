@@ -31,8 +31,13 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, statusBarStyle: 'black' },
 };
 
+// viewport-fit=cover (his note of 27 Dec 2026, "the bottom nav has a big
+// gap"): the page reaches the very foot of the screen, so the phone's bar is
+// drawn behind the home indicator instead of above an empty strip, and its
+// own padding (env(safe-area-inset-bottom)) keeps the words clear of it.
 export const viewport: Viewport = {
   themeColor: '#000000',
+  viewportFit: 'cover',
 };
 
 // THE FRAME'S LETTERING (the shared frame, point 6, agreed with Homie on

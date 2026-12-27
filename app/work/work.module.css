@@ -52,7 +52,7 @@
 /* A phone: room under the page for the bar of five (WorkHeader). */
 @media (max-width: 819px) {
   .main {
-    padding-bottom: calc(78px + env(safe-area-inset-bottom));
+    padding-bottom: calc(62px + env(safe-area-inset-bottom) * 0.6);
   }
 }
 
