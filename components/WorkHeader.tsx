@@ -1,183 +1,228 @@
 'use client';
 
-import { Fragment, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
+import { Fragment, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { appForPath, isFront, toolFor, toolHref, WORK_APPS, WORK_FRONT, WORK_FRONT_NAME, WORK_INSTALL, type ToolKey, type WorkApp, type WorkTool } from '@/lib/work-tools';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { isFront, toolFor, toolHref, WORK_APPS, WORK_FRONT, WORK_FRONT_NAME, WORK_INSTALL, type ToolKey, type WorkApp, type WorkTool } from '@/lib/work-tools';
 import { useFramedView } from '@/app/work/frame/view';
-import DoorIcon, { AppIcon } from '@/app/work/DoorIcon';
-import { COUNTS, gameList, onRelease, type GameEntry } from '@/app/work/home/sources';
+import { goBack, useDepth } from '@/app/work/frame/back';
+import { COUNTS, gameList, onRelease } from '@/app/work/home/sources';
 import { useLive } from '@/app/work/home/live';
 import styles from './WorkHeader.module.css';
 
-// The backend's own header, and all the chrome it has.
+// Work's frame: the menu, the phone's bar, Add, and the title line.
 //
-// The site's nav and footer are hidden under /work (see the guard in both of
-// them), because none of it applies here: the backend is not part of the site
-// being navigated, it is the thing the site is edited from.
+// THE SHARED FRAME (agreed with Homie on 27 Dec 2026, command#78, from the
+// looks page's "The same in all three apps"; his pick for Work is Cockpit).
+// Work, Ohana and the library each build it in their own code and match:
 //
-// A TITLE THAT OPENS THE MENU (his pick, 2026-11-10, "App frame: B" on the
-// redesign page). The header is the page's title: the tool's icon and name, or
-// Today's. Pressing it opens the menu: Today, then each section's tools.
-// Nothing is fixed to the foot of the screen, so the page keeps the whole
-// height, which Cards and the Sketchpad need. On a phone the menu slides up as
-// a sheet; from 720px it drops down under the title.
+//   1. a phone below 820px wide, a PC from 820px;
+//   2. on the PC a menu down the left, 236px, that always fits the screen and
+//      never scrolls: the app's name, plain-word groups under small headings
+//      in the accent, counts on the right, the open row filled. Anything long
+//      gets a page of its own (Work's games are on the Games page now);
+//   3. on the phone a bar of five at the foot, 78px and the safe area, an icon
+//      over a word in each, Add raised in the middle. No floating +, and no
+//      title that opens a list (which replaces his pick of 10 Nov 2026);
+//   4. one Add: "+ Add" in the menu's foot on the PC, the middle of the bar on
+//      the phone;
+//   5. one title line: the title left, the date or the page's tools right;
+//   6. book lettering for titles, plain letters for everything else;
+//   7. a word on every tab and button;
+//   8. Back to where you came from, inside the app (frame/back.ts);
+//   9. no scrollbar ever drawn;
+//  10. the nebula in the app's own sky: Work's is blue, its accent amber.
 //
-// THE PHONE MENU MATCHES THE SIDEBAR (his pick, 16 Dec 2026, work review p16):
-// the count of what is waiting beside each tool, each tool's one line under
-// its name (a touch screen never shows a title tooltip), and masterroachi.com
-// at the foot.
-//
-// Pages on work. are next/link; the outside tools (Clients, Ohana) are other
-// origins, so a plain <a>, which next/link would try to prefetch from this
-// one. Kame's four views are plain <a> too: each is /work/kame/#<view>, and on
-// that page only the hash changes (app/work/kame/Kame.tsx).
-//
-// A SIDEBAR ON A COMPUTER (his call, 2026-11-10: "the dashboard like layout of
-// the newest clients preview ... is the kind of layout i want for desktop").
-// From 900px the title button and its menu give way to a fixed sidebar the
-// way the CRM has one: Work's name, Today, each section's tools with the count
-// of what is waiting behind each. The page's own title then sits above the
-// page (DeskTitle below). The phone keeps the title button; the two are drawn
-// from one component and CSS shows one of them.
+// Pages on work. are next/link; the outside tools (Ohana, the library, the
+// tree) are other origins, so a plain <a>. A framed app's views (Kame,
+// Clients) are plain <a> too: each is <page>#<view>, and on that page only the
+// hash changes (app/work/frame/Framed.tsx).
+
+/** Every tool on work., in the menu's order. */
+const ALL_TOOLS = WORK_APPS.flatMap((section) => section.tools);
+/** The sections the menu shows: those with tools, Family apart (its doors are in the foot). */
+const SECTIONS = WORK_APPS.filter((s) => s.tools.length > 0 && s.key !== 'family');
+const FAMILY = WORK_APPS.find((s) => s.key === 'family')?.tools ?? [];
+
+/** What Add offers: Work's own things to make, each on the page that makes it. */
+const ADDS: Array<{ name: string; what: string; href: string; plain?: boolean }> = [
+  { name: 'A task', what: 'In Kame, for a block to be spent on', href: '/work/kame/#tasks', plain: true },
+  { name: 'An idea', what: 'A game, an app or a Terrath pitch', href: '/work/ideas/' },
+  { name: 'An invoice', what: 'In Clients, under Invoices', href: '/work/clients/#money', plain: true },
+  { name: 'A post', what: 'A draft in Writing', href: '/work/writing/' },
+];
 
 export default function WorkHeader() {
   const path = usePathname();
-  const app = appForPath(path) ?? WORK_APPS[0];
   const here = useHere(path);
   const front = isFront(path);
-  const [open, setOpen] = useState(false);
   const counts = useCounts(ALL_TOOLS);
-  // The games the Games section lists (g1): from what the rig sent, never written here.
-  const [games] = useLive(gameList);
-  const panelId = useId();
-  const button = useRef<HTMLButtonElement>(null);
+  const [adding, setAdding] = useState(false);
 
-  // A new page closes the doors: the press that opened them was to go there.
-  // Setting state during render on a changed key, React's own pattern for
-  // resetting on a prop change, rather than an effect that paints twice.
+  // A new page closes Add: the press that opened it was to go there.
   const [seen, setSeen] = useState(path);
   if (seen !== path) {
     setSeen(path);
-    setOpen(false);
+    setAdding(false);
   }
-
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
-      setOpen(false);
-      button.current?.focus();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [open]);
 
   return (
     <>
-    <SideNav here={here?.key ?? null} front={front} counts={counts} games={games ?? []} />
-    <header className={styles.header}>
-      <button
-        ref={button}
-        type="button"
-        className={styles.title}
-        aria-expanded={open}
-        aria-controls={panelId}
-        onClick={() => setOpen((was) => !was)}
-      >
-        {/* The section's own mark leads the phone top bar (DESIGN.md, the
-            frame): the keys, the book and candle, the compass. */}
-        <AppMark app={app} className={styles.mark} />
-        <span className={styles.name}>{here?.view ? app.name : (here?.name ?? WORK_FRONT_NAME)}</span>
-        <span className={styles.caret} aria-hidden="true" />
-      </button>
-
-      {open && <div className={styles.backdrop} onClick={() => setOpen(false)} aria-hidden="true" />}
-
-      {/* Everything on work., as the sidebar has it: Today, then each
-          section's tools under its name, in its colour (his picks, 16 Dec
-          2026, work review p2 and p16). */}
-      <nav id={panelId} className={styles.panel} hidden={!open} aria-label="Work">
-        <span className={styles.grab} aria-hidden="true" />
-        <div className={styles.panelTop}>
-          <Link href={WORK_FRONT} className={styles.panelLink} aria-current={front ? 'page' : undefined}>
-            {WORK_FRONT_NAME}
-          </Link>
-        </div>
-        {WORK_APPS.filter((section) => section.tools.length > 0).map((section) => (
-          <div key={section.key} className={styles.panelSection} style={{ '--accent': section.accent } as CSSProperties}>
-            <p className={styles.appHome}>{section.name}</p>
-            <ul className={styles.doors}>
-              {section.tools.map((tool) => {
-                const n = counts[tool.key];
-                const face = (
-                  <>
-                    <DoorIcon tool={tool.key} />
-                    <span className={styles.doorText}>
-                      <span className={styles.doorName}>
-                        {tool.name}
-                        {tool.outside ? ' ↗' : ''}
-                      </span>
-                      <span className={styles.doorWhat}>{tool.what}</span>
-                    </span>
-                    {n ? <span className={styles.panelCount}>{n}</span> : null}
-                  </>
-                );
-                return (
-                  <Fragment key={tool.key}>
-                  <li>
-                    {tool.outside ? (
-                      <a className={styles.door} href={tool.href}>
-                        {face}
-                      </a>
-                    ) : tool.view ? (
-                      <a className={styles.door} href={toolHref(tool)} onClick={() => setOpen(false)} aria-current={here?.key === tool.key ? 'page' : undefined}>
-                        {face}
-                      </a>
-                    ) : (
-                      <Link className={styles.door} href={tool.href} onClick={() => setOpen(false)} aria-current={here?.key === tool.key ? 'page' : undefined}>
-                        {face}
-                      </Link>
-                    )}
-                  </li>
-                  {/* Each game under Games (g1), from what the rig sent. */}
-                  {tool.key === 'games' &&
-                    (games ?? []).map((game) => (
-                      <li key={game.key}>
-                        <Link className={styles.door} href={gameHref(game)} onClick={() => setOpen(false)}>
-                          <DoorIcon tool="games" />
-                          <span className={styles.doorText}>
-                            <span className={styles.doorName}>{game.name}</span>
-                            {game.premise && <span className={styles.doorWhat}>{game.premise}</span>}
-                          </span>
-                        </Link>
-                      </li>
-                    ))}
-                  </Fragment>
-                );
-              })}
-            </ul>
-          </div>
-        ))}
-        <a className={styles.panelSite} href="https://masterroachi.com/">
-          masterroachi.com ↗
-        </a>
-      </nav>
-    </header>
+      <Suspense fallback={null}>
+        <Depth />
+      </Suspense>
+      <SideNav here={here?.key ?? null} front={front} counts={counts} onAdd={() => setAdding(true)} />
+      <PhoneBar here={here} front={front} onAdd={() => setAdding(true)} />
+      {adding && <AddSheet onClose={() => setAdding(false)} />}
     </>
   );
 }
 
-/**
- * The app's own mark (his picks, 2026-11-11, in the lantern's style): the
- * light lines only, on transparency, so it sits on any of the backend's
- * surfaces. Cut to 128px tall; Learn's book is wide. Decorative, since the
- * app's name is always beside it.
- */
-function AppMark({ app, className }: { app: WorkApp; className: string }) {
+/** Counts the app's own navigations, for Back (frame/back.ts). */
+function Depth() {
+  useDepth();
+  return null;
+}
+
+/** The section a tool is in. */
+const sectionOf = (tool: WorkTool | null): WorkApp | null => (tool ? (WORK_APPS.find((s) => s.tools.includes(tool)) ?? null) : null);
+
+/** A tool's link, by kind: another origin, a framed view, or a page of ours. */
+function ToolLink({ tool, current, className, children }: { tool: WorkTool; current?: boolean; className?: string; children: React.ReactNode }) {
+  const aria = current ? ('page' as const) : undefined;
+  if (tool.outside) return <a className={className} href={tool.href}>{children}</a>;
+  if (tool.view) return <a className={className} href={toolHref(tool)} aria-current={aria}>{children}</a>;
+  return <Link className={className} href={tool.href} aria-current={aria}>{children}</Link>;
+}
+
+function SideNav({ here, front, counts, onAdd }: { here: ToolKey | null; front: boolean; counts: Partial<Record<ToolKey, number>>; onAdd: () => void }) {
   return (
-    // eslint-disable-next-line @next/next/no-img-element -- a fixed local PNG; next/image needs a loader in a static export.
-    <img src={`/app-icons/${app.mark}-mark.png`} alt="" className={className} decoding="async" />
+    <aside className={styles.side}>
+      <a className={styles.brand} href="https://masterroachi.com/" title="masterroachi.com">
+        {/* eslint-disable-next-line @next/next/no-img-element -- a fixed local PNG; next/image needs a loader in a static export. */}
+        <img src={`/app-icons/${WORK_INSTALL.icons}-mark.png`} alt="" className={styles.brandMark} decoding="async" />
+        <span className={styles.wordmark}>{WORK_INSTALL.name}</span>
+      </a>
+      <nav aria-label="Work" className={styles.groups}>
+        <div className={styles.group}>
+          <Link href={WORK_FRONT} className={styles.row} aria-current={front ? 'page' : undefined}>
+            <span>{WORK_FRONT_NAME}</span>
+          </Link>
+        </div>
+        {SECTIONS.map((section) => (
+          <div key={section.key} className={styles.group}>
+            <p className={styles.head}>{section.name}</p>
+            {section.tools.map((tool) => (
+              <ToolLink key={tool.key} tool={tool} current={here === tool.key} className={styles.row}>
+                <span>{tool.name}</span>
+                {counts[tool.key] ? <em>{counts[tool.key]}</em> : null}
+              </ToolLink>
+            ))}
+          </div>
+        ))}
+      </nav>
+      <div className={styles.foot}>
+        <button type="button" className={styles.add} onClick={onAdd}>
+          + Add
+        </button>
+        <p className={styles.head}>Family</p>
+        <div className={styles.family}>
+          {FAMILY.map((tool) => (
+            <a key={tool.key} href={tool.href}>
+              {tool.name === 'Family tree' ? 'Tree' : tool.name}
+            </a>
+          ))}
+        </div>
+      </div>
+    </aside>
+  );
+}
+
+/** The bar's marks, on the 24-unit grid, in currentColor. */
+const MARKS = {
+  today: 'M4 11 12 4l8 7v9h-5v-6H9v6H4z',
+  kame: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 8v5l3 2',
+  add: 'M12 5v14M5 12h14',
+  work: 'M4 8h16v12H4zM9 8V5h6v3',
+  projects: 'M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9',
+} as const;
+
+function Mark({ d }: { d: string }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path d={d} />
+    </svg>
+  );
+}
+
+function PhoneBar({ here, front, onAdd }: { here: WorkTool | null; front: boolean; onAdd: () => void }) {
+  const at = front ? 'today' : (sectionOf(here)?.key ?? null);
+  const first = (key: string) => WORK_APPS.find((s) => s.key === key)!.tools[0];
+  const slot = (key: 'kame' | 'work' | 'projects', name: string) => (
+    <ToolLink tool={first(key)} className={at === key ? styles.on : undefined}>
+      <Mark d={MARKS[key]} />
+      <span>{name}</span>
+    </ToolLink>
+  );
+  return (
+    <nav className={styles.bar} aria-label="Work">
+      <Link href={WORK_FRONT} className={at === 'today' ? styles.on : undefined} aria-current={front ? 'page' : undefined}>
+        <Mark d={MARKS.today} />
+        <span>{WORK_FRONT_NAME}</span>
+      </Link>
+      {slot('kame', 'Kame')}
+      <button type="button" className={styles.barAdd} onClick={onAdd}>
+        <Mark d={MARKS.add} />
+        <span>Add</span>
+      </button>
+      {slot('work', 'Work')}
+      {slot('projects', 'Projects')}
+    </nav>
+  );
+}
+
+function AddSheet({ onClose }: { onClose: () => void }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const dialog = ref.current;
+    if (dialog && !dialog.open) dialog.showModal();
+  }, []);
+  return (
+    <dialog
+      ref={ref}
+      className={styles.sheet}
+      aria-label="Add"
+      onClose={onClose}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) ref.current?.close();
+      }}
+    >
+      <div className={styles.sheetIn}>
+        <div className={styles.sheetHead}>
+          <h2>Add</h2>
+          <button type="button" onClick={() => ref.current?.close()}>
+            Close
+          </button>
+        </div>
+        <ul>
+          {ADDS.map((a) => (
+            <li key={a.name}>
+              {a.plain ? (
+                <a href={a.href} onClick={() => ref.current?.close()}>
+                  <b>{a.name}</b>
+                  <small>{a.what}</small>
+                </a>
+              ) : (
+                <Link href={a.href} onClick={() => ref.current?.close()}>
+                  <b>{a.name}</b>
+                  <small>{a.what}</small>
+                </Link>
+              )}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </dialog>
   );
 }
 
@@ -194,15 +239,12 @@ function useHere(path: string): WorkTool | null {
   return siblings.find((t) => t.view === view) ?? tool;
 }
 
-/** Every tool on work., in the sidebar's order. */
-const ALL_TOOLS = WORK_APPS.flatMap((section) => section.tools);
-
 /**
  * The counts beside the tools, from home/sources.ts. Read on mount and read
- * again whenever something held is released, so a habit ticked in Today's
- * band shows in the menus at once.
+ * again whenever something held is released, so a change made on a page shows
+ * in the menu at once.
  */
-function useCounts(tools: WorkApp['tools']): Partial<Record<ToolKey, number>> {
+function useCounts(tools: WorkTool[]): Partial<Record<ToolKey, number>> {
   const [counts, setCounts] = useState<Partial<Record<ToolKey, number>>>({});
   useEffect(() => {
     let alive = true;
@@ -228,154 +270,89 @@ function useCounts(tools: WorkApp['tools']): Partial<Record<ToolKey, number>> {
 }
 
 /**
- * The nav sheens, in DESIGN.md's order: each link in the sidebar lights in
- * its own colour, as the site's nav does (his ruling, 11 Nov). Decoration
- * only; state is the app's --accent and the meaning colours.
+ * THE TITLE LINE (the frame, point 5): the page's title on the left, the date
+ * or the page's tools on the right, one line, no label above it and nothing
+ * under it. On Today the title is the day itself, and no other page repeats
+ * the date (the looks page: "Today gives the date three times"). On a page inside another
+ * (a game, inside Games) Back leads it. On the phone the section's other
+ * pages follow it as word tabs, since the bar names only the sections.
+ * A framed app (Kame, Clients) draws its own title, so there only the tabs.
  */
-const SHEENS = [
-  'oklch(97% 0 0)',
-  'oklch(86% 0.2 135)',
-  'oklch(84% 0.16 92)',
-  'oklch(72% 0.26 350)',
-  'oklch(74% 0.15 250)',
-  'oklch(80% 0.12 190)',
-  'oklch(76% 0.17 55)',
-];
-const sheen = (at: number) => ({ '--sheen': SHEENS[at % SHEENS.length] }) as CSSProperties;
-
-/** Where the pointer is over a link, for the sheen's light (Nav.tsx's way). */
-function trackSheen(event: ReactPointerEvent<HTMLElement>) {
-  const el = event.currentTarget;
-  const r = el.getBoundingClientRect();
-  el.style.setProperty('--mx', `${event.clientX - r.left}px`);
-  el.style.setProperty('--my', `${event.clientY - r.top}px`);
-}
-
-/** A game's own page: the one Games page, told which game. */
-const gameHref = (game: GameEntry) => `/work/games/?g=${encodeURIComponent(game.key)}`;
-
-function SideNav({
-  here,
-  front,
-  counts,
-  games,
-}: {
-  here: ToolKey | null;
-  front: boolean;
-  counts: Partial<Record<ToolKey, number>>;
-  games: GameEntry[];
-}) {
+export function DeskTitle() {
   return (
-    <aside className={styles.side}>
-      {/* The brand block (DESIGN.md, the frame): the mark, the app's name in
-          the wordmark face, and "Master Roachi ↗" under it, back to the
-          public site. The same block as the CRM's and Kame's. Work wears
-          Admin's keys (his pick, 16 Dec 2026). */}
-      <a className={styles.brand} href="https://masterroachi.com/" title="masterroachi.com">
-        <img src={`/app-icons/${WORK_INSTALL.icons}-mark.png`} alt="" className={styles.brandMark} decoding="async" />
-        <span className={styles.brandText}>
-          <span className={styles.wordmark}>{WORK_INSTALL.name}</span>
-          <span className={styles.brandBack}>Master Roachi ↗</span>
-        </span>
-      </a>
-      {/* Everything on work.: Today, then each section's tools under its
-          name, in its colour (his picks, 16 Dec 2026, work review p1 and
-          p2). A section has no home now, so its name is a label. */}
-      <nav aria-label="Work" className={styles.sideNav}>
-        <ul className={styles.sideList}>
-          <li>
-            <Link href={WORK_FRONT} aria-current={front ? 'page' : undefined} style={sheen(0)} onPointerMove={trackSheen}>
-              <span className={styles.sheen}>{WORK_FRONT_NAME}</span>
-            </Link>
-          </li>
-        </ul>
-        {WORK_APPS.filter((section) => section.tools.length > 0).map((section) => (
-          <div key={section.key} className={styles.sideSection} style={{ '--accent': section.accent } as CSSProperties}>
-            <p className={styles.sideHead}>
-              <AppIcon app={section.key} />
-              <span>{section.name}</span>
-            </p>
-            <ul className={styles.sideList}>
-              {section.tools.map((tool) => {
-                const at = ALL_TOOLS.indexOf(tool) + 1;
-                const n = counts[tool.key];
-                const badge = n ? <span className={styles.count}>{n}</span> : null;
-                return (
-                  <Fragment key={tool.key}>
-                  <li>
-                    {tool.outside ? (
-                      <a href={tool.href} style={sheen(at)} onPointerMove={trackSheen}>
-                        <span className={styles.sheen}>{tool.name} ↗</span>
-                      </a>
-                    ) : tool.view ? (
-                      <a href={toolHref(tool)} aria-current={here === tool.key ? 'page' : undefined} style={sheen(at)} onPointerMove={trackSheen}>
-                        <span className={styles.sheen}>{tool.name}</span>
-                        {badge}
-                      </a>
-                    ) : (
-                      <Link
-                        href={tool.href}
-                        aria-current={here === tool.key ? 'page' : undefined}
-                        style={sheen(at)}
-                        onPointerMove={trackSheen}
-                      >
-                        <span className={styles.sheen}>{tool.name}</span>
-                        {badge}
-                      </Link>
-                    )}
-                  </li>
-                  {tool.key === 'games' &&
-                    games.map((game, n) => (
-                      <li key={game.key} className={styles.sub}>
-                        <Link href={gameHref(game)} style={sheen(ALL_TOOLS.length + 1 + n)} onPointerMove={trackSheen}>
-                          <span className={styles.sheen}>{game.name}</span>
-                        </Link>
-                      </li>
-                    ))}
-                  </Fragment>
-                );
-              })}
-            </ul>
-          </div>
-        ))}
-      </nav>
-    </aside>
+    <Suspense fallback={null}>
+      <TitleLine />
+    </Suspense>
   );
 }
 
-/**
- * The page's title on a computer, above the page: the site's page header,
- * with the date on the right as the CRM has it. On a tool, its name and what
- * it is for; on Today, Today (work review p2). "N need you now" went with the
- * section homes: what needs him is Today's Waiting on you band, so "needs
- * you" means one thing (work review p4). Hidden on a phone, where the header
- * is the title.
- */
-export function DeskTitle() {
+function TitleLine() {
   const path = usePathname();
-  const app = appForPath(path) ?? WORK_APPS[0];
-  const here = toolFor(path);
-  // A framed app (Kame, Clients) draws its own view names: no second title.
+  const params = useSearchParams();
+  const router = useRouter();
+  const front = isFront(path);
+  const here = useHere(path);
+  const section = sectionOf(here);
   const framed = !!here?.view;
+  const [games] = useLive(gameList);
   const [today, setToday] = useState('');
-  // The date is the browser's, so it is read after mount: the page is built
-  // once, ahead of time, and a date baked into it would be the build's.
+  const [short, setShort] = useState('');
+  // The date is the browser's, read after mount: the page is built ahead of
+  // time, and a date baked into it would be the build's.
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- read once, from the clock.
     setToday(new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }));
+    // The phone's, short enough to stay on one line beside Briefing.
+    setShort(new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short' }));
   }, []);
-  // The page head (DESIGN.md, the frame): the eyebrow in the app's colour,
-  // the title in heavy Archivo and a line under it, as the CRM and Kame
-  // have it. No icon above, so the three read the same.
-  if (framed) return null;
+
+  // A page inside another: a game inside Games, and a game's view inside the game.
+  const game = here?.key === 'games' ? params.get('g') : null;
+  const inner = game && (params.get('v') || params.get('c') || params.get('doc') !== null);
+  const parent = game ? (inner ? `/work/games/?g=${encodeURIComponent(game)}` : '/work/games/') : null;
+  const gameName = game ? (games?.find((g) => g.key === game)?.name ?? 'Game') : null;
+
+  const title = front ? today || WORK_FRONT_NAME : (gameName ?? here?.name ?? WORK_FRONT_NAME);
+  const tabs = section && section.tools.length > 1 ? section.tools : null;
+
   return (
-    <div className={styles.desk}>
-      <div>
-        <p className={`eyebrow ${styles.deskEyebrow}`}>{here ? app.name : WORK_INSTALL.name}</p>
-        <h1 className={styles.deskName}>{here?.name ?? WORK_FRONT_NAME}</h1>
-        <p className={styles.deskLine}>{here ? here.what : 'What is waiting on you, and every group’s open work.'}</p>
-      </div>
-      <p className={styles.deskDate}>{today}</p>
+    <div className={styles.titleWrap}>
+      {!framed && (
+        <div className={styles.title}>
+          {parent && (
+            <button type="button" className={styles.back} onClick={() => goBack(parent, router.push)}>
+              ‹ Back
+            </button>
+          )}
+          {front && today ? (
+            <h1>
+              <span className={styles.wide}>{today}</span>
+              <span className={styles.narrow}>{short}</span>
+            </h1>
+          ) : (
+            <h1>{title}</h1>
+          )}
+          {/* The page's tool on the right: the Morning Briefing, which moved
+              off Today to Projects and PC with Cockpit (27 Dec 2026). */}
+          {front && (
+            <Link href="/work/board/" className={styles.titleTool}>
+              <span className={styles.wide}>Morning briefing</span>
+              <span className={styles.narrow}>Briefing</span>
+            </Link>
+          )}
+        </div>
+      )}
+      {tabs && (
+        <nav className={styles.tabs} aria-label={section!.name}>
+          {tabs.map((tool) => (
+            <Fragment key={tool.key}>
+              <ToolLink tool={tool} current={here?.key === tool.key} className={here?.key === tool.key ? styles.tabOn : undefined}>
+                {tool.name}
+              </ToolLink>
+            </Fragment>
+          ))}
+        </nav>
+      )}
     </div>
   );
 }

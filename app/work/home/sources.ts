@@ -8,7 +8,7 @@ import { orderWaiting, type OrderState } from '@/lib/order-waiting';
 import type { ToolKey } from '@/lib/work-tools';
 import { getJson } from './live';
 
-// What Today's Waiting on you band (today/Waiting.tsx) and the menus' counts
+// What Today's Waiting on you panel (today/Cockpit.tsx) and the menus' counts
 // read: one loader per thing that can be waiting, each worked out exactly as
 // the tool behind it works it out, so the band, the count and the page it
 // opens never disagree.

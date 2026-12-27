@@ -867,7 +867,7 @@ blockquote.quote {
   }
 }
 
-@media (max-width: 899px) {
+@media (max-width: 819px) {
   .game {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas:

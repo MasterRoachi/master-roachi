@@ -43,6 +43,13 @@ export const WORK_HOST = 'work.masterroachi.com';
  */
 export const WORK_FRONT = '/work/';
 
+/**
+ * Work's one colour and sky (the shared frame agreed with Homie, 27 Dec 2026,
+ * command#78): amber on the blue nebula. Ohana is teal and the library gold
+ * on crimson; every page of Work takes this accent, whatever its section.
+ */
+export const WORK_ACCENT = '#f5b83d';
+
 /** What the front page is called everywhere (work review p2): not "Home", which is a group on the board. */
 export const WORK_FRONT_NAME = 'Today';
 
@@ -70,7 +77,8 @@ export type ToolKey =
   | 'kame-tasks'
   | 'kame-review'
   | 'kame-rule'
-  | 'games';
+  | 'games'
+  | 'board';
 
 export interface WorkTool {
   key: ToolKey;
@@ -276,6 +284,10 @@ WORK_APPS.push({
     { key: 'ideas', href: '/work/ideas/', name: 'Ideas', what: 'Games, apps and Terrath pitches, kept in one list.' },
     { key: 'projects', href: '/work/projects/', name: 'Site pages', what: 'The project pages behind masterroachi.com/projects.' },
     { key: 'writing', href: '/work/writing/', name: 'Writing', what: 'Posts. Editing one commits it, and the commit publishes it.' },
+    // What was on Today before Cockpit (his pick, 27 Dec 2026, command#78):
+    // the briefing, every project's open work, the week and the rig, out of
+    // Today's way on a page of their own.
+    { key: 'board', href: '/work/board/', name: 'Projects and PC', what: 'Every project’s open work, the week and the rig.' },
   ],
   apis: [
     '/work/api/games',

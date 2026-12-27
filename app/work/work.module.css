@@ -8,6 +8,9 @@
 
 .shell {
   position: relative;
+  /* Lining numerals throughout (the frame, point 6). */
+  font-variant-numeric: lining-nums;
+  background: oklch(8% 0.02 265);
   /* dvh, not vh: on a phone the toolbar comes and goes and vh does not know. */
   height: 100dvh;
   display: flex;
@@ -22,6 +25,7 @@
   inset: 0;
   z-index: 0;
   pointer-events: none;
+  background: url('/work/sky-blue.webp') 100% 0 / cover no-repeat;
 }
 
 .shell > :not(.sky) {
@@ -38,10 +42,17 @@
   flex-direction: column;
 }
 
-/* A computer: the sidebar beside the page (components/WorkHeader). */
-@media (min-width: 900px) {
+/* A computer: the menu beside the page (components/WorkHeader). */
+@media (min-width: 820px) {
   .shell {
     flex-direction: row;
+  }
+}
+
+/* A phone: room under the page for the bar of five (WorkHeader). */
+@media (max-width: 819px) {
+  .main {
+    padding-bottom: calc(78px + env(safe-area-inset-bottom));
   }
 }
 
@@ -100,7 +111,7 @@
 
 /* A computer: the CRM's gutters rather than the public site's wide ones,
    since the sidebar already takes the left of the screen. */
-@media (min-width: 900px) {
+@media (min-width: 820px) {
   .content :global(.shell) {
     padding-inline: 2rem;
     padding-bottom: 2rem;

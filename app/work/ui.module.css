@@ -319,7 +319,7 @@ li:has(> .rowOn) + li > .row {
   align-items: start;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 820px) {
   .split {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
   }

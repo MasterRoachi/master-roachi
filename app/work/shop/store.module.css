@@ -155,7 +155,7 @@
 }
 
 /* A computer: wider panels, so a picture reads at a glance. */
-@media (min-width: 900px) {
+@media (min-width: 820px) {
   .tiles {
     grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
   }
@@ -358,7 +358,7 @@
 
 /* A computer: the fields are one panel and what the page will say a second
    beside them, as the dashboards' columns. */
-@media (min-width: 900px) {
+@media (min-width: 820px) {
   .cardBody {
     grid-template-columns: minmax(0, 1fr) minmax(320px, 400px);
     gap: 1rem;
@@ -898,7 +898,7 @@
   margin: 0 0 1.25rem;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 820px) {
   .shelvesWrap {
     grid-template-columns: 1fr 1fr;
   }

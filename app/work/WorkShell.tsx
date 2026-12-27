@@ -1,24 +1,19 @@
 'use client';
 
 import type { CSSProperties, PointerEvent, ReactNode } from 'react';
-import { usePathname } from 'next/navigation';
-import Starfield from '@/components/Starfield';
-import { appForPath, WORK_APPS } from '@/lib/work-tools';
+import { WORK_ACCENT } from '@/lib/work-tools';
 import styles from './work.module.css';
 
 // The backend's ground: the public site's, applied here (his call,
 // 2026-11-10: "look at the site masterroachi.com ... use its fonts, colors,
 // and background etc").
 //
-// THE APP'S COLOUR IS THE ACCENT. Each section of the public site answers in
-// its own colour through --accent-a; each app here does the same, and sets
-// --accent and --accent-dim too, so every page of the app (all of them written
-// against --accent) takes it without a change of its own.
-//
-// THE STARFIELD behind everything, at the density the CRM and Kame share
-// (0.55 of the site's counts, DESIGN.md): visible, but thinner than the public
-// site's, so nothing fights the work for contrast. At 30 fps, and still after
-// a minute without input.
+// ONE COLOUR AND ONE SKY (the shared frame, point 10, agreed with Homie on
+// 27 Dec 2026, command#78): Work is amber on the blue nebula, on every page,
+// whatever its section. --accent, --accent-a and --accent-dim carry it, so
+// every page (all written against --accent) takes it without a change. The
+// nebula is strong at the right edge and faint behind the words; it replaces
+// the starfield.
 //
 // THE CARD HOVER (DESIGN.md, .card-link): the site's project cards tilt toward
 // the cursor and carry a light that follows it (components/ProjectCard). Here
@@ -53,19 +48,16 @@ function light(event: PointerEvent<HTMLDivElement>) {
   card.style.setProperty('--rx', `${(0.5 - py) * TILT * 2}deg`);
 }
 
-export default function WorkShell({ children }: { children: ReactNode }) {
-  const path = usePathname();
-  const app = appForPath(path) ?? WORK_APPS[0];
-  const style = {
-    '--accent': app.accent,
-    '--accent-a': app.accent,
-    '--accent-dim': `color-mix(in oklch, ${app.accent} 14%, transparent)`,
-  } as CSSProperties;
+const STYLE = {
+  '--accent': WORK_ACCENT,
+  '--accent-a': WORK_ACCENT,
+  '--accent-dim': `color-mix(in oklch, ${WORK_ACCENT} 14%, transparent)`,
+} as CSSProperties;
+
+export default function WorkShell({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <div className={styles.shell} style={style} onPointerMove={light} onPointerLeave={unlight}>
-      <div className={styles.sky} aria-hidden="true">
-        <Starfield density={0.55} fps={30} idleMs={60_000} />
-      </div>
+    <div className={`${styles.shell} ${className ?? ''}`} style={STYLE} onPointerMove={light} onPointerLeave={unlight}>
+      <div className={styles.sky} aria-hidden="true" />
       {children}
     </div>
   );

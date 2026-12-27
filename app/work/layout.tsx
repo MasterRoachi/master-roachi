@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import localFont from 'next/font/local';
 import WorkHeader, { DeskTitle } from '@/components/WorkHeader';
 import WorkShell from './WorkShell';
 import styles from './work.module.css';
@@ -34,13 +35,33 @@ export const viewport: Viewport = {
   themeColor: '#000000',
 };
 
+// THE FRAME'S LETTERING (the shared frame, point 6, agreed with Homie on
+// 27 Dec 2026): Cormorant Garamond for titles, EB Garamond for big figures,
+// whose numerals line up, and the site's Archivo for everything read or
+// pressed. Local files with their OFL licences, as the root layout's.
+const book = localFont({
+  src: '../fonts/cormorant-garamond-700-latin.woff2',
+  weight: '700',
+  style: 'normal',
+  variable: '--font-book',
+  display: 'swap',
+});
+
+const figure = localFont({
+  src: '../fonts/eb-garamond-700-latin.woff2',
+  weight: '700',
+  style: 'normal',
+  variable: '--font-figure',
+  display: 'swap',
+});
+
 export default function WorkLayout({ children }: { children: React.ReactNode }) {
   return (
-    <WorkShell>
+    <WorkShell className={`${book.variable} ${figure.variable}`}>
       <link rel="manifest" href="/manifest.webmanifest" crossOrigin="use-credentials" />
       <WorkHeader />
-      {/* The page's column: on a computer the sidebar is beside it and the
-          title above the page; on a phone the title is the header. */}
+      {/* The page's column: the title line, then the page. On the PC the
+          menu is beside it; on the phone the bar is under it. */}
       <div className={styles.main}>
         <DeskTitle />
         <div className={styles.content}>{children}</div>

@@ -37,7 +37,7 @@
   margin: 1.25rem auto 2rem;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 820px) {
   /* Fills the wrapper rather than scrolling in it: the list and the entry
      each scroll on their own, so neither moves when the other does. */
   .layout {
@@ -91,7 +91,7 @@
    computer: wider than the site's 1180px content width, so the list, the
    editor and the live page each have room. Two classes, to outrank the global
    .shell. */
-@media (min-width: 900px) {
+@media (min-width: 820px) {
   .wide:global(.shell) {
     max-width: 1680px;
   }
@@ -147,7 +147,7 @@
   padding: 8px 14px;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 820px) {
   .listTop {
     max-width: none;
     margin: 0 0 0.9rem;
@@ -279,7 +279,7 @@
    own (no cards inside cards), split by hairlines, the open one ui's rowOn.
    The card-link hover is a phone card's, so it is undone here; doubled
    classes, to outrank work.module.css's .shell .card-link. */
-@media (min-width: 900px) {
+@media (min-width: 820px) {
   .cards {
     display: grid;
     align-items: stretch;
@@ -361,7 +361,7 @@
 }
 
 /* On a computer, a panel in the right-hand column, as tall as the column. */
-@media (min-width: 900px) {
+@media (min-width: 820px) {
   .editor {
     margin-bottom: 0;
     padding: 0.9rem 1.15rem 0;
@@ -423,7 +423,7 @@
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 820px) {
   .editorHead {
     padding-top: 0;
   }
@@ -494,7 +494,7 @@
   text-underline-offset: 7px;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 820px) {
   .tabs {
     align-self: flex-start;
     grid-auto-columns: max-content;
@@ -587,7 +587,7 @@
   padding-inline: 0.75rem;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 820px) {
   .actionBar {
     grid-auto-columns: max-content;
     justify-content: end;
@@ -1055,7 +1055,7 @@
   padding: 1.1rem 1.15rem 1.2rem;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 820px) {
   .preview,
   .prosePanel {
     background: none;

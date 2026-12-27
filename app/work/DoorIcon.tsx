@@ -10,6 +10,13 @@ import type { ToolKey, WorkAppKey } from '@/lib/work-tools';
 // A mark per tool, plus one per section for its name in the sidebar.
 
 const TOOLS: Record<ToolKey, React.ReactNode> = {
+  // Projects and PC: a board of three columns.
+  board: (
+    <>
+      <rect x="3" y="4" width="18" height="16" rx="2" />
+      <path d="M9 4v16M15 4v16" />
+    </>
+  ),
   // A T-shirt: the shop sells shirts.
   shop: <path d="M8.5 3.5L4 6l1.8 4 2-1v11.5h8.4V9l2 1L20 6l-4.5-2.5c-.6 1.3-1.9 2-3.5 2s-2.9-.7-3.5-2z" />,
   // A browser window with a line of copy in it: the public pages.

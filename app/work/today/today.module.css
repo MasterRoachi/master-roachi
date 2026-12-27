@@ -710,7 +710,7 @@
 }
 
 /* A narrow screen: one column, the desk under the deck. */
-@media (max-width: 899px) {
+@media (max-width: 819px) {
   .split {
     grid-template-columns: minmax(0, 1fr);
   }

@@ -91,7 +91,7 @@
   color: var(--accent);
 }
 
-@media (min-width: 900px) {
+@media (min-width: 820px) {
   .arrows {
     display: flex;
   }
