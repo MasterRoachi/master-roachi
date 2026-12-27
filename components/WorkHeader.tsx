@@ -48,6 +48,9 @@ const FAMILY = WORK_APPS.find((s) => s.key === 'family')?.tools ?? [];
 const ADDS: Array<{ name: string; what: string; href: string; plain?: boolean }> = [
   { name: 'A task', what: 'In Kame, for a block to be spent on', href: '/work/kame/#tasks', plain: true },
   { name: 'An idea', what: 'A game, an app or a Terrath pitch', href: '/work/ideas/' },
+  // The CRM opens its add sheet from this address, then takes ?add off it
+  // (Sigma-T4's, live 27 Dec 2026 with the CRM in Work's frame).
+  { name: 'A client or lead', what: 'In Clients, a business to add', href: '/work/clients/#/accounts/?add=business', plain: true },
   { name: 'An invoice', what: 'In Clients, under Invoices', href: '/work/clients/#money', plain: true },
   { name: 'A post', what: 'A draft in Writing', href: '/work/writing/' },
 ];
