@@ -71,12 +71,43 @@ export interface ClientsRpc extends TodayRpc {
   unpaid?(): Promise<{ overdue: number; unpaid: number; url: string }>;
 }
 
+/**
+ * The family tree's entrypoint (Homie's, engelbrecht `Today`, his ask of
+ * 27 Dec 2026): how many relatives' answers wait to be looked at, and where.
+ * A count and a link only, never a name.
+ */
+export interface FamilyRpc {
+  familyAnswers(): Promise<{ waiting: number; url: string }>;
+}
+
 export interface DueEnv {
   CLIENTS_DUE?: ClientsRpc;
   OHANA_DUE?: OhanaRpc;
+  FAMILY?: FamilyRpc;
 }
 
-const SOURCES: Array<{ key: string; name: string; binding: keyof DueEnv; host: string; inside?: string }> = [
+const FAMILY_HOST = 'family.masterroachi.com';
+
+/**
+ * The family answers waiting, or null to show nothing: none waiting, the tree
+ * not bound yet, a failed or slow call, or an answer that doesn't check (all
+ * treated as nought, as Homie asked). Never throws.
+ */
+export async function readFamily(rpc: FamilyRpc | undefined, ms: number = DUE_TIMEOUT_MS): Promise<{ waiting: number; url: string } | null> {
+  if (!rpc) return null;
+  try {
+    const got = await within(Promise.resolve().then(() => rpc.familyAnswers()), ms);
+    const n = got?.waiting;
+    if (typeof n !== 'number' || !Number.isInteger(n) || n <= 0 || n >= 100_000 || typeof got.url !== 'string') return null;
+    const link = new URL(got.url);
+    if (link.protocol !== 'https:' || link.hostname !== FAMILY_HOST || link.username || link.password) return null;
+    return { waiting: n, url: link.toString() };
+  } catch {
+    return null;
+  }
+}
+
+const SOURCES: Array<{ key: string; name: string; binding: 'CLIENTS_DUE' | 'OHANA_DUE'; host: string; inside?: string }> = [
   { key: 'ohana', name: 'Ohana', binding: 'OHANA_DUE', host: 'ohana.masterroachi.com' },
   // Inside Work since 26 Dec 2026: its links may be to its own host, which
   // forwards, or to its folder on work.
@@ -174,8 +205,9 @@ export async function askSource(
 }
 
 /** Every source at once, in the page's order. */
-export async function readDue(env: DueEnv, ms: number = DUE_TIMEOUT_MS): Promise<{ sources: DueSource[] }> {
-  return { sources: await Promise.all(SOURCES.map((s) => askSource(s, env[s.binding], ms))) };
+export async function readDue(env: DueEnv, ms: number = DUE_TIMEOUT_MS): Promise<{ sources: DueSource[]; family: { waiting: number; url: string } | null }> {
+  const [sources, family] = await Promise.all([Promise.all(SOURCES.map((s) => askSource(s, env[s.binding], ms))), readFamily(env.FAMILY, ms)]);
+  return { sources, family };
 }
 
 // --- the morning reminder ---------------------------------------------------

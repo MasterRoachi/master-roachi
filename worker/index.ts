@@ -54,7 +54,7 @@ import { readGame, readGames, serveGameMedia, type MediaBucket } from './games';
 import { checklistCounts, readChecklist, readChecklists, readFiles, readSection, serveFile, setTick } from './workshop';
 import { readDoc, readDocSet } from './game-docs';
 import { handleAnswer } from './answer';
-import { lastReminder, MORNING_CRON, readDue, sastDay, sendMorningReminder, type ClientsRpc, type OhanaRpc } from './due';
+import { lastReminder, MORNING_CRON, readDue, sastDay, sendMorningReminder, type ClientsRpc, type FamilyRpc, type OhanaRpc } from './due';
 import type { TodayRpc } from './today-rpc';
 
 /** The work dashboard's poll; wrangler.jsonc's triggers carry the same string. */
@@ -243,6 +243,8 @@ interface Env {
    */
   CLIENTS_DUE?: ClientsRpc;
   OHANA_DUE?: OhanaRpc;
+  /** The family tree's Today entrypoint (engelbrecht), once Homie deploys it: family answers waiting. */
+  FAMILY?: FamilyRpc;
 
   /**
    * Kame inside Work (the agreed changes of 25 Dec 2026; Homie's Worker

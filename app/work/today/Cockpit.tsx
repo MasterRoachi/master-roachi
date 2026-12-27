@@ -130,6 +130,11 @@ function waits(decisions: Item[], orders: Awaited<ReturnType<typeof waitingOrder
     right: '',
     href: `/work/shop/?order=${encodeURIComponent(o.ref)}`,
   }));
+  // The family tree's answers (Homie's, his ask of 27 Dec 2026): a count, never a name.
+  const f = due?.family;
+  if (f && f.waiting > 0) {
+    rest.unshift({ key: 'family:answers', title: f.waiting === 1 ? '1 family answer to look at' : `${f.waiting} family answers to look at`, sub: 'Family tree', right: '', href: f.url });
+  }
   return [...late, ...asked, ...sends, ...rest];
 }
 

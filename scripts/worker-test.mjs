@@ -3151,6 +3151,15 @@ check('other paths hit ASSETS', (await res.text()) === '404 page', '');
   const C = 'clients.masterroachi.com';
   const task = (extra = {}) => ({ kind: 'billing', title: 'An invoice to send', due: '2026-12-20', url: `https://${C}/clients/7`, ...extra });
 
+  {
+    const fam = (v) => ({ familyAnswers: async () => v });
+    check('due: family answers pass as a count and their link', JSON.stringify(await due.readFamily(fam({ waiting: 3, url: 'https://family.masterroachi.com/#/family' }))) === JSON.stringify({ waiting: 3, url: 'https://family.masterroachi.com/#/family' }));
+    check('due: no family answers waiting shows nothing', (await due.readFamily(fam({ waiting: 0, url: 'https://family.masterroachi.com/#/family' }))) === null);
+    check('due: the tree not bound shows nothing', (await due.readFamily(undefined)) === null);
+    check('due: a failed family call shows nothing', (await due.readFamily({ familyAnswers: async () => { throw new Error('down'); } })) === null);
+    check('due: a family link to another host is refused', (await due.readFamily(fam({ waiting: 2, url: 'https://evil.example/#/family' }))) === null);
+    check('due: a slow family call shows nothing', (await due.readFamily({ familyAnswers: () => new Promise(() => {}) }, 20)) === null);
+  }
   check('due: a good task passes as it is', JSON.stringify(due.cleanItem(task(), C)) === JSON.stringify(task()), JSON.stringify(due.cleanItem(task(), C)));
   check('due: a null date is allowed, an impossible one is not', due.cleanItem(task({ due: null }), C)?.due === null && due.cleanItem(task({ due: '2026-02-30' }), C) === null && due.cleanItem(task({ due: '20 Dec' }), C) === null, '');
   check('due: a link off the source\'s own host is dropped', due.cleanItem(task({ url: 'https://evil.example/x' }), C) === null && due.cleanItem(task({ url: `http://${C}/x` }), C) === null && due.cleanItem(task({ url: `https://${C}.evil.example/` }), C) === null && due.cleanItem(task({ url: 'javascript:alert(1)' }), C) === null, '');

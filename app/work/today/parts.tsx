@@ -77,6 +77,8 @@ export interface Due {
   /** The server's day in Johannesburg, so "late" is counted from the same day the CRM uses. */
   today: string;
   sources: DueSource[];
+  /** The family tree's answers waiting to be looked at: a count and a link, or null (worker/due.ts). */
+  family?: { waiting: number; url: string } | null;
   reminder: { day: string; sent_at: string; text: string; reached: number | null; error: string | null } | null;
 }
 export const loadDue = () => getJson<Due>('/work/api/due');
