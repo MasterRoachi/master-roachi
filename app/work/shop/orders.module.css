@@ -16,18 +16,11 @@
 
 /* --- the tabs ----------------------------------------------------------- */
 
-/* Placement only: the look is ui.module.css's .tabs and .tab. Centred over a
-   phone's one column, at the left edge on a computer like the dashboards. */
+/* Placement only: the look is ui.module.css's .tabs and .tab. At the left
+   edge on the phone and the PC alike, as every other page's tabs. */
 .tabs {
-  align-self: center;
-  margin: 1rem 0 1.25rem;
-}
-
-@media (min-width: 820px) {
-  .tabs {
-    align-self: flex-start;
-    margin: 0.25rem 0 1.25rem;
-  }
+  align-self: flex-start;
+  margin: 0.25rem 0 1.25rem;
 }
 
 .tab:focus-visible {
@@ -78,7 +71,7 @@
   padding: 1rem 1.15rem 1.1rem;
   border-radius: 16px;
   border: 1px solid var(--line);
-  background: oklch(16% 0 0 / 0.84);
+  background: oklch(13% 0.025 265 / 0.9);
 }
 
 .tileK {
@@ -149,7 +142,7 @@
     padding: 1.1rem 1.15rem 1.2rem;
     border-radius: 16px;
     border: 1px solid var(--line);
-    background: oklch(16% 0 0 / 0.84);
+    background: oklch(13% 0.025 265 / 0.9);
   }
 }
 
@@ -230,11 +223,11 @@
 }
 
 .message {
-  margin: 1rem auto;
+  /* As the other pages' empty and error lines: left, at reading size. */
+  margin: 1rem 0;
   max-width: 34rem;
-  font-size: 0.875rem;
+  font-size: 15px;
   color: var(--muted);
-  text-align: center;
 }
 
 /* --- the groups ----------------------------------------------------------- */
@@ -443,7 +436,7 @@
     max-height: calc(100dvh - 9rem);
     overflow-y: auto;
     scrollbar-width: none;
-    background: oklch(16% 0 0 / 0.84);
+    background: oklch(13% 0.025 265 / 0.9);
     border: 1px solid var(--line);
     border-radius: 16px;
     padding: 1.1rem 1.15rem 1.2rem;
@@ -663,7 +656,7 @@
   padding: 0.9rem 1.15rem;
   border-radius: 16px;
   border: 1px solid var(--line);
-  background: oklch(16% 0 0 / 0.84);
+  background: oklch(13% 0.025 265 / 0.9);
 }
 
 .payoutsHead {

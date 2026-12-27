@@ -103,7 +103,7 @@
   padding: 0.25rem 0.65rem;
   border-radius: 999px;
   border: 1px solid var(--line);
-  background: oklch(16% 0 0 / 0.84);
+  background: oklch(13% 0.025 265 / 0.9);
   color: var(--muted);
   font-size: 0.8rem;
   white-space: nowrap;
@@ -288,7 +288,7 @@
   padding: 0.95rem 1.05rem 1.05rem;
   border-radius: 16px;
   border: 1px solid var(--line);
-  background: oklch(16% 0 0 / 0.84);
+  background: oklch(13% 0.025 265 / 0.9);
 }
 
 .deck {

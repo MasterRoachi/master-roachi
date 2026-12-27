@@ -347,7 +347,7 @@ export default function Orders() {
     (async () => {
       try {
         const response = await fetch('/work/api/orders', { cache: 'no-store' });
-        if (!response.ok) throw new Error(`Could not read the orders (${response.status}).`);
+        if (!response.ok) throw new Error('The orders could not be read. Try again in a moment.');
         const data = (await response.json()) as {
           configured: boolean;
           orders: Order[];
@@ -370,7 +370,7 @@ export default function Orders() {
           setNote('Printful did not answer for every order sent, so some statuses may be behind.');
         }
       } catch (error) {
-        if (live) setProblem(error instanceof Error ? error.message : 'Could not read the orders.');
+        if (live) setProblem(error instanceof Error ? error.message : 'The orders could not be read. Try again in a moment.');
       }
     })();
     return () => {

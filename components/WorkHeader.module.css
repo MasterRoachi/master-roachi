@@ -520,3 +520,12 @@
   margin: 0;
   color: var(--bad);
 }
+
+/* Site pages and Writing run wider than the other pages (collection.module.css
+   .wide, the class work-wide on their wrapper): the title line widens with
+   them, so it keeps in line with the list under it. */
+@media (min-width: 820px) {
+  .titleWrap:has(+ * :global(.work-wide)) {
+    max-width: 1680px;
+  }
+}

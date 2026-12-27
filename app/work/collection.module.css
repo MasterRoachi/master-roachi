@@ -60,7 +60,7 @@
     padding: 1.1rem 1.15rem 1.2rem;
     border-radius: 16px;
     border: 1px solid var(--line);
-    background: oklch(16% 0 0 / 0.84);
+    background: oklch(13% 0.025 265 / 0.9);
   }
 
   .listCol {
@@ -175,7 +175,7 @@
   margin: 0 auto 0.6rem;
   border: 1px solid var(--line);
   border-radius: 16px;
-  background: oklch(16% 0 0 / 0.84);
+  background: oklch(13% 0.025 265 / 0.9);
   overflow: hidden;
 }
 
@@ -367,7 +367,7 @@
     padding: 0.9rem 1.15rem 0;
     border: 1px solid var(--line);
     border-radius: 16px;
-    background: oklch(16% 0 0 / 0.84);
+    background: oklch(13% 0.025 265 / 0.9);
   }
 }
 
@@ -1049,7 +1049,7 @@
    they are sections split by a hairline (no cards inside cards). */
 .preview,
 .prosePanel {
-  background: oklch(16% 0 0 / 0.84);
+  background: oklch(13% 0.025 265 / 0.9);
   border: 1px solid var(--line);
   border-radius: 16px;
   padding: 1.1rem 1.15rem 1.2rem;
@@ -1442,25 +1442,26 @@
 
 .pill,
 .pillOn {
-  padding: 0.45rem 0.4rem;
-  border: 0;
-  border-radius: 6px;
+  /* The frame's word pills, as the editor's tabs. */
+  padding: 6px 12px;
+  border: 1px solid oklch(100% 0 0 / 0.14);
+  border-radius: 99px;
   background: none;
   color: var(--muted);
   font: inherit;
-  font-size: 0.85rem;
+  font-size: 14px;
   font-weight: 500;
   cursor: pointer;
 }
 
 .pill:hover {
   color: var(--ink);
+  border-color: var(--accent);
 }
 
 .pillOn {
-  color: var(--accent);
-  font-weight: 600;
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 7px;
+  background: var(--accent);
+  border-color: var(--accent);
+  color: oklch(18% 0.03 70);
+  font-weight: 650;
 }

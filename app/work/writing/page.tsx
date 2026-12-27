@@ -25,7 +25,7 @@ export default function Page() {
   return (
     // Wider than the site's content width on a computer: a list column, the
     // editor and the live page side by side.
-    <div className={`shell ${styles.wide}`}>
+    <div className={`shell work-wide ${styles.wide}`}>
       <CollectionEditor
         collection="writing"
         noun="post"

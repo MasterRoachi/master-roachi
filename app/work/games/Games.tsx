@@ -231,7 +231,9 @@ function Game({ gameKey, viewId, listId, docSlug }: { gameKey: string; viewId: s
 
   return (
     <div className={styles.game} style={gameStyle(read)}>
-      <header className={styles.hero}>
+      {/* Inside one of its views, a list or the documents the phone keeps the
+          header to its words, so the page opens on what was chosen. */}
+      <header className={styles.hero} data-inner={viewId !== null || listId !== null || docSlug !== null ? '' : undefined}>
         <Poster game={read} hero />
         <div className={styles.heroText}>
           {(read.state || read.group || keepers) && (

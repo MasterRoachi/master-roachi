@@ -88,7 +88,7 @@
   border: 1px solid var(--line);
   border-radius: 16px;
   overflow: hidden;
-  background: oklch(16% 0 0 / 0.84);
+  background: oklch(13% 0.025 265 / 0.9);
   color: var(--ink);
   text-decoration: none;
 }
@@ -249,6 +249,14 @@
 
 .hero .cover {
   align-self: stretch;
+}
+
+/* Inside a view, a list or the documents, on the phone: the header keeps its
+   words and drops its picture (Games.tsx data-inner). */
+@media (max-width: 819px) {
+  .hero[data-inner] .cover {
+    display: none;
+  }
 }
 
 .heroText {
