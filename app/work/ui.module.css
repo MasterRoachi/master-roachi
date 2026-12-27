@@ -28,8 +28,9 @@
   min-width: 0;
   padding: 1.1rem 1.15rem 1.2rem;
   border-radius: 16px;
-  border: 1px solid var(--line);
-  background: oklch(16% 0 0 / 0.84);
+  border: 1px solid oklch(100% 0 0 / 0.11);
+  /* Today's panel ground: a little of the blue sky in it. */
+  background: oklch(13% 0.025 265 / 0.9);
 }
 
 /* A panel that is itself a link or a button. Give its element the global
@@ -99,11 +100,15 @@ li:has(> .rowOn) + li > .row {
   justify-content: space-between;
   gap: 1rem;
   margin: 0 0 0.3rem;
-  font-size: 0.7rem;
-  font-weight: 600;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
+  /* A panel's heading in plain letters (the frame, point 6), as Today's. */
+  font-size: 17px;
+  font-weight: 650;
+  color: var(--ink);
+}
+
+.head > :last-child:not(:first-child) {
   color: var(--muted);
+  font-weight: 400;
 }
 
 .headAccent {
@@ -264,33 +269,36 @@ li:has(> .rowOn) + li > .row {
 /* Tabs as the site's nav: small muted words, the current one in the accent
    and underlined. No track, no fill. */
 .tabs {
-  display: inline-flex;
-  gap: 0.5rem;
+  /* Word tabs inside a page, the same pills as the frame's (WorkHeader). */
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-start;
 }
 
 .tab {
-  padding: 0.45rem 0.4rem;
-  border: 0;
-  border-radius: 6px;
+  padding: 7px 14px;
+  border: 1px solid oklch(100% 0 0 / 0.14);
+  border-radius: 99px;
   background: none;
   color: var(--muted);
   font: inherit;
-  font-size: 0.85rem;
+  font-size: 15px;
   font-weight: 500;
   cursor: pointer;
 }
 
 .tab:hover {
   color: var(--ink);
+  border-color: var(--accent);
 }
 
 .tab[aria-selected='true'],
 .tab[aria-current='page'] {
-  color: var(--accent);
-  font-weight: 600;
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 7px;
+  background: var(--accent);
+  border-color: var(--accent);
+  color: oklch(18% 0.03 70);
+  font-weight: 650;
 }
 
 /* Inputs: a dark well with a hairline that takes the accent on focus. */

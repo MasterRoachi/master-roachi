@@ -241,7 +241,7 @@ function Game({ gameKey, viewId, listId, docSlug }: { gameKey: string; viewId: s
               {keepers && <span>kept by {keepers}</span>}
             </p>
           )}
-          <h2 className={styles.name}>{read.name}</h2>
+          {/* The name is the title line's (the frame, point 5): not said twice. */}
           {page.premise && (
             <p className={styles.premise}>
               <Inline text={page.premise} />

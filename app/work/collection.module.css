@@ -469,13 +469,14 @@
 }
 
 .tab {
-  padding: 0.45rem 0.3rem;
-  border: 0;
-  border-radius: 6px;
+  /* The frame's word pills (WorkHeader, ui.module.css). */
+  padding: 7px 12px;
+  border: 1px solid oklch(100% 0 0 / 0.14);
+  border-radius: 99px;
   background: none;
   color: var(--muted);
   font: inherit;
-  font-size: 0.85rem;
+  font-size: 15px;
   font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
@@ -483,15 +484,14 @@
 
 .tab:hover {
   color: var(--ink);
+  border-color: var(--accent);
 }
 
-/* The current tab: accent words, underlined. No fill. */
 .tab[aria-selected='true'] {
-  color: var(--accent);
-  font-weight: 600;
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 7px;
+  background: var(--accent);
+  border-color: var(--accent);
+  color: oklch(18% 0.03 70);
+  font-weight: 650;
 }
 
 @media (min-width: 820px) {

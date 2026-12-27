@@ -16,7 +16,7 @@ import t from './today.module.css';
 // draws it in the site's own dress.
 //
 // Since his ask of 21 Dec 2026 (the page was "a very long scroll") it is in
-// two pieces: the HEADER, one strip with the day, the greeting, the saint,
+// two pieces: the HEADER, one strip with the day, the saint,
 // the quote folded to a line, and the board's counts; and the DESK, a panel
 // of tabs beside Waiting on you: the next steps as a run to tick through, one
 // keeper at a time, worked out live from the issues since 25 Dec 2026; the week; the panels and the loose ends; and the rig.
@@ -62,11 +62,6 @@ function dayLine(date: string): string {
     : d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
 }
 
-function greeting(): string {
-  const h = new Date().getHours();
-  return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
-}
-
 function builtAt(iso: string): string {
   return new Date(iso).toLocaleString('en-GB', { weekday: 'short', hour: '2-digit', minute: '2-digit' });
 }
@@ -107,7 +102,7 @@ export interface Stat {
 }
 
 /**
- * The header strip: the day and when the briefing was built, the greeting,
+ * The header strip: the day and when the briefing was built,
  * the saint, the quote folded to its first words, and the board's counts.
  */
 export function Header({ read, stats, asOf }: { read: BriefingRead | null; stats: Stat[]; asOf?: string }) {
@@ -117,8 +112,11 @@ export function Header({ read, stats, asOf }: { read: BriefingRead | null; stats
   return (
     <header className={t.top}>
       <div className={t.hello}>
+        {/* No greeting heading under the page's own title line (the frame,
+            point 5): the briefing's day and build lead in plain letters. */}
         <p className={styles.eyebrow}>
-          {read?.date ? dayLine(read.date) : ''}
+          <b className={t.briefName}>Morning briefing</b>
+          {read?.date ? ` · ${dayLine(read.date)}` : ''}
           {typeof b?.week === 'number' ? ` · week ${b.week}` : ''}
           {read?.generatedAt && (
             <span className={read.stale ? styles.stale : undefined}>
@@ -129,7 +127,6 @@ export function Header({ read, stats, asOf }: { read: BriefingRead | null; stats
           )}
           {read && !b && ' · no Morning Briefing has come in yet'}
         </p>
-        <h1 className={t.greet}>{greeting()}, Master Roachi.</h1>
         {(text(saint.name) || text(quote.text)) && (
           <div className={t.sub}>
             {text(saint.name) && (

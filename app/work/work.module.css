@@ -105,6 +105,17 @@
   display: none;
 }
 
+/* PLAIN LETTERS (the shared frame, point 6, agreed with Homie on 27 Dec
+   2026): book lettering for titles and plain letters for everything read or
+   pressed, so no spaced-out capitals anywhere in Work. One rule over the
+   pages' own, rather than a change in each of their stylesheets. */
+.shell *,
+.shell *::before,
+.shell *::after {
+  text-transform: none !important;
+  letter-spacing: normal !important;
+}
+
 .shell :focus-visible {
   outline-offset: 2px;
 }

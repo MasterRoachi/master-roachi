@@ -300,6 +300,8 @@
 
 .titleWrap {
   flex: none;
+  /* Room between the title line and the page under it. */
+  margin-bottom: 14px;
   /* The page's own width and gutters (the site's .shell, work.module.css),
      so the title stands over the page's left edge. */
   width: 100%;
@@ -392,11 +394,19 @@
   color: var(--accent);
 }
 
-/* The section's pages as word tabs, on the phone only: the PC has the menu. */
+/* The section's pages as word tabs, on the phone only: the PC has the menu.
+   One row, which slides sideways when the words don't fit (no bar drawn). */
 .tabs {
   display: flex;
-  flex-wrap: wrap;
   gap: 8px;
+  overflow-x: auto;
+  margin-inline: calc(-1 * var(--pad));
+  padding-inline: var(--pad);
+}
+
+.tabs a {
+  flex: none;
+  white-space: nowrap;
 }
 
 @media (min-width: 820px) {

@@ -732,3 +732,9 @@
     grid-template-columns: 5.5rem minmax(0, 1fr);
   }
 }
+
+/* The briefing's name, leading its day line on Projects and PC. */
+.briefName {
+  color: var(--ink);
+  font-weight: 650;
+}

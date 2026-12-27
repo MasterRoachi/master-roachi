@@ -111,13 +111,14 @@ off.
 2. command#18: the store's stage and gallery follow the chosen colour, shown
    as a preview, no push until he says yes.
 3. command#19: the first live press of the store's Sync button.
-4. Clients inside Work: once he has seen it working signed in, Sigma-T4
-   switches on clients.'s forwarding (FOLD_INTO_WORK). The black ground
-   behind framed Clients is the CRM's own (Sigma-T4).
-5. command#67: the 06:30 morning reminder reached no phone before Ohana's
+4. command#67: the 06:30 morning reminder reached no phone before Ohana's
    fix of 25 Dec; check what the next run records.
-6. command#78: Work's redesign. The frame and Cockpit are live (87e9ac5);
-   left: the Add sheet's own forms, and Clients' single title (Sigma-T4's).
+5. command#78: Work's redesign is live (87e9ac5 to 6cb6bbd, 27 Dec): the
+   frame, Cockpit, Add (an idea written in the sheet; task, client or lead,
+   invoice and post open their apps), and Today's family answers (FAMILY,
+   Homie's engelbrecht). The CRM took the frame and clients. forwards each
+   page to /work/clients/#/<path> (Sigma-T4's, live 27 Dec, seen signed out
+   only). Left: whatever he finds signed in.
 
 ## Waiting on him
 
