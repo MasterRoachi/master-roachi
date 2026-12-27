@@ -1,6 +1,6 @@
 import type { MetadataRoute } from 'next';
 import { getProjectPages, getWriting } from '@/lib/content';
-import { getStoreProducts, productPath } from '@/lib/store';
+import { getStoreProducts, piecePath, productPath, productsInPiece, storePieces } from '@/lib/store';
 import { site } from '@/lib/site';
 
 export const dynamic = 'force-static';
@@ -44,6 +44,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...getStoreProducts().map((p) => ({
       url: `${site.url}${productPath(p)}`,
     })),
+    // One page per artwork, by the same rule the pages are built by (one with
+    // no products has no page). They were missing until 27 Dec 2026.
+    ...storePieces()
+      .filter((piece) => productsInPiece(piece.id).length > 0)
+      .map((piece) => ({ url: `${site.url}${piecePath(piece)}` })),
   ];
 
   return [...staticRoutes, ...entryRoutes];

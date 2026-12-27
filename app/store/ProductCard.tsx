@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import Swatches from '@/components/Swatches';
 import { isSoldOut, priceSummary, productPath, sizeRun, sizesOf, type StoreProduct } from '@/lib/store';
+import { pictureAlt } from '@/lib/store-seo';
 import styles from './store.module.css';
 
 // One product on a shelf. Its own file since 2026-11-12, when the store grew a
@@ -23,7 +24,7 @@ export default function ProductCard({ product }: { product: StoreProduct }) {
         {product.art || product.thumbnail ? (
           <img
             src={product.art ?? product.thumbnail ?? undefined}
-            alt=""
+            alt={pictureAlt(product)}
             loading="lazy"
             decoding="async"
           />

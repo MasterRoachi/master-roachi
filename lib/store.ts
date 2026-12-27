@@ -513,6 +513,18 @@ export function priceSummary(product: StoreProduct): string | null {
     : `${money(low.amount, low.currency)} – ${money(high.amount, high.currency)}`;
 }
 
+/**
+ * The cheapest and dearest selling price across every size and colour, as
+ * numbers, for structured data. The same ends priceSummary prints.
+ */
+export function priceRange(product: StoreProduct): { low: number; high: number; currency: string } | null {
+  const all = sizesOf(product).flatMap((size) => pricesFor(product, size));
+  if (all.length === 0) return null;
+  const low = all.reduce((a, b) => (b.amount < a.amount ? b : a));
+  const high = all.reduce((a, b) => (b.amount > a.amount ? b : a));
+  return { low: low.amount, high: high.amount, currency: low.currency };
+}
+
 /** Whether anything here can be priced at all. */
 export function isPriced(product: StoreProduct): boolean {
   return priceLadder(product).length > 0;

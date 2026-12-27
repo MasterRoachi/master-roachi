@@ -17,6 +17,7 @@ import {
   findProduct,
   buyOptions,
   sizesOf,
+  sizeRun,
   priceSummary,
   isSoldOut,
   garmentLabel,
@@ -32,6 +33,8 @@ import {
 import { goodsFor, modelFor } from '@/lib/models';
 import { galleryOf } from '@/lib/gallery';
 import ProductStage from '@/components/ProductStage';
+import JsonLd from '@/components/JsonLd';
+import { galleryAlt, pictureAlt, productGraph, productTitle } from '@/lib/store-seo';
 import { site } from '@/lib/site';
 import styles from './product.module.css';
 
@@ -43,6 +46,30 @@ export function generateStaticParams() {
   return getStoreProducts().map((p) => ({ slug: p.slug ?? String(p.id) }));
 }
 
+/**
+ * The page's description: his own words where there are any, the catalogue's
+ * facts where there are not (lib/product-meta.ts). The same string goes into
+ * the meta tag and the structured data.
+ */
+function describe(product: StoreProduct): string {
+  const piece = pieceOf(product);
+  return productMetaDescription({
+    name: product.name,
+    storeName: site.store.name,
+    // The blank's plain name ("Unisex Staple T-Shirt"), not the maker's
+    // model string, so the sentence fits a search result.
+    garment: product.garment?.title?.replace(/\s*\((?:in|cm)\)\s*$/i, '').trim() || null,
+    price: priceSummary(product),
+    // The tagline leads where there is one: it is the shortest thing he has
+    // written about the design, which is what a snippet wants.
+    blurb: [copyOf(product).tagline, ...copyOf(product).description].filter(Boolean),
+    artwork: piece?.name ?? null,
+    artist: artistOf(product) || null,
+    sizes: sizesOf(product).length > 1 ? sizeRun(sizesOf(product)) : null,
+    colours: (product.colors ?? []).map((c) => c.name),
+  });
+}
+
 export async function generateMetadata({
   params,
 }: {
@@ -52,24 +79,11 @@ export async function generateMetadata({
   const product = findProduct(slug);
   if (!product) return {};
 
-  const price = priceSummary(product);
-  const garment = garmentLabel(product);
-
   return pageMeta({
     path: `/store/${slug}/`,
-    title: product.name,
-    // His own words where there are any, the facts where there are not. See
-    // lib/product-meta.ts: the facts alone are what every other listing of
-    // the same blank says, because all of them come from the supplier.
-    description: productMetaDescription({
-      name: product.name,
-      storeName: site.store.name,
-      garment,
-      price,
-      // The tagline leads where there is one: it is the shortest thing he has
-      // written about the design, which is what a snippet wants.
-      blurb: [copyOf(product).tagline, ...copyOf(product).description].filter(Boolean),
-    }),
+    title: productTitle(product),
+    absoluteTitle: true,
+    description: describe(product),
     // A card built for this product by scripts/og.mjs — the garment on the
     // site's ground with its name and price, at the 1200x630 every platform
     // crops to. Pointing this at the cut-out mockup instead, as it first did,
@@ -97,7 +111,7 @@ export default async function ProductPage({
   const copy = copyOf(product);
   // His description of the art where he has written one; the name otherwise,
   // which says what it is called and nothing about what it shows.
-  const alt = copy.alt || product.name;
+  const alt = pictureAlt(product);
   // Which 3D garment stands for this product, if any.
   const model = modelFor(product);
   // Or, for a poster, canvas, button or mat, the shape built for it.
@@ -107,7 +121,7 @@ export default async function ProductPage({
   const artist = artistOf(product);
   const piece = pieceOf(product);
   // The 2D pictures under the stage: mockups, then scenes (lib/gallery.ts).
-  const gallery = galleryOf(product.id);
+  const gallery = galleryOf(product.id).map((image, i) => ({ ...image, alt: galleryAlt(product, image, i) }));
 
   return (
     <div
@@ -120,6 +134,7 @@ export default async function ProductPage({
       }
     >
       <HalftoneField />
+      <JsonLd data={productGraph(product, describe(product), gallery)} />
 
       <div className={`shell ${styles.body}`}>
         <Link href="/store/" className={styles.back}>

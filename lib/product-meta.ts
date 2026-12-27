@@ -31,6 +31,12 @@ export interface ProductMetaInput {
   price?: string | null;
   /** His own paragraphs, in order. Empty for a product with no copy yet. */
   blurb?: readonly string[];
+  /** The artwork it carries and who drew it, where the catalogue says. */
+  artwork?: string | null;
+  artist?: string | null;
+  /** The size run as printed ("S–5XL"), and the colours, where there are several. */
+  sizes?: string | null;
+  colours?: readonly string[];
 }
 
 /**
@@ -56,13 +62,16 @@ function clamp(text: string): string {
 
 /** The facts, which is what a product with no copy has to say for itself. */
 function fromFacts(input: ProductMetaInput): string {
-  return [
-    `${input.name} from ${input.storeName}.`,
-    input.garment,
-    input.price && `${input.price}.`,
-  ]
-    .filter(Boolean)
-    .join(' ');
+  // Every clause is a fact the catalogue holds; nothing is said that it does
+  // not (no stock levels, ratings or praise). Most important first, since
+  // clamp() cuts from the end.
+  const lead = input.artist
+    ? `${input.name} from ${input.storeName}, with original art by ${input.artist}.`
+    : `${input.name} from ${input.storeName}.`;
+  const on = input.garment ? `Printed to order on a ${input.garment.replace(/\.$/, '')}.` : 'Printed to order.';
+  const sizes = input.sizes ? `Sizes ${input.sizes}.` : null;
+  const colours = input.colours && input.colours.length > 1 ? `In ${input.colours.join(', ')}.` : null;
+  return [lead, input.price && `${input.price}.`, sizes, colours, on].filter(Boolean).join(' ');
 }
 
 export function productMetaDescription(input: ProductMetaInput): string {

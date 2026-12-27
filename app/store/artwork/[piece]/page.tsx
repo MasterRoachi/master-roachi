@@ -13,6 +13,8 @@ import {
 } from '@/lib/store';
 import { site } from '@/lib/site';
 import ProductCard from '../../ProductCard';
+import JsonLd from '@/components/JsonLd';
+import { pieceGraph } from '@/lib/store-seo';
 import styles from '../../store.module.css';
 
 // One drawing, and everything it is printed on: the store's second way in,
@@ -44,12 +46,35 @@ export async function generateMetadata({
   const { piece: id } = await params;
   const piece = findPiece(id);
   if (!piece) return {};
-  const by = piece.artist ? `, art by ${piece.artist}` : '';
   return pageMeta({
     path: piecePath(piece),
-    title: `${piece.name} — ${site.store.name}`,
-    description: `${piece.name}${by}: every print, sticker and shirt it comes on, from ${site.store.name}.`,
+    title: pieceTitle(piece),
+    absoluteTitle: true,
+    description: describePiece(piece),
   });
+}
+
+/** The shelves an artwork's products sit on, by name, in shelf order. */
+function shelvesOf(id: string): string[] {
+  const products = productsInPiece(id);
+  return storeCategories()
+    .filter(({ id: shelf }) => products.some((p) => categoryOf(p) === shelf))
+    .map(({ name }) => name.toLowerCase());
+}
+
+/** "Lila, art by Timon | Fabled Threads": what it is, who drew it, the store. */
+function pieceTitle(piece: { id: string; name: string; artist?: string }): string {
+  const by = piece.artist ? `, art by ${piece.artist}` : '';
+  return `${piece.name}${by} | ${site.store.name}`;
+}
+
+/** What the artwork comes on and how many things carry it: all from the catalogue. */
+function describePiece(piece: { id: string; name: string; artist?: string }): string {
+  const count = productsInPiece(piece.id).length;
+  const shelves = shelvesOf(piece.id);
+  const on = shelves.length > 1 ? `${shelves.slice(0, -1).join(', ')} and ${shelves[shelves.length - 1]}` : shelves[0] ?? 'prints';
+  const by = piece.artist ? `, an original artwork by ${piece.artist}` : '';
+  return `${piece.name}${by}, on ${count} ${count === 1 ? 'product' : 'products'}: ${on}. Printed to order by ${site.store.name}.`;
 }
 
 export default async function PiecePage({ params }: { params: Promise<{ piece: string }> }) {
@@ -72,6 +97,7 @@ export default async function PiecePage({ params }: { params: Promise<{ piece: s
       style={{ '--accent-a': ACCENT, '--accent-b': ACCENT_2 } as React.CSSProperties}
     >
       <HalftoneField />
+      <JsonLd data={pieceGraph(piece, products, describePiece(piece))} />
 
       <div className={`shell ${styles.body}`}>
         <Link href="/store/" className={styles.back}>
@@ -80,7 +106,13 @@ export default async function PiecePage({ params }: { params: Promise<{ piece: s
 
         <header className={styles.pieceHead}>
           {image && (
-            <img className={styles.pieceHero} src={image} alt="" loading="eager" decoding="async" />
+            <img
+              className={styles.pieceHero}
+              src={image}
+              alt={piece.artist ? `${piece.name}, an artwork by ${piece.artist}` : piece.name}
+              loading="eager"
+              decoding="async"
+            />
           )}
           <div>
             <p className="eyebrow">Artwork</p>

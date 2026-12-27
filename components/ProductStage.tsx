@@ -87,10 +87,11 @@ export default function ProductStage({
                 className={styles.thumb}
                 data-kind={image.kind}
                 aria-pressed={shown === index}
-                aria-label={image.alt || `Picture ${index + 1}`}
                 onClick={() => setShown(index)}
               >
-                <img src={image.src} alt="" loading="lazy" decoding="async" />
+                {/* The picture names the button: its words are the alt, not a
+                    label over an empty one, so search reads them too. */}
+                <img src={image.src} alt={image.alt || `Picture ${index + 1}`} loading="lazy" decoding="async" />
                 {image.kind === 'scene' && <span className={styles.badge}>Scene</span>}
               </button>
             </li>

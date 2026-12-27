@@ -35,11 +35,17 @@ import { site } from '@/lib/site';
 import ProductCard from './ProductCard';
 import styles from './store.module.css';
 
+// What the store is, from the catalogue's own counts and shelves, with the
+// store's name first in the title (it was "Store — Master Roachi").
+const shelfNames = storeCategories()
+  .filter(({ id }) => getStore().products.some((p) => categoryOf(p) === id))
+  .map(({ name }) => name.toLowerCase());
+
 export const metadata: Metadata = pageMeta({
   path: '/store/',
-  title: 'Store',
-  description:
-    'Fabled Threads — print-on-demand merch built around anime and early-2000s cartoon inspired illustrations.',
+  title: `${site.store.name}: art by Timon on tees, wall art and more`,
+  absoluteTitle: true,
+  description: `Original anime and early-2000s cartoon inspired artwork by Timon, on ${getStore().products.length} products: ${shelfNames.slice(0, 3).join(', ')} and more. Printed to order by ${site.store.name}.`,
 });
 
 // A tile wants the small copy of a drawing (scripts/piece-thumbs.mjs), where
@@ -145,7 +151,12 @@ export default function StorePage() {
                       chosen together on the product page now. */}
                   <p className={styles.priceLine}>
                     {priceSummary(lead)}
-                    <span className={styles.sizeCount}> · {sizesOf(lead).length} sizes</span>
+                    {sizesOf(lead).length > 0 && (
+                      <span className={styles.sizeCount}>
+                        {' · '}
+                        {sizesOf(lead).length === 1 ? 'one size' : `${sizesOf(lead).length} sizes`}
+                      </span>
+                    )}
                   </p>
                   <SaDelivery productId={String(lead.id)} className={styles.shipping} />
                 </>
@@ -204,7 +215,7 @@ export default function StorePage() {
                       {pieceImage(piece) ? (
                         <img
                           src={pieceTile(pieceImage(piece))}
-                          alt=""
+                          alt={piece.artist ? `${piece.name}, an artwork by ${piece.artist}` : piece.name}
                           loading="lazy"
                           decoding="async"
                         />
