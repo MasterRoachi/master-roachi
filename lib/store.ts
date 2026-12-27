@@ -17,6 +17,7 @@ import {
   type Shelf,
 } from './product-copy';
 import { CURRENCY, itemPrice } from './price';
+import { isWithdrawnPiece, isWithdrawnProduct } from './withdrawn';
 
 // Reads the Printful catalogue written by scripts/printful.mjs at build time.
 // Nothing here runs at request time — the site is a static export, so the
@@ -146,7 +147,8 @@ export function storeCategories(): Shelf[] {
 
 /** The artwork collections, in his order, from $pieces. */
 export function storePieces(): Piece[] {
-  return readPieces(copyFile);
+  // Without any taken off sale (lib/withdrawn.ts): no page, tile or sitemap entry.
+  return readPieces(copyFile).filter((p) => !isWithdrawnPiece(p.id));
 }
 
 /** The shelving keys of one product. Empty for anything not yet tagged. */
@@ -222,13 +224,14 @@ export function getStore(): StoreSnapshot {
     const snapshot = JSON.parse(fs.readFileSync(file, 'utf8')) as StoreSnapshot;
     // In his order where he has set one (`$order` in content/store/copy.json),
     // and Printful's for anything he has not placed.
+    // Without anything taken off sale (lib/withdrawn.ts), so no shelf, page,
+    // sitemap entry or artwork page shows one, whatever the sync brought in.
+    const onSale = snapshot.products.filter(
+      (product) => !isWithdrawnProduct({ ...product, piece: readTags(copyFile[String(product.id)]).piece }),
+    );
     return {
       ...snapshot,
-      products: inOrder(
-        snapshot.products,
-        (product) => String(product.id),
-        readOrder(copyFile),
-      ),
+      products: inOrder(onSale, (product) => String(product.id), readOrder(copyFile)),
     };
   } catch {
     // A malformed snapshot should not take the build down.

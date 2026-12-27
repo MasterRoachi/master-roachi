@@ -203,6 +203,27 @@ const results = [];
 const check = (label, pass, detail = '') =>
   results.push({ label, pass, detail });
 
+// Off sale (lib/withdrawn.ts, 27 Dec 2026): the old addresses answer 410 and
+// lead back to the store; the store itself and other products are untouched.
+{
+  const gone = async (url) => worker.fetch(get(url), env);
+  let r = await gone('https://masterroachi.com/store/iroh-s-house-poster/');
+  check('a withdrawn product page answers 410', r.status === 410, String(r.status));
+  check('and links back to the store', (await r.text()).includes('href="/store/"'));
+  r = await gone('https://masterroachi.com/store/artwork/irohs-house/');
+  check('a withdrawn artwork page answers 410', r.status === 410, String(r.status));
+  for (const pic of ['/store/493058227.webp', '/store/493058227-print.webp', '/store/gallery/493058227-0.webp', '/store/og/iroh-s-house-poster.png', '/store/pieces/irohs-house.webp', '/store/pieces/thumb/irohs-house.webp']) {
+    r = await gone(`https://masterroachi.com${pic}`);
+    check(`a withdrawn picture answers 410: ${pic}`, r.status === 410, String(r.status));
+  }
+  r = await gone('https://masterroachi.com/store/iroh-s-house-teapot-new/');
+  check('a later Iroh product the sync brings in is also gone', r.status === 410, String(r.status));
+  r = await gone('https://masterroachi.com/store/');
+  check('the store itself is not withdrawn', r.status !== 410, String(r.status));
+  r = await gone('https://masterroachi.com/store/a-house-on-stillmere-poster/');
+  check('another product is not withdrawn', r.status !== 410, String(r.status));
+}
+
 // A Worker response carries the security headers: _headers reaches static
 // assets only, and what the Worker writes itself went out bare before
 // worker/security-headers.ts.
@@ -672,6 +693,12 @@ function sqliteD1() {
   check('a quote without a postal code is refused', res.status === 400, String(res.status));
   res = await postTo('/api/quote', { productId: '999', size: 'L', address: where }, printfulEnv);
   check('a quote for no such product is a 404', res.status === 404, String(res.status));
+  // Taken off sale (content/store/withdrawn.json, 27 Dec 2026): still in the
+  // catalogue, refused at the till.
+  res = await postTo('/api/quote', { productId: '493058227', size: 'A2 (42×59.4 cm)', address: where }, printfulEnv);
+  check('a quote for a product taken off sale is refused as gone', res.status === 410, String(res.status));
+  res = await postTo('/api/checkout', { productId: '493058227', size: 'A2 (42×59.4 cm)', address: where }, printfulEnv);
+  check('checkout refuses a product taken off sale', res.status >= 400 && res.status !== 500, String(res.status));
 
   // A product in two colours (the Marci Tee, black and white): the quote needs
   // the colour, and finds the variant by it. Until 17 Nov 2026 every quote for

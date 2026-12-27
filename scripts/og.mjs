@@ -191,6 +191,18 @@ if (fs.existsSync(STORE)) {
   let products = [];
   try {
     products = JSON.parse(fs.readFileSync(STORE, 'utf8')).products ?? [];
+    // No card for anything taken off sale (content/store/withdrawn.json, the
+    // same rule as lib/withdrawn.ts): its page is gone, so is its picture.
+    const off = JSON.parse(fs.readFileSync('content/store/withdrawn.json', 'utf8'));
+    const copy = JSON.parse(fs.readFileSync('content/store/copy.json', 'utf8'));
+    const words = off.nameIncludes.map((w) => w.toLowerCase());
+    products = products.filter(
+      (p) =>
+        !off.products.includes(String(p.id)) &&
+        !off.slugs.includes(p.slug) &&
+        !off.pieces.includes(copy[String(p.id)]?.piece) &&
+        !words.some((w) => String(p.name ?? '').toLowerCase().includes(w)),
+    );
   } catch {
     console.log('og: data/store.json is unreadable — no product cards');
   }

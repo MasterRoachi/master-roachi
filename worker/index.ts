@@ -41,6 +41,7 @@ import { joinFile, readScalar, setScalar, splitFile } from '../lib/frontmatter';
 import { addressProblem, addressText, readAddress, type Address } from '../lib/address';
 import { CURRENCY, deliveryPrice, itemPrice } from '../lib/price';
 import storeSnapshot from '../data/store.json';
+import { isWithdrawnPath, isWithdrawnProduct } from '../lib/withdrawn';
 import type { PaymentResult, TillRpc } from './till-rpc';
 import { artistCut } from '../lib/artist-cut';
 import type { LeadsRpc } from './enquiry-rpc';
@@ -521,6 +522,14 @@ async function framedRoute(request: Request, env: Env): Promise<Response | null>
   return target.fetch(new Request(request, { headers, redirect: 'manual' }));
 }
 
+/** The answer for an address that belonged to something off sale. */
+function withdrawnPage(url: URL): Response {
+  const isPage = !/\.[a-z0-9]+$/i.test(url.pathname);
+  if (!isPage) return new Response('Gone', { status: 410, headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=3600' } });
+  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>No longer sold — Fabled Threads</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0b0b0b;color:#f4f4f4;font:17px/1.5 system-ui,sans-serif}main{max-width:32rem;padding:2rem}a{color:#ff5fae}</style></head><body><main><h1>No longer sold</h1><p>This one has been taken out of the store.</p><p><a href="/store/">See everything else in Fabled Threads</a></p></main></body></html>`;
+  return new Response(html, { status: 410, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=3600' } });
+}
+
 async function quoteFor(
   env: Env,
   productId: string,
@@ -530,6 +539,9 @@ async function quoteFor(
 ): Promise<Quote> {
   const product = (storeSnapshot as { products: { id: number; name: string; variants?: { size: string | null; color?: string | null; amount: number; available: boolean }[] }[] }).products
     .find((p) => String(p.id) === productId);
+  // Off sale (lib/withdrawn.ts): refused even though the catalogue still has
+  // it, so a stale page or a hand-made request cannot buy one.
+  if (product && isWithdrawnProduct(product)) throw new QuoteError('That product is no longer sold.', 410);
   const sized = product?.variants?.filter((v) => v.size === size) ?? [];
   if (!product || sized.length === 0) throw new QuoteError('That product or size is not for sale.', 404);
   const colours = new Set(sized.map((v) => v.color ?? ''));
@@ -875,6 +887,11 @@ async function handle(request: Request, env: Env): Promise<Response> {
       const gone = RETIRED_PAGES[url.pathname.replace(/(?:\/index\.html|\/)?$/, '/')];
       if (gone) return Response.redirect(new URL(gone, url).toString(), 301);
     }
+
+    // Products taken off sale (lib/withdrawn.ts): their pages, artwork page,
+    // pictures and share cards answer 410 Gone with a way back to the store,
+    // so an old link lands somewhere and search drops them (27 Dec 2026).
+    if (url.hostname === APEX && isWithdrawnPath(url.pathname)) return withdrawnPage(url);
 
     // The backend on work.masterroachi.com (16 Dec 2026), and the old app
     // addresses forwarding to it; see worker/apps.ts. Every other hostname
