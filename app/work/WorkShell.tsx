@@ -1,6 +1,6 @@
 'use client';
 
-import type { CSSProperties, PointerEvent, ReactNode } from 'react';
+import { useEffect, useRef, type CSSProperties, type PointerEvent, type ReactNode } from 'react';
 import { WORK_ACCENT } from '@/lib/work-tools';
 import styles from './work.module.css';
 
@@ -55,9 +55,23 @@ const STYLE = {
 } as CSSProperties;
 
 export default function WorkShell({ children, className }: { children: ReactNode; className?: string }) {
+  // The live sky (frame/sky.ts), loaded after the page is up; the still
+  // picture shows until it draws, and stays where WebGL is missing.
+  const sky = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    let stop: (() => void) | undefined;
+    let gone = false;
+    void import('./frame/sky').then(({ startSky }) => {
+      if (!gone && sky.current) stop = startSky(sky.current);
+    });
+    return () => {
+      gone = true;
+      stop?.();
+    };
+  }, []);
   return (
     <div className={`${styles.shell} ${className ?? ''}`} style={STYLE} onPointerMove={light} onPointerLeave={unlight}>
-      <div className={styles.sky} aria-hidden="true" />
+      <div ref={sky} className={styles.sky} aria-hidden="true" />
       {children}
     </div>
   );
