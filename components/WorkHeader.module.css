@@ -420,3 +420,93 @@
   color: oklch(18% 0.03 70);
   font-weight: 650;
 }
+
+/* An idea, written in the sheet (IdeaQuick). */
+.sheetRow {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 12px 6px;
+  border: 0;
+  border-top: 1px solid oklch(100% 0 0 / 0.11);
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.sheetRow:hover b {
+  color: var(--accent);
+}
+
+.sheetRow b {
+  display: block;
+  font-weight: 600;
+}
+
+.sheetRow small {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.quick {
+  display: grid;
+  gap: 10px;
+  padding: 12px 6px;
+  border-top: 1px solid oklch(100% 0 0 / 0.11);
+}
+
+.quick input,
+.quick textarea {
+  width: 100%;
+  border: 1px solid oklch(100% 0 0 / 0.16);
+  border-radius: 10px;
+  background: oklch(10% 0.02 265);
+  color: var(--ink);
+  font: inherit;
+  padding: 10px 12px;
+}
+
+.kinds,
+.quickRow {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.kinds button,
+.quickRow button {
+  border: 1px solid oklch(100% 0 0 / 0.16);
+  border-radius: 99px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 15px;
+  padding: 7px 14px;
+  cursor: pointer;
+}
+
+.kinds .kindOn {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: oklch(18% 0.03 70);
+  font-weight: 650;
+}
+
+.quickRow .quickSave {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: oklch(18% 0.03 70);
+  font-weight: 650;
+  border-radius: 10px;
+}
+
+.quickRow button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.quickError {
+  margin: 0;
+  color: var(--bad);
+}

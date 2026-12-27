@@ -72,6 +72,10 @@ export default function Ideas() {
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- the first read of the list.
     void load();
+    // An idea added from Add's sheet (components/WorkHeader.tsx) shows at once.
+    const again = () => void load();
+    window.addEventListener('work-ideas-changed', again);
+    return () => window.removeEventListener('work-ideas-changed', again);
   }, [load]);
 
   const act = async (body: Record<string, unknown>) => {

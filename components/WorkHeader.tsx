@@ -47,7 +47,6 @@ const FAMILY = WORK_APPS.find((s) => s.key === 'family')?.tools ?? [];
 /** What Add offers: Work's own things to make, each on the page that makes it. */
 const ADDS: Array<{ name: string; what: string; href: string; plain?: boolean }> = [
   { name: 'A task', what: 'In Kame, for a block to be spent on', href: '/work/kame/#tasks', plain: true },
-  { name: 'An idea', what: 'A game, an app or a Terrath pitch', href: '/work/ideas/' },
   // The CRM opens its add sheet from this address, then takes ?add off it
   // (Sigma-T4's, live 27 Dec 2026 with the CRM in Work's frame).
   { name: 'A client or lead', what: 'In Clients, a business to add', href: '/work/clients/#/accounts/?add=business', plain: true },
@@ -208,6 +207,11 @@ function AddSheet({ onClose }: { onClose: () => void }) {
           </button>
         </div>
         <ul>
+          {/* An idea is written here, in the sheet: Work's own API takes it
+              (worker/ideas.ts). The rest live in apps that make them. */}
+          <li>
+            <IdeaQuick onDone={() => ref.current?.close()} />
+          </li>
           {ADDS.map((a) => (
             <li key={a.name}>
               {a.plain ? (
@@ -226,6 +230,81 @@ function AddSheet({ onClose }: { onClose: () => void }) {
         </ul>
       </div>
     </dialog>
+  );
+}
+
+const IDEA_KINDS = [
+  { kind: 'game', name: 'Game' },
+  { kind: 'app', name: 'App' },
+  { kind: 'terrath', name: 'Terrath' },
+] as const;
+
+/** Said when an idea is added from the sheet, so an open Ideas page reads its list again. */
+export const IDEAS_CHANGED = 'work-ideas-changed';
+
+/** "An idea": a title, its kind and a line, saved straight to Ideas. */
+function IdeaQuick({ onDone }: { onDone: () => void }) {
+  const [open, setOpen] = useState(false);
+  const [title, setTitle] = useState('');
+  const [kind, setKind] = useState<(typeof IDEA_KINDS)[number]['kind']>('game');
+  const [what, setWhat] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  if (!open) {
+    return (
+      <button type="button" className={styles.sheetRow} onClick={() => setOpen(true)}>
+        <b>An idea</b>
+        <small>A game, an app or a Terrath pitch, saved to Ideas</small>
+      </button>
+    );
+  }
+
+  const save = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!title.trim()) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const r = await fetch('/work/api/ideas', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ action: 'add', title: title.trim(), kind, what: what.trim() || undefined }),
+      });
+      if (!r.ok) {
+        const d = (await r.json().catch(() => null)) as { error?: string } | null;
+        throw new Error(d?.error ?? `Not saved (${r.status})`);
+      }
+      window.dispatchEvent(new Event(IDEAS_CHANGED));
+      onDone();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Not saved');
+      setBusy(false);
+    }
+  };
+
+  return (
+    <form className={styles.quick} onSubmit={(event) => void save(event)}>
+      <b>An idea</b>
+      <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="What is it called?" aria-label="The idea’s title" maxLength={200} autoFocus />
+      <div className={styles.kinds} role="group" aria-label="Kind">
+        {IDEA_KINDS.map((k) => (
+          <button key={k.kind} type="button" className={kind === k.kind ? styles.kindOn : undefined} aria-pressed={kind === k.kind} onClick={() => setKind(k.kind)}>
+            {k.name}
+          </button>
+        ))}
+      </div>
+      <textarea value={what} onChange={(e) => setWhat(e.target.value)} placeholder="A line on it (you can leave this)" aria-label="A line on it" rows={2} maxLength={1000} />
+      {error && <p className={styles.quickError}>{error}</p>}
+      <div className={styles.quickRow}>
+        <button type="submit" className={styles.quickSave} disabled={busy || !title.trim()}>
+          {busy ? 'Saving…' : 'Save to Ideas'}
+        </button>
+        <button type="button" onClick={() => setOpen(false)} disabled={busy}>
+          Back
+        </button>
+      </div>
+    </form>
   );
 }
 
