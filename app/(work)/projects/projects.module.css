@@ -5,9 +5,27 @@
   padding-bottom: clamp(80px, 10vw, 120px);
 }
 
-.lead {
-  /* The same space under the hero as the hire tabs' first section has. */
+.top {
+  /* The same space under the hero as the hire tabs' first section has. The
+     three he leads with, bigger than the rest: one column on a phone, three
+     side by side from 900px. */
+  display: grid;
+  gap: clamp(16px, 2vw, 24px);
   margin-top: clamp(44px, 6vw, 72px);
+}
+
+@media (min-width: 900px) {
+  .top {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Also made, and the course exercises after it. */
+.group {
+  margin-top: clamp(48px, 6vw, 80px);
+}
+
+.group :global(.section-title) {
   margin-bottom: clamp(16px, 2vw, 24px);
 }
 

@@ -13,15 +13,28 @@ export const metadata: Metadata = pageMeta({
     'Games, worlds, stores and code — finished, building, and still an idea.',
 });
 
+/**
+ * The three on top (his ask of 28 Dec 2026: "three projects on top, then also
+ * made, course exercises last"). Proposed by Fjord and his to change: a slug
+ * here, in the order shown.
+ */
+const TOP = ['shepherds-we-shall-be', 'terrath', 'fabled-threads'];
+
+/** Course work, at the foot of the page. */
+const isExercise = (kind: string | undefined) => kind === 'Exercises';
+
 export default function ProjectsPage() {
   // His own projects only. Work done for other people moved to the hire tabs
   // on 18 Nov 2026: the client sites are the proof on Websites, the client
   // apps the proof on Software. Their own pages under /projects/ stay.
   const projects = getOwnProjects().map(toProjectSummary);
 
-  // Highest weight leads. Everything else keeps its order beneath, so adding a
-  // project changes the page by adding to it rather than rearranging it.
-  const [lead, ...rest] = projects;
+  // The three on top in their own order; everything else keeps its weight
+  // order beneath, so adding a project adds to the page rather than
+  // rearranging it.
+  const top = TOP.flatMap((slug) => projects.filter((p) => p.slug === slug));
+  const exercises = projects.filter((p) => !TOP.includes(p.slug) && isExercise(p.kind));
+  const also = projects.filter((p) => !TOP.includes(p.slug) && !isExercise(p.kind));
 
   return (
     <div
@@ -36,18 +49,34 @@ export default function ProjectsPage() {
           the same shape as the two hire tabs'. */}
       <div className="shell" id="work">
 
-        {lead && (
-          <div className={styles.lead}>
-            <ProjectCard entry={lead} featured />
-          </div>
-        )}
-
-        {rest.length > 0 && (
-          <div className={cards.grid}>
-            {rest.map((entry) => (
+        {top.length > 0 && (
+          <div className={styles.top}>
+            {top.map((entry) => (
               <ProjectCard key={entry.slug} entry={entry} />
             ))}
           </div>
+        )}
+
+        {also.length > 0 && (
+          <section className={styles.group}>
+            <h2 className="section-title">Also made</h2>
+            <div className={cards.grid}>
+              {also.map((entry) => (
+                <ProjectCard key={entry.slug} entry={entry} />
+              ))}
+            </div>
+          </section>
+        )}
+
+        {exercises.length > 0 && (
+          <section className={styles.group}>
+            <h2 className="section-title">Course exercises</h2>
+            <div className={cards.grid}>
+              {exercises.map((entry) => (
+                <ProjectCard key={entry.slug} entry={entry} />
+              ))}
+            </div>
+          </section>
         )}
 
         {/* The way across to the two hire tabs, for anyone who came to look

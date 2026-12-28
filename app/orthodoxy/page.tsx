@@ -35,13 +35,22 @@ const ACCENT_2 = 'oklch(70% 0.14 80)';
  */
 const ROAD_IN_SLUG = 'the-road-in';
 
+/**
+ * Orthobro, the Orthodox side's own site (his ask of 28 Dec 2026: "a door to
+ * Orthobro at the top"). Described from what its front page shows anyone;
+ * the parts behind a sign-in are not named here.
+ */
+const ORTHOBRO = 'https://orthobro.masterroachi.com/';
+
 export default function OrthodoxyPage() {
   const posts = getWriting('theology').map(toSummary);
   const roadIn = posts.find((p) => p.slug === ROAD_IN_SLUG);
   const articles = posts.filter((p) => p.slug !== ROAD_IN_SLUG);
 
   const videos = getVideos('orthodoxy');
-  const upcoming = orthodoxWork.filter((w) => w.upcoming);
+  // The two planned videos stay off the page until they are made (his word,
+  // 28 Dec 2026); a planned piece of writing would still show.
+  const upcoming = orthodoxWork.filter((w) => w.upcoming && w.kind !== 'video');
   const published = orthodoxWork.filter((w) => !w.upcoming);
 
   return (
@@ -68,6 +77,18 @@ export default function OrthodoxyPage() {
       </section>
 
       <div className={`shell ${styles.body}`}>
+        <section className={styles.section}>
+          <a href={ORTHOBRO} className={styles.feature}>
+            <p className="eyebrow">Orthobro</p>
+            <h2 className={styles.featureTitle}>An Orthodox brother in Christ</h2>
+            <p className={styles.featureBody}>
+              The Orthodox side of my work has a site of its own: what the Church teaches, an argument for God taken one step at a time,
+              and a library.
+            </p>
+            <span className={styles.featureCta}>Go to Orthobro →</span>
+          </a>
+        </section>
+
         {roadIn ? (
           <section className={styles.section}>
             {/* Not a PostCard. This is the piece a stranger should read first,
