@@ -42,6 +42,14 @@ off.
   when something is wrong. Projects and PC (`/work/board/`) went on 28 Dec
   2026 with its rail and drawers; it and the other old addresses forward to
   Today (`worker/apps.ts`).
+- **Search** (28 Dec 2026): one box, from the menu's button, the phone's
+  title line, `/` or Ctrl+K (`components/WorkSearch.tsx`). It finds pages,
+  projects, open issues, game documents, ideas and commands
+  (`/work/api/search`), and clients through the CRM's own search on its
+  Today entrypoint (`/work/api/client-search`, Sigma-T4's), falling back to
+  one "Look in Clients" line. **Add** gains "A thought or task", filed as an
+  issue in the chosen project's Inbox (`/work/api/note`, worker/note.ts),
+  and "A quote".
 - **The frame** (agreed with Homie, 27 Dec 2026, on command#78; Ohana and
   the library build the same): phone below 820px; a 236px menu on the PC
   that never scrolls (games only on the Games page), "+ Add" and the Family
@@ -67,6 +75,12 @@ off.
   Each game's cover is the site's own (17 Dec 2026): `npm run game-covers --
   <folder> --local|--remote` puts `<key>/cover.png` in R2 at both sizes and
   names it in `game_covers`, used before a page's own poster.
+  Since 28 Dec 2026 Games and Ideas are decks of cards (`app/work/frame/Deck.tsx`);
+  each idea has a picture in the private bucket (`ideas.picture`, none for
+  an unchecked Terrath pitch). The shared files stay stored but no page
+  shows them. A game shows only while the registry (`feed_projects`) still
+  lists its key, so a renamed or retired game leaves Work by itself
+  (`inRegistry`, worker/games.ts); nothing is deleted.
 
 ## How it is built
 
@@ -99,13 +113,19 @@ off.
   Printful sync and orders redacted after 30 days. No real order has gone
   through end to end yet (command#24).
 - **Public pages:** live. Writing is scaffolding only (four articles are
-  command#20). Project pages are his to rewrite (command#23).
+  command#20). Since 28 Dec 2026: Foundations opens with a door to
+  Orthobro, /projects leads with three (Shepherds, Terrath, Fabled Threads),
+  and About has his five proud things where the tool logos were
+  (command#92). Project pages' new copy (command#23) is 2027 work.
 - **Curriculums** moved to the library (Homie's) on 25 Dec 2026 and are no
   longer kept here: the scripts, `npm run curriculum` and the D1 tables are
-  gone (migration 0045, after an export). `public/learn/piano/` stays until
-  Homie says the pictures are all copied.
+  gone (migration 0045, after an export). The old piano pictures went on
+  28 Dec 2026 (library#5).
 
 ## What's next (Fjord's issues, in order)
+
+The store (command#18, #19, #86), the games and Terrath wait until 1 Jan
+2027 by his word (28 Dec 2026).
 
 1. command#20: outlines for the four articles (two theology, two gaming). He
    picks before anything is drafted.
@@ -125,7 +145,6 @@ off.
 
 - command#21: the artist's store calls and the R2 public URL.
 - command#22: the site audit's findings 11, 12 and 13.
-- command#23: project pages, new copy for each with images in the body.
 - command#24: the first real order, end to end.
 - command#77's last part: delete learn.'s old path-scoped Access app for
   /share/ohana in Zero Trust (until then it answers 403).
