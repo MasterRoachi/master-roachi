@@ -13,6 +13,35 @@ It is drawn from the public site's own source, so the source is the reference wh
 - `components/Nav.module.css`
 - `components/Starfield.tsx`
 
+**The rules that hold since 27 Dec 2026** (the shared frame for Work, Ohana and
+the library, from command#78). Where a section further down disagrees, these win:
+the 11 Nov app colours for Admin, Learn, Tools and Kame, the spaced capitals, the
+232px sidebar from 900px, the page head's eyebrow and the old phone header are
+replaced.
+
+1. Phone below 820px wide, PC from 820px.
+2. The PC menu is down the left, 236px wide: the app's name, plain-word groups
+   with a small coloured heading, counts on the right, the open row filled with
+   the accent, Settings in the foot. It fits the screen's height and never
+   scrolls; anything long gets its own page.
+3. The phone bar is fixed at the foot, plus the safe-area inset: five slots, each
+   an icon over a word (13px). It was agreed at 78px; Work's is 62px since the
+   same day. An app with Add puts it in the middle slot as a raised 44px accent
+   circle. The library has no Add slot. No floating +, no title that opens a list.
+4. One Add: on the PC, "+ Add" in the menu's foot.
+5. One title line: the title on the left, the date or tools on the right, one
+   baseline, no label above, no repeated date. 40px on the PC, 31px on the phone.
+6. Cormorant Garamond 700 for titles, EB Garamond for big figures, Archivo for
+   the rest. Lining numerals. No spaced capitals.
+7. Every tab and button has a word.
+8. Back: each in-app navigation adds 1 to a depth counter in sessionStorage; Back
+   calls history.back() only when the depth is above 0, otherwise it goes to the
+   page's parent.
+9. No scrollbars are ever drawn: a box shows what fits, then "N more", or turns
+   with Back and Next.
+10. One accent per app, and the nebula matches it: Work and Kame gold `#f5b83d`,
+    Ohana `#5fd6c4` on teal, the library `#ffc91e` on crimson.
+
 **Who rules.** Master Roachi rules. Fjord (this repo) holds the doc and referees where the products differ. A change goes here first and then into the products.
 
 **His rulings, 11 Nov 2026:**

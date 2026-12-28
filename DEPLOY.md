@@ -557,12 +557,12 @@ from `design/app-icons/`). A page belonging to another app forwards there.
 
 ## History: the move off domains.co.za
 
-Done in September 2026, kept here because `DNS-SNAPSHOT.md` refers to it.
+Done in September 2026, kept here because `archive/DNS-SNAPSHOT.md` refers to it.
 
 `masterroachi.com` was registered through domains.co.za with live mail — MX,
 SPF and a DKIM key. **Those addresses were stale and were dropped rather than
 migrated**, so nothing from the old zone needed preserving; the pre-migration
-records are in `DNS-SNAPSHOT.md` purely as a record. Cloudflare Email Routing
+records are in `archive/DNS-SNAPSHOT.md` purely as a record. Cloudflare Email Routing
 forwards `roachi@masterroachi.com` to an existing inbox instead, and
 `contactEmail` in `lib/site.ts` expects exactly that spelling.
 

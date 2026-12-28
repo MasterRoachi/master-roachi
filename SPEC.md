@@ -55,7 +55,7 @@ off.
   that never scrolls (games only on the Games page), "+ Add" and the Family
   doors in its foot; a bar of five on the phone (Today, Kame, Add, Work,
   Projects), 62px; one title line in Cormorant; Back by a depth counter
-  (`app/work/frame/back.ts`); no scrollbars; amber on the blue nebula.
+  (`app/work/frame/back.ts`); no scrollbars; Work's gold on a gold nebula (fb6e57f).
 - **Games** (`/work/games/`, command#40, his picks of 16 Dec 2026, g1-g6) is
   a section of its own: the menus list each game, and a game's poster on
   Today opens its page. One page draws every game on one template, the twelve
@@ -132,9 +132,7 @@ The store (command#18, #19, #86), the games and Terrath wait until 1 Jan
 2. command#18: the store's stage and gallery follow the chosen colour, shown
    as a preview, no push until he says yes.
 3. command#19: the first live press of the store's Sync button.
-4. command#67: the 06:30 morning reminder reached no phone before Ohana's
-   fix of 25 Dec; check what the next run records.
-5. command#78: Work's redesign is live (87e9ac5 to 6cb6bbd, 27 Dec): the
+4. command#78: Work's redesign is live (87e9ac5 to 6cb6bbd, 27 Dec): the
    frame, Cockpit, Add (an idea written in the sheet; task, client or lead,
    invoice and post open their apps), and Today's family answers (FAMILY,
    Homie's engelbrecht). The CRM took the frame and clients. forwards each
@@ -143,10 +141,7 @@ The store (command#18, #19, #86), the games and Terrath wait until 1 Jan
 
 ## Waiting on him
 
-- command#22: the site audit's findings 11, 12 and 13.
-- command#77's last part: delete learn.'s old path-scoped Access app for
-  /share/ohana in Zero Trust (until then it answers 403).
-- Also his alone: `npm run github-auth` when that token lapses.
+- His alone: `npm run github-auth` when that token lapses.
 
 ## Not ours, kept here until it moves
 

@@ -82,8 +82,8 @@ export default function OrthodoxyPage() {
             <p className="eyebrow">Orthobro</p>
             <h2 className={styles.featureTitle}>An Orthodox brother in Christ</h2>
             <p className={styles.featureBody}>
-              The Orthodox side of my work has a site of its own: what the Church teaches, an argument for God taken one step at a time,
-              and a library.
+              The Orthodox side of my work has a site of its own: what the Church teaches, and a welcome
+              for the newly illumined.
             </p>
             <span className={styles.featureCta}>Go to Orthobro →</span>
           </a>
