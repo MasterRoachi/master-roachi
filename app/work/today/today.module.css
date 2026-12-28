@@ -733,7 +733,7 @@
   }
 }
 
-/* The briefing's name, leading its day line on Projects and PC. */
+/* The briefing's name, leading its day line on the briefing page. */
 .briefName {
   color: var(--ink);
   font-weight: 650;

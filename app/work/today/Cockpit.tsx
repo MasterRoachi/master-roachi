@@ -252,7 +252,7 @@ function PcLine() {
   const flags = rigFlags(rig);
   if (!flags) return null;
   return (
-    <a className={c.pcLine} href="/work/board/#rig">
+    <a className={c.pcLine} href="/work/pc/">
       <i aria-hidden="true" />
       The PC needs a look: {flags === 1 ? '1 thing' : `${flags} things`} flagged
     </a>

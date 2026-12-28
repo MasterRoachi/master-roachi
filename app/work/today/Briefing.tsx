@@ -304,8 +304,13 @@ function Run({ steps, date }: { steps: Step[]; date: string | null }) {
   );
 }
 
-/** The desk beside Waiting on you: Today's run, the week, the panels, the loose ends and the rig, as tabs. */
-export function Desk({ read, board, rig, rigFlags }: { read: BriefingRead | null; board: Board | null; rig: ReactNode; rigFlags: number }) {
+/**
+ * The briefing's desk: the week, the panels and the loose ends, as tabs. Given
+ * the board, it leads with the next steps; given the rig, it ends with it.
+ * The briefing page (/work/briefing/) gives neither: the next steps are
+ * agents' work, which is not his to read, and the rig is on PC.
+ */
+export function Desk({ read, board = null, rig, rigFlags = 0 }: { read: BriefingRead | null; board?: Board | null; rig?: ReactNode; rigFlags?: number }) {
   const b = read?.briefing ?? null;
   const steps = useMemo(() => stepsFrom(board), [board]);
   const days = list((b?.agenda as Obj | undefined)?.days);
@@ -345,10 +350,11 @@ export function Desk({ read, board, rig, rigFlags }: { read: BriefingRead | null
       body: <Rows rows={findings.map((f) => ({ who: f.project, what: f.what, note: f.note }))} />,
     });
   }
-  tabs.push({ id: 'rig', label: 'Rig', count: rigFlags ? `${rigFlags} ●` : undefined, body: rig });
+  if (rig) tabs.push({ id: 'rig', label: 'Rig', count: rigFlags ? `${rigFlags} ●` : undefined, body: rig });
 
   const [tab, setTab] = useState<string | null>(null);
   const shown = tabs.find((x) => x.id === tab) ?? tabs[0];
+  if (!shown) return null;
 
   return (
     <section className={`${t.panel} ${t.desk}`} aria-label="Today">

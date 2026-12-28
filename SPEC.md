@@ -31,16 +31,17 @@ off.
   it. Learn, Cards, Reading and Habits left on 25 Dec 2026 (the library and Ohana have them), and their
   tables were dropped on 26 Dec (migration 0045, exported first). The
   Sketchpad, Commands, Tools and the Notebook's door went the same days.
-- **Today** (`/work/`, where `/` and the installed app open) is a Cockpit
-  since his pick of 27 Dec 2026 (command#78, the looks page): one fixed
-  screen of three, Waiting on you (decisions answered in place, orders, what
-  the CRM and Ohana say is due, the late first), Next steps (Doing and Up
-  next, ticked for the day in the browser) and Kame with the day. Lists page
-  rather than scroll; on the phone the three swipe. The title line's
-  Morning briefing button opens **Projects and PC** (`/work/board/`), which
-  holds what Today held from 16 to 27 Dec: the briefing's header, the
-  projects rail with its drawer, and the desk (the week, the panels, loose
-  ends, the rig). The old addresses forward to Today (`worker/apps.ts`).
+- **Today** (`/work/`, where `/` and the installed app open) shows, since
+  28 Dec 2026, what Family, Work and Projects each need from him: three
+  columns of five, the late first, with Show all, decisions answered in
+  place, orders under Projects, and what the CRM and Ohana say is due. One
+  line shows when the PC needs a look. The title line's
+  Morning briefing button opens **the briefing** (`/work/briefing/`): its
+  header, the week, the panels and the loose ends. The rig, Rebuild and the
+  Dependabot round are on **PC** (`/work/pc/`), which Today's one line opens
+  when something is wrong. Projects and PC (`/work/board/`) went on 28 Dec
+  2026 with its rail and drawers; it and the other old addresses forward to
+  Today (`worker/apps.ts`).
 - **The frame** (agreed with Homie, 27 Dec 2026, on command#78; Ohana and
   the library build the same): phone below 820px; a 236px menu on the PC
   that never scrolls (games only on the Games page), "+ Add" and the Family

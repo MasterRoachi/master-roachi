@@ -40,8 +40,10 @@ import styles from './WorkHeader.module.css';
 
 /** Every tool on work., in the menu's order. */
 const ALL_TOOLS = WORK_APPS.flatMap((section) => section.tools);
+/** A section's tools as the menus show them: without the unlisted pages. */
+const listed = (s: WorkApp) => s.tools.filter((t) => !t.unlisted);
 /** The sections the menu shows: those with tools, Family apart (its doors are in the foot). */
-const SECTIONS = WORK_APPS.filter((s) => s.tools.length > 0 && s.key !== 'family');
+const SECTIONS = WORK_APPS.filter((s) => listed(s).length > 0 && s.key !== 'family');
 const FAMILY = WORK_APPS.find((s) => s.key === 'family')?.tools ?? [];
 
 /** What Add offers: Work's own things to make, each on the page that makes it. */
@@ -114,7 +116,7 @@ function SideNav({ here, front, counts, onAdd }: { here: ToolKey | null; front: 
         {SECTIONS.map((section) => (
           <div key={section.key} className={styles.group}>
             <p className={styles.head}>{section.name}</p>
-            {section.tools.map((tool) => (
+            {listed(section).map((tool) => (
               <ToolLink key={tool.key} tool={tool} current={here === tool.key} className={styles.row}>
                 <span>{tool.name}</span>
                 {counts[tool.key] ? <em>{counts[tool.key]}</em> : null}
@@ -394,7 +396,7 @@ function TitleLine() {
   const gameName = game ? (games?.find((g) => g.key === game)?.name ?? 'Game') : null;
 
   const title = front ? today || WORK_FRONT_NAME : (gameName ?? here?.name ?? WORK_FRONT_NAME);
-  const tabs = section && section.tools.length > 1 ? section.tools : null;
+  const tabs = section && listed(section).length > 1 ? listed(section) : null;
 
   return (
     <div className={styles.titleWrap}>
@@ -413,10 +415,10 @@ function TitleLine() {
           ) : (
             <h1>{title}</h1>
           )}
-          {/* The page's tool on the right: the Morning Briefing, which moved
-              off Today to Projects and PC with Cockpit (27 Dec 2026). */}
+          {/* The page's tool on the right: the Morning Briefing, on a page of
+              its own since 28 Dec 2026. */}
           {front && (
-            <Link href="/work/board/" className={styles.titleTool}>
+            <Link href="/work/briefing/" className={styles.titleTool}>
               <span className={styles.wide}>Morning briefing</span>
               <span className={styles.narrow}>Briefing</span>
             </Link>

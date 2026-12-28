@@ -63,6 +63,9 @@ const MOVED: Record<string, string> = {
   '/work/dashboard/': '/work/',
   '/work/learn/': '/work/',
   '/work/tools/': '/work/',
+  // Projects and PC went on 28 Dec 2026 (his yes): the briefing has its own
+  // page, the rig is on PC, and a project's open work opens from Today.
+  '/work/board/': '/work/',
 };
 
 function moved(path: string): string | null {

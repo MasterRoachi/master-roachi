@@ -11,10 +11,10 @@ import Cockpit from './today/Cockpit';
 // tool added inherits the gate without a new rule. That is the reason every
 // backend page and every backend endpoint lives under /work.
 //
-// Since his pick of 27 Dec 2026 (Cockpit, command#78) it is one fixed screen:
-// what waits, the next steps, and Kame with the day. today/Cockpit.tsx says
-// how; what it held before is on Projects and PC (/work/board/). The old
-// addresses forward here (worker/apps.ts).
+// Since 28 Dec 2026 it shows what Family, Work and Projects need from him,
+// and one line when the PC needs a look; today/Cockpit.tsx says how. The
+// Morning briefing is on /work/briefing/ and the rig on /work/pc/. The old
+// addresses, /work/board/ among them, forward here (worker/apps.ts).
 //
 // Read only at build time: nothing of his work is built into the page, because
 // this repository is public. It is all read at runtime from the Worker.

@@ -78,7 +78,8 @@ export type ToolKey =
   | 'kame-review'
   | 'kame-rule'
   | 'games'
-  | 'board';
+  | 'briefing'
+  | 'pc';
 
 export interface WorkTool {
   key: ToolKey;
@@ -88,6 +89,8 @@ export interface WorkTool {
   what: string;
   /** Another origin: a plain <a>, never next/link. */
   outside?: boolean;
+  /** A page of work. that the menus leave out, reached by a link on another page (the Morning briefing). */
+  unlisted?: boolean;
   /**
    * One of a framed app's views (Kame, Clients): the link is <href>#<view>, a
    * plain <a>, so on that page only the hash changes and the page passes it to
@@ -150,7 +153,10 @@ export const WORK_APPS: WorkApp[] = [
     // and Projects): its pages are under Work and Projects now. Kept with no
     // tools, first, because it holds what is the whole backend's: the API and
     // preview lists, admin.'s old address, and the gold Today is drawn in.
-    tools: [],
+    // The Morning briefing has a page of its own since 28 Dec 2026 (his yes to
+    // retiring Projects and PC); Today's Briefing button opens it, so it is
+    // in no menu.
+    tools: [{ key: 'briefing', href: '/work/briefing/', name: 'Morning briefing', what: 'The day, the saint, the week and the loose ends.', unlisted: true }],
     apis: [
       '/work/api/content',
       '/work/api/orders',
@@ -284,10 +290,10 @@ WORK_APPS.push({
     { key: 'ideas', href: '/work/ideas/', name: 'Ideas', what: 'Games, apps and Terrath pitches, kept in one list.' },
     { key: 'projects', href: '/work/projects/', name: 'Site pages', what: 'The project pages behind masterroachi.com/projects.' },
     { key: 'writing', href: '/work/writing/', name: 'Writing', what: 'Posts. Editing one commits it, and the commit publishes it.' },
-    // What was on Today before Cockpit (his pick, 27 Dec 2026, command#78):
-    // the briefing, every project's open work, the week and the rig, out of
-    // Today's way on a page of their own.
-    { key: 'board', href: '/work/board/', name: 'Projects and PC', what: 'Every project’s open work, the week and the rig.' },
+    // The PC (28 Dec 2026, his yes to retiring Projects and PC): the rig's
+    // feeds, hosts, checks and repos, Rebuild, and the Dependabot round. Today
+    // shows one line when something on it is wrong, and links here.
+    { key: 'pc', href: '/work/pc/', name: 'PC', what: 'The rig, the site’s build and the Dependabot round.' },
   ],
   apis: [
     '/work/api/games',
