@@ -4,33 +4,23 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { pageMeta } from '@/lib/seo';
 import HalftoneField from '@/components/HalftoneField';
-import ShirtIcon from '@/components/ShirtIcon';
-import ShirtViewerMount from '@/components/ShirtViewerMount';
-import GoodsViewerMount from '@/components/GoodsViewerMount';
-import PageHeader from '@/components/PageHeader';
 import CyclingQuote from '@/components/CyclingQuote';
-import Swatches from '@/components/Swatches';
-import SaDelivery from '@/components/SaDelivery';
-import ModelCredit from '@/components/ModelCredit';
+import StoreDelivery from '@/components/StoreDelivery';
 import { quotes } from '@/lib/quotes';
 import {
   getStore,
-  isBuyable,
   categoryOf,
   storeCategories,
+  storeKinds,
   storePieces,
+  productsInKind,
   productsInPiece,
   piecePath,
   pieceImage,
-  productPath,
-  sizesOf,
-  priceSummary,
-  isSoldOut,
-  garmentLabel,
-  copyOf,
-  type StoreProduct,
+  pieceOf,
+  productImage,
+  kindPath,
 } from '@/lib/store';
-import { goodsFor, modelFor } from '@/lib/models';
 import { site } from '@/lib/site';
 import ProductCard from './ProductCard';
 import styles from './store.module.css';
@@ -60,32 +50,63 @@ function pieceTile(src: string | null): string | undefined {
 const ACCENT = 'oklch(72% 0.26 350)';
 const ACCENT_2 = 'oklch(80% 0.14 230)';
 
+// The drawing the page opens on. Wide, so it fills the first screen; any
+// artwork can stand here, and the first one with a picture does if this one
+// is ever taken down.
+const HERO_PIECE = 'elderstone-shrine';
+
+// How many products the page picks out, in his order (/work/shop).
+const PICKS = 6;
+
+// The store page since 28 Dec 2026, his choice of three: an artwork across the
+// top, then the two ways in (by drawing, by kind), a few products, and how an
+// order is printed and delivered. Every product used to be listed here, some
+// 130 of them; each shelf now has its own page (app/store/KindPage.tsx).
 export default function StorePage() {
   const { products } = getStore();
 
-  // The first product leads: his order where he has set one in /work/shop,
-  // Printful's otherwise. Everything else falls onto its shelf.
-  const lead = products[0] ?? null;
-  // The newest thing on the rail will not always be a t-shirt.
-  const leadModel = lead ? modelFor(lead) : null;
-  // Or, for a poster, canvas, button or mat, the shape built for it.
-  const leadGood = lead && !leadModel ? goodsFor(lead) : null;
-  const rest = products.filter((p) => p.id !== lead?.id);
-
-  // His shelves, in his order (/work/shop), and only those with anything on.
-  const shelves = storeCategories()
-    .map(({ id, name }) => ({
-      id,
-      category: name,
-      items: rest.filter((p) => categoryOf(p) === id),
-    }))
-    .filter((s) => s.items.length > 0);
-
-  // The second way in: one link per artwork, so everything with one drawing
-  // on it is a single page. Only collections with something in them.
+  // One link per artwork, so everything with one drawing on it is a single
+  // page. Only collections with something in them.
   const pieces = storePieces()
-    .map((piece) => ({ piece, items: productsInPiece(piece.id) }))
+    .map((piece) => ({ piece, items: productsInPiece(piece.id), image: pieceImage(piece) }))
     .filter((p) => p.items.length > 0);
+  const hero =
+    pieces.find((p) => p.piece.id === HERO_PIECE && p.image) ?? pieces.find((p) => p.image) ?? null;
+
+  // His shelves, in his order, each with its first product's picture.
+  const kinds = storeKinds().map((kind) => {
+    const items = productsInKind(kind.id);
+    return { kind, count: items.length, image: items[0] ? productImage(items[0]) : null };
+  });
+
+  // A spread, not the newest run: his order puts the latest sync first, which
+  // is often six things with one drawing on. So one per artwork, and no kind
+  // twice until every kind has had a turn.
+  const picks: typeof products = [];
+  const seenPiece = new Set<string>();
+  const seenKind = new Set<string>();
+  for (const pass of [true, false]) {
+    for (const p of products) {
+      if (picks.length >= PICKS) break;
+      const piece = pieceOf(p)?.id ?? `product-${p.id}`;
+      const kind = categoryOf(p);
+      if (picks.includes(p) || seenPiece.has(piece) || (pass && seenKind.has(kind))) continue;
+      picks.push(p);
+      seenPiece.add(piece);
+      seenKind.add(kind);
+    }
+  }
+
+  // What a courier costs, quoted live for a tee and a poster: the two things
+  // most people price first.
+  const tee = products.find((p) => categoryOf(p) === 'tees');
+  const poster = products.find((p) => /poster/i.test(p.name));
+  const references = [
+    ...(tee ? [{ productId: String(tee.id), label: 'a tee' }] : []),
+    ...(poster ? [{ productId: String(poster.id), label: 'a poster' }] : []),
+  ];
+
+  const artworkCount = pieces.filter((p) => p.piece.artist).length;
 
   return (
     <div
@@ -100,95 +121,40 @@ export default function StorePage() {
       <HalftoneField />
 
       <div className={`shell ${styles.body}`}>
-        <PageHeader
-          mark={<ShirtIcon />}
-          eyebrow={site.store.name}
-          title="Wear the thing"
-          lede={<CyclingQuote quotes={quotes} seed="store" />}
-        />
-
-        {lead && (
-          <div className={styles.feature}>
-            <div className={styles.stageCol}>
-            <div className={styles.stage}>
-              {/* The flat cut-out is the floor: it is what shows before
-                  three.js arrives, where WebGL is unavailable, and under
-                  reduced motion. The viewer fades in over it. */}
-              {lead.art || lead.thumbnail ? (
-                <img
-                  className={styles.stageFlat}
-                  src={lead.art ?? lead.thumbnail ?? undefined}
-                  alt=""
-                  loading="eager"
-                  decoding="async"
-                />
-              ) : null}
-              {/* Only when the model is this product — the newest thing on the
-                  rail will not always be a t-shirt. */}
-              {leadModel && (
-                <ShirtViewerMount
-                  model={leadModel.src}
-                  printBand={leadModel.printBand}
-                  print={lead.print}
-                  fabric={lead.fabric ?? undefined}
-                  alt={`${copyOf(lead).alt || lead.name}, which can be turned`}
-                />
-              )}
-              {leadGood && <GoodsViewerMount good={leadGood} alt={`${copyOf(lead).alt || lead.name}, which can be turned`} />}
-            </div>
-            {/* Under the shirt, as on the product page: it describes the
-                thing above it, not the product. */}
-            {(leadModel || leadGood) && <p className={styles.turn}>Drag it to turn it.</p>}
-            </div>
-
-            <div className={styles.featureBody}>
-              <p className="eyebrow">Latest</p>
-              <h2 className={styles.featureName}>{lead.name}</h2>
-
-              {priceSummary(lead) && (
-                <>
-                  {/* One line, not a ladder: sizes and their prices are
-                      chosen together on the product page now. */}
-                  <p className={styles.priceLine}>
-                    {priceSummary(lead)}
-                    {sizesOf(lead).length > 0 && (
-                      <span className={styles.sizeCount}>
-                        {' · '}
-                        {sizesOf(lead).length === 1 ? 'one size' : `${sizesOf(lead).length} sizes`}
-                      </span>
-                    )}
-                  </p>
-                  <SaDelivery productId={String(lead.id)} className={styles.shipping} />
-                </>
-              )}
-
-              <Swatches colors={lead.colors ?? []} />
-
-
-              {garmentLabel(lead) && (
-                <p className={styles.garment}>{garmentLabel(lead)}</p>
-              )}
-
-              <div className={styles.actions}>
-                {/* The product page is where the detail lives — size guide,
-                    what the blank actually is, why it cannot be bought yet —
-                    so it is offered whether or not there is a Buy link. */}
-                <Link href={productPath(lead)} className={styles.buyButton}>
-                  {/* Not "see the shirt" — the newest thing on the rail is
-                      whatever was made last, and it will not always be one. */}
-                  See it →
+        <header className={styles.hero}>
+          {hero?.image && (
+            <img
+              className={styles.heroArt}
+              src={hero.image}
+              alt={hero.piece.artist ? `${hero.piece.name}, an artwork by ${hero.piece.artist}` : hero.piece.name}
+              loading="eager"
+              decoding="async"
+              fetchPriority="high"
+            />
+          )}
+          <div className={styles.heroBody}>
+            <p className={styles.heroEyebrow}>{site.store.name}</p>
+            <h1 className={styles.heroTitle}>Original art by Timon, printed to order.</h1>
+            <p className={styles.heroLede}>
+              {artworkCount} of his drawings on tees, hoodies, prints, desk mats and more:{' '}
+              {products.length} things in all.
+            </p>
+            <div className={styles.heroActions}>
+              {hero && (
+                <Link href={piecePath(hero.piece)} className={styles.buttonSolid} prefetch={false}>
+                  Shop {hero.piece.name}
                 </Link>
-                {/* No Buy link here any more: buying needs a size, and the
-                    size is chosen on the product page. */}
-                {isSoldOut(lead) ? (
-                  <span className={styles.pending}>Sold out</span>
-                ) : isBuyable(lead) ? null : (
-                  <span className={styles.pending}>Not on sale yet</span>
-                )}
-              </div>
+              )}
+              <a href="#artworks" className={styles.buttonLine}>
+                All the artworks
+              </a>
             </div>
           </div>
-        )}
+        </header>
+
+        <div className={styles.quote}>
+          <CyclingQuote quotes={quotes} seed="store" />
+        </div>
 
         {products.length === 0 && (
           <div className={styles.empty}>
@@ -202,19 +168,19 @@ export default function StorePage() {
         )}
 
         {pieces.length > 0 && (
-          <nav className={styles.pieces} aria-label="By artwork">
-            <h2 className={styles.shelfHead}>
-              <span>By artwork</span>
-              <span className={styles.shelfCount}>{pieces.length}</span>
-            </h2>
+          <nav id="artworks" className={styles.pieces} aria-labelledby="by-artwork">
+            <div className={styles.sectionHead}>
+              <h2 id="by-artwork" className={styles.sectionTitle}>Shop by artwork</h2>
+              <p className={styles.sectionLede}>Pick a drawing, then what it is printed on.</p>
+            </div>
             <ul className={styles.pieceList}>
-              {pieces.map(({ piece, items }) => (
+              {pieces.map(({ piece, items, image }) => (
                 <li key={piece.id}>
                   <Link href={piecePath(piece)} className={styles.pieceLink} prefetch={false}>
                     <span className={styles.pieceArt}>
-                      {pieceImage(piece) ? (
+                      {image ? (
                         <img
-                          src={pieceTile(pieceImage(piece))}
+                          src={pieceTile(image)}
                           alt={piece.artist ? `${piece.name}, an artwork by ${piece.artist}` : piece.name}
                           loading="lazy"
                           decoding="async"
@@ -233,19 +199,72 @@ export default function StorePage() {
           </nav>
         )}
 
-        {shelves.map(({ id, category, items }) => (
-          <section key={id} id={id} className={styles.shelf}>
-            <h2 className={styles.shelfHead}>
-              <span>{category}</span>
-              <span className={styles.shelfCount}>{items.length}</span>
-            </h2>
-            <div className={styles.grid}>
-              {items.map((product) => (
+        {kinds.length > 0 && (
+          <nav className={styles.kinds} aria-labelledby="by-kind">
+            <div className={styles.sectionHead}>
+              <h2 id="by-kind" className={styles.sectionTitle}>Shop by kind</h2>
+              <p className={styles.sectionLede}>Every kind of thing, with every drawing it comes in.</p>
+            </div>
+            <ul className={styles.kindList}>
+              {kinds.map(({ kind, count, image }) => (
+                <li key={kind.id} id={kind.id}>
+                  <Link href={kindPath(kind)} className={styles.kindLink} prefetch={false}>
+                    <span className={styles.kindArt}>
+                      {image ? <img src={image} alt="" loading="lazy" decoding="async" /> : null}
+                    </span>
+                    <span className={styles.kindName}>
+                      {kind.name}
+                      <span className={styles.kindCount}>{count}</span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
+
+        {picks.length > 0 && (
+          <section className={styles.picks} aria-labelledby="picks">
+            <div className={styles.sectionHead}>
+              <h2 id="picks" className={styles.sectionTitle}>A few to start with</h2>
+              <p className={styles.sectionLede}>Chosen from across the store.</p>
+            </div>
+            <div className={styles.pickGrid}>
+              {picks.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}
             </div>
           </section>
-        ))}
+        )}
+
+        <section className={styles.how} aria-labelledby="how">
+          <div className={styles.sectionHead}>
+            <h2 id="how" className={styles.sectionTitle}>How printing and delivery work</h2>
+            <p className={styles.sectionLede}>Nothing waits on a shelf: yours is made when you order it.</p>
+          </div>
+          <ol className={styles.steps}>
+            <li className={styles.step}>
+              <span className={styles.stepNo}>1</span>
+              <h3 className={styles.stepTitle}>Choose it</h3>
+              <p>Pick the size and colour on its page. Every price is in rand.</p>
+            </li>
+            <li className={styles.step}>
+              <span className={styles.stepNo}>2</span>
+              <h3 className={styles.stepTitle}>See the total, then pay</h3>
+              <p>Give your address and the delivery for it is worked out before you pay, through PayFast.</p>
+            </li>
+            <li className={styles.step}>
+              <span className={styles.stepNo}>3</span>
+              <h3 className={styles.stepTitle}>Printed for you</h3>
+              <p>Each order is printed when it comes in, by our print partner.</p>
+            </li>
+            <li className={styles.step}>
+              <span className={styles.stepNo}>4</span>
+              <h3 className={styles.stepTitle}>Delivered</h3>
+              <StoreDelivery references={references} />
+            </li>
+          </ol>
+        </section>
 
         <section className={styles.section}>
           <p className="eyebrow">The idea</p>
@@ -264,12 +283,6 @@ export default function StorePage() {
             </p>
           </div>
         </section>
-
-        {/* Required by the model's licence, not optional politeness — and only
-            where the model is shown. CC BY 4.0, see public/store/tshirt-license.txt.
-            At the foot of the page rather than in the feature, where it read as
-            part of the product. */}
-        {leadModel && <ModelCredit model={leadModel} className={styles.credit} />}
       </div>
     </div>
   );

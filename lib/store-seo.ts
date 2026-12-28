@@ -16,9 +16,10 @@ import {
   productImage,
   productPath,
   storeCategories,
+  kindPath,
   type StoreProduct,
 } from './store';
-import type { Piece } from './product-copy';
+import type { Piece, Shelf } from './product-copy';
 import type { GalleryImage } from './gallery';
 
 const STORE_PATH = '/store/';
@@ -161,6 +162,32 @@ export function pieceGraph(piece: Piece, products: StoreProduct[], description: 
       breadcrumbs([
         { name: site.store.name, path: STORE_PATH },
         { name: piece.name, path: piecePath(piece) },
+      ]),
+    ],
+  };
+}
+
+/** One shelf's page (/store/tees/): the list of what is on it, and the trail back. */
+export function kindGraph(kind: Shelf, products: StoreProduct[], description: string) {
+  const url = absolute(kindPath(kind));
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'CollectionPage',
+        '@id': `${url}#page`,
+        url,
+        name: `${kind.name} — ${site.store.name}`,
+        description,
+        mainEntity: {
+          '@type': 'ItemList',
+          numberOfItems: products.length,
+          itemListElement: products.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: absolute(productPath(p)), name: p.name })),
+        },
+      },
+      breadcrumbs([
+        { name: site.store.name, path: STORE_PATH },
+        { name: kind.name, path: kindPath(kind) },
       ]),
     ],
   };

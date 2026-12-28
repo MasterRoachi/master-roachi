@@ -24,115 +24,6 @@
   gap: clamp(16px, 2vw, 26px);
 }
 
-/* --- the featured garment ---------------------------------------------- */
-
-.feature {
-  display: grid;
-  gap: clamp(20px, 3vw, 44px);
-  align-items: center;
-  margin-bottom: clamp(40px, 6vw, 76px);
-}
-
-@media (min-width: 820px) {
-  .feature {
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-  }
-}
-
-/* Holds the flat image and the canvas on top of each other, so one can fade
-   in over the other without the layout moving. */
-.stage {
-  position: relative;
-  aspect-ratio: 4 / 5;
-  max-height: 560px;
-}
-
-.stageFlat {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  transition: opacity 0.4s ease;
-}
-
-/* Once the viewer has its texture it marks itself ready, and the flat image
-   underneath gets out of the way. Leaving it visible showed the garment twice
-   — once square-on and once turned — which read as a rendering fault. */
-.stage:has([data-ready]) .stageFlat {
-  opacity: 0;
-}
-
-.featureBody {
-  min-width: 0;
-}
-
-.featureName {
-  font-size: clamp(1.8rem, 4vw, 2.8rem);
-  margin: 0 0 14px;
-}
-
-/* Only worth saying where there is something to drag. */
-.stageCol {
-  min-width: 0;
-}
-
-.turn {
-  margin: 14px 0 0;
-  font-size: 0.75rem;
-  letter-spacing: 0.1em;
-  text-align: center;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-/* The model's licence requires the credit to travel with it wherever it is
-   shown, so this is small but not hidden. */
-.credit {
-  margin: clamp(40px, 6vw, 72px) 0 0;
-  font-size: 0.72rem;
-  line-height: 1.5;
-  color: var(--muted-2);
-}
-.credit a {
-  color: color-mix(in oklch, var(--accent-a) 60%, var(--ink));
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-.credit a:hover {
-  color: var(--ink);
-}
-
-/* The product page link and the Buy link, side by side. They wrap rather than
-   shrink, because a pill with its label clipped reads as broken. */
-.actions {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px 22px;
-  margin-top: 26px;
-}
-
-.actions .buyButton {
-  display: inline-block;
-  margin-top: 26px;
-  border: 1px solid var(--accent-a);
-  border-radius: 999px;
-  background: var(--accent-a);
-  padding: 14px 30px;
-  font-size: 0.8rem;
-  font-weight: 800;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  /* Dark on the pink, as Buy is on the product page: the way in is the
-     brightest thing in the feature. */
-  color: oklch(14% 0.02 340);
-  transition: filter 0.18s ease;
-}
-
-.buyButton:hover {
-  filter: brightness(1.08);
-}
-
 /* --- shelves ------------------------------------------------------------ */
 
 .shelf {
@@ -292,27 +183,6 @@ a.product:hover .art img {
   color: var(--muted-2);
 }
 
-/* --- the featured garment's real numbers -------------------------------- */
-
-.priceLine {
-  margin: 14px 0 0;
-  font-size: 1.35rem;
-  font-weight: 700;
-  color: color-mix(in oklch, var(--accent-a) 78%, var(--ink));
-}
-
-.sizeCount {
-  font-size: 0.95rem;
-  font-weight: 500;
-  color: var(--muted);
-}
-
-.garment {
-  margin: 16px 0 0;
-  font-size: 0.875rem;
-  color: var(--muted);
-}
-
 /* --- sections ----------------------------------------------------------- */
 
 .section {
@@ -341,15 +211,6 @@ a.product:hover .art img {
 .emptyTitle {
   margin: 0 0 12px;
   font-size: clamp(1.2rem, 2.4vw, 1.6rem);
-}
-
-/* Sits directly under the price. Muted — it is a reassurance, not a claim
-   competing with the number above it — but readable on a phone, which at
-   --muted-2 and 0.8rem it was not. */
-.shipping {
-  margin: 6px 0 0;
-  font-size: 0.9rem;
-  color: var(--muted);
 }
 
 /* --- by artwork --------------------------------------------------------- */
@@ -484,4 +345,323 @@ a.product:hover .art img {
   margin: 0;
   color: color-mix(in oklch, var(--accent-a) 78%, var(--ink));
   font-weight: 700;
+}
+
+/* --- the store page's opening (since 28 Dec 2026) ------------------------ */
+
+/* One artwork across the top, the words over its lower edge. The store's own
+   ground and halftone stay all round it; only the picture is new. */
+.hero {
+  position: relative;
+  overflow: hidden;
+  min-height: clamp(460px, 62vw, 640px);
+  margin: clamp(20px, 3vw, 36px) 0 clamp(18px, 2.4vw, 28px);
+  border-radius: 18px;
+  border: 1px solid color-mix(in oklch, var(--accent-a) 24%, var(--line));
+  display: flex;
+  align-items: flex-end;
+  background: oklch(15% 0.01 340);
+}
+
+.heroArt {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Darkens the bottom of the picture only as far as the words need. */
+.hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, oklch(12% 0.01 340 / 0.94) 10%, oklch(12% 0.01 340 / 0.45) 55%, transparent 85%);
+}
+
+.heroBody {
+  position: relative;
+  z-index: 1;
+  max-width: 46rem;
+  padding: clamp(22px, 4.5vw, 56px);
+}
+
+.heroEyebrow {
+  margin: 0 0 12px;
+  font-weight: 700;
+  color: color-mix(in oklch, var(--accent-a) 85%, white);
+}
+
+.heroTitle {
+  margin: 0;
+  font-size: clamp(2.3rem, 6vw, 4.6rem);
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.heroLede {
+  margin: 16px 0 0;
+  font-size: clamp(1rem, 1.6vw, 1.2rem);
+  line-height: 1.5;
+  color: oklch(92% 0.01 340);
+}
+
+.heroActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.buttonSolid,
+.buttonLine {
+  display: inline-flex;
+  align-items: center;
+  min-height: 46px;
+  padding: 0 22px;
+  border-radius: 999px;
+  font-weight: 700;
+  transition:
+    background 0.18s ease,
+    color 0.18s ease;
+}
+
+.buttonSolid {
+  background: var(--accent-a);
+  color: oklch(14% 0.02 350);
+}
+
+.buttonSolid:hover {
+  background: color-mix(in oklch, var(--accent-a) 80%, white);
+}
+
+.buttonLine {
+  border: 2px solid var(--accent-a);
+  color: color-mix(in oklch, var(--accent-a) 80%, white);
+}
+
+.buttonLine:hover {
+  background: color-mix(in oklch, var(--accent-a) 16%, transparent);
+}
+
+.quote {
+  margin: 0 0 clamp(44px, 7vw, 88px);
+  max-width: 44rem;
+}
+
+.sectionHead {
+  margin-bottom: clamp(16px, 2.4vw, 26px);
+}
+
+.sectionTitle {
+  margin: 0;
+  font-size: clamp(1.6rem, 3.2vw, 2.3rem);
+  line-height: 1.1;
+}
+
+.sectionLede {
+  margin: 6px 0 0;
+  color: var(--muted);
+}
+
+/* --- by kind ------------------------------------------------------------- */
+
+.kinds,
+.picks,
+.how {
+  margin-bottom: clamp(44px, 7vw, 88px);
+}
+
+.kindList {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 640px) {
+  .kindList {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+}
+
+@media (min-width: 1000px) {
+  .kindList {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+}
+
+.kindLink {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: 100%;
+  padding: 10px;
+  border: 1px solid color-mix(in oklch, var(--accent-a) 20%, var(--line));
+  border-radius: 12px;
+  background: oklch(15% 0.01 340 / 0.7);
+  color: inherit;
+  transition:
+    border-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.kindLink:hover {
+  border-color: color-mix(in oklch, var(--accent-a) 55%, var(--line));
+  transform: translateY(-2px);
+}
+
+.kindArt {
+  display: block;
+  aspect-ratio: 1 / 1;
+}
+
+.kindArt img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.kindName {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 2px 8px;
+  margin-top: auto;
+  font-weight: 700;
+  font-size: 0.92rem;
+  line-height: 1.25;
+}
+
+.kindCount,
+.chipCount {
+  font-weight: 400;
+  font-size: 0.85rem;
+  color: var(--muted-2);
+}
+
+/* --- picks and steps ----------------------------------------------------- */
+
+/* Sideways on a phone, where two cards abreast left no room for a price. */
+.pickGrid {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 72%;
+  gap: 12px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding-bottom: 6px;
+}
+
+.pickGrid > * {
+  scroll-snap-align: start;
+}
+
+@media (min-width: 640px) {
+  .pickGrid {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    overflow: visible;
+    gap: clamp(14px, 2vw, 22px);
+  }
+}
+
+@media (min-width: 900px) {
+  .pickGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.steps {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 820px) {
+  .steps {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+  }
+}
+
+.step {
+  padding: clamp(18px, 2.2vw, 24px);
+  border: 1px solid color-mix(in oklch, var(--accent-a) 20%, var(--line));
+  border-radius: 12px;
+  background: oklch(15% 0.01 340 / 0.7);
+}
+
+.step p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+.stepNo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  background: var(--accent-a);
+  color: oklch(14% 0.02 350);
+  font-weight: 800;
+}
+
+.stepTitle {
+  margin: 12px 0 6px;
+  font-size: 1.1rem;
+}
+
+/* --- one kind's page (/store/<kind>/) ------------------------------------ */
+
+.kindHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 16px;
+  margin-bottom: clamp(22px, 3vw, 36px);
+}
+
+.kindHead .kindCount {
+  font-size: 1rem;
+}
+
+.kindNav {
+  margin-top: clamp(44px, 7vw, 80px);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid color-mix(in oklch, var(--accent-a) 30%, var(--line));
+  border-radius: 999px;
+  background: oklch(15% 0.01 340 / 0.7);
+  color: inherit;
+  font-weight: 700;
+}
+
+.chip:hover {
+  border-color: var(--accent-a);
 }

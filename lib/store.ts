@@ -217,6 +217,27 @@ export function piecePath(piece: Piece): string {
   return `/store/artwork/${piece.id}/`;
 }
 
+/** Every product on one shelf, in store order. */
+export function productsInKind(id: string): StoreProduct[] {
+  return getStore().products.filter((p) => categoryOf(p) === id);
+}
+
+/**
+ * The shelves that get a page of their own (/store/tees/ and so on, since
+ * 28 Dec 2026, when the store page stopped listing everything): those with
+ * something on, and never one whose id a product's address already uses,
+ * since both live at /store/<id>/ and the product was there first.
+ */
+export function storeKinds(): Shelf[] {
+  const taken = new Set(getStore().products.map((p) => p.slug ?? String(p.id)));
+  return storeCategories().filter((s) => !taken.has(s.id) && productsInKind(s.id).length > 0);
+}
+
+/** A shelf's page on this site. */
+export function kindPath(kind: Shelf): string {
+  return `/store/${kind.id}/`;
+}
+
 export function getStore(): StoreSnapshot {
   try {
     const file = path.join(process.cwd(), 'data', 'store.json');

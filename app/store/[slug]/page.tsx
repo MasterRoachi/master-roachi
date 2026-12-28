@@ -36,14 +36,21 @@ import ProductStage from '@/components/ProductStage';
 import JsonLd from '@/components/JsonLd';
 import { galleryAlt, pictureAlt, productGraph, productTitle } from '@/lib/store-seo';
 import { site } from '@/lib/site';
+import KindPage, { describeKind, findKind, kindTitle } from '../KindPage';
+import { kindPath, storeKinds } from '@/lib/store';
 import styles from './product.module.css';
 
 // The store's own colour, the same one the index and the project card carry.
 const ACCENT = 'oklch(72% 0.26 350)';
 const ACCENT_2 = 'oklch(80% 0.14 230)';
 
+// The shelves share this address space (/store/tees/): storeKinds() leaves out
+// any shelf whose id a product already uses, so no address is built twice.
 export function generateStaticParams() {
-  return getStoreProducts().map((p) => ({ slug: p.slug ?? String(p.id) }));
+  return [
+    ...getStoreProducts().map((p) => ({ slug: p.slug ?? String(p.id) })),
+    ...storeKinds().map((k) => ({ slug: k.id })),
+  ];
 }
 
 /**
@@ -77,7 +84,12 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const product = findProduct(slug);
-  if (!product) return {};
+  if (!product) {
+    const kind = findKind(slug);
+    return kind
+      ? pageMeta({ path: kindPath(kind), title: kindTitle(kind), absoluteTitle: true, description: describeKind(kind) })
+      : {};
+  }
 
   return pageMeta({
     path: `/store/${slug}/`,
@@ -102,7 +114,11 @@ export default async function ProductPage({
 }) {
   const { slug } = await params;
   const product = findProduct(slug);
-  if (!product) notFound();
+  if (!product) {
+    const kind = findKind(slug);
+    if (kind) return <KindPage kind={kind} />;
+    notFound();
+  }
 
   const sizes = sizesOf(product);
   const soldOut = isSoldOut(product);

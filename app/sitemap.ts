@@ -1,6 +1,6 @@
 import type { MetadataRoute } from 'next';
 import { getProjectPages, getWriting } from '@/lib/content';
-import { getStoreProducts, piecePath, productPath, productsInPiece, storePieces } from '@/lib/store';
+import { getStoreProducts, kindPath, piecePath, productPath, productsInPiece, storeKinds, storePieces } from '@/lib/store';
 import { site } from '@/lib/site';
 
 export const dynamic = 'force-static';
@@ -49,6 +49,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...storePieces()
       .filter((piece) => productsInPiece(piece.id).length > 0)
       .map((piece) => ({ url: `${site.url}${piecePath(piece)}` })),
+    // One page per shelf (/store/tees/), since 28 Dec 2026.
+    ...storeKinds().map((kind) => ({ url: `${site.url}${kindPath(kind)}` })),
   ];
 
   return [...staticRoutes, ...entryRoutes];
