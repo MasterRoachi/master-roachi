@@ -1,6 +1,6 @@
 // Who drew what an order is for, and what they are owed from it.
 //
-// Timon sells his art here on a 50/50 split of the PROFIT, Master Roachi's
+// The artist sells their art here on a 50/50 split of the PROFIT, Master Roachi's
 // ruling of 12 Nov 2026: the item's price less what Printful charged to make
 // it. Delivery is not profit and is left out on both sides.
 //

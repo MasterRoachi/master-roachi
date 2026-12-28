@@ -345,7 +345,7 @@ function printfulClient(options: SyncOptions) {
   // the shape is declared where it is known instead of lost at the boundary.
   //
   // Waits out Printful's rate limit rather than failing: a sync of the whole
-  // store (about 140 products since Timon's art, 13 Nov 2026) is a couple of
+  // store (about 140 products since the artist's art, 13 Nov 2026) is a couple of
   // hundred requests, and Printful answers 429 with how long to wait.
   async function api<T>(pathname: string): Promise<T> {
     for (let attempt = 0; ; attempt++) {

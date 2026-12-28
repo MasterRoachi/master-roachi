@@ -1,5 +1,5 @@
 import type { StoreProduct } from './store';
-// Written by the product script beside Timon's art (tools/goods.py there),
+// Written by the product script beside the artist's art (tools/goods.py there),
 // one entry per Printful product that has a built 3D shape. See goodsFor().
 import goodsData from '../data/goods.json';
 

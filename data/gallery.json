@@ -1,7 +1,7 @@
 {
   "$comment": [
     "Each product page's 2D gallery, keyed by Printful product id, in page order.",
-    "Written by tools/gallery.py beside Timon's art (~/Work/assets/art/timon)."
+    "Written by tools/gallery.py beside the artist's art (~/Work/assets/art/<artist>)."
   ],
   "492957656": [
     {

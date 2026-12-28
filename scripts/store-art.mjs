@@ -226,7 +226,7 @@ function extractPrint(data, width, height) {
     blobs.push({ n, x0, y0, x1, y1 });
   }
   // The print is the largest bright patch and every sizeable one lying close
-  // to it, gathered outward until nothing more is near. Timon's line art is
+  // to it, gathered outward until nothing more is near. The artist's line art is
   // many patches cut apart by its own dark outlines, and the largest alone
   // was only the TV's screen (12 Nov 2026); taking every patch on the garment
   // took the neck label as well. Specks are too small to join, and a label or
@@ -326,7 +326,7 @@ for (const product of products) {
       .toBuffer({ resolveWithObject: true });
 
     // Printful's mockup generator hands back PNGs that are already cut out
-    // (the thumbnails Timon's products were given, 12 Nov 2026), and a flood
+    // (the thumbnails the artist's products were given, 12 Nov 2026), and a flood
     // looking for white finds none on a transparent border. Those count as
     // cleared already; only a mockup on its white sheet is flooded.
     let clear = 0;

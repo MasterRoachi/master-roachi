@@ -281,7 +281,7 @@ export interface BuyOption {
    * The colours this size comes in, in the product's own colour order, each
    * with whether it can be had and what it costs. One entry on a product with
    * one colour. Added 17 Nov 2026: a size alone stopped naming a variant when
-   * Timon's art brought products in two or three colours, and his ruling the
+   * the artist's art brought products in two or three colours, and his ruling the
    * same day prices each colour from its own Printful cost (a framed poster's
    * oak frame costs Printful more than its black one).
    */

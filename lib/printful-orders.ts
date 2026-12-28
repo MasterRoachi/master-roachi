@@ -75,7 +75,7 @@ async function call<T>(auth: PrintfulAuth, pathname: string, init?: { method: st
  *
  * Found by size and, where the product comes in more than one colour, by
  * colour too. Until 13 Nov 2026 every product came in one colour and the order
- * recorded none; Timon's art brought 27 that come in two or three, and the
+ * recorded none; the artist's art brought 27 that come in two or three, and the
  * buy form has asked for the colour since (migration 0024). A size that
  * matches more than one colour with no colour given is still refused rather
  * than guessed at: an order from before the colour was asked, sent by hand,

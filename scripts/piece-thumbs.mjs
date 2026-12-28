@@ -3,7 +3,7 @@
 //   node scripts/piece-thumbs.mjs
 //
 // public/store/pieces/<id>.webp are the drawings at 1600px on the long side,
-// made outside this repo (~/Work/assets/art/timon/tools/), and the artwork
+// made outside this repo (~/Work/assets/art/<artist>/tools/), and the artwork
 // pages want them that size. A tile on /store/ is at most about 200 CSS
 // pixels wide, so fifteen of them at full size came to some 2MB on the
 // store's first screen. These are 640px on the long side, enough for a tile

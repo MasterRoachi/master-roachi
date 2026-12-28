@@ -65,7 +65,7 @@ import styles from './store.module.css';
 // panels side by side. The look is all in store.module.css. Per DESIGN.md
 // (his rulings, 11 Nov 2026) a tile is a `card-link`, for the site's hover.
 //
-// Shelving since 2026-11-12, for Timon's pieces: each product also has a
+// Shelving since 2026-11-12, for the artist's pieces: each product also has a
 // shelf, an artwork collection, an artist and the artist's share of the
 // profit, and the shelves and collections themselves are edited from the
 // toolbar. With a hundred-odd products the grid filters by either.
@@ -124,7 +124,7 @@ interface Loaded {
   sha?: string;
 }
 
-/** Timon's share unless set otherwise: his 50/50, 12 Nov 2026. */
+/** The artist's share unless set otherwise: his 50/50, 12 Nov 2026. */
 const DEFAULT_SHARE = 0.5;
 
 /** What the grid shows: everything, one shelf or piece, or what is untagged. */
@@ -346,7 +346,7 @@ export default function StoreCopyEditor({
    * Change one product's shelving.
    *
    * Choosing a collection whose piece has an artist fills the artist, and the
-   * share where none is set, because a product of Timon's with no share is a
+   * share where none is set, because a product of the artist's with no share is a
    * payout that silently comes to nothing. Both stay editable afterwards.
    */
   function tag(id: string, patch: Partial<ProductTags>) {

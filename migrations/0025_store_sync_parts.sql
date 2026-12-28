@@ -1,6 +1,6 @@
 -- The Sync button's work in progress, a few products per request.
 --
--- A sync of the whole store is about 260 Printful requests since Timon's art
+-- A sync of the whole store is about 260 Printful requests since the artist's art
 -- (13 Nov 2026), with rate-limit waits, which is too much to ask of one Worker
 -- request. So the button lists the store (part -1, the listing), then fetches
 -- the products ten at a time (part = the offset of the first), then asks for

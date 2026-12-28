@@ -5,7 +5,7 @@ import { slugify, type Shelf } from '@/lib/product-copy';
 import styles from './store.module.css';
 
 // The store's shelves and its artwork collections: add, rename, reorder,
-// remove. Added 2026-11-12 with Timon's pieces (BRIEF.md: "the categories and
+// remove. Added 2026-11-12 with the artist's pieces (BRIEF.md: "the categories and
 // the artwork collections are themselves editable there").
 //
 // A RENAME CHANGES THE NAME AND NEVER THE ID. Products point at the id, so a

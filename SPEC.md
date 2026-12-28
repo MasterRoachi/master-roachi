@@ -123,7 +123,7 @@ off.
 
 ## Waiting on him
 
-- command#21: Timon's store calls and the R2 public URL.
+- command#21: the artist's store calls and the R2 public URL.
 - command#22: the site audit's findings 11, 12 and 13.
 - command#23: project pages, new copy for each with images in the body.
 - command#24: the first real order, end to end.

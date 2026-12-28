@@ -99,13 +99,13 @@ export function inOrder<T>(items: readonly T[], idOf: (item: T) => string, order
 
 // ── Shelving, and who drew it ──────────────────────────────────────────────
 //
-// ADDED 2026-11-12 for Timon's fifteen pieces, which took the store from one
+// ADDED 2026-11-12 for the artist's fifteen pieces, which took the store from one
 // product to well over a hundred. Four more optional keys per product, beside
 // the copy and in the same entry:
 //
 //   "category":    "wall-art"          — a shelf id from $categories
 //   "piece":       "grumpy-television" — an artwork collection id from $pieces
-//   "artist":      "Timon"             — who drew it; absent for his own logo
+//   "artist":      "Artist"            — who drew it; absent for his own logo
 //   "artistShare": 0.5                 — the artist's fraction of the PROFIT
 //
 // `piece`, not `artwork`: StoreProduct.artwork is already the image uploaded

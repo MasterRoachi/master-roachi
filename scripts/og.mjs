@@ -224,7 +224,7 @@ if (fs.existsSync(STORE)) {
     const garment = hasArt
       ? // Boxed as well as capped in height: a desk mat or a tapestry is
         // wider than it is tall, and at 500px high it outgrew the card and
-        // sharp refused the composite (Timon's pieces, 13 Nov 2026).
+        // sharp refused the composite (the artist's pieces, 13 Nov 2026).
         await sharp(art).resize({ width: 560, height: 500, fit: 'inside' }).toBuffer()
       : await sharp(MARK).resize(130, 130, { fit: 'inside' }).toBuffer();
     const { width: gw, height: gh } = await sharp(garment).metadata();

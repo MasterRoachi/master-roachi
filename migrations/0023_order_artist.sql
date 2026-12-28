@@ -1,6 +1,6 @@
 -- Who drew what an order is for, and what Printful charged to make it.
 --
--- Timon's art is sold on a 50/50 split of the profit, Master Roachi's ruling
+-- The artist's art is sold on a 50/50 split of the profit, Master Roachi's ruling
 -- of 12 Nov 2026: the item's price less Printful's cost, delivery left out.
 -- lib/artist-share.ts does the arithmetic.
 --

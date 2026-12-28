@@ -25,7 +25,7 @@ import styles from './work-tabs.module.css';
 // keeps its own page.
 // The four picture tiles beside the two hire tabs' heroes (his picks, 18 Nov
 // 2026): the client sites on Websites; on Software, Obedience, the two tools
-// he and Timon use (from Greg and Larry's Tools) and Ohana. My work has none:
+// he and the artist use (from Greg and Larry's Tools) and Ohana. My work has none:
 // its page below already shows the work. A project is named by slug, so a
 // renamed or removed one fails the build here rather than leaving a gap; the
 // rest are written out, with no page of their own to link to.
