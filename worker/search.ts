@@ -11,6 +11,7 @@
 // as the Ideas page shows it.
 
 import type { D1Database } from './db';
+import { inRegistry } from './games';
 
 export interface SearchIndex {
   docs: Array<{ game: string; slug: string; title: string; says: string }>;
@@ -23,7 +24,7 @@ const SAYS = 160;
 export async function readSearchIndex(db: D1Database): Promise<SearchIndex> {
   const [docs, commands, ideas] = await Promise.all([
     db
-      .prepare('SELECT game, slug, title, says FROM game_docs ORDER BY game, folder, slug')
+      .prepare(`SELECT game, slug, title, says FROM game_docs WHERE ${inRegistry('game')} ORDER BY game, folder, slug`)
       .all<{ game: string; slug: string; title: string; says: string }>()
       .then((r) => r.results)
       .catch(() => []),

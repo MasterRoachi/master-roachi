@@ -51,6 +51,17 @@ interface Joined {
   cover: string | null;
 }
 
+/**
+ * A game shows only while the registry still lists its key (his ask, 28 Dec
+ * 2026). The registry (feed_projects) is replaced whole on every send, so a
+ * renamed or retired game drops out of it, and so off Work, by itself; before,
+ * a renamed game's old key stayed on Work beside the new one, because the
+ * games feed sends one game at a time and never says the old one is gone.
+ * Nothing is deleted, so a game that comes back shows again. An empty
+ * registry (a send that failed) hides nothing. The SQL for a key column.
+ */
+export const inRegistry = (column: string) => `(${column} IN (SELECT key FROM feed_projects) OR NOT EXISTS (SELECT 1 FROM feed_projects))`;
+
 const SELECT = `SELECT g.key, g.generated_at, g.body, p.name, p.grp, p.state, p.github, r.repo, c.hash AS cover
   FROM feed_games g LEFT JOIN feed_projects p ON p.key = g.key LEFT JOIN feed_repos r ON r.project = g.key
   LEFT JOIN game_covers c ON c.game = g.key`;
@@ -102,7 +113,7 @@ export async function readGames(db: D1Database): Promise<GameEntry[]> {
          p.name, p.grp, p.state, p.github, r.repo, c.hash AS cover
        FROM feed_games g LEFT JOIN feed_projects p ON p.key = g.key LEFT JOIN feed_repos r ON r.project = g.key
        LEFT JOIN game_covers c ON c.game = g.key
-       WHERE json_valid(g.body)
+       WHERE json_valid(g.body) AND ${inRegistry('g.key')}
        ORDER BY COALESCE(p.name, g.key)`,
     )
     .all<Joined>();
@@ -116,7 +127,7 @@ export async function readGames(db: D1Database): Promise<GameEntry[]> {
 
 /** One game's page, or null when there is none. */
 export async function readGame(db: D1Database, key: string): Promise<GameRead | null> {
-  const row = await db.prepare(`${SELECT} WHERE g.key = ?1`).bind(key).first<Joined>();
+  const row = await db.prepare(`${SELECT} WHERE g.key = ?1 AND ${inRegistry('g.key')}`).bind(key).first<Joined>();
   const page = row ? parse(row.body) : null;
   return row && page ? { ...entry(row, page), page } : null;
 }

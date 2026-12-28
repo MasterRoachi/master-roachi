@@ -3539,6 +3539,17 @@ check('other paths hit ASSETS', (await res.text()) === '404 page', '');
   execFileSync('npx', ['esbuild', 'worker/games.ts', '--bundle', '--format=esm', '--platform=neutral', `--outfile=${gmBundle}`], { stdio: 'pipe', shell: true });
   const gm = await import(pathToFileURL(gmBundle).href);
   db.sqlite.prepare("insert or replace into feed_projects (key, name, grp, state, github) values ('made-up-game', 'Made Up', 'games', 'paused', 'example/made-up')").run();
+  // A game the registry no longer lists (renamed or retired) leaves Work by
+  // itself; the registry here holds made-up-game and the projects feed's own row.
+  const listed = (await gm.readGames(db)).map((g) => g.key);
+  check('games: a game the registry does not list is left out', listed.includes('made-up-game') && !listed.includes('other-game'), JSON.stringify(listed));
+  check('games: and its page reads as none', (await gm.readGame(db, 'other-game')) === null, '');
+  const kept = db.sqlite.prepare('select * from feed_projects').all();
+  db.sqlite.prepare('delete from feed_projects').run();
+  check('games: an empty registry hides nothing', (await gm.readGames(db)).length === 2, '');
+  const ins = db.sqlite.prepare('insert into feed_projects (key, name, grp, state, github) values (?, ?, ?, ?, ?)');
+  for (const k of kept) ins.run(k.key, k.name, k.grp, k.state, k.github);
+  db.sqlite.prepare("insert or replace into feed_projects (key, name) values ('other-game', null)").run();
   const glist = await gm.readGames(db);
   check('games: the list joins the registry, by name', glist.length === 2 && glist[0].name === 'Made Up' && glist[0].state === 'paused' && glist[0].repo === 'example/made-up' && glist[1].name === 'other-game', JSON.stringify(glist));
   const gone = await gm.readGame(db, 'made-up-game');

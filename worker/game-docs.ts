@@ -16,6 +16,7 @@
 // the tests or anywhere in this repository: it is read at runtime only.
 
 import type { D1Database, D1Statement } from './db';
+import { inRegistry } from './games';
 
 type Row = Record<string, unknown>;
 
@@ -225,6 +226,8 @@ export async function readDoc(db: D1Database, game: string, slug: string): Promi
 
 /** Which games have documents, as key -> how many. */
 export async function docCounts(db: D1Database): Promise<Record<string, number>> {
-  const { results } = await db.prepare('SELECT game, COUNT(*) AS n FROM game_docs GROUP BY game').all<{ game: string; n: number }>();
+  const { results } = await db
+    .prepare(`SELECT game, COUNT(*) AS n FROM game_docs WHERE ${inRegistry('game')} GROUP BY game`)
+    .all<{ game: string; n: number }>();
   return Object.fromEntries((results ?? []).map((r) => [r.game, r.n]));
 }
