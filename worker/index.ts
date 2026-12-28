@@ -55,6 +55,8 @@ import { readGame, readGames, serveGameMedia, type MediaBucket } from './games';
 import { checklistCounts, readChecklist, readChecklists, readFiles, readSection, serveFile, setTick } from './workshop';
 import { readDoc, readDocSet } from './game-docs';
 import { handleAnswer } from './answer';
+import { handleNote } from './note';
+import { readSearchIndex } from './search';
 import { lastReminder, MORNING_CRON, readDue, sastDay, sendMorningReminder, type ClientsRpc, type FamilyRpc, type OhanaRpc } from './due';
 import type { TodayRpc } from './today-rpc';
 
@@ -1696,6 +1698,50 @@ async function handle(request: Request, env: Env): Promise<Response> {
     // worker/work-board.ts). Read only: nothing here writes to GitHub.
     // A decision answered from the dashboard (command#30). Writes a comment
     // and a label to GitHub, nothing else; see worker/answer.ts.
+    // The search box's index: documents, commands and ideas (worker/search.ts).
+    if (route === '/work/api/search') {
+      if (!(await privateAllowed(request, url, env))) return env.ASSETS.fetch(request);
+      if (request.method !== 'GET') return json({ error: 'GET only' }, 405);
+      if (!env.DB) return json({ error: 'No database' }, 503);
+      try {
+        return json(await readSearchIndex(env.DB));
+      } catch {
+        return json({ error: 'The search could not be read' }, 500);
+      }
+    }
+
+    // The search box's clients, from the CRM (Sigma-T4's search on its Today
+    // entrypoint). Until the CRM has it, or if it fails, the answer is
+    // { connected: false } and the box shows its one "Look in Clients" line.
+    if (route === '/work/api/client-search') {
+      if (!(await privateAllowed(request, url, env))) return env.ASSETS.fetch(request);
+      if (request.method !== 'GET') return json({ error: 'GET only' }, 405);
+      const q = (url.searchParams.get('q') ?? '').trim().slice(0, 80);
+      if (!env.CLIENTS_DUE?.search) return json({ connected: false, hits: [] });
+      try {
+        const hits = (await env.CLIENTS_DUE.search(q)) ?? [];
+        return json({
+          connected: true,
+          hits: hits
+            .filter((h) => typeof h.name === 'string' && /^#\/[\w\-/]*$/.test(h.path ?? ''))
+            .slice(0, 10)
+            .map((h) => ({ name: h.name, kind: h.kind === 'lead' ? 'lead' : 'client', path: h.path })),
+        });
+      } catch {
+        return json({ connected: false, hits: [] });
+      }
+    }
+
+    // Add → a thought or task for a project, filed in its repository's Inbox (worker/note.ts).
+    if (route === '/work/api/note') {
+      if (!(await writeAllowed(request, url, env))) return env.ASSETS.fetch(request);
+      try {
+        return await handleNote(request, env);
+      } catch {
+        return json({ error: 'It could not be added' }, 500);
+      }
+    }
+
     if (route === '/work/api/answer') {
       if (!(await writeAllowed(request, url, env))) return env.ASSETS.fetch(request);
       try {

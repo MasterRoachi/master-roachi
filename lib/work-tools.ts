@@ -175,6 +175,11 @@ export const WORK_APPS: WorkApp[] = [
       '/work/api/briefing',
       // The decision buttons (command#30).
       '/work/api/answer',
+      // Add's thought or task for a project (worker/note.ts, 28 Dec 2026).
+      '/work/api/note',
+      // The search box's index (worker/search.ts, 28 Dec 2026).
+      '/work/api/search',
+      '/work/api/client-search',
       // What Kame is timing, for Today (25 Dec 2026).
       '/work/api/kame',
       '/work/api/ideas',

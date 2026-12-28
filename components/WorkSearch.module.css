@@ -1,0 +1,135 @@
+/* The search box (WorkSearch.tsx): a sheet near the top of the screen, the
+   field, then the results by kind, the chosen one in the accent. */
+
+.box {
+  width: min(680px, calc(100vw - 24px));
+  max-height: min(78vh, 720px);
+  margin: 10vh auto auto;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: oklch(12% 0.012 75);
+  color: var(--ink);
+  box-shadow: 0 30px 80px oklch(0% 0 0 / 0.6);
+}
+
+.box::backdrop {
+  background: oklch(0% 0 0 / 0.55);
+  backdrop-filter: blur(3px);
+}
+
+.inner {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+}
+
+.field {
+  width: 100%;
+  padding: 14px 16px;
+  border: 1px solid oklch(100% 0 0 / 0.16);
+  border-radius: 12px;
+  background: oklch(9% 0.01 75);
+  color: var(--ink);
+  font: inherit;
+  font-size: 18px;
+}
+
+.field:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.hits {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  max-height: calc(min(78vh, 720px) - 110px);
+}
+
+.hits button {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 12px;
+  width: 100%;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.hits button.on {
+  background: color-mix(in oklch, var(--accent) 16%, transparent);
+}
+
+.kind {
+  padding-top: 2px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.words {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.words b {
+  font-weight: 600;
+}
+
+.words small {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 13px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.hits em {
+  color: var(--muted);
+  font-style: normal;
+}
+
+.none,
+.hint {
+  margin: 4px 10px 6px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.shown {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: oklch(16% 0.015 75);
+}
+
+.shown b {
+  font-family: var(--font-mono, monospace);
+}
+
+.shown p {
+  margin: 4px 0 0;
+  color: oklch(88% 0.01 80);
+}
+
+@media (max-width: 819px) {
+  .box {
+    margin-top: 12px;
+    max-height: calc(100svh - 110px);
+  }
+
+  .hits button {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .kind {
+    display: none;
+  }
+}

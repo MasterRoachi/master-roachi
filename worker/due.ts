@@ -66,9 +66,25 @@ export interface OhanaRpc extends TodayRpc {
   notify(text: string, url: string): Promise<number>;
 }
 
-/** The CRM's entrypoint adds unpaid invoice counts (no names, no amounts). */
+/** One business the CRM's search found (outreach src/lib/today-rpc.ts, SearchHit). */
+export interface ClientSearchHit {
+  /** The business's own name, as entered in the CRM. */
+  name: string;
+  /** client: a client, current or former; lead: a prospect. */
+  kind: 'client' | 'lead';
+  /** The hash for the CRM's frame: "#/b/<id>/"; Work links /work/clients/<path>. */
+  path: string;
+}
+
+/**
+ * The CRM's entrypoint adds unpaid invoice counts (no names, no amounts), and
+ * search for Work's search box (Sigma-T4's, 28 Dec 2026): the one call that
+ * answers with names, because the name is what was typed. Own name, suburb or
+ * phone digits; two characters at least; clients first; at most 10.
+ */
 export interface ClientsRpc extends TodayRpc {
   unpaid?(): Promise<{ overdue: number; unpaid: number; url: string }>;
+  search?(q: string): Promise<ClientSearchHit[]>;
 }
 
 /**

@@ -3895,6 +3895,56 @@ check('other paths hit ASSETS', (await res.text()) === '404 page', '');
   fs.rmSync(wsBundle, { force: true });
 }
 
+// Add's thought or task for a project (worker/note.ts): one issue in the
+// project's repository, with the board's group label and status:inbox, and
+// only for a repository the board already holds. Made-up issues.
+{
+  const noteBundle = path.join(os.tmpdir(), 'master-roachi-note-bundle.mjs');
+  execFileSync('npx', ['esbuild', 'worker/note.ts', '--bundle', '--format=esm', '--platform=neutral', `--outfile=${noteBundle}`], { stdio: 'pipe', shell: true });
+  const nt = await import(pathToFileURL(noteBundle).href);
+  const now = new Date('2026-12-28T10:00:00.500Z');
+  const db = sqliteD1();
+  db.sqlite.exec(`insert into work_items (repo, number, title, url, status, grp, keeper, labels, recommended, created_at, updated_at) values
+    ('Example/alpha', 1, 'One', 'https://github.com/Example/alpha/issues/1', 'Doing', 'games', 'Aeowyn', '["group:games","status:doing"]', null, '2026-12-01T00:00:00Z', '2026-12-01T00:00:00Z')`);
+  const github = (status = 201) => {
+    const calls = [];
+    const fetcher = async (url, init = {}) => {
+      calls.push({ url: String(url), method: init.method ?? 'GET', body: init.body ? JSON.parse(init.body) : null, auth: init.headers?.authorization });
+      return new Response(JSON.stringify({ number: 9, html_url: 'https://github.com/Example/alpha/issues/9' }), { status });
+    };
+    return { calls, fetcher };
+  };
+  const send = (body, gh, envExtra = {}) =>
+    nt.handleNote(
+      new Request('http://localhost/work/api/note', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }),
+      { DB: db, WORK_GITHUB_WRITE: 'write-token', ...envExtra },
+      now,
+      gh.fetcher,
+    );
+  let gh = github();
+  let r = await send({ repo: 'Example/alpha', title: '  Try a night level  ', text: 'Only if it is quick.' }, gh);
+  const got = await r.json();
+  check('note: filed as one issue in the repository', r.status === 200 && got.number === 9 && gh.calls.length === 1 && gh.calls[0].method === 'POST' && gh.calls[0].url === 'https://api.github.com/repos/Example/alpha/issues' && gh.calls[0].auth === 'Bearer write-token', JSON.stringify(gh.calls));
+  check('note: the board\'s group and the Inbox label, the title trimmed', JSON.stringify(gh.calls[0].body.labels) === '["group:games","status:inbox"]' && gh.calls[0].body.title === 'Try a night level', JSON.stringify(gh.calls[0].body));
+  check('note: the body says where it came from', gh.calls[0].body.body === 'Only if it is quick.\n\n<sub>Added from Work, 2026-12-28T10:00:00Z</sub>', JSON.stringify(gh.calls[0].body.body));
+  for (const [label, body, want] of [
+    ['a repository not on the board', { repo: 'Example/other', title: 'x' }, 404],
+    ['no title', { repo: 'Example/alpha', title: '  ' }, 400],
+    ['no repository', { title: 'x' }, 400],
+  ]) {
+    gh = github();
+    r = await send(body, gh);
+    check(`note: ${label} is refused (${want}) and writes nothing`, r.status === want && gh.calls.length === 0, `${r.status} ${gh.calls.length}`);
+  }
+  gh = github();
+  r = await send({ repo: 'Example/alpha', title: 'x' }, gh, { WORK_GITHUB_WRITE: undefined });
+  check('note: with no write token, refused and nothing written', r.status === 503 && gh.calls.length === 0, String(r.status));
+  gh = github(403);
+  r = await send({ repo: 'Example/alpha', title: 'x' }, gh);
+  check('note: GitHub refusing it is said plainly', r.status === 502, String(r.status));
+  fs.rmSync(noteBundle, { force: true });
+}
+
 // The decision buttons (command#30): an answer from the dashboard posts one
 // comment and swaps needs-decision for answered, nothing else. Made-up issues.
 {

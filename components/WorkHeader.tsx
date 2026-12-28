@@ -8,6 +8,9 @@ import { useFramedView } from '@/app/work/frame/view';
 import { goBack, useDepth } from '@/app/work/frame/back';
 import { COUNTS, gameList, onRelease } from '@/app/work/home/sources';
 import { useLive } from '@/app/work/home/live';
+import WorkSearch, { SEARCH_OPEN, openSearch } from './WorkSearch';
+import { loadBoard } from '@/app/work/today/parts';
+import { projectName } from '@/lib/work-posters';
 import styles from './WorkHeader.module.css';
 
 // Work's frame: the menu, the phone's bar, Add, and the title line.
@@ -52,7 +55,9 @@ const ADDS: Array<{ name: string; what: string; href: string; plain?: boolean }>
   // The CRM opens its add sheet from this address, then takes ?add off it
   // (Sigma-T4's, live 27 Dec 2026 with the CRM in Work's frame).
   { name: 'A client or lead', what: 'In Clients, a business to add', href: '/work/clients/#/accounts/?add=business', plain: true },
-  { name: 'An invoice', what: 'In Clients, under Invoices', href: '/work/clients/#money', plain: true },
+  // The CRM opens a new quote or invoice from these (Sigma-T4's, 28 Dec 2026).
+  { name: 'A quote', what: 'In Clients, a new quote', href: '/work/clients/#/money/?quote=new', plain: true },
+  { name: 'An invoice', what: 'In Clients, a new invoice', href: '/work/clients/#/money/?invoice=new', plain: true },
   { name: 'A post', what: 'A draft in Writing', href: '/work/writing/' },
 ];
 
@@ -62,13 +67,35 @@ export default function WorkHeader() {
   const front = isFront(path);
   const counts = useCounts(ALL_TOOLS);
   const [adding, setAdding] = useState(false);
+  const [searching, setSearching] = useState(false);
 
-  // A new page closes Add: the press that opened it was to go there.
+  // A new page closes Add and Search: the press that opened it was to go there.
   const [seen, setSeen] = useState(path);
   if (seen !== path) {
     setSeen(path);
     setAdding(false);
+    setSearching(false);
   }
+
+  // Search opens from its buttons (WorkSearch's event), and from / or Ctrl+K
+  // anywhere a field does not have the focus.
+  useEffect(() => {
+    const open = () => setSearching(true);
+    const onKey = (event: KeyboardEvent) => {
+      const el = document.activeElement as HTMLElement | null;
+      const typing = !!el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable);
+      if ((event.key === 'k' && (event.ctrlKey || event.metaKey)) || (event.key === '/' && !typing && !event.ctrlKey && !event.metaKey && !event.altKey)) {
+        event.preventDefault();
+        setSearching(true);
+      }
+    };
+    window.addEventListener(SEARCH_OPEN, open);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener(SEARCH_OPEN, open);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, []);
 
   return (
     <>
@@ -78,6 +105,7 @@ export default function WorkHeader() {
       <SideNav here={here?.key ?? null} front={front} counts={counts} onAdd={() => setAdding(true)} />
       <PhoneBar here={here} front={front} onAdd={() => setAdding(true)} />
       {adding && <AddSheet onClose={() => setAdding(false)} />}
+      {searching && <WorkSearch onClose={() => setSearching(false)} />}
     </>
   );
 }
@@ -107,6 +135,11 @@ function SideNav({ here, front, counts, onAdd }: { here: ToolKey | null; front: 
         <img src={`/app-icons/${WORK_INSTALL.icons}-mark.png`} alt="" className={styles.brandMark} decoding="async" />
         <span className={styles.wordmark}>{WORK_INSTALL.name}</span>
       </a>
+      <button type="button" className={styles.search} onClick={openSearch}>
+        <SearchMark />
+        <span>Search</span>
+        <kbd>/</kbd>
+      </button>
       <nav aria-label="Work" className={styles.groups}>
         <div className={styles.group}>
           <Link href={WORK_FRONT} className={styles.row} aria-current={front ? 'page' : undefined}>
@@ -149,6 +182,16 @@ const MARKS = {
   work: 'M4 8h16v12H4zM9 8V5h6v3',
   projects: 'M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9',
 } as const;
+
+/** A magnifying glass, in the frame's line style. */
+function SearchMark() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" className={styles.searchMark}>
+      <circle cx="11" cy="11" r="6.5" />
+      <path d="M16 16l4.5 4.5" />
+    </svg>
+  );
+}
 
 function Mark({ d }: { d: string }) {
   return (
@@ -211,6 +254,9 @@ function AddSheet({ onClose }: { onClose: () => void }) {
           {/* An idea is written here, in the sheet: Work's own API takes it
               (worker/ideas.ts). The rest live in apps that make them. */}
           <li>
+            <NoteQuick onDone={() => ref.current?.close()} />
+          </li>
+          <li>
             <IdeaQuick onDone={() => ref.current?.close()} />
           </li>
           {ADDS.map((a) => (
@@ -231,6 +277,102 @@ function AddSheet({ onClose }: { onClose: () => void }) {
         </ul>
       </div>
     </dialog>
+  );
+}
+
+/**
+ * "A thought or task for a project" (28 Dec 2026): a line, and the project
+ * it belongs to, filed as an issue in that project's Inbox (worker/note.ts).
+ * The projects are the board's; on a game's page its own comes first.
+ */
+function NoteQuick({ onDone }: { onDone: () => void }) {
+  const params = useSearchParams();
+  const [open, setOpen] = useState(false);
+  const [board] = useLive(loadBoard);
+  const [games] = useLive(gameList);
+  const [repo, setRepo] = useState('');
+  const [title, setTitle] = useState('');
+  const [text, setText] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [done, setDone] = useState<string | null>(null);
+
+  const repos = useMemo(() => {
+    const seen = [...new Set((board?.groups ?? []).flatMap((g) => g.items.map((i) => i.repo)))];
+    return seen.sort((a, b) => projectName(a).localeCompare(projectName(b)));
+  }, [board]);
+  const here = games?.find((g) => g.key === params.get('g'))?.repo ?? '';
+  const chosen = repo || (repos.includes(here) ? here : '');
+
+  if (!open) {
+    return (
+      <button type="button" className={styles.sheetRow} onClick={() => setOpen(true)}>
+        <b>A thought or task</b>
+        <small>For a project, into its Inbox</small>
+      </button>
+    );
+  }
+  if (done) {
+    return (
+      <div className={styles.quick}>
+        <b>Added to {projectName(done)}</b>
+        <small>It is in the project&rsquo;s Inbox, and on Today after the next read.</small>
+        <div className={styles.quickRow}>
+          <button type="button" onClick={onDone}>
+            Close
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  const save = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!title.trim() || !chosen) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const r = await fetch('/work/api/note', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ repo: chosen, title: title.trim(), text: text.trim() || undefined }),
+      });
+      if (!r.ok) {
+        const d = (await r.json().catch(() => null)) as { error?: string } | null;
+        throw new Error(d?.error ?? `Not added (${r.status})`);
+      }
+      setDone(chosen);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Not added');
+    }
+    setBusy(false);
+  };
+
+  return (
+    <form className={styles.quick} onSubmit={(event) => void save(event)}>
+      <b>A thought or task</b>
+      <select value={chosen} onChange={(e) => setRepo(e.target.value)} aria-label="Which project" required>
+        <option value="" disabled>
+          {board ? 'Which project?' : 'Reading the projects…'}
+        </option>
+        {repos.map((r) => (
+          <option key={r} value={r}>
+            {projectName(r)}
+          </option>
+        ))}
+      </select>
+      <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="What is it?" aria-label="What it is" maxLength={200} autoFocus />
+      <textarea value={text} onChange={(e) => setText(e.target.value)} placeholder="More on it (you can leave this)" aria-label="More on it" rows={2} maxLength={4000} />
+      {error && <p className={styles.quickError}>{error}</p>}
+      <div className={styles.quickRow}>
+        <button type="submit" disabled={busy || !title.trim() || !chosen}>
+          {busy ? 'Adding…' : 'Add it'}
+        </button>
+        <button type="button" onClick={() => setOpen(false)} disabled={busy}>
+          Cancel
+        </button>
+      </div>
+    </form>
   );
 }
 
@@ -417,12 +559,18 @@ function TitleLine() {
           )}
           {/* The page's tool on the right: the Morning Briefing, on a page of
               its own since 28 Dec 2026. */}
-          {front && (
-            <Link href="/work/briefing/" className={styles.titleTool}>
-              <span className={styles.wide}>Morning briefing</span>
-              <span className={styles.narrow}>Briefing</span>
-            </Link>
-          )}
+          <div className={styles.titleRight}>
+            {front && (
+              <Link href="/work/briefing/" className={styles.titleTool}>
+                <span className={styles.wide}>Morning briefing</span>
+                <span className={styles.narrow}>Briefing</span>
+              </Link>
+            )}
+            {/* The phone's way to Search; the PC's is in the menu. */}
+            <button type="button" className={styles.searchIcon} onClick={openSearch} aria-label="Search">
+              <SearchMark />
+            </button>
+          </div>
         </div>
       )}
       {tabs && (
