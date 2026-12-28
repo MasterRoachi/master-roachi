@@ -24,7 +24,6 @@ import {
   copyOf,
   productPath,
   hasArtwork,
-  artistOf,
   isApparel,
   pieceOf,
   piecePath,
@@ -71,7 +70,6 @@ function describe(product: StoreProduct): string {
     // written about the design, which is what a snippet wants.
     blurb: [copyOf(product).tagline, ...copyOf(product).description].filter(Boolean),
     artwork: piece?.name ?? null,
-    artist: artistOf(product) || null,
     sizes: sizesOf(product).length > 1 ? sizeRun(sizesOf(product)) : null,
     colours: (product.colors ?? []).map((c) => c.name),
   });
@@ -133,8 +131,8 @@ export default async function ProductPage({
   // Or, for a poster, canvas, button or mat, the shape built for it.
   const good = model ? null : goodsFor(product);
   // Who drew it, and the page for everything else with the same drawing on.
-  // "Art by Timon" on every product of his is his ruling, 12 Nov 2026.
-  const artist = artistOf(product);
+  // No artist's name anywhere a visitor reads (his ruling, 28 Dec 2026): the
+  // line under the name says which artwork it is, and links to it.
   const piece = pieceOf(product);
   // The 2D pictures under the stage: mockups, then scenes (lib/gallery.ts).
   const gallery = galleryOf(product.id).map((image, i) => ({ ...image, alt: galleryAlt(product, image, i) }));
@@ -205,13 +203,9 @@ export default async function ProductPage({
             <p className="eyebrow">{site.store.name}</p>
             <h1 className={styles.name}>{product.name}</h1>
             <LiveTagline initial={copy} className={styles.tagline} />
-            {(artist || piece) && (
+            {piece && (
               <p className={styles.byline}>
-                {artist && <>Art by {artist}</>}
-                {artist && piece && ' · '}
-                {piece && (
-                  <Link href={piecePath(piece)}>Everything with {piece.name}</Link>
-                )}
+                <Link href={piecePath(piece)}>Everything with {piece.name}</Link>
               </p>
             )}
 

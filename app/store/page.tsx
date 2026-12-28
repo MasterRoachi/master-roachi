@@ -33,9 +33,9 @@ const shelfNames = storeCategories()
 
 export const metadata: Metadata = pageMeta({
   path: '/store/',
-  title: `${site.store.name}: art by Timon on tees, wall art and more`,
+  title: `${site.store.name}: original art on tees, wall art and more`,
   absoluteTitle: true,
-  description: `Original anime and early-2000s cartoon inspired artwork by Timon, on ${getStore().products.length} products: ${shelfNames.slice(0, 3).join(', ')} and more. Printed to order by ${site.store.name}.`,
+  description: `Original anime and early-2000s cartoon inspired artwork, on ${getStore().products.length} products: ${shelfNames.slice(0, 3).join(', ')} and more. Printed to order by ${site.store.name}.`,
 });
 
 // A tile wants the small copy of a drawing (scripts/piece-thumbs.mjs), where
@@ -131,7 +131,7 @@ export default function StorePage() {
             <img
               className={styles.heroArt}
               src={hero.image}
-              alt={hero.piece.artist ? `${hero.piece.name}, an artwork by ${hero.piece.artist}` : hero.piece.name}
+              alt={`${hero.piece.name}, an original artwork`}
               loading="eager"
               decoding="async"
               fetchPriority="high"
@@ -139,7 +139,7 @@ export default function StorePage() {
           )}
           <div className={styles.heroBody}>
             <p className={styles.heroEyebrow}>{site.store.name}</p>
-            <h1 className={styles.heroTitle}>Original art by Timon, printed to order.</h1>
+            <h1 className={styles.heroTitle}>Original art, printed to order.</h1>
             <p className={styles.heroLede}>
               {artworkCount} original drawings on tees, hoodies, prints, desk mats and more:{' '}
               {products.length} things in all.
@@ -186,7 +186,7 @@ export default function StorePage() {
                       {image ? (
                         <img
                           src={pieceTile(image)}
-                          alt={piece.artist ? `${piece.name}, an artwork by ${piece.artist}` : piece.name}
+                          alt={`${piece.name}, an original artwork`}
                           loading="lazy"
                           decoding="async"
                         />
@@ -194,7 +194,6 @@ export default function StorePage() {
                     </span>
                     <span className={styles.pieceName}>{piece.name}</span>
                     <span className={styles.pieceMeta}>
-                      {piece.artist ? `Art by ${piece.artist} · ` : ''}
                       {items.length} {items.length === 1 ? 'thing' : 'things'}
                     </span>
                   </Link>

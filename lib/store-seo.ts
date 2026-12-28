@@ -5,7 +5,6 @@
 // No reviews, ratings or stock counts (his ruling, relayed 27 Dec 2026).
 import { site } from './site';
 import {
-  artistOf,
   categoryOf,
   isSoldOut,
   copyOf,
@@ -36,13 +35,13 @@ export function shelfName(product: StoreProduct): string | null {
 }
 
 /**
- * A product page's title: what it is, who drew it, and the store's name,
- * without the site's own suffix (which pushed the store out of view).
+ * A product page's title: what it is and the store's name, without the site's
+ * own suffix (which pushed the store out of view). No artist's name anywhere a
+ * visitor reads (his ruling, 28 Dec 2026).
  */
 export function productTitle(product: StoreProduct): string {
-  const artist = artistOf(product);
-  return artist
-    ? `${product.name}, art by ${artist} | ${site.store.name}`
+  return pieceOf(product)
+    ? `${product.name}, original art | ${site.store.name}`
     : `${product.name} | ${site.store.name}`;
 }
 
@@ -51,8 +50,7 @@ export function pictureAlt(product: StoreProduct): string {
   const written = copyOf(product).alt;
   if (written) return written;
   const piece = pieceOf(product);
-  const artist = artistOf(product);
-  if (piece && artist) return `${product.name}, printed with ${artist}’s ${piece.name} artwork`;
+  if (piece) return `${product.name}, printed with the ${piece.name} artwork`;
   return product.name;
 }
 

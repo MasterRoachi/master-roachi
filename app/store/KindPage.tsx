@@ -33,7 +33,7 @@ export function describeKind(kind: Shelf): string {
     ? `, from ${money(Math.min(...lows.map((r) => r.low)), lows[0].currency)}`
     : '';
   const count = products.length;
-  return `${kind.name} from ${site.store.name}: ${count} ${count === 1 ? 'design' : 'designs'}${from}, most with original art by Timon. Printed to order and delivered across South Africa.`;
+  return `${kind.name} from ${site.store.name}: ${count} ${count === 1 ? 'design' : 'designs'}${from}, most with original art. Printed to order and delivered across South Africa.`;
 }
 
 export default function KindPage({ kind }: { kind: Shelf }) {

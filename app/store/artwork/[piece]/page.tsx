@@ -18,7 +18,7 @@ import { pieceGraph } from '@/lib/store-seo';
 import styles from '../../store.module.css';
 
 // One drawing, and everything it is printed on: the store's second way in,
-// beside the shelves. Added 2026-11-12 with Timon's fifteen pieces, so that
+// beside the shelves. Added 2026-11-12 with the fifteen pieces, so that
 // everything with Grumpy Television on it is one link.
 //
 // Built only for collections with something in them. An empty one has no page
@@ -62,10 +62,9 @@ function shelvesOf(id: string): string[] {
     .map(({ name }) => name.toLowerCase());
 }
 
-/** "Lila, art by Timon | Fabled Threads": what it is, who drew it, the store. */
-function pieceTitle(piece: { id: string; name: string; artist?: string }): string {
-  const by = piece.artist ? `, art by ${piece.artist}` : '';
-  return `${piece.name}${by} | ${site.store.name}`;
+/** "Lila, original art | Fabled Threads". No artist's name (his ruling, 28 Dec 2026). */
+function pieceTitle(piece: { id: string; name: string }): string {
+  return `${piece.name}, original art | ${site.store.name}`;
 }
 
 /** What the artwork comes on and how many things carry it: all from the catalogue. */
@@ -73,7 +72,7 @@ function describePiece(piece: { id: string; name: string; artist?: string }): st
   const count = productsInPiece(piece.id).length;
   const shelves = shelvesOf(piece.id);
   const on = shelves.length > 1 ? `${shelves.slice(0, -1).join(', ')} and ${shelves[shelves.length - 1]}` : shelves[0] ?? 'prints';
-  const by = piece.artist ? `, an original artwork by ${piece.artist}` : '';
+  const by = ', an original artwork';
   return `${piece.name}${by}, on ${count} ${count === 1 ? 'product' : 'products'}: ${on}. Printed to order by ${site.store.name}.`;
 }
 
@@ -109,7 +108,7 @@ export default async function PiecePage({ params }: { params: Promise<{ piece: s
             <img
               className={styles.pieceHero}
               src={image}
-              alt={piece.artist ? `${piece.name}, an artwork by ${piece.artist}` : piece.name}
+              alt={`${piece.name}, an original artwork`}
               loading="eager"
               decoding="async"
             />
@@ -117,7 +116,6 @@ export default async function PiecePage({ params }: { params: Promise<{ piece: s
           <div>
             <p className="eyebrow">Artwork</p>
             <h1 className={styles.pieceTitle}>{piece.name}</h1>
-            {piece.artist && <p className={styles.pieceBy}>Art by {piece.artist}</p>}
           </div>
         </header>
 

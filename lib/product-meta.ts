@@ -31,9 +31,8 @@ export interface ProductMetaInput {
   price?: string | null;
   /** His own paragraphs, in order. Empty for a product with no copy yet. */
   blurb?: readonly string[];
-  /** The artwork it carries and who drew it, where the catalogue says. */
+  /** The artwork it carries, where the catalogue says. */
   artwork?: string | null;
-  artist?: string | null;
   /** The size run as printed ("S–5XL"), and the colours, where there are several. */
   sizes?: string | null;
   colours?: readonly string[];
@@ -65,8 +64,9 @@ function fromFacts(input: ProductMetaInput): string {
   // Every clause is a fact the catalogue holds; nothing is said that it does
   // not (no stock levels, ratings or praise). Most important first, since
   // clamp() cuts from the end.
-  const lead = input.artist
-    ? `${input.name} from ${input.storeName}, with original art by ${input.artist}.`
+  // No artist's name anywhere a visitor reads (his ruling, 28 Dec 2026).
+  const lead = input.artwork
+    ? `${input.name} from ${input.storeName}, with original art.`
     : `${input.name} from ${input.storeName}.`;
   const on = input.garment ? `Printed to order on a ${input.garment.replace(/\.$/, '')}.` : 'Printed to order.';
   const sizes = input.sizes ? `Sizes ${input.sizes}.` : null;
