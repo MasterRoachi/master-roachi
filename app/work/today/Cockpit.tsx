@@ -2,28 +2,24 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { projectName } from '@/lib/work-posters';
-import { getJson, useLive } from '../home/live';
+import { useLive } from '../home/live';
 import { waitingOrders } from '../home/sources';
-import { age, Answer, loadBoard, loadDue, needsTime, ref, type Due, type Item } from './parts';
+import { rigFlags } from './Dashboard';
+import { age, Answer, loadBoard, loadDue, loadRig, needsTime, ref, type Due, type Item } from './parts';
 import c from './cockpit.module.css';
 
-// TODAY AS A COCKPIT (his pick for Work, 27 Dec 2026, command#78, from the
-// looks page): one fixed screen of three, and nothing on it moves.
+// TODAY (his ask of 28 Dec 2026): what Family, Work and Projects need from
+// him, and nothing else. Three groups side by side (swiped between on the
+// phone), each a short list, the most pressing first, the rest behind "Show
+// all". Only what needs HIM: the decisions on GitHub (answered right here,
+// command#30), the shop's orders to send, and what the CRM, Ohana and the
+// family tree say is due (worker/due.ts). What agents will do next is not his
+// to read, so the Next steps list went, and so did the Kame panel.
 //
-//   - WAITING ON YOU: every single thing that needs him, in one list. The
-//     GitHub decisions (answered right here, command#30), the shop's orders,
-//     and what the CRM and Ohana say is due (worker/due.ts), the late first;
-//   - NEXT STEPS: the open work in Doing and Up next, each ticked off for the
-//     day (the ticks are kept in this browser, for today only);
-//   - KAME, with the day down the side: the block running now on the dial,
-//     then the protected hours and lights out.
+// The PC shows only when something is wrong, as one line above the groups.
 //
-// NO SCROLLBARS (the frame, point 9): each list shows the rows that fit its
-// box, then turns like pages, with how many there are in its heading. On the
-// phone the three are panels you swipe between, named by word tabs above.
-//
-// What was on Today before (the briefing, the projects' rail and drawer, the
-// week and the rig) is on Projects and PC (/work/board/, Board.tsx).
+// NO SCROLLBARS (the frame, point 9): a list shows the rows that fit its box,
+// then turns like pages.
 
 /** One row's height: two lines, cut to one each. The lists are paged by it. */
 const ROW = 58;
@@ -45,14 +41,16 @@ function useFit<T extends HTMLElement>(): [React.RefObject<T | null>, number] {
 }
 
 /** A list cut to what fits, with Back and Next when there is more. */
-function Paged<T>({ list, render, empty }: { list: T[]; render: (item: T) => ReactNode; empty: ReactNode }) {
-  const [box, fit] = useFit<HTMLDivElement>();
+function Paged<T>({ list, render, empty, short }: { list: T[]; render: (item: T) => ReactNode; empty: ReactNode; short?: boolean }) {
+  const [box, measured] = useFit<HTMLDivElement>();
+  // A short list is already cut to size: it shows whole, with no pages.
+  const fit = short ? Math.max(1, list.length) : measured;
   const [page, setPage] = useState(0);
   const pages = Math.max(1, Math.ceil(list.length / fit));
   const at = Math.min(page, pages - 1);
   return (
     <>
-      <div ref={box} className={c.rows}>
+      <div ref={box} className={short ? `${c.rows} ${c.rowsShort}` : c.rows}>
         {list.length ? list.slice(at * fit, at * fit + fit).map(render) : <p className={c.empty}>{empty}</p>}
       </div>
       {pages > 1 && (
@@ -74,6 +72,8 @@ function Paged<T>({ list, render, empty }: { list: T[]; render: (item: T) => Rea
 
 /* --- waiting on you ----------------------------------------------------------- */
 
+type Group = 'family' | 'work' | 'projects';
+
 interface Wait {
   key: string;
   title: string;
@@ -82,7 +82,22 @@ interface Wait {
   late?: boolean;
   href?: string;
   item?: Item;
+  group: Group;
+  /** Lower is more pressing: late, due today, quick decisions, those needing time, later dates. */
+  rank: number;
+  /** Ties within a rank: oldest decision or soonest date first. */
+  order: string;
 }
+
+/** Which of the three an issue belongs to, by its group on GitHub. */
+function groupOf(item: Item): Group {
+  if (item.group === 'family') return 'family';
+  if (item.group === 'work') return 'work';
+  return 'projects';
+}
+
+/** Which of the three a due source belongs to (worker/due.ts). */
+const SOURCE_GROUP: Record<string, Group> = { ohana: 'family', clients: 'work' };
 
 /** "today", "yesterday", "3 days late", or the date ahead. */
 function dueWhen(due: string | null, today: string): string {
@@ -95,47 +110,62 @@ function dueWhen(due: string | null, today: string): string {
 }
 
 function waits(decisions: Item[], orders: Awaited<ReturnType<typeof waitingOrders>>, due: Due | null): Wait[] {
-  const late: Wait[] = [];
-  const rest: Wait[] = [];
+  const out: Wait[] = [];
   for (const s of due?.sources ?? []) {
     if (!s.ok) continue;
+    const group = SOURCE_GROUP[s.key] ?? 'work';
     const u = s.unpaid;
     if (u && u.unpaid > 0) {
-      (u.overdue > 0 ? late : rest).push({
+      out.push({
         key: `${s.key}:unpaid`,
         title: u.unpaid === 1 ? '1 invoice unpaid' : `${u.unpaid} invoices unpaid`,
         sub: s.name,
         right: u.overdue > 0 ? `${u.overdue} overdue` : '',
         late: u.overdue > 0,
         href: u.url,
+        group,
+        rank: u.overdue > 0 ? 0 : 2,
+        order: '',
       });
     }
     s.items.forEach((i, n) => {
       const when = dueWhen(i.due, due!.today);
-      const isLate = when.endsWith('late');
-      (isLate ? late : rest).push({ key: `${s.key}:${n}`, title: i.title, sub: s.name, right: when, late: isLate, href: i.url });
+      const isLate = when.endsWith('late') || when === 'yesterday';
+      const rank = isLate ? 0 : when === 'today' ? 1 : 4;
+      out.push({ key: `${s.key}:${n}`, title: i.title, sub: s.name, right: when, late: isLate, href: i.url, group, rank, order: i.due ?? '9999' });
     });
   }
-  const asked = decisions.map<Wait>((i) => ({
-    key: ref(i),
-    title: i.title,
-    sub: `${projectName(i.repo)}${needsTime(i) ? ', needs time' : ''}`,
-    right: i.status === 'Answered' ? 'answered' : age(i.created_at),
-    item: i,
-  }));
-  const sends = (orders ?? []).map<Wait>((o) => ({
-    key: `order:${o.ref}`,
-    title: 'Order to send',
-    sub: `${o.product}${o.size ? `, ${o.size}` : ''}`,
-    right: '',
-    href: `/work/shop/?order=${encodeURIComponent(o.ref)}`,
-  }));
+  for (const i of decisions) {
+    out.push({
+      key: ref(i),
+      title: i.title,
+      sub: `${projectName(i.repo)}${needsTime(i) ? ', needs time' : ''}`,
+      right: i.status === 'Answered' ? 'answered' : age(i.created_at),
+      item: i,
+      group: groupOf(i),
+      // Quick answers first, then those that need time (his yes, 24 Dec 2026).
+      rank: needsTime(i) ? 3 : 2,
+      order: i.created_at,
+    });
+  }
+  for (const o of orders ?? []) {
+    out.push({
+      key: `order:${o.ref}`,
+      title: 'Order to send',
+      sub: `Store: ${o.product}${o.size ? `, ${o.size}` : ''}`,
+      right: '',
+      href: `/work/shop/?order=${encodeURIComponent(o.ref)}`,
+      group: 'projects',
+      rank: 1,
+      order: '',
+    });
+  }
   // The family tree's answers (Homie's, his ask of 27 Dec 2026): a count, never a name.
   const f = due?.family;
   if (f && f.waiting > 0) {
-    rest.unshift({ key: 'family:answers', title: f.waiting === 1 ? '1 family answer to look at' : `${f.waiting} family answers to look at`, sub: 'Family tree', right: '', href: f.url });
+    out.push({ key: 'family:answers', title: f.waiting === 1 ? '1 family answer to look at' : `${f.waiting} family answers to look at`, sub: 'Family tree', right: '', href: f.url, group: 'family', rank: 2, order: '' });
   }
-  return [...late, ...asked, ...sends, ...rest];
+  return out.sort((x, y) => x.rank - y.rank || x.order.localeCompare(y.order));
 }
 
 function WaitRow({ w, onOpen }: { w: Wait; onOpen: (w: Wait) => void }) {
@@ -186,181 +216,46 @@ function Decision({ item, onBack, onAnswered }: { item: Item; onBack: () => void
   );
 }
 
-function WaitingPanel({ board, answered, onAnswered }: { board: ReturnType<typeof useBoard>; answered: string[]; onAnswered: (i: Item) => void }) {
-  const [orders] = useLive(waitingOrders);
-  const [due] = useLive(loadDue);
+/** How many a group shows before "Show all". */
+const SHORT = 5;
+
+function GroupPanel({ id, name, list, loaded, empty, onAnswered }: { id: Group; name: string; list: Wait[]; loaded: boolean; empty: string; onAnswered: (i: Item) => void }) {
   const [open, setOpen] = useState<string | null>(null);
-  const decisions = useMemo(
-    () =>
-      board.all
-        .filter((i) => i.status === 'Waiting on you')
-        .map((i) => (answered.includes(ref(i)) ? { ...i, status: 'Answered' as const } : i))
-        // Quick answers first, then those that need time (his yes, 24 Dec 2026); oldest first.
-        .sort((a, b) => Number(needsTime(a)) - Number(needsTime(b)) || a.created_at.localeCompare(b.created_at)),
-    [board.all, answered],
-  );
-  const list = useMemo(() => waits(decisions, orders, due), [decisions, orders, due]);
+  const [all, setAll] = useState(false);
   const opened = list.find((w) => w.key === open)?.item;
   const count = list.filter((w) => w.item?.status !== 'Answered').length;
+  const shown = all ? list : list.slice(0, SHORT);
   return (
-    <section className={c.panel} aria-label="Waiting on you" id="waiting">
+    <section className={c.panel} aria-label={name} id={id}>
       <h2>
-        Waiting on you <em>{board.loaded ? count : ''}</em>
+        {name} <em>{loaded && count ? count : ''}</em>
       </h2>
       {opened ? (
         <Decision item={opened} onBack={() => setOpen(null)} onAnswered={() => onAnswered(opened)} />
       ) : (
-        <Paged list={list} render={(w) => <WaitRow key={w.key} w={w} onOpen={(x) => setOpen(x.key)} />} empty={board.loaded ? 'Nothing is waiting on you.' : ''} />
+        <>
+          <Paged key={all ? 'all' : 'short'} short={!all} list={shown} render={(w) => <WaitRow key={w.key} w={w} onOpen={(x) => setOpen(x.key)} />} empty={loaded ? empty : ''} />
+          {list.length > SHORT && (
+            <button type="button" className={c.more} onClick={() => setAll(!all)}>
+              {all ? 'Show fewer' : `Show all ${list.length}`}
+            </button>
+          )}
+        </>
       )}
     </section>
   );
 }
 
-/* --- next steps ------------------------------------------------------------------ */
-
-const tickKey = () => `work-next-${new Date().toLocaleDateString('en-CA')}`;
-
-function useTicks(): [string[], (key: string) => void] {
-  const [ticks, setTicks] = useState<string[]>([]);
-  useEffect(() => {
-    try {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- read once, from this browser's storage.
-      setTicks(JSON.parse(localStorage.getItem(tickKey()) ?? '[]') as string[]);
-    } catch {
-      // Storage off: ticks last until the page closes.
-    }
-  }, []);
-  const toggle = useCallback((key: string) => {
-    setTicks((was) => {
-      const now = was.includes(key) ? was.filter((k) => k !== key) : [...was, key];
-      try {
-        localStorage.setItem(tickKey(), JSON.stringify(now));
-      } catch {
-        // As above.
-      }
-      return now;
-    });
-  }, []);
-  return [ticks, toggle];
-}
-
-function NextPanel({ board }: { board: ReturnType<typeof useBoard> }) {
-  const [ticks, toggle] = useTicks();
-  const list = useMemo(
-    () =>
-      board.all
-        .filter((i) => i.status === 'Doing' || i.status === 'Up next')
-        .sort((a, b) => Number(a.status !== 'Doing') - Number(b.status !== 'Doing') || a.created_at.localeCompare(b.created_at)),
-    [board.all],
-  );
+/** One line when the PC needs a look; nothing when all is well. */
+function PcLine() {
+  const [rig] = useLive(loadRig);
+  const flags = rigFlags(rig);
+  if (!flags) return null;
   return (
-    <section className={c.panel} aria-label="Next steps" id="next">
-      <h2>
-        Next steps <em>{board.loaded ? list.length : ''}</em>
-      </h2>
-      <Paged
-        list={list}
-        empty={board.loaded ? 'No next steps.' : ''}
-        render={(i) => {
-          const k = ref(i);
-          const on = ticks.includes(k);
-          return (
-            <div key={k} className={`${c.row} ${c.tick} ${on ? c.done : ''}`}>
-              <input type="checkbox" checked={on} onChange={() => toggle(k)} aria-label={`Done today: ${i.title}`} />
-              <a className={c.rowText} href={i.url}>
-                <b>{i.title}</b>
-                <small>
-                  {projectName(i.repo)}
-                  {i.status === 'Doing' ? ', doing' : ''}
-                </small>
-              </a>
-            </div>
-          );
-        }}
-      />
-    </section>
-  );
-}
-
-/* --- Kame, with the day down the side ------------------------------------------- */
-
-/** What Kame says now (/work/api/kame, Kame's Today entrypoint). */
-interface KameNow {
-  connected: boolean;
-  error?: string;
-  running?: { project: string; task: string; phase: string; startedAt: number; chimeAt: number | null; held: boolean } | null;
-  lightsOut?: string;
-  protected?: Array<{ name: string; start: string; end: string }>;
-}
-
-const loadKame = () => getJson<KameNow>('/work/api/kame');
-
-const PHASE: Record<string, string> = {
-  focus: 'Focusing',
-  breakPending: 'Break due',
-  break: 'On a break',
-  focusPending: 'Back to focus',
-  paused: 'Paused',
-};
-
-/** The clock, once a second while a block runs. */
-function useNow(on: boolean): number {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    if (!on) return;
-    const t = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(t);
-  }, [on]);
-  return now;
-}
-
-function KamePanel() {
-  const [kame] = useLive(loadKame);
-  const r = kame?.running ?? null;
-  const timing = !!(r?.chimeAt && !r.held);
-  const now = useNow(timing);
-  let face = '—';
-  let part = 0;
-  if (r && r.chimeAt && !r.held) {
-    const left = Math.max(0, r.chimeAt - now);
-    face = `${Math.floor(left / 60000)}:${String(Math.floor((left % 60000) / 1000)).padStart(2, '0')}`;
-    const span = r.chimeAt - r.startedAt;
-    part = span > 0 ? Math.min(100, Math.max(0, ((now - r.startedAt) / span) * 100)) : 0;
-  }
-  const label = !kame ? '' : !kame.connected ? 'Kame is not connected' : kame.error ? kame.error : r ? (r.task || r.project) : 'Nothing running';
-  const day = [...(kame?.protected ?? []).map((p) => ({ name: p.name, at: p.start, to: p.end })), ...(kame?.lightsOut ? [{ name: 'Lights out', at: kame.lightsOut, to: '' }] : [])].sort((a, b) => a.at.localeCompare(b.at));
-  return (
-    <section className={`${c.panel} ${c.kame}`} aria-label="Kame" id="kame">
-      <h2>
-        Kame <em>{r ? (PHASE[r.phase] ?? r.phase) : ''}</em>
-      </h2>
-      <div className={c.dial}>
-        <svg viewBox="0 0 200 200" aria-hidden="true">
-          <circle cx="100" cy="100" r="88" />
-          {part > 0 && <circle className={c.dialOn} cx="100" cy="100" r="88" pathLength="100" strokeDasharray={`${part} 100`} />}
-        </svg>
-        <div>
-          <strong>{face}</strong>
-          <small>{label}</small>
-        </div>
-      </div>
-      <a className={c.button} href="/work/kame/#now">
-        Open Kame
-      </a>
-      <h2 className={c.dayHead}>Your day</h2>
-      <div className={c.day}>
-        {day.length ? (
-          day.map((d) => (
-            <div key={`${d.name}${d.at}`} className={c.dayRow}>
-              <b>{d.name}</b>
-              <i>{d.to ? `${d.at}–${d.to}` : d.at}</i>
-            </div>
-          ))
-        ) : (
-          <p className={c.empty}>{kame?.connected ? 'No hours set in Kame’s Rule.' : ''}</p>
-        )}
-      </div>
-    </section>
+    <a className={c.pcLine} href="/work/board/#rig">
+      <i aria-hidden="true" />
+      The PC needs a look: {flags === 1 ? '1 thing' : `${flags} things`} flagged
+    </a>
   );
 }
 
@@ -372,10 +267,10 @@ function useBoard() {
   return { all, loaded: !!board, reload };
 }
 
-const PANELS = [
-  { id: 'waiting', name: 'Waiting on you' },
-  { id: 'next', name: 'Next steps' },
-  { id: 'kame', name: 'Kame' },
+const PANELS: Array<{ id: Group; name: string; empty: string }> = [
+  { id: 'family', name: 'Family', empty: 'Nothing for the family needs you.' },
+  { id: 'work', name: 'Work', empty: 'Nothing at work needs you.' },
+  { id: 'projects', name: 'Projects', empty: 'No project needs you.' },
 ];
 
 export default function Cockpit() {
@@ -389,6 +284,24 @@ export default function Cockpit() {
     [board],
   );
 
+  const [orders] = useLive(waitingOrders);
+  const [due] = useLive(loadDue);
+  const decisions = useMemo(
+    () =>
+      board.all
+        .filter((i) => i.status === 'Waiting on you')
+        .map((i) => (answered.includes(ref(i)) ? { ...i, status: 'Answered' as const } : i)),
+    [board.all, answered],
+  );
+  const grouped = useMemo(() => {
+    const list = waits(decisions, orders, due);
+    return {
+      family: list.filter((w) => w.group === 'family'),
+      work: list.filter((w) => w.group === 'work'),
+      projects: list.filter((w) => w.group === 'projects'),
+    };
+  }, [decisions, orders, due]);
+
   // The phone's word tabs follow the swipe, and a tab swipes to its panel.
   const strip = useRef<HTMLDivElement>(null);
   const [shown, setShown] = useState(0);
@@ -400,6 +313,7 @@ export default function Cockpit() {
 
   return (
     <div className={c.cockpit}>
+      <PcLine />
       <nav className={c.swipeTabs} aria-label="Today">
         {PANELS.map((p, n) => (
           <button key={p.id} type="button" className={n === shown ? c.swipeOn : undefined} onClick={() => show(n)}>
@@ -408,9 +322,9 @@ export default function Cockpit() {
         ))}
       </nav>
       <div ref={strip} className={c.three} onScroll={onScroll}>
-        <WaitingPanel board={board} answered={answered} onAnswered={onAnswered} />
-        <NextPanel board={board} />
-        <KamePanel />
+        {PANELS.map((p) => (
+          <GroupPanel key={p.id} id={p.id} name={p.name} empty={p.empty} list={grouped[p.id]} loaded={board.loaded} onAnswered={onAnswered} />
+        ))}
       </div>
     </div>
   );

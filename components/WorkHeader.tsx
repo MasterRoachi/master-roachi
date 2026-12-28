@@ -127,14 +127,13 @@ function SideNav({ here, front, counts, onAdd }: { here: ToolKey | null; front: 
         <button type="button" className={styles.add} onClick={onAdd}>
           + Add
         </button>
-        <p className={styles.head}>Family</p>
-        <div className={styles.family}>
+        <nav className={styles.family} aria-label="Family">
           {FAMILY.map((tool) => (
             <a key={tool.key} href={tool.href}>
               {tool.name === 'Family tree' ? 'Tree' : tool.name}
             </a>
           ))}
-        </div>
+        </nav>
       </div>
     </aside>
   );

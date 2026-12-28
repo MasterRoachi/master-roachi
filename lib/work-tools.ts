@@ -245,7 +245,7 @@ WORK_APPS.push({
   tools: [
     { key: 'clients-accounts', href: '/work/clients/', view: 'accounts', name: 'Clients', what: 'Every client, their plan, what they owe and their sites.' },
     { key: 'clients-pipeline', href: '/work/clients/', view: 'pipeline', name: 'Leads', what: 'Prospects, by stage.' },
-    { key: 'clients-money', href: '/work/clients/', view: 'money', name: 'Invoices', what: 'Invoices, quotes, payments, plans and payment links.' },
+    { key: 'clients-money', href: '/work/clients/', view: 'money', name: 'Quotes and invoices', what: 'Quotes, invoices, payments, plans and payment links.' },
     { key: 'shop', href: '/work/shop/', name: 'Shop', what: 'Orders, and what each design is in your own words.' },
   ],
   apis: ['/work/api/version'],
