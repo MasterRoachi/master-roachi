@@ -5,7 +5,7 @@ import Starfield from '@/components/Starfield';
 import PageHeader from '@/components/PageHeader';
 import CyclingQuote from '@/components/CyclingQuote';
 import AboutFacets, { type Facet } from '@/components/AboutFacets';
-import ToolIcons from '@/components/ToolIcons';
+import Link from 'next/link';
 import SocialLinks from '@/components/SocialLinks';
 import { quotes } from '@/lib/quotes';
 import { getOwnProjects, getWriting } from '@/lib/content';
@@ -52,6 +52,35 @@ export default function AboutPage() {
   const projects = getOwnProjects().length;
   const written = getWriting().length;
   const rail = getStore().products.length;
+
+  // Five things he is proud of (his pick, command#92, 28 Dec 2026), where the
+  // tool logos were. The figures come off the site, so they stay true.
+  const proud = [
+    {
+      title: `${runs} games finished to 100%.`,
+      body: `Every achievement, ${perfect.steam.length} on Steam and ${perfect.retro.length} on retro machines.`,
+      href: '/gaming/',
+    },
+    {
+      title: 'Fabled Threads.',
+      body: `${rail} products of original art, printed to order and sent across South Africa.`,
+      href: '/store/',
+    },
+    {
+      title: 'Terrath.',
+      body: 'A whole world: fifteen peoples, an ancient war and four stories set in it.',
+      href: '/projects/terrath/',
+    },
+    {
+      title: 'Shepherds We Shall Be.',
+      body: 'A game about a young shepherd three generations after the world ended, with its art drawn by hand.',
+      href: '/projects/shepherds-we-shall-be/',
+    },
+    {
+      title: 'This site and everything behind it.',
+      body: 'Built and run by one person, from the store to the till.',
+    },
+  ];
 
   const facets: Facet[] = [
     {
@@ -176,8 +205,21 @@ export default function AboutPage() {
         <section className={styles.section}>
           <div className={styles.close}>
             <div className={styles.closeCol}>
-              <p className="eyebrow">Tools</p>
-              <ToolIcons />
+              <p className="eyebrow">Proud of</p>
+              <ol className={styles.proud}>
+                {proud.map((p) => (
+                  <li key={p.title}>
+                    {p.href ? (
+                      <Link href={p.href}>
+                        <b>{p.title}</b>
+                      </Link>
+                    ) : (
+                      <b>{p.title}</b>
+                    )}{' '}
+                    {p.body}
+                  </li>
+                ))}
+              </ol>
             </div>
 
             <div className={styles.closeCol}>

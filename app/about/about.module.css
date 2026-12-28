@@ -97,7 +97,7 @@
   margin-block: clamp(46px, 7vw, 86px);
 }
 
-/* --- tools and contact --------------------------------------------------- */
+/* --- proud of, and contact --------------------------------------------------- */
 
 /* One panel rather than two loose columns, matching the cards above it so the
    page closes on something with edges. */
@@ -128,4 +128,50 @@
 .closeCol > .eyebrow,
 .closeCol > p:first-child {
   margin-bottom: clamp(18px, 2.2vw, 26px);
+}
+
+/* Five things he is proud of: numbered, the name bold and in the accent where
+   it opens a page, the line after it plain. */
+.proud {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: proud;
+}
+
+.proud li {
+  position: relative;
+  padding-left: 2.1em;
+  color: var(--muted);
+  line-height: 1.5;
+  counter-increment: proud;
+}
+
+.proud li::before {
+  content: counter(proud);
+  position: absolute;
+  left: 0;
+  top: 0.1em;
+  width: 1.5em;
+  color: var(--accent-a);
+  font: 700 1.05em/1.4 var(--font-book), serif;
+}
+
+.proud b {
+  color: var(--ink);
+  font-weight: 650;
+}
+
+.proud a {
+  text-decoration: none;
+}
+
+.proud a b {
+  color: color-mix(in oklch, var(--accent-a) 70%, var(--ink));
+}
+
+.proud a:hover b {
+  text-decoration: underline;
 }
