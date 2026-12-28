@@ -1,12 +1,18 @@
 'use client';
 
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useState, type CSSProperties, type FormEvent } from 'react';
+import { GROUP_COLOURS } from '@/lib/work-posters';
+import Deck from '../frame/Deck';
 import ui from '../ui.module.css';
 import styles from './ideas.module.css';
 
-// The ideas, by kind: games, apps, then Terrath. Each can be edited in place
-// or dropped; a dropped idea is hidden and kept (worker/ideas.ts), so the last
-// drop can be brought back. No dates anywhere, by his word.
+// THE IDEAS AS A DECK (his ask of 28 Dec 2026: "the ideas page is boring as
+// hell, and also everything under terrath is a game"). One card in front,
+// flipped like the games (frame/Deck.tsx), with pills for all, games or apps.
+// A Terrath pitch is a game now: it sits with the games, marked Terrath. Each
+// can be edited on its card or dropped; a dropped idea is hidden and kept
+// (worker/ideas.ts), so the last drop can be brought back. No dates anywhere,
+// by his word.
 //
 // A TERRATH PITCH NOT YET CHECKED WITH BJORN shows its title and one line only:
 // the world is Bjorn's, so until he has seen it the page does not show more.
@@ -23,11 +29,27 @@ interface Idea {
   checked: boolean;
 }
 
+// What the form offers. Terrath is kept as its own kind in the store, so the
+// Bjorn rule still knows which pitches are his to see first.
 const KINDS: Array<{ kind: Kind; name: string }> = [
-  { kind: 'game', name: 'Games' },
-  { kind: 'app', name: 'Apps' },
-  { kind: 'terrath', name: 'Terrath' },
+  { kind: 'game', name: 'Game' },
+  { kind: 'terrath', name: 'Game set in Terrath' },
+  { kind: 'app', name: 'App' },
 ];
+
+type Filter = 'all' | 'games' | 'apps';
+const FILTERS: Array<{ id: Filter; name: string }> = [
+  { id: 'all', name: 'All' },
+  { id: 'games', name: 'Games' },
+  { id: 'apps', name: 'Apps' },
+];
+
+const inFilter = (idea: Idea, f: Filter) => f === 'all' || (f === 'apps' ? idea.kind === 'app' : idea.kind !== 'app');
+
+/** The card's colour: the group it would belong to. */
+const colourOf = (kind: Kind) => ({ '--idea': GROUP_COLOURS[kind === 'terrath' ? 'terrath' : kind === 'app' ? 'tools' : 'games'] }) as CSSProperties;
+
+const tagOf = (kind: Kind) => (kind === 'terrath' ? 'Game · Terrath' : kind === 'app' ? 'App' : 'Game');
 
 /** The first sentence, at most one line's worth. */
 function oneLine(text: string): string {
@@ -50,9 +72,7 @@ export default function Ideas() {
   const [ideas, setIdeas] = useState<Idea[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [editing, setEditing] = useState<string | null>(null);
-  // On the phone an idea's buttons show only once it is tapped, so its words
-  // keep the full width (his pick of Cockpit, 27 Dec 2026, command#78).
-  const [chosen, setChosen] = useState<string | null>(null);
+  const [filter, setFilter] = useState<Filter>('all');
   const [adding, setAdding] = useState<Kind | null>(null);
   const [lastDropped, setLastDropped] = useState<Idea | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -93,8 +113,35 @@ export default function Ideas() {
   if (failed && !ideas) return <p className={ui.empty}>The ideas didn’t load. Try again in a moment.</p>;
   if (!ideas) return <p className={ui.empty}>Loading the ideas…</p>;
 
+  const list = ideas.filter((i) => inFilter(i, filter));
+
   return (
     <div className={styles.page}>
+      <div className={styles.bar}>
+        <nav className={ui.tabs} aria-label="Which ideas">
+          {FILTERS.map((f) => (
+            <button
+              key={f.id}
+              type="button"
+              className={ui.tab}
+              aria-pressed={filter === f.id}
+             
+              onClick={() => {
+                setFilter(f.id);
+                setEditing(null);
+              }}
+            >
+              {f.name} <span className={styles.count}>{ideas.filter((i) => inFilter(i, f.id)).length}</span>
+            </button>
+          ))}
+        </nav>
+        {!adding && (
+          <button type="button" className={ui.primary} onClick={() => setAdding(filter === 'apps' ? 'app' : 'game')}>
+            Add an idea
+          </button>
+        )}
+      </div>
+
       {error && <p className={styles.error} role="alert">{error}</p>}
       {lastDropped && (
         <p className={styles.undo}>
@@ -110,71 +157,62 @@ export default function Ideas() {
           </button>
         </p>
       )}
-      {KINDS.map(({ kind, name }) => {
-        const list = ideas.filter((i) => i.kind === kind);
-        return (
-          <section key={kind} className={ui.panel} aria-label={name}>
-            <h2 className={ui.head}>
-              <span>{name}</span>
-              <span>{list.length}</span>
-            </h2>
-            {list.length === 0 && adding !== kind && <p className={ui.empty}>None yet.</p>}
-            <ul className={styles.list}>
-              {list.map((idea) =>
-                editing === idea.key ? (
-                  <li key={idea.key}>
-                    <IdeaForm
-                      idea={idea}
-                      onCancel={() => setEditing(null)}
-                      onSave={async (v) => {
-                        if (await act({ action: 'edit', key: idea.key, ...v })) setEditing(null);
-                      }}
-                    />
-                  </li>
-                ) : (
-                  <li key={idea.key} className={`${styles.idea} ${chosen === idea.key ? styles.ideaOn : ''}`}>
-                    <div className={styles.text} onClick={() => setChosen(chosen === idea.key ? null : idea.key)}>
-                      <p className={styles.title}>{idea.title}</p>
-                      {idea.what && (
-                        <p className={styles.what}>
-                          {idea.kind === 'terrath' && !idea.checked ? oneLine(idea.what) : idea.what}
-                        </p>
-                      )}
-                      <p className={styles.meta}>
-                        {idea.by && idea.by !== 'you' ? `from ${idea.by}` : ''}
-                        {idea.kind === 'terrath' && !idea.checked ? `${idea.by && idea.by !== 'you' ? ' · ' : ''}not yet checked with Bjorn` : ''}
-                      </p>
-                    </div>
-                    <div className={styles.actions}>
-                      <button type="button" className={ui.quiet} onClick={() => setEditing(idea.key)}>
-                        Edit
-                      </button>
-                      <button type="button" className={ui.quiet} onClick={() => void drop(idea)}>
-                        Drop
-                      </button>
-                    </div>
-                  </li>
-                ),
-              )}
-            </ul>
-            {adding === kind ? (
-              <IdeaForm
-                idea={{ key: '', title: '', kind, what: '', by: 'you', checked: true }}
-                onCancel={() => setAdding(null)}
-                onSave={async (v) => {
-                  if (await act({ action: 'add', ...v })) setAdding(null);
-                }}
-              />
-            ) : (
-              <div>
-                <button type="button" className={ui.button} onClick={() => setAdding(kind)}>
-                  {kind === 'terrath' ? 'Add a pitch' : kind === 'app' ? 'Add an app' : 'Add a game'}
-                </button>
-              </div>
-            )}
-          </section>
-        );
-      })}
+
+      {adding && (
+        <section className={ui.panel} aria-label="A new idea">
+          <IdeaForm
+            idea={{ key: '', title: '', kind: adding, what: '', by: 'you', checked: true }}
+            onCancel={() => setAdding(null)}
+            onSave={async (v) => {
+              if (await act({ action: 'add', ...v })) setAdding(null);
+            }}
+          />
+        </section>
+      )}
+
+      {list.length === 0 ? (
+        <p className={ui.empty}>{filter === 'apps' ? 'No app ideas yet.' : filter === 'games' ? 'No game ideas yet.' : 'No ideas yet.'}</p>
+      ) : (
+        <div className={styles.deckWrap}>
+          <Deck
+            key={filter}
+            items={list}
+            keyOf={(i) => i.key}
+            label="idea"
+            render={(idea, front) =>
+              front && editing === idea.key ? (
+                <div className={styles.card} style={colourOf(idea.kind)}>
+                  <IdeaForm
+                    idea={idea}
+                    onCancel={() => setEditing(null)}
+                    onSave={async (v) => {
+                      if (await act({ action: 'edit', key: idea.key, ...v })) setEditing(null);
+                    }}
+                  />
+                </div>
+              ) : (
+                <article className={styles.card} style={colourOf(idea.kind)}>
+                  <p className={styles.tag}>{tagOf(idea.kind)}</p>
+                  <h2 className={styles.title}>{idea.title}</h2>
+                  {idea.what && <p className={styles.what}>{idea.kind === 'terrath' && !idea.checked ? oneLine(idea.what) : idea.what}</p>}
+                  <p className={styles.meta}>
+                    {idea.by && idea.by !== 'you' ? `From ${idea.by}` : ''}
+                    {idea.kind === 'terrath' && !idea.checked ? `${idea.by && idea.by !== 'you' ? ' · ' : ''}Not yet checked with Bjorn` : ''}
+                  </p>
+                  <div className={styles.actions}>
+                    <button type="button" className={ui.button} onClick={() => setEditing(idea.key)} tabIndex={front ? undefined : -1}>
+                      Edit
+                    </button>
+                    <button type="button" className={ui.quiet} onClick={() => void drop(idea)} tabIndex={front ? undefined : -1}>
+                      Drop
+                    </button>
+                  </div>
+                </article>
+              )
+            }
+          />
+        </div>
+      )}
     </div>
   );
 }

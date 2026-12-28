@@ -1,0 +1,144 @@
+/* The deck (Deck.tsx): one card in front, the one before and after fanned out
+   either side, smaller and dimmed, and two more waiting off the edges so every
+   card slides along on a turn. All the cards share one grid cell, so the deck
+   is as tall as its tallest card. A page may set --deck-w. */
+
+.deck {
+  --deck-w: min(100%, 640px);
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+  /* The side cards may run past the page's edge, and fade out before it. */
+  overflow-x: clip;
+  mask-image: linear-gradient(to right, transparent, #000 9%, #000 91%, transparent);
+  padding-block: 6px 2px;
+}
+
+.stage {
+  display: grid;
+  width: var(--deck-w);
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.card {
+  grid-area: 1 / 1;
+  align-self: center;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: oklch(13% 0.012 75);
+  box-shadow: 0 18px 50px oklch(0% 0 0 / 0.55);
+  transition:
+    transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 0.4s ease,
+    filter 0.4s ease;
+  z-index: 3;
+}
+
+.face {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+.card[data-pos='1'],
+.card[data-pos='-1'] {
+  z-index: 2;
+  opacity: 0.6;
+  filter: brightness(0.6) saturate(0.8);
+  cursor: pointer;
+}
+
+.card[data-pos='1'] {
+  transform: translateX(64%) scale(0.78) rotate(3deg);
+}
+
+.card[data-pos='-1'] {
+  transform: translateX(-64%) scale(0.78) rotate(-3deg);
+}
+
+.card[data-pos='1']:hover,
+.card[data-pos='-1']:hover {
+  opacity: 0.85;
+  filter: brightness(0.8);
+}
+
+.card[data-pos='2'],
+.card[data-pos='-2'] {
+  z-index: 1;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.card[data-pos='2'] {
+  transform: translateX(120%) scale(0.6) rotate(6deg);
+}
+
+.card[data-pos='-2'] {
+  transform: translateX(-120%) scale(0.6) rotate(-6deg);
+}
+
+/* A phone: the side cards are slivers at the screen's edges. */
+@media (max-width: 819px) {
+  .stage {
+    width: min(var(--deck-w), calc(100% - 48px));
+  }
+
+  .card[data-pos='1'] {
+    transform: translateX(92%) scale(0.86) rotate(2deg);
+  }
+
+  .card[data-pos='-1'] {
+    transform: translateX(-92%) scale(0.86) rotate(-2deg);
+  }
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.arrow {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  background: oklch(11% 0.01 75 / 0.92);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.arrow:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.arrow svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.counter {
+  min-width: 5.5em;
+  text-align: center;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    transition: none;
+  }
+}

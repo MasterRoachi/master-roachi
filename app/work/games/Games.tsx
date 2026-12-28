@@ -11,7 +11,8 @@ import { plansFor, plansFrom } from '../today/plans';
 import { GROUP_COLOURS, POSTERS, repoName } from '@/lib/work-posters';
 import { mediaUrl, readPage, str, tone, type Page, type View, type ViewItem, type ViewSection } from './model';
 import { Inline, Prose } from './text';
-import { Checklist, SharedFiles, useChecklists } from './Workshop';
+import { Checklist, useChecklists } from './Workshop';
+import Deck from '../frame/Deck';
 import { DocReader, DocShelves, useHasDocs } from './Docs';
 import styles from './games.module.css';
 
@@ -51,10 +52,7 @@ export default function Games() {
   return key ? (
     <Game key={key} gameKey={key} viewId={view} listId={list} docSlug={doc} />
   ) : (
-    <>
-      <GameList />
-      <SharedFiles />
-    </>
+    <GameList />
   );
 }
 
@@ -81,9 +79,10 @@ function GameList() {
 }
 
 /**
- * The games as tiles (his pick of Cockpit, 27 Dec 2026, command#78: "smaller
- * tiles with their own art, the stage, and what waits"). The name is said
- * once, over the picture; a badge says how many of its questions wait on him.
+ * The games as a deck (his ask of 28 Dec 2026: big cards, "like a deck of
+ * cards that you can flip through", with the art fitting). One game in front:
+ * its whole poster over a soft copy of itself, its name and stage, what waits
+ * on him, and a way into its page.
  */
 function GameTiles({ games }: { games: GameEntry[] }) {
   const [board] = useLive(loadBoard);
@@ -95,26 +94,32 @@ function GameTiles({ games }: { games: GameEntry[] }) {
     return out;
   }, [board]);
   return (
-    <ul className={styles.list}>
-      {games.map((game) => {
-        const n = game.repo ? (waits[game.repo.toLowerCase()] ?? 0) : 0;
-        return (
-          <li key={game.key} style={gameStyle(game)}>
-            <Link href={`/work/games/?g=${encodeURIComponent(game.key)}`} className={`${styles.listCard} card-link`}>
-              <Poster game={game} plain />
-              {n > 0 && <em className={styles.waits}>{n === 1 ? '1 waits' : `${n} wait`}</em>}
-              <span className={styles.tileText}>
-                <b>{game.name}</b>
-                <small>
+    <div className={styles.deckWrap}>
+      <Deck
+        items={games}
+        keyOf={(g) => g.key}
+        label="game"
+        render={(game, front) => {
+          const n = game.repo ? (waits[game.repo.toLowerCase()] ?? 0) : 0;
+          return (
+            <div className={styles.deckCard} style={gameStyle(game)}>
+              <Poster game={game} hero={front} />
+              {n > 0 && <em className={styles.waits}>{n === 1 ? '1 waits on you' : `${n} wait on you`}</em>}
+              <div className={styles.deckText}>
+                <h2>{game.name}</h2>
+                <p>
                   {game.state && game.state !== 'active' ? `${game.state} · ` : ''}
-                  {game.premise ? game.premise.replace(/\[([^\]]+)\]\([^)\s]+\)/g, '$1') : `page from ${ago(game.generatedAt)}`}
-                </small>
-              </span>
-            </Link>
-          </li>
-        );
-      })}
-    </ul>
+                  {game.premise ? game.premise.replace(/\[([^\]]+)\]\([^)\s]+\)/g, '$1') : `Page from ${ago(game.generatedAt)}`}
+                </p>
+                <Link href={`/work/games/?g=${encodeURIComponent(game.key)}`} className={styles.deckOpen} tabIndex={front ? undefined : -1}>
+                  Open
+                </Link>
+              </div>
+            </div>
+          );
+        }}
+      />
+    </div>
   );
 }
 

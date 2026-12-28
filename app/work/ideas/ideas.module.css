@@ -5,45 +5,64 @@
   padding-block: 0.5rem 2rem;
 }
 
-.list {
-  list-style: none;
+/* The pills, and Add an idea on the right; they wrap on a phone. */
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.count {
+  opacity: 0.7;
+  font-variant-numeric: tabular-nums;
+}
+
+.deckWrap > div {
+  --deck-w: min(100%, 600px);
+}
+
+/* One idea's card: a band of its group's colour along the top, the name set
+   large, then what it is. */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 300px;
+  padding: 30px 30px 24px;
+  background:
+    radial-gradient(ellipse 120% 70% at 50% -10%, color-mix(in oklch, var(--idea) 34%, transparent), transparent 70%),
+    oklch(13% 0.012 75);
+  border-top: 4px solid var(--idea);
+}
+
+.tag {
   margin: 0;
-  padding: 0;
-}
-
-/* Rows inside a card are split by hairlines (DESIGN.md). */
-.idea {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 0.75rem;
-  align-items: start;
-  padding: 0.75rem 0.25rem;
-}
-
-.list > li + li {
-  border-top: 1px solid var(--line);
-}
-
-.text {
-  display: grid;
-  gap: 0.2rem;
-  min-width: 0;
+  align-self: flex-start;
+  padding: 3px 12px;
+  border-radius: 99px;
+  background: color-mix(in oklch, var(--idea) 30%, oklch(13% 0.012 75));
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 650;
 }
 
 .title {
   margin: 0;
-  font-weight: 700;
+  font: 600 clamp(30px, 4.2vw, 42px) / 1.05 var(--font-book), serif;
 }
 
 .what {
   margin: 0;
-  color: var(--muted);
-  line-height: 1.45;
+  color: oklch(88% 0.01 80);
+  font-size: 17px;
+  line-height: 1.55;
 }
 
 .meta {
   margin: 0;
-  font-size: 0.8rem;
+  font-size: 0.85rem;
   color: var(--muted);
 }
 
@@ -56,32 +75,19 @@
   gap: 0.5rem;
   align-items: center;
   flex-wrap: wrap;
+  margin-top: auto;
+  padding-top: 8px;
 }
 
-/* The phone: the words take the whole width, and the buttons come under
-   them only for the idea tapped. */
 @media (max-width: 819px) {
-  .idea {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .text {
-    cursor: pointer;
-  }
-
-  .actions {
-    display: none;
-  }
-
-  .ideaOn .actions {
-    display: flex;
+  .card {
+    padding: 24px 20px 20px;
   }
 }
 
 .form {
   display: grid;
   gap: 0.6rem;
-  padding: 0.75rem 0.25rem;
 }
 
 .check {

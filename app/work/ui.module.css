@@ -294,6 +294,7 @@ li:has(> .rowOn) + li > .row {
 }
 
 .tab[aria-selected='true'],
+.tab[aria-pressed='true'],
 .tab[aria-current='page'] {
   background: var(--accent);
   border-color: var(--accent);
