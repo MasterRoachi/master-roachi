@@ -50,10 +50,10 @@ function pieceTile(src: string | null): string | undefined {
 const ACCENT = 'oklch(72% 0.26 350)';
 const ACCENT_2 = 'oklch(80% 0.14 230)';
 
-// The drawing the page opens on. Wide, so it fills the first screen; any
-// artwork can stand here, and the first one with a picture does if this one
-// is ever taken down.
-const HERO_PIECE = 'elderstone-shrine';
+// The drawing the page opens on (his choice, 28 Dec 2026), shown whole beside
+// the words rather than under them. Any artwork can stand here, and the first
+// one with a picture does if this one is ever taken down.
+const HERO_PIECE = 'amuru-warrior';
 
 // How many products the page picks out, in his order (/work/shop).
 const PICKS = 6;
@@ -73,17 +73,22 @@ export default function StorePage() {
   const hero =
     pieces.find((p) => p.piece.id === HERO_PIECE && p.image) ?? pieces.find((p) => p.image) ?? null;
 
-  // His shelves, in his order, each with its first product's picture.
+  // His shelves, in his order, each with a picture of a different drawing:
+  // the first product on the shelf whose artwork no earlier tile has shown.
+  const shownOnTiles = new Set<string>();
   const kinds = storeKinds().map((kind) => {
     const items = productsInKind(kind.id);
-    return { kind, count: items.length, image: items[0] ? productImage(items[0]) : null };
+    const pick = items.find((p) => !shownOnTiles.has(pieceOf(p)?.id ?? `product-${p.id}`)) ?? items[0];
+    if (pick) shownOnTiles.add(pieceOf(pick)?.id ?? `product-${pick.id}`);
+    return { kind, count: items.length, image: pick ? productImage(pick) : null };
   });
 
   // A spread, not the newest run: his order puts the latest sync first, which
   // is often six things with one drawing on. So one per artwork, and no kind
   // twice until every kind has had a turn.
   const picks: typeof products = [];
-  const seenPiece = new Set<string>();
+  // The drawing at the top is already on show, so none of its products here.
+  const seenPiece = new Set<string>(hero ? [hero.piece.id] : []);
   const seenKind = new Set<string>();
   for (const pass of [true, false]) {
     for (const p of products) {
@@ -136,7 +141,7 @@ export default function StorePage() {
             <p className={styles.heroEyebrow}>{site.store.name}</p>
             <h1 className={styles.heroTitle}>Original art by Timon, printed to order.</h1>
             <p className={styles.heroLede}>
-              {artworkCount} of his drawings on tees, hoodies, prints, desk mats and more:{' '}
+              {artworkCount} original drawings on tees, hoodies, prints, desk mats and more:{' '}
               {products.length} things in all.
             </p>
             <div className={styles.heroActions}>

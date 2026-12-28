@@ -349,41 +349,32 @@ a.product:hover .art img {
 
 /* --- the store page's opening (since 28 Dec 2026) ------------------------ */
 
-/* One artwork across the top, the words over its lower edge. The store's own
-   ground and halftone stay all round it; only the picture is new. */
+/* One artwork at the top, shown whole: the words sit beside it on a wide
+   screen and under it on a phone, never over the drawing, so nothing needs a
+   shade behind it. The store's own ground and halftone stay all round. */
 .hero {
-  position: relative;
-  overflow: hidden;
-  min-height: clamp(460px, 62vw, 640px);
+  display: grid;
+  gap: clamp(18px, 3vw, 44px);
+  align-items: center;
   margin: clamp(20px, 3vw, 36px) 0 clamp(18px, 2.4vw, 28px);
-  border-radius: 18px;
-  border: 1px solid color-mix(in oklch, var(--accent-a) 24%, var(--line));
-  display: flex;
-  align-items: flex-end;
-  background: oklch(15% 0.01 340);
+}
+
+@media (min-width: 900px) {
+  .hero {
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  }
 }
 
 .heroArt {
-  position: absolute;
-  inset: 0;
+  display: block;
   width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-/* Darkens the bottom of the picture only as far as the words need. */
-.hero::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(to top, oklch(12% 0.01 340 / 0.94) 10%, oklch(12% 0.01 340 / 0.45) 55%, transparent 85%);
+  height: auto;
+  border-radius: 18px;
+  border: 1px solid color-mix(in oklch, var(--accent-a) 24%, var(--line));
 }
 
 .heroBody {
-  position: relative;
-  z-index: 1;
-  max-width: 46rem;
-  padding: clamp(22px, 4.5vw, 56px);
+  min-width: 0;
 }
 
 .heroEyebrow {
@@ -394,7 +385,7 @@ a.product:hover .art img {
 
 .heroTitle {
   margin: 0;
-  font-size: clamp(2.3rem, 6vw, 4.6rem);
+  font-size: clamp(2.2rem, 4.4vw, 3.6rem);
   line-height: 1;
   letter-spacing: -0.02em;
 }
