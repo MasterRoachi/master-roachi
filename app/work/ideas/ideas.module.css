@@ -37,6 +37,22 @@
   border-top: 4px solid var(--idea);
 }
 
+/* The idea's picture runs to the card's edges, above the words. */
+.picture {
+  display: block;
+  width: calc(100% + 60px);
+  margin: -30px -30px 4px;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+@media (max-width: 819px) {
+  .picture {
+    width: calc(100% + 40px);
+    margin: -24px -20px 2px;
+  }
+}
+
 .tag {
   margin: 0;
   align-self: flex-start;

@@ -19,6 +19,8 @@ export interface Idea {
   what: string | null;
   by: string | null;
   checked: boolean;
+  /** The picture's key in the private media bucket, or null (migration 0046). */
+  picture: string | null;
 }
 
 const MAX_SEED = 500;
@@ -88,8 +90,8 @@ export async function ideasApi(request: Request, db: D1Database | undefined): Pr
   if (!db) return json({ configured: false, ideas: [] }, 200);
   if (request.method === 'GET') {
     const { results } = await db
-      .prepare('SELECT key, title, kind, what, by, checked FROM ideas WHERE dropped = 0 ORDER BY position, key')
-      .all<{ key: string; title: string; kind: IdeaKind; what: string | null; by: string | null; checked: number }>();
+      .prepare('SELECT key, title, kind, what, by, checked, picture FROM ideas WHERE dropped = 0 ORDER BY position, key')
+      .all<{ key: string; title: string; kind: IdeaKind; what: string | null; by: string | null; checked: number; picture: string | null }>();
     const dropped = await db.prepare('SELECT COUNT(*) AS n FROM ideas WHERE dropped = 1').first<{ n: number }>();
     return json({ ideas: results.map((r) => ({ ...r, checked: r.checked === 1 })), dropped: dropped?.n ?? 0 }, 200);
   }

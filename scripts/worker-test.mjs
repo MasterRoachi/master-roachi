@@ -279,6 +279,7 @@ function sqliteD1() {
   sqlite.exec(fs.readFileSync('migrations/0042_reading_now.sql', 'utf8'));
   sqlite.exec(fs.readFileSync('migrations/0043_order_sale_reports.sql', 'utf8'));
   sqlite.exec(fs.readFileSync('migrations/0044_ideas.sql', 'utf8'));
+  sqlite.exec(fs.readFileSync('migrations/0046_idea_pictures.sql', 'utf8'));
   const d1 = {
     sqlite,
     broken: false,

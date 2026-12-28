@@ -27,6 +27,8 @@ interface Idea {
   what: string | null;
   by: string | null;
   checked: boolean;
+  /** Its picture's key in the private bucket ("<hash>.l.webp"), or null. */
+  picture?: string | null;
 }
 
 // What the form offers. Terrath is kept as its own kind in the store, so the
@@ -192,6 +194,9 @@ export default function Ideas() {
                 </div>
               ) : (
                 <article className={styles.card} style={colourOf(idea.kind)}>
+                  {idea.picture && (idea.kind !== 'terrath' || idea.checked) && (
+                    <img className={styles.picture} src={`/work/api/game-media?k=${encodeURIComponent(idea.picture)}`} alt="" loading={front ? 'eager' : 'lazy'} decoding="async" />
+                  )}
                   <p className={styles.tag}>{tagOf(idea.kind)}</p>
                   <h2 className={styles.title}>{idea.title}</h2>
                   {idea.what && <p className={styles.what}>{idea.kind === 'terrath' && !idea.checked ? oneLine(idea.what) : idea.what}</p>}
