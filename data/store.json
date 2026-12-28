@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-11-17T13:02:06.924Z",
+  "fetchedAt": "2026-12-28T11:58:42.236Z",
   "store": null,
   "products": [
     {
@@ -1195,7 +1195,7 @@
         "spec": [
           "100% certified organic cotton 3/1 twill",
           "Fabric weight: 8 oz/yd² (272 g/m²)",
-          "Dimensions: 16″ × 14 ½″ × 5″ (40.6 cm × 35.6 cm × 12.7 cm)",
+          "Dimensions: 16″ × 14 ½″ × 5″ (40.6 cm × 36.83 cm × 12.7 cm)",
           "Weight limit: 30 lbs (13.6 kg)",
           "1″ (2.5 cm) wide dual straps, 24.5″ (62.2 cm) length",
           "Open main compartment",
@@ -1515,7 +1515,7 @@
           "color": "White",
           "amount": 24,
           "currency": "USD",
-          "available": true
+          "available": false
         }
       ],
       "print": {
@@ -3156,7 +3156,7 @@
         "spec": [
           "100% certified organic cotton 3/1 twill",
           "Fabric weight: 8 oz/yd² (272 g/m²)",
-          "Dimensions: 16″ × 14 ½″ × 5″ (40.6 cm × 35.6 cm × 12.7 cm)",
+          "Dimensions: 16″ × 14 ½″ × 5″ (40.6 cm × 36.83 cm × 12.7 cm)",
           "Weight limit: 30 lbs (13.6 kg)",
           "1″ (2.5 cm) wide dual straps, 24.5″ (62.2 cm) length",
           "Open main compartment",
@@ -3476,7 +3476,7 @@
           "color": "White",
           "amount": 24,
           "currency": "USD",
-          "available": true
+          "available": false
         }
       ],
       "print": {
@@ -6440,7 +6440,7 @@
           "color": "White",
           "amount": 24,
           "currency": "USD",
-          "available": true
+          "available": false
         }
       ],
       "print": {
@@ -8205,7 +8205,7 @@
           "color": "White",
           "amount": 24,
           "currency": "USD",
-          "available": true
+          "available": false
         }
       ],
       "print": {
@@ -9206,8 +9206,8 @@
         "title": "Laptop Sleeve",
         "spec": [
           "100% neoprene",
-          "13″ sleeve weight: 6.49 oz (220 g)",
-          "15″ sleeve weight: 8.8 oz (250 g)",
+          "113″ sleeve weight: 7.39oz (209.5g)",
+          "15″ sleeve weight: 9.14oz (259g)",
           "Lightweight and resistant to water, oil, and heat",
           "Snug fit",
           "Faux fur interior lining",
@@ -11900,7 +11900,7 @@
           "color": "White",
           "amount": 24,
           "currency": "USD",
-          "available": true
+          "available": false
         }
       ],
       "print": {
@@ -13270,7 +13270,7 @@
           "color": "White",
           "amount": 24,
           "currency": "USD",
-          "available": true
+          "available": false
         }
       ],
       "print": {
@@ -15274,7 +15274,7 @@
           "color": "White",
           "amount": 24,
           "currency": "USD",
-          "available": true
+          "available": false
         }
       ],
       "print": {
@@ -16969,7 +16969,7 @@
           "color": "White",
           "amount": 24,
           "currency": "USD",
-          "available": true
+          "available": false
         }
       ],
       "print": {
@@ -19031,7 +19031,7 @@
           "color": "White",
           "amount": 24,
           "currency": "USD",
-          "available": true
+          "available": false
         }
       ],
       "print": {
@@ -21014,7 +21014,7 @@
           "color": "White",
           "amount": 24,
           "currency": "USD",
-          "available": true
+          "available": false
         }
       ],
       "print": {
@@ -22805,7 +22805,7 @@
         "spec": [
           "100% certified organic cotton 3/1 twill",
           "Fabric weight: 8 oz/yd² (272 g/m²)",
-          "Dimensions: 16″ × 14 ½″ × 5″ (40.6 cm × 35.6 cm × 12.7 cm)",
+          "Dimensions: 16″ × 14 ½″ × 5″ (40.6 cm × 36.83 cm × 12.7 cm)",
           "Weight limit: 30 lbs (13.6 kg)",
           "1″ (2.5 cm) wide dual straps, 24.5″ (62.2 cm) length",
           "Open main compartment",
@@ -23993,7 +23993,7 @@
           "color": "White",
           "amount": 24,
           "currency": "USD",
-          "available": true
+          "available": false
         }
       ],
       "print": {
