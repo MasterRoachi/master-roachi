@@ -110,8 +110,8 @@ off.
   (command#34) from `state.json`, carried by the repos feed; since gate-ci
   (command#35) that is the rig's own run on the latest pushed commit.
 - **Store:** live, with checkout at the one till (pay.masterroachi.com),
-  Printful sync and orders redacted after 30 days. No real order has gone
-  through end to end yet (command#24).
+  Printful sync and orders redacted after 30 days. A real order works
+  end to end (Master Roachi, 27 Dec 2026; command#24, closed).
 - **Public pages:** live. Writing is scaffolding only (four articles are
   command#20). Since 28 Dec 2026: Foundations opens with a door to
   Orthobro, /projects leads with three (Shepherds, Terrath, Fabled Threads),
@@ -143,9 +143,7 @@ The store (command#18, #19, #86), the games and Terrath wait until 1 Jan
 
 ## Waiting on him
 
-- command#21: the artist's store calls and the R2 public URL.
 - command#22: the site audit's findings 11, 12 and 13.
-- command#24: the first real order, end to end.
 - command#77's last part: delete learn.'s old path-scoped Access app for
   /share/ohana in Zero Trust (until then it answers 403).
 - Also his alone: `npm run github-auth` when that token lapses.
