@@ -368,6 +368,7 @@ with RPC, each on a `Today` entrypoint whose contract is `worker/today-rpc.ts`
 | `CLIENTS_DUE` | `work-clients` (also `unpaid()`, counts and a link only, since 26 Dec 2026) | Sigma-T4 |
 | `CLIENTS` | `work-clients`, entrypoint `Inside`: everything under work.'s /work/clients/ but Work's own page there (26 Dec 2026) | Sigma-T4 |
 | `OHANA_DUE` | `ohana` (also `notify(text, url)`, its web push) | Homie |
+| `TEACHING` | `ohana`, entrypoint `Teaching` (`read()`: students, classes, next payment; `worker/teaching-rpc.ts`), for `/work/teaching/`; deploy Ohana first | Homie |
 | `KAME` | `kame`, entrypoint `Inside`: everything under work.'s /work/kame/ but Work's own page there, the framed app at /work/kame/app/ above all | Homie |
 | `KAME_TODAY` | `kame`, entrypoint `Today`: `now()`, the running block and today's protected hours, read by `/work/api/kame` | Homie |
 

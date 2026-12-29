@@ -18,6 +18,8 @@ import { secured } from './security-headers';
 import { sketchesApi } from './sketches';
 import { DRAFTED, listDrafts, readDraft, savePost, withDrafts } from './drafts';
 import { ideasApi } from './ideas';
+import { teachingApi } from './teaching';
+import type { TeachingRpc } from './teaching-rpc';
 import {
   fetchCatalogue,
   listCatalogue,
@@ -247,6 +249,8 @@ interface Env {
    */
   CLIENTS_DUE?: ClientsRpc;
   OHANA_DUE?: OhanaRpc;
+  /** Ohana's students, their classes and payments, for the Teaching page (worker/teaching-rpc.ts). */
+  TEACHING?: TeachingRpc;
   /** The family tree's Today entrypoint (engelbrecht), once Homie deploys it: family answers waiting. */
   FAMILY?: FamilyRpc;
 
@@ -1777,6 +1781,18 @@ async function handle(request: Request, env: Env): Promise<Response> {
       const origin = request.headers.get('origin');
       if (request.method !== 'GET' && origin && origin !== `https://${url.hostname}` && !isLocal(url.hostname)) return json({ error: 'Not from here' }, 403);
       return ideasApi(request, env.DB);
+    }
+
+    // The Teaching page (worker/teaching.ts, 29 Dec 2026). Children's names and
+    // work: a write needs the Access token verified, and nothing is logged.
+    if (route === '/work/api/teaching') {
+      const may = request.method === 'GET' ? privateAllowed : writeAllowed;
+      if (!(await may(request, url, env))) return env.ASSETS.fetch(request);
+      try {
+        return await teachingApi(request, env.DB, env.TEACHING);
+      } catch {
+        return json({ error: 'Something went wrong. Try again in a moment.' }, 500);
+      }
     }
 
     // What Kame is timing now, and today's protected hours, for Today.

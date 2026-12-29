@@ -46,6 +46,16 @@ execFileSync(
 const orderWaitingLib = await import(pathToFileURL(waitingBundle).href);
 
 
+// The Teaching page's exercises and which lesson a class has (lib/teaching.ts).
+const teachingBundle = path.join(os.tmpdir(), 'master-roachi-teaching-bundle.mjs');
+execFileSync(
+  'npx',
+  ['esbuild', 'lib/teaching.ts', '--bundle', '--format=esm', '--platform=neutral', `--outfile=${teachingBundle}`],
+  { stdio: 'pipe', shell: true },
+);
+const teachingLib = await import(pathToFileURL(teachingBundle).href);
+
+
 // monthDays decides how many columns a month has, and gets February wrong once
 // every four years if it is done with a table of month lengths.
 const dbBundle = path.join(os.tmpdir(), 'master-roachi-db-bundle.mjs');
@@ -281,6 +291,7 @@ function sqliteD1() {
   sqlite.exec(fs.readFileSync('migrations/0044_ideas.sql', 'utf8'));
   sqlite.exec(fs.readFileSync('migrations/0046_idea_pictures.sql', 'utf8'));
   sqlite.exec(fs.readFileSync('migrations/0047_drafts.sql', 'utf8'));
+  sqlite.exec(fs.readFileSync('migrations/0048_teaching.sql', 'utf8'));
   const d1 = {
     sqlite,
     broken: false,
@@ -3744,6 +3755,65 @@ check('other paths hit ASSETS', (await res.text()) === '404 page', '');
   r = await worker.fetch(new Request('https://masterroachi.com/api/reading'), wEnv);
   got = await r.json();
   check('reading api: an empty list empties it', got.books.length === 0, JSON.stringify(got));
+  // The Teaching page (29 Dec 2026). The students here are invented.
+  {
+    const t = teachingLib;
+    const reads = (kind, body) => t.readExercise(kind, body);
+    check('teaching: a quiz reads, with its right answer', reads('choice', 'Two and two?\n- 3\n+ 4\n\nUp?\n+ yes\n- no').questions?.[0].answers[1].right === true);
+    check('teaching: a quiz with no right answer is refused', 'error' in reads('choice', 'Two and two?\n- 3\n- 5'));
+    check('teaching: a gap takes more than one answer', JSON.stringify(reads('gap', 'A [big|large] dog.').lines?.[0]) === JSON.stringify({ before: 'A ', answers: ['big', 'large'], after: ' dog.' }));
+    check('teaching: a sentence with no gap is refused', 'error' in reads('gap', 'A big dog.'));
+    check('teaching: writing keeps its limits out of the task', JSON.stringify(reads('write', 'Tell a story.\nwords: 50\nminutes: 5')) === JSON.stringify({ kind: 'write', task: 'Tell a story.', minutes: 5, words: 50 }));
+    check('teaching: a typed answer forgives case, spaces and a curly quote', t.sameWords(' They\u2019re  ', "they're") && !t.sameWords('', '') && !t.sameWords('its', "it's"));
+    check('teaching: mixed never comes back as it was', JSON.stringify(t.mixed(['a', 'b', 'c'], () => 0.999)) !== JSON.stringify(['a', 'b', 'c']));
+    check('teaching: a step gives its minutes', t.stepTime('5 min, warm up: he retells').minutes === 5 && t.stepTime('5 min, warm up: he retells').text === 'Warm up: he retells' && t.stepTime('Read').minutes === null);
+    const taken = t.lessonsTaken([{ id: 'a', status: 'held' }, { id: 'b', status: 'skipped' }, { id: 'c', status: 'held' }, { id: 'd', status: 'held' }, { id: 'e', status: 'open' }], new Set(['c']));
+    check('teaching: a skipped class and an unfinished lesson move nothing on', taken.next === 2 && taken.of.get('c') === 1 && taken.of.get('d') === 1 && !taken.of.has('b') && !taken.of.has('e'), JSON.stringify([...taken.of, taken.next]));
+
+    const tdb = sqliteD1();
+    tdb.sqlite.exec(`INSERT INTO teaching_plans (student, aim, notes) VALUES ('st-1', 'Write well', '["Ask"]');
+      INSERT INTO teaching_lessons (id, student, position, title, steps) VALUES ('l1', 'st-1', 1, 'First', '["5 min: read"]'), ('l2', 'st-1', 2, 'Second', '[]')`);
+    const pupil = { id: 'st-1', name: 'Pip', every: 10, held: 1, used: 1, payment: { kind: 'lot', due: null, classes: 9, cents: null, currency: 'USD' }, classes: [{ id: 'cal-1', date: '2026-01-05', starts: null, status: 'held' }], upcoming: [{ date: '2026-01-12', starts: null }] };
+    const tEnv = { ...wEnv, DB: tdb, TEACHING: { read: async () => ({ students: [pupil] }) } };
+    const call = (body, e = tEnv, headers = {}) => worker.fetch(new Request('http://localhost/work/api/teaching', body ? { method: 'POST', headers: { 'content-type': 'application/json', ...headers }, body: JSON.stringify(body) } : {}), e);
+    let r = await call();
+    let got = await r.json();
+    check('teaching api: the plan and Ohana\u2019s student come together, not stored by any cache', r.status === 200 && got.ohana === true && got.students[0].name === 'Pip' && got.plans[0].lessons[0].steps[0] === '5 min: read' && r.headers.get('cache-control') === 'no-store', JSON.stringify(got).slice(0, 200));
+    for (const [what, TEACHING] of [['not bound', undefined], ['failing', { read: async () => { throw new Error('x'); } }], ['answering wrongly', { read: async () => ({ students: [{ ...pupil, held: -1 }] }) }]]) {
+      got = await (await call(null, { ...tEnv, TEACHING })).json();
+      check(`teaching api: with Ohana ${what}, it is said and the lessons still come`, got.ohana === false && got.students.length === 0 && got.plans[0].lessons.length === 2);
+    }
+    r = await call({ action: 'note', student: 'st-1', class_id: 'cal-1', did: 'Read', homework: 'Write', next: '', again: true });
+    await call({ action: 'note', student: 'st-1', class_id: 'cal-1', did: 'Read more', homework: '', next: '', again: false });
+    got = await (await call()).json();
+    check('teaching api: a class has one note, the last one saved', r.status === 200 && got.plans[0].done.length === 1 && got.plans[0].done[0].did === 'Read more' && got.plans[0].done[0].again === false);
+    check('teaching api: a note too long is refused, never cut', (await call({ action: 'note', student: 'st-1', class_id: 'cal-1', did: 'x'.repeat(4001) })).status === 400);
+    check('teaching api: a note for nobody is refused', (await call({ action: 'note', student: 'st-9', class_id: 'cal-1', did: 'x' })).status === 400);
+    r = await call({ action: 'lesson', id: 'l2', title: 'Second, changed', text: 'About', steps: ['One', '', 'Two'] });
+    got = await (await call()).json();
+    check('teaching api: a lesson is edited, its empty lines dropped', r.status === 200 && got.plans[0].lessons[1].title === 'Second, changed' && got.plans[0].lessons[1].steps.length === 2);
+    r = await call({ action: 'exercise', student: 'st-1', lesson: 'l1', kind: 'choice', title: 'Quiz', body: 'Two?\n- 1' });
+    check('teaching api: an exercise that can\u2019t be read is refused in plain words', r.status === 400 && /right one/.test((await r.json()).error));
+    const made = (await (await call({ action: 'exercise', student: 'st-1', lesson: 'l1', kind: 'choice', title: 'Quiz', body: 'Two?\n- 1\n+ 2' })).json()).saved;
+    check('teaching api: an exercise for a lesson that isn\u2019t theirs is refused', (await call({ action: 'exercise', student: 'st-1', lesson: 'nope', kind: 'choice', title: 'Quiz', body: 'Two?\n- 1\n+ 2' })).status === 404);
+    await call({ action: 'result', id: 'r1', student: 'st-1', exercise: made, score: 1, of: 1, text: '' });
+    await call({ action: 'result', id: 'r1', student: 'st-1', exercise: made, score: 1, of: 1, text: '' });
+    check('teaching api: a score above its total is refused', (await call({ action: 'result', id: 'r2', student: 'st-1', exercise: made, score: 2, of: 1 })).status === 400);
+    await call({ action: 'drop', id: made });
+    got = await (await call()).json();
+    check('teaching api: a result sent twice is one, and outlives its exercise', got.plans[0].results.length === 1 && got.plans[0].exercises.length === 0);
+    await call({ action: 'restore', id: made });
+    await call({ action: 'forget', id: 'r1' });
+    got = await (await call()).json();
+    check('teaching api: an exercise comes back, a result can go', got.plans[0].exercises.length === 1 && got.plans[0].results.length === 0);
+    const out = (init) => worker.fetch(new Request('https://work.masterroachi.com/work/api/teaching', init), tEnv);
+    check('teaching api: signed out, there is nothing there', (await out({})).status === 404 && !(await (await out({})).text()).includes('Pip'));
+    const before = tdb.sqlite.prepare('SELECT did FROM teaching_notes').get().did;
+    await out({ method: 'POST', headers: { 'cf-access-jwt-assertion': 'stub-jwt', origin: 'https://evil.example' }, body: JSON.stringify({ action: 'note', student: 'st-1', class_id: 'cal-1', did: 'theirs' }) });
+    check('teaching api: a write from elsewhere changes nothing', tdb.sqlite.prepare('SELECT did FROM teaching_notes').get().did === before);
+    check('teaching: wrangler.jsonc binds Ohana\u2019s Teaching entrypoint', /"TEACHING", "service": "ohana", "entrypoint": "Teaching"/.test(fs.readFileSync('wrangler.jsonc', 'utf8')));
+  }
+
   // The ideas page (25 Dec 2026): seeded once from the rig, then kept on the page.
   {
     const seed = (generated_at, items) => ({ feed: 'ideas', version: 1, generated_at, host: 'rig', items });

@@ -64,6 +64,7 @@ export type WorkAppKey = 'admin' | 'learn' | 'tools' | 'kame' | 'work' | 'family
 
 export type ToolKey =
   | 'shop'
+  | 'teaching'
   | 'projects'
   | 'writing'
   | 'clients-accounts'
@@ -249,7 +250,7 @@ WORK_APPS.push({
 WORK_APPS.push({
   key: 'work',
   name: 'Work',
-  what: 'The business: clients, leads, invoices and the shop.',
+  what: 'The business: clients, leads, invoices, the shop and teaching.',
   legacyHost: null,
   mark: 'admin',
   accent: 'oklch(82% 0.16 85)',
@@ -258,8 +259,9 @@ WORK_APPS.push({
     { key: 'clients-pipeline', href: '/work/clients/', view: 'pipeline', name: 'Leads', what: 'Prospects, by stage.' },
     { key: 'clients-money', href: '/work/clients/', view: 'money', name: 'Quotes and invoices', what: 'Quotes, invoices, payments, plans and payment links.' },
     { key: 'shop', href: '/work/shop/', name: 'Shop', what: 'Orders, and what each design is in your own words.' },
+    { key: 'teaching', href: '/work/teaching/', name: 'Teaching', what: 'Each student’s lessons, exercises and progress.' },
   ],
-  apis: ['/work/api/version'],
+  apis: ['/work/api/version', '/work/api/teaching'],
 });
 
 // Family: his and his wife's own apps, each on its own address, so plain

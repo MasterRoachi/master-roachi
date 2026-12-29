@@ -93,6 +93,14 @@ const TOOLS: Record<ToolKey, React.ReactNode> = {
       <path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z" />
     </>
   ),
+  // Teaching: a board on its stand, a line written on it.
+  teaching: (
+    <>
+      <path d="M3 4.5h18M4.5 4.5v10.5h15V4.5" />
+      <path d="M8 11.5l2.5-3 2.5 2 3-3" />
+      <path d="M12 15v2.5M12 17l-3.5 4M12 17l3.5 4" />
+    </>
+  ),
   // Ideas: a light bulb.
   ideas: (
     <>

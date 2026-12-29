@@ -24,7 +24,7 @@ off.
 - **work.masterroachi.com** is his private back office behind Cloudflare
   Access. The menu, his yes of 26 Dec 2026: Today; Kame (Now, Tasks,
   Review, Rule, framed at /work/kame/); Work (Clients, Leads and Invoices,
-  the CRM framed at /work/clients/, and Shop); Family (Ohana, the Library and
+  the CRM framed at /work/clients/, Shop and Teaching); Family (Ohana, the Library and
   the family tree, their own apps); Projects (Games with each game, Ideas, Site pages,
   Writing). Issues group the same way: work, family, then Projects' games,
   terrath, orthodox, site, tools and pc. admin., learn. and tools. 301 to
@@ -42,6 +42,12 @@ off.
   when something is wrong. Projects and PC (`/work/board/`) went on 28 Dec
   2026 with its rail and drawers; it and the other old addresses forward to
   Today (`worker/apps.ts`).
+- **Teaching** (`/work/teaching/`, his word, 29 Dec 2026): each student's
+  next lesson with timed steps, exercises that go full screen, the full plan,
+  a note a class, and progress. Lessons, notes and exercises are in D1 (0048),
+  loaded from outside this repo; names, held classes and payments are Ohana's,
+  read live (`worker/teaching.ts`), and a class marked held there moves the
+  lesson on. No student is ever named in this repo.
 - **Search** (28 Dec 2026): one box, from the menu's button, the phone's
   title line, `/` or Ctrl+K (`components/WorkSearch.tsx`). It finds pages,
   projects, open issues, game documents, ideas and commands

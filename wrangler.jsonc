@@ -190,6 +190,8 @@
 		{ "binding": "TILL", "service": "work-clients-public", "entrypoint": "Till" },
 		{ "binding": "CLIENTS_DUE", "service": "work-clients", "entrypoint": "Today" },
 		{ "binding": "OHANA_DUE", "service": "ohana", "entrypoint": "Today" },
+		// Teaching (29 Dec 2026): the students, their classes and payments (worker/teaching-rpc.ts).
+		{ "binding": "TEACHING", "service": "ohana", "entrypoint": "Teaching" },
 		// Kame inside Work (25 Dec 2026): /work/kame/ goes to Inside, Today asks Today.
 		{ "binding": "KAME", "service": "kame", "entrypoint": "Inside" },
 		{ "binding": "KAME_TODAY", "service": "kame", "entrypoint": "Today" },
