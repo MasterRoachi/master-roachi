@@ -12,10 +12,11 @@ import {
   writeFile,
   writeFiles,
 } from './github';
-import { collectionFor, newPath, pathAllowed, setDraft } from '../lib/collections';
+import { collectionFor, isDraft, newPath, pathAllowed, setDraft } from '../lib/collections';
 import type { D1Database } from './db';
 import { secured } from './security-headers';
 import { sketchesApi } from './sketches';
+import { DRAFTED, listDrafts, readDraft, savePost, withDrafts } from './drafts';
 import { ideasApi } from './ideas';
 import {
   fetchCatalogue,
@@ -1129,13 +1130,18 @@ async function handle(request: Request, env: Env): Promise<Response> {
           if (!collection) return json({ error: 'unknown collection' }, 400);
 
           const wanted = url.searchParams.get('path');
+          // Unpublished posts are rows in D1, listed and read in with the
+          // files. See worker/drafts.ts.
+          const draftsDb = collection.key === DRAFTED ? env.DB : undefined;
 
           if (wanted === null) {
+            const drafts = draftsDb ? await listDrafts(draftsDb) : [];
             // ?texts=1: every file with its text, in one GitHub call rather
             // than a list and then one read per file (see readDir()). Text
             // collections only; a binary one has no text to give.
             if (url.searchParams.get('texts') === '1' && !collection.singleFile && !collection.binary) {
-              return json({ configured: true, files: await readDir(token, collection.dir, collection.exts) }, 200);
+              const files = await readDir(token, collection.dir, collection.exts);
+              return json({ configured: true, files: withDrafts(files, drafts) }, 200);
             }
 
             // A single-file collection has nothing to list, so it reports
@@ -1158,9 +1164,11 @@ async function handle(request: Request, env: Env): Promise<Response> {
             // of them; a date that cannot be read is simply absent.
             if (url.searchParams.get('dates') === '1' && !collection.singleFile) {
               const dates = await lastChanged(token, files.map((file) => file.path)).catch(() => ({}) as Record<string, string>);
-              return json({ configured: true, files: files.map((file) => ({ ...file, updated: dates[file.path] ?? null })) }, 200);
+              const dated = files.map((file) => ({ ...file, updated: dates[file.path] ?? null }));
+              const rows = drafts.map(({ path, sha, updated }) => ({ path, sha, updated }));
+              return json({ configured: true, files: withDrafts(dated, rows) }, 200);
             }
-            return json({ configured: true, files }, 200);
+            return json({ configured: true, files: withDrafts(files, drafts.map(({ path, sha }) => ({ path, sha }))) }, 200);
           }
 
           const path = pathAllowed(collection, wanted);
@@ -1175,7 +1183,8 @@ async function handle(request: Request, env: Env): Promise<Response> {
             return json({ configured: true, file: sha ? { path, sha } : null }, 200);
           }
 
-          return json({ configured: true, file: await readFile(token, path) }, 200);
+          const draft = draftsDb ? await readDraft(draftsDb, path) : null;
+          return json({ configured: true, file: draft ?? (await readFile(token, path)) }, 200);
         }
 
         if (request.method === 'POST') {
@@ -1265,6 +1274,15 @@ async function handle(request: Request, env: Env): Promise<Response> {
             }
           }
 
+
+          if (collection.key === DRAFTED && env.DB) {
+            const { commit, draft } = await savePost(env.DB, token, path, text, body.sha || undefined);
+            return json({ saved: true, path, commit, draft }, 200);
+          }
+          // No database and a draft: refuse, rather than commit it in public.
+          if (collection.key === DRAFTED && isDraft(text)) {
+            return json({ error: 'drafts are kept in the database, and it is not there' }, 502);
+          }
 
           const name = path.split('/').pop();
           const message = body.sha ? `Update ${name}` : `Add ${name}`;

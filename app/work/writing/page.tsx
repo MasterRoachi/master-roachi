@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { pageMeta } from '@/lib/seo';
 import { COLLECTIONS } from '@/lib/collections';
 import { getProjects } from '@/lib/content';
+import { DRAFT_PAGE } from '@/lib/format';
 import { site } from '@/lib/site';
 import CollectionEditor from '../CollectionEditor';
 import styles from '../collection.module.css';
@@ -9,8 +10,9 @@ import styles from '../collection.module.css';
 // Posts in content/writing, editable from the browser.
 //
 // Private, behind the same Access application as the rest of the backend:
-// its policy covers the path `work` as a prefix. Saving commits the file,
-// and the commit is what publishes it.
+// its policy covers the path `work` as a prefix. Saving a published post
+// commits its file, and the commit is what publishes it. A draft is kept in D1
+// and never committed (worker/drafts.ts).
 
 export const metadata: Metadata = pageMeta({
   path: '/work/writing/',
@@ -34,6 +36,7 @@ export default function Page() {
         prose
         sections
         previewBase="/writing/"
+        draftPage={DRAFT_PAGE}
         draftViews
         siteName={site.name}
         art={{ collection: 'writing-art', dir: 'public/writing' }}

@@ -247,6 +247,28 @@ export async function writeFile(
   return { commit: result.commit?.sha ?? '' };
 }
 
+/** Take a file out of the repo. `sha` must be the version that is there. */
+export async function deleteFile(
+  token: string,
+  path: string,
+  message: string,
+  sha: string,
+): Promise<{ commit: string }> {
+  const response = await fetch(`${API}/repos/${OWNER}/${REPO}/contents/${encodeURI(path)}`, {
+    method: 'DELETE',
+    headers: { ...headers(token), 'content-type': 'application/json' },
+    body: JSON.stringify({ message: safeMessage(message), branch: BRANCH, sha }),
+  });
+
+  if (response.status === 409 || response.status === 422) {
+    throw new Error('conflict: the file changed since it was loaded');
+  }
+  if (!response.ok) throw new Error(`delete: ${response.status}`);
+
+  const result = (await response.json()) as { commit?: { sha?: string } };
+  return { commit: result.commit?.sha ?? '' };
+}
+
 /**
  * The sha of a file, without its contents.
  *

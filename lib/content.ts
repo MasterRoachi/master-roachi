@@ -124,8 +124,8 @@ function readCollection(collection: string): Entry[] {
     });
 }
 
-// Drafts are authored in the repo but withheld from the deployed site, so a
-// half-written post can be committed without publishing it.
+// A draft file in the repo is withheld from the deployed site. Posts are
+// drafted in Work's database instead, so only a project should ever be one.
 const showDrafts = process.env.NODE_ENV === 'development';
 
 /**
@@ -274,11 +274,9 @@ export function toSummary(entry: Entry): EntrySummary {
 // ---------------------------------------------------------------------------
 // Route generation
 //
-// Drafts still get a page. Two reasons: it gives a draft a real URL to preview
-// at, and `output: 'export'` refuses to build a dynamic route whose
-// generateStaticParams() returns an empty array — so a section with nothing
-// published yet would otherwise break the build outright. Draft pages are
-// marked noindex by each route's generateMetadata.
+// A draft post gets no page and is not in the repo at all: it is private, in
+// D1 (his yes, 29 Dec 2026; worker/drafts.ts). A draft PROJECT still gets one,
+// marked noindex by the route's generateMetadata.
 // ---------------------------------------------------------------------------
 
 export function getAllEntries(collection: string): Entry[] {
@@ -294,6 +292,16 @@ export function getAnyEntry(
 
 export function getAllSlugs(collection: string): { slug: string }[] {
   return hasOwnPage(getAllEntries(collection)).map((e) => ({ slug: e.slug }));
+}
+
+/**
+ * The posts that get a page. A draft file that finds its way into
+ * content/writing gets none; a scheduled post still does, marked noindex.
+ */
+export function getPostSlugs(): { slug: string }[] {
+  return hasOwnPage(getAllEntries('writing'))
+    .filter((e) => showDrafts || !e.frontmatter.draft)
+    .map((e) => ({ slug: e.slug }));
 }
 
 /**

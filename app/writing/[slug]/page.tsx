@@ -4,14 +4,16 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import Mdx from '@/components/Mdx';
 import { LiveBody, LiveEntryText } from '@/components/LiveEntry';
-import { getAllSlugs, getAnyEntry, getProjects, isScheduled } from '@/lib/content';
-import { formatDate, TRACK_LABEL, TRACK_COLOUR } from '@/lib/format';
+import { getAnyEntry, getPostSlugs, getProjects, isScheduled } from '@/lib/content';
+import { DRAFT_PAGE, formatDate, TRACK_LABEL, TRACK_COLOUR } from '@/lib/format';
 import GlyphField from '@/components/GlyphField';
 import ReadingProgress from '@/components/ReadingProgress';
 import styles from '../../entry.module.css';
 
 export function generateStaticParams() {
-  return getAllSlugs('writing');
+  // And the empty page Work previews a draft in, which also keeps this list
+  // from ever being empty: static export refuses a route with no pages.
+  return [...getPostSlugs(), { slug: DRAFT_PAGE }];
 }
 
 export async function generateMetadata({
@@ -20,6 +22,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
+  if (slug === DRAFT_PAGE) return { title: 'Draft preview', robots: { index: false, follow: false } };
   const entry = getAnyEntry('writing', slug);
   if (!entry) return {};
   const meta = pageMeta({
@@ -57,6 +60,7 @@ export default async function PostPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
+  if (slug === DRAFT_PAGE) return <DraftPage />;
   const entry = getAnyEntry('writing', slug);
   if (!entry) notFound();
 
@@ -127,6 +131,32 @@ export default async function PostPage({
         <LiveBody>
           <Mdx source={entry.body} />
         </LiveBody>
+      </article>
+    </div>
+  );
+}
+
+/**
+ * A post with nothing in it. Work frames it and sends in a draft's title,
+ * summary and body (components/LiveEntry.tsx); opened on its own, it says
+ * there is nothing here.
+ */
+function DraftPage() {
+  return (
+    <div className={styles.page} style={{ '--accent-a': TRACK_COLOUR.code } as React.CSSProperties}>
+      <GlyphField tint={TRACK_COLOUR.code} />
+      <article className={`shell ${styles.entry} ${styles.body}`}>
+        <Link href="/writing/" className={styles.back}>
+          ← Writing
+        </Link>
+        <header className={styles.head}>
+          <div className={styles.meta}>
+            <span className={styles.draft}>Draft</span>
+          </div>
+          <LiveEntryText field="title" as="h1" initial="Nothing here yet" className={styles.title} />
+          <LiveEntryText field="summary" initial="Drafts are previewed on this page." className="lede" />
+        </header>
+        <LiveBody>{null}</LiveBody>
       </article>
     </div>
   );

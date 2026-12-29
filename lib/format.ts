@@ -70,3 +70,10 @@ export interface EntrySummary {
   cover?: string;
   coverAlt?: string;
 }
+
+/**
+ * The slug of the empty page under /writing/ that drafts are previewed in.
+ * A draft is private and has no page (worker/drafts.ts), so Work's preview
+ * frames this one and sends the words into it.
+ */
+export const DRAFT_PAGE = 'draft-preview';

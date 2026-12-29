@@ -280,6 +280,7 @@ function sqliteD1() {
   sqlite.exec(fs.readFileSync('migrations/0043_order_sale_reports.sql', 'utf8'));
   sqlite.exec(fs.readFileSync('migrations/0044_ideas.sql', 'utf8'));
   sqlite.exec(fs.readFileSync('migrations/0046_idea_pictures.sql', 'utf8'));
+  sqlite.exec(fs.readFileSync('migrations/0047_drafts.sql', 'utf8'));
   const d1 = {
     sqlite,
     broken: false,
@@ -1162,6 +1163,81 @@ postContent({
 );
 check('a stale sha reports a conflict, not a 500', res.status === 409, String(res.status));
 
+// --- drafts, which must never reach the public repository ------------------
+{
+  const draftDb = sqliteD1();
+  const draftEnv = { ...ghEnv, DB: draftDb };
+  const url = 'https://work.masterroachi.com/work/api/content?collection=writing';
+  const rows = () => draftDb.sqlite.prepare('select path, text, sha from drafts').all();
+  const calls = [];
+  let live = {}; // what GitHub holds: path → sha
+  let failDelete = false;
+  globalThis.fetch = async (input, init = {}) => {
+    const reply = (data, status = 200) => new Response(JSON.stringify(data), { status });
+    const file = decodeURI(String(input).split('/contents/')[1] ?? '').split('?')[0];
+    const method = init.method ?? 'GET';
+    if (method !== 'GET') calls.push({ method, file, ...JSON.parse(init.body) });
+    if (method === 'PUT') {
+      const { sha } = JSON.parse(init.body);
+      if ((live[file] ?? undefined) !== sha) return reply({}, 422);
+      live[file] = 'blob-new';
+      return reply({ commit: { sha: 'c1' } });
+    }
+    if (method === 'DELETE') {
+      if (failDelete) return reply({}, 409);
+      delete live[file];
+      return reply({ commit: { sha: 'c2' } });
+    }
+    if (file === 'content/writing') return reply(Object.entries(live).map(([path, sha]) => ({ name: path.split('/').pop(), path, sha, type: 'file' })));
+    return live[file] ? reply({ content: btoa('---\ntitle: x\n---\n'), sha: live[file] }) : reply({}, 404);
+  };
+  const save = async (payload) => {
+    const response = await worker.fetch(postContent({ collection: 'writing', ...payload }), draftEnv);
+    return { status: response.status, ...(await response.json()) };
+  };
+  const path = 'content/writing/secret.mdx';
+  const DRAFT = '---\ntitle: Secret\ndraft: true\n---\n\nPrivate wörds.';
+  const LIVE = '---\ntitle: Secret\n---\n\nPrivate wörds.';
+
+  let r = await save({ title: 'Secret', text: DRAFT });
+  check('a new draft is a row and nothing is sent to GitHub', r.saved && r.draft && r.path === path && rows().length === 1 && calls.length === 0, JSON.stringify({ r, calls }));
+
+  r = await save({ path, text: DRAFT.replace('true', '"true"') + ' More.', sha: rows()[0].sha });
+  check('a quoted draft flag is still a draft', r.saved && r.draft && calls.length === 0 && rows()[0].text.endsWith('More.'), JSON.stringify({ r, calls }));
+
+  r = await save({ path, text: DRAFT, sha: 'old' });
+  check('a stale draft save is a conflict', r.status === 409 && rows()[0].text.endsWith('More.'), JSON.stringify(r));
+  r = await save({ title: 'Secret', text: DRAFT });
+  check('a new draft never lands on an old one', r.status === 409, JSON.stringify(r));
+
+  let got = await (await worker.fetch(viaAccess(url), draftEnv)).json();
+  check('the list has the draft, without its words', got.files.length === 1 && got.files[0].path === path && got.files[0].text === undefined, JSON.stringify(got));
+  got = await (await worker.fetch(viaAccess(`${url}&path=${path}`), draftEnv)).json();
+  check('a draft reads back whole', got.file.text.includes('wörds') && got.file.sha === rows()[0].sha, JSON.stringify(got));
+  got = await worker.fetch(get(`${url}&path=${path}`), draftEnv);
+  check('a draft without Access is the 404 page', (await got.text()) === '404 page');
+
+  live[path] = 'someone-elses';
+  r = await save({ path, text: LIVE, sha: rows()[0].sha });
+  check('a refused publish keeps the draft', r.status === 409 && rows().length === 1, JSON.stringify(r));
+  live = {};
+  calls.length = 0;
+  r = await save({ path, text: LIVE, sha: rows()[0].sha });
+  check('publishing commits the file and takes the row out', r.saved && !r.draft && rows().length === 0 && calls.length === 1 && calls[0].method === 'PUT' && calls[0].sha === undefined, JSON.stringify({ r, calls }));
+
+  failDelete = true;
+  r = await save({ path, text: DRAFT, sha: 'blob-new' });
+  check('a refused hide leaves it published and no row', r.status === 409 && rows().length === 0 && live[path] === 'blob-new', JSON.stringify(r));
+  failDelete = false;
+  calls.length = 0;
+  r = await save({ path, text: DRAFT, sha: 'blob-new' });
+  check('hiding keeps the words and deletes the file', r.saved && r.draft && r.commit && rows().length === 1 && !live[path] && calls.length === 1 && calls[0].method === 'DELETE', JSON.stringify({ r, calls }));
+
+  calls.length = 0;
+  res = await worker.fetch(postContent({ collection: 'writing', title: 'No database', text: DRAFT }), ghEnv);
+  check('with no database a draft is refused, not committed', res.status === 502 && calls.length === 0, String(res.status));
+}
+
 globalThis.fetch = preGh;
 
 // --- the rebuild button ----------------------------------------------------
@@ -1437,8 +1513,9 @@ check(
 commits.length = 0;
 res = await worker.fetch(
   postContent({
-    collection: 'writing',
-    path: 'content/writing/the-road-in.mdx',
+    // A project: a draft post is never committed (see the drafts tests above).
+    collection: 'projects',
+    path: 'content/projects/terrath.mdx',
     sha: 's1',
     text: '---\ntitle: x\nsummary: y\n---\n\nBody.',
     draft: true,

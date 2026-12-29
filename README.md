@@ -104,12 +104,14 @@ files. Pull before editing locally if something was written from the backend.
 
 ### Drafts
 
+**A draft post is private and is not in this repository** (29 Dec 2026). Work
+keeps it in D1 (`worker/drafts.ts`); Publish commits its file, Hide page takes
+the file out again. Never commit a draft to `content/writing/`: this repository
+is public. What follows applies to a draft project.
+
 `draft: true` keeps an entry out of every listing — index pages, the sitemap,
 and the RSS feed — and marks its page `noindex`. It still shows normally in
 `npm run dev` so it can be previewed while being written.
 
-The page itself is still generated at its URL. That is deliberate: static
-export refuses to build a dynamic route that generates zero pages, so a
-section with nothing published yet would otherwise break the build. Practical
-consequence: **keep at least one `.mdx` file in `content/writing/`**, even if
-it is a draft.
+A draft project's page is still generated at its URL. A draft post's is not:
+Work previews it in the empty page at `/writing/draft-preview/`.

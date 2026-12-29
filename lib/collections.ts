@@ -230,8 +230,12 @@ export function pathAllowed(collection: Collection, candidate: unknown): string 
   return pattern.test(candidate) ? candidate : null;
 }
 
-/** The frontmatter line that decides whether a post is published. */
-const DRAFT_LINE = /^draft:\s*(true|false)\s*$/m;
+/**
+ * The frontmatter line that decides whether a post is published. Quoted or
+ * not: the editor's own setScalar() writes `draft: "true"`, and reading that
+ * as published would commit a draft to the public repository.
+ */
+const DRAFT_LINE = /^draft:\s*["']?(true|false)["']?\s*$/m;
 
 /** Whether the text in front of us is a draft. Absent means published. */
 export function isDraft(text: string): boolean {

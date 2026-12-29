@@ -97,6 +97,7 @@ export default function CollectionEditor({
   prose,
   sections: bodySections,
   previewBase,
+  draftPage,
   draftViews,
 }: {
   collection: string;
@@ -125,6 +126,8 @@ export default function CollectionEditor({
   sections?: boolean;
   /** Where an entry's live page is, for Preview the page: '/projects/'. */
   previewBase?: string;
+  /** The slug of the empty page drafts are previewed in, where drafts have no page. */
+  draftPage?: string;
   /**
    * Drafts / Published / All pills over the cards, opening on Drafts. Writing,
    * since Stage 3: most of its posts are drafts, and those are what is being
@@ -436,7 +439,13 @@ export default function CollectionEditor({
           ...(openPath ? { path: openPath, sha: current?.sha } : { title }),
         }),
       });
-      const data = (await response.json()) as { saved?: boolean; path?: string; error?: string };
+      const data = (await response.json()) as {
+        saved?: boolean;
+        path?: string;
+        commit?: string;
+        draft?: boolean;
+        error?: string;
+      };
 
       if (response.status === 409) {
         setStatus(
@@ -450,7 +459,15 @@ export default function CollectionEditor({
       }
 
       setDirty(false);
-      setStatus(`Saved to ${data.path}. The deploy takes about two minutes.`);
+      // A draft is kept in Work and never committed (worker/drafts.ts); only
+      // hiding a published post changes the site.
+      setStatus(
+        data.draft
+          ? data.commit
+            ? 'Hidden, and kept here as a private draft. The page goes in about two minutes.'
+            : 'Saved as a private draft. Nobody else can see it.'
+          : `Saved to ${data.path}. The deploy takes about two minutes.`,
+      );
       await load();
       if (data.path) {
         setOpenPath(data.path);
@@ -727,6 +744,11 @@ export default function CollectionEditor({
   }
 
   const draft = readScalar(draftFile.frontmatter, 'draft') === 'true';
+  // A private draft has no page of its own, so it is previewed in the empty
+  // one kept for that (app/writing/[slug]). `stored` and not the flag being
+  // edited: what matters is whether the page was built.
+  const stored = current ? isDraft(current.text) : false;
+  const previewHref = `${previewBase}${draftPage && stored ? draftPage : slug}/`;
   const mine = images.filter((path) => !slug || path.includes(slug));
   const artPrefix = art ? `${art.dir.replace(/^public/, '')}/` : '/';
   const hasPictures = groups.pictures.length > 0 || Boolean(art);
@@ -762,7 +784,7 @@ export default function CollectionEditor({
       <aside className={styles.side} aria-label="Live preview">
         <p className={styles.sideNote}>The live page, with your unsaved words in it.</p>
         <LiveFrame
-          href={`${previewBase}${slug}/`}
+          href={previewHref}
           name={values.title || slug}
           type={ENTRY_PREVIEW}
           payload={previewPayload}
@@ -989,7 +1011,7 @@ export default function CollectionEditor({
 
         {previewing && previewBase && openPath && (
           <PagePreview
-            href={`${previewBase}${slug}/`}
+            href={previewHref}
             name={values.title || slug}
             type={ENTRY_PREVIEW}
             payload={previewPayload}
