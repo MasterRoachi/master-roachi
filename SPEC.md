@@ -144,6 +144,9 @@ The store (command#18, #19, #86), the games and Terrath wait until 1 Jan
    Homie's engelbrecht). The CRM took the frame and clients. forwards each
    page to /work/clients/#/<path> (Sigma-T4's, live 27 Dec, seen signed out
    only). Left: whatever he finds signed in.
+5. command#102: on the phone, the row of Work pages opens at the page you're
+   on (`components/WorkHeader.tsx`). Committed 30 Dec 2026; the overseer
+   pushes it.
 
 ## Waiting on him
 

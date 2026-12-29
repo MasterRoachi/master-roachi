@@ -540,6 +540,19 @@ function TitleLine() {
   const title = front ? today || WORK_FRONT_NAME : (gameName ?? here?.name ?? WORK_FRONT_NAME);
   const tabs = section && listed(section).length > 1 ? listed(section) : null;
 
+  // The row of tabs opens with this page's in the middle, so the last one is
+  // never off the side (command#102). Only the row moves, never the page.
+  const row = useRef<HTMLElement>(null);
+  const tab = here?.key;
+  useEffect(() => {
+    const nav = row.current;
+    const on = nav?.querySelector<HTMLElement>('[aria-current]');
+    if (!nav || !on) return;
+    const a = nav.getBoundingClientRect();
+    const b = on.getBoundingClientRect();
+    nav.scrollLeft += b.left + b.width / 2 - (a.left + a.width / 2);
+  }, [tab]);
+
   return (
     <div className={styles.titleWrap}>
       {!framed && (
@@ -574,7 +587,7 @@ function TitleLine() {
         </div>
       )}
       {tabs && (
-        <nav className={styles.tabs} aria-label={section!.name}>
+        <nav ref={row} className={styles.tabs} aria-label={section!.name}>
           {tabs.map((tool) => (
             <Fragment key={tool.key}>
               <ToolLink tool={tool} current={here?.key === tool.key} className={here?.key === tool.key ? styles.tabOn : undefined}>
