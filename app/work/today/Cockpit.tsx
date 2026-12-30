@@ -2,10 +2,11 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { projectName } from '@/lib/work-posters';
-import { useLive } from '../home/live';
+import { OUTSIDE_APPS } from '@/lib/work-tools';
+import { briefingOld, dueLines, pcTrouble, silence, SOURCE_GROUP, type Group } from '@/lib/today';
+import { useLive, useRead } from '../home/live';
 import { waitingOrders } from '../home/sources';
-import { rigFlags } from './Dashboard';
-import { age, Answer, loadBoard, loadDue, loadRig, needsTime, ref, type Due, type Item } from './parts';
+import { age, Answer, loadBoard, loadDue, loadRig, needsTime, ref, type Due, type Item, type Rig } from './parts';
 import c from './cockpit.module.css';
 
 // TODAY (his ask of 28 Dec 2026): what Family, Work and Projects need from
@@ -16,7 +17,12 @@ import c from './cockpit.module.css';
 // family tree say is due (worker/due.ts). What agents will do next is not his
 // to read, so the Next steps list went, and so did the Kame panel.
 //
-// The PC shows only when something is wrong, as one line above the groups.
+// The PC shows only when something is wrong, as one line above the groups, in
+// words. Beside it, a line for each source that is silent: a list that may be
+// missing things says so, and never that nothing needs him (lib/today.ts).
+//
+// On the phone his other apps are a row of doors at the foot (30 Dec 2026): the
+// bar has no room for them, and the PC has them in its menu.
 //
 // NO SCROLLBARS (the frame, point 9): a list shows the rows that fit its box,
 // then turns like pages.
@@ -72,8 +78,6 @@ function Paged<T>({ list, render, empty, short }: { list: T[]; render: (item: T)
 
 /* --- waiting on you ----------------------------------------------------------- */
 
-type Group = 'family' | 'work' | 'projects';
-
 interface Wait {
   key: string;
   title: string;
@@ -96,19 +100,6 @@ function groupOf(item: Item): Group {
   return 'projects';
 }
 
-/** Which of the three a due source belongs to (worker/due.ts). */
-const SOURCE_GROUP: Record<string, Group> = { ohana: 'family', clients: 'work' };
-
-/** "today", "yesterday", "3 days late", or the date ahead. */
-function dueWhen(due: string | null, today: string): string {
-  if (!due) return '';
-  const days = Math.round((Date.parse(`${today}T00:00:00Z`) - Date.parse(`${due}T00:00:00Z`)) / 86400000);
-  if (days === 0) return 'today';
-  if (days === 1) return 'yesterday';
-  if (days > 1) return `${days} days late`;
-  return new Date(`${due}T00:00:00Z`).toLocaleDateString('en-ZA', { day: 'numeric', month: 'short', timeZone: 'UTC' });
-}
-
 function waits(decisions: Item[], orders: Awaited<ReturnType<typeof waitingOrders>>, due: Due | null): Wait[] {
   const out: Wait[] = [];
   for (const s of due?.sources ?? []) {
@@ -128,12 +119,7 @@ function waits(decisions: Item[], orders: Awaited<ReturnType<typeof waitingOrder
         order: '',
       });
     }
-    s.items.forEach((i, n) => {
-      const when = dueWhen(i.due, due!.today);
-      const isLate = when.endsWith('late') || when === 'yesterday';
-      const rank = isLate ? 0 : when === 'today' ? 1 : 4;
-      out.push({ key: `${s.key}:${n}`, title: i.title, sub: s.name, right: when, late: isLate, href: i.url, group, rank, order: i.due ?? '9999' });
-    });
+    for (const line of dueLines(s, due!.today)) out.push({ ...line, sub: s.name, group });
   }
   for (const i of decisions) {
     out.push({
@@ -246,25 +232,61 @@ function GroupPanel({ id, name, list, loaded, empty, onAnswered }: { id: Group; 
   );
 }
 
-/** One line when the PC needs a look; nothing when all is well. */
-function PcLine() {
-  const [rig] = useLive(loadRig);
-  const flags = rigFlags(rig);
-  if (!flags) return null;
+/** One line when the PC needs a look, and one when the briefing has stopped; nothing when all is well. */
+function PcLine({ rig, now }: { rig: Rig | null; now: number }) {
+  const wrong = pcTrouble(rig, now);
+  const briefing = briefingOld(rig, now);
   return (
-    <a className={c.pcLine} href="/work/pc/">
-      <i aria-hidden="true" />
-      The PC needs a look: {flags === 1 ? '1 thing' : `${flags} things`} flagged
-    </a>
+    <>
+      {wrong.length > 0 && (
+        <a className={c.pcLine} href="/work/pc/">
+          <i aria-hidden="true" />
+          <span>{wrong.join('. ')}</span>
+        </a>
+      )}
+      {briefing && (
+        <a className={c.pcLine} href="/work/briefing/">
+          <i aria-hidden="true" />
+          <span>{briefing}</span>
+        </a>
+      )}
+    </>
   );
 }
 
 /* --- the page ---------------------------------------------------------------------- */
 
 function useBoard() {
-  const [board, reload] = useLive(loadBoard);
+  const [board, failed, reload] = useRead(loadBoard);
   const all = useMemo(() => board?.groups.flatMap((g) => g.items) ?? [], [board]);
-  return { all, loaded: !!board, reload };
+  return { board, failed, all, reload };
+}
+
+/** How often an open page reads again; the server's own poll of GitHub is as often. */
+const REREAD_MS = 10 * 60_000;
+
+/**
+ * The clock the ages are counted by. It moves when the page reads again: every
+ * ten minutes while it shows, and when it is come back to, so a page left open
+ * neither goes quietly old nor calls its own age a fault.
+ */
+function useReread(read: () => Promise<unknown>): number {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    let alive = true;
+    const again = () => {
+      if (document.visibilityState !== 'visible') return;
+      void read().then(() => alive && setNow(Date.now()));
+    };
+    const timer = window.setInterval(again, REREAD_MS);
+    document.addEventListener('visibilitychange', again);
+    return () => {
+      alive = false;
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', again);
+    };
+  }, [read]);
+  return now;
 }
 
 const PANELS: Array<{ id: Group; name: string; empty: string }> = [
@@ -285,7 +307,10 @@ export default function Cockpit() {
   );
 
   const [orders] = useLive(waitingOrders);
-  const [due] = useLive(loadDue);
+  const [due, dueFailed, rereadDue] = useRead(loadDue);
+  const [rig, rereadRig] = useLive(loadRig);
+  const rereadBoard = board.reload;
+  const now = useReread(useCallback(() => Promise.all([rereadBoard(), rereadDue(), rereadRig()]), [rereadBoard, rereadDue, rereadRig]));
   const decisions = useMemo(
     () =>
       board.all
@@ -302,6 +327,10 @@ export default function Cockpit() {
     };
   }, [decisions, orders, due]);
 
+  // Empty is said only once every source has been asked.
+  const loaded = (!!board.board || board.failed) && (!!due || dueFailed);
+  const { lines, silent } = silence({ board: board.board, boardFailed: board.failed, due, dueFailed }, now);
+
   // The phone's word tabs follow the swipe, and a tab swipes to its panel.
   const strip = useRef<HTMLDivElement>(null);
   const [shown, setShown] = useState(0);
@@ -313,7 +342,14 @@ export default function Cockpit() {
 
   return (
     <div className={c.cockpit}>
-      <PcLine />
+      <PcLine rig={rig} now={now} />
+      {lines.length > 0 && (
+        <div className={c.silent} role="status">
+          {lines.map((line) => (
+            <p key={line}>{line}</p>
+          ))}
+        </div>
+      )}
       <nav className={c.swipeTabs} aria-label="Today">
         {PANELS.map((p, n) => (
           <button key={p.id} type="button" className={n === shown ? c.swipeOn : undefined} onClick={() => show(n)}>
@@ -323,9 +359,16 @@ export default function Cockpit() {
       </nav>
       <div ref={strip} className={c.three} onScroll={onScroll}>
         {PANELS.map((p) => (
-          <GroupPanel key={p.id} id={p.id} name={p.name} empty={p.empty} list={grouped[p.id]} loaded={board.loaded} onAnswered={onAnswered} />
+          <GroupPanel key={p.id} id={p.id} name={p.name} empty={silent[p.id] ? 'Not everything could be read.' : p.empty} list={grouped[p.id]} loaded={loaded} onAnswered={onAnswered} />
         ))}
       </div>
+      <nav className={c.doors} aria-label="Your other apps">
+        {OUTSIDE_APPS.map((app) => (
+          <a key={app.key} href={app.href}>
+            {app.name === 'Family tree' ? 'Tree' : app.name}
+          </a>
+        ))}
+      </nav>
     </div>
   );
 }

@@ -61,6 +61,7 @@ function olderThanDays(iso: string, days: number): boolean {
 /** A check in a few words, with its figures for a tooltip. */
 function checkWords(check: Check | null): { text: string; title: string; cls: string } | null {
   if (!check || check.state === 'none') return null;
+  if (check.timedOut) return { text: `check timed out ${check.ranAt ? ago(check.ranAt) : ''}`, title: 'The check ran out of time', cls: styles.checkNever };
   if (check.state === 'never') return { text: 'check never run', title: 'No check has run yet', cls: styles.checkNever };
   const old = !check.ranAt || olderThanDays(check.ranAt, CHECK_FRESH_DAYS);
   const figures = check.figures ? Object.entries(check.figures).map(([k, v]) => `${k.replace(/_/g, ' ')}: ${v}`) : [];
@@ -97,7 +98,11 @@ function repoFlags(r: Rig['repos'][number]): string {
   return out.join(' · ');
 }
 
-/** How many things the rig has flagged: hosts, failed checks, repos. Zero when it has not reported. */
+/**
+ * How many things the PC page lists: hosts, failed checks, repos. Zero when it
+ * has not reported. Today's own line counts less, and says it in words
+ * (lib/today.ts, pcTrouble).
+ */
 export function rigFlags(rig: Rig | null): number {
   if (!rig || !rig.feeds.some((f) => f.generatedAt)) return 0;
   return rig.hosts.length + rig.repos.length + (rig.checks ?? []).filter((c) => c.state === 'failed').length;
@@ -141,9 +146,9 @@ export function RigPanel({ rig }: { rig: Rig | null }) {
             ))}
             {failed.map((c) => (
               <li key={`check-${c.project}`}>
-                <i className={styles.dotBad} />
+                <i className={c.timedOut ? styles.dotGold : styles.dotBad} />
                 <b>{c.project}</b>
-                <span>check failed{c.ranAt ? ` · ${ago(c.ranAt)}` : ''}</span>
+                <span>check {c.timedOut ? 'timed out' : 'failed'}{c.ranAt ? ` · ${ago(c.ranAt)}` : ''}</span>
               </li>
             ))}
             {rig.repos.map((r) => (

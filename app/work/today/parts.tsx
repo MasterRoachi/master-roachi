@@ -79,6 +79,8 @@ export interface Due {
   sources: DueSource[];
   /** The family tree's answers waiting to be looked at: a count and a link, or null (worker/due.ts). */
   family?: { waiting: number; url: string } | null;
+  /** False when the family tree didn't answer. */
+  familyOk?: boolean;
   reminder: { day: string; sent_at: string; text: string; reached: number | null; error: string | null } | null;
 }
 export const loadDue = () => getJson<Due>('/work/api/due');
@@ -114,6 +116,8 @@ export interface Check {
   durationS: number | null;
   current: boolean;
   ci: boolean;
+  /** It ran out of time: slow, not failed. */
+  timedOut?: boolean;
   figures: Record<string, number | string> | null;
 }
 

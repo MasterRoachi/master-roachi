@@ -14,8 +14,9 @@ import styles from './WorkSearch.module.css';
 //
 // Everything is read when it opens and filtered here as he types: the pages
 // from the menu; the projects and their open issues from the board; the games
-// from their list; every game's documents, every command and every idea from
-// /work/api/search (worker/search.ts). Clients live in the CRM, which is
+// from their list; every game's documents, every command, every idea and every
+// project with an address of its own, which opens it, from /work/api/search
+// (worker/search.ts). Clients live in the CRM, which is
 // Sigma-T4's: until it can be searched from here, one line opens Clients.
 //
 // Read only: a result opens its page, or for a command shows what it does.
@@ -31,9 +32,10 @@ interface Index {
   docs: Array<{ game: string; slug: string; title: string; says: string }>;
   commands: Array<{ kind: string; name: string; does: string }>;
   ideas: Array<{ key: string; title: string; kind: string; what: string | null }>;
+  apps?: Array<{ key: string; name: string; url: string }>;
 }
 
-type Kind = 'Page' | 'Project' | 'Issue' | 'Document' | 'Idea' | 'Command' | 'Clients';
+type Kind = 'Page' | 'App' | 'Project' | 'Issue' | 'Document' | 'Idea' | 'Command' | 'Clients';
 
 interface Hit {
   id: string;
@@ -42,13 +44,13 @@ interface Hit {
   note?: string;
   /** Where it opens; none for a command, which shows what it does instead. */
   href?: string;
-  /** Another origin (GitHub): opened as a plain link. */
+  /** Another origin (GitHub, one of his apps): opened as a plain link. */
   outside?: boolean;
   /** All the words it can be found by, lower case. */
   hay: string;
 }
 
-const ORDER: Kind[] = ['Page', 'Project', 'Clients', 'Issue', 'Document', 'Idea', 'Command'];
+const ORDER: Kind[] = ['Page', 'App', 'Project', 'Clients', 'Issue', 'Document', 'Idea', 'Command'];
 const PER_KIND = 6;
 
 async function readIndex(): Promise<Index | null> {
@@ -64,10 +66,20 @@ function hitsFrom(board: Board | null, games: GameEntry[] | null, index: Index |
   const out: Hit[] = [];
   const low = (...parts: Array<string | null | undefined>) => parts.filter(Boolean).join(' ').toLowerCase();
 
+  // His apps, by address. One the menu also lists is found once, as "Open", with the menu's words.
+  const place = (url: string) => url.replace(/\/+$/, '');
+  const apps = new Map((index?.apps ?? []).map((a) => [place(a.url), a]));
   for (const app of WORK_APPS) {
     for (const tool of app.tools) {
+      if (apps.has(place(tool.href))) continue;
       out.push({ id: `page:${tool.key}`, kind: 'Page', title: tool.name, note: tool.what, href: toolHref(tool), outside: tool.outside, hay: low(tool.name, tool.what, app.name) });
     }
+  }
+
+  const outside = WORK_APPS.flatMap((app) => app.tools.filter((t) => t.outside).map((tool) => ({ tool, app })));
+  for (const [at, a] of apps) {
+    const listed = outside.find((o) => place(o.tool.href) === at);
+    out.push({ id: `app:${a.key}`, kind: 'App', title: `Open ${listed?.tool.name ?? a.name}`, note: listed?.tool.what ?? at.replace('https://', ''), href: a.url, outside: true, hay: low('open', a.name, a.key, at, listed?.tool.name, listed?.tool.what, listed?.app.name) });
   }
 
   const gameOfRepo = new Map<string, GameEntry>();
@@ -125,7 +137,8 @@ function search(all: Hit[], query: string, clients: ClientHit[] | null): Hit[] {
   if (!words.length) return [];
   const found = all.filter((h) => words.every((w) => h.hay.includes(w)));
   const first = query.trim().toLowerCase();
-  const score = (h: Hit) => (h.title.toLowerCase().startsWith(first) ? 0 : h.title.toLowerCase().includes(first) ? 1 : 2);
+  const name = (h: Hit) => (h.kind === 'App' ? h.title.slice('Open '.length) : h.title).toLowerCase();
+  const score = (h: Hit) => (name(h).startsWith(first) ? 0 : name(h).includes(first) ? 1 : 2);
   const out: Hit[] = [];
   for (const kind of ORDER) {
     if (kind === 'Clients') {
@@ -248,7 +261,7 @@ export default function WorkSearch({ onClose }: { onClose: () => void }) {
                     <b>{hit.title}</b>
                     {hit.note && <small>{hit.note}</small>}
                   </span>
-                  {hit.outside && <em aria-label="opens on GitHub">↗</em>}
+                  {hit.outside && <em aria-label="opens in a new tab">↗</em>}
                 </button>
               </li>
             ))}

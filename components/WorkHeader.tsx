@@ -7,10 +7,8 @@ import { isFront, toolFor, toolHref, WORK_APPS, WORK_FRONT, WORK_FRONT_NAME, WOR
 import { useFramedView } from '@/app/work/frame/view';
 import { goBack, useDepth } from '@/app/work/frame/back';
 import { COUNTS, gameList, onRelease } from '@/app/work/home/sources';
-import { useLive } from '@/app/work/home/live';
+import { getJson, useRead, useLive } from '@/app/work/home/live';
 import WorkSearch, { SEARCH_OPEN, openSearch } from './WorkSearch';
-import { loadBoard } from '@/app/work/today/parts';
-import { projectName } from '@/lib/work-posters';
 import styles from './WorkHeader.module.css';
 
 // Work's frame: the menu, the phone's bar, Add, and the title line.
@@ -280,29 +278,27 @@ function AddSheet({ onClose }: { onClose: () => void }) {
   );
 }
 
+const loadPlaces = () => getJson<{ places: Array<{ key: string; name: string }> }>('/work/api/note');
+
 /**
  * "A thought or task for a project" (28 Dec 2026): a line, and the project
  * it belongs to, filed as an issue in that project's Inbox (worker/note.ts).
- * The projects are the board's; on a game's page its own comes first.
+ * The projects are the registry's, then the site, the PC and how we work; on
+ * a game's page its own is chosen already.
  */
 function NoteQuick({ onDone }: { onDone: () => void }) {
   const params = useSearchParams();
   const [open, setOpen] = useState(false);
-  const [board] = useLive(loadBoard);
-  const [games] = useLive(gameList);
-  const [repo, setRepo] = useState('');
+  const [read, failed] = useRead(loadPlaces);
+  const [picked, setPicked] = useState('');
   const [title, setTitle] = useState('');
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
 
-  const repos = useMemo(() => {
-    const seen = [...new Set((board?.groups ?? []).flatMap((g) => g.items.map((i) => i.repo)))];
-    return seen.sort((a, b) => projectName(a).localeCompare(projectName(b)));
-  }, [board]);
-  const here = games?.find((g) => g.key === params.get('g'))?.repo ?? '';
-  const chosen = repo || (repos.includes(here) ? here : '');
+  const places = read?.places ?? [];
+  const chosen = places.find((p) => p.key === (picked || params.get('g')));
 
   if (!open) {
     return (
@@ -315,8 +311,8 @@ function NoteQuick({ onDone }: { onDone: () => void }) {
   if (done) {
     return (
       <div className={styles.quick}>
-        <b>Added to {projectName(done)}</b>
-        <small>It is in the project&rsquo;s Inbox, and on Today after the next read.</small>
+        <b>Added to {done}</b>
+        <small>It is in the project&rsquo;s Inbox. Its keeper sees it when next opened.</small>
         <div className={styles.quickRow}>
           <button type="button" onClick={onDone}>
             Close
@@ -335,13 +331,13 @@ function NoteQuick({ onDone }: { onDone: () => void }) {
       const r = await fetch('/work/api/note', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ repo: chosen, title: title.trim(), text: text.trim() || undefined }),
+        body: JSON.stringify({ project: chosen.key, title: title.trim(), text: text.trim() || undefined }),
       });
       if (!r.ok) {
         const d = (await r.json().catch(() => null)) as { error?: string } | null;
         throw new Error(d?.error ?? `Not added (${r.status})`);
       }
-      setDone(chosen);
+      setDone(chosen.name);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Not added');
     }
@@ -351,13 +347,13 @@ function NoteQuick({ onDone }: { onDone: () => void }) {
   return (
     <form className={styles.quick} onSubmit={(event) => void save(event)}>
       <b>A thought or task</b>
-      <select value={chosen} onChange={(e) => setRepo(e.target.value)} aria-label="Which project" required>
+      <select value={chosen?.key ?? ''} onChange={(e) => setPicked(e.target.value)} aria-label="Which project" required>
         <option value="" disabled>
-          {board ? 'Which project?' : 'Reading the projects…'}
+          {read ? 'Which project?' : failed ? 'The projects didn’t load' : 'Reading the projects…'}
         </option>
-        {repos.map((r) => (
-          <option key={r} value={r}>
-            {projectName(r)}
+        {places.map((p) => (
+          <option key={p.key} value={p.key}>
+            {p.name}
           </option>
         ))}
       </select>

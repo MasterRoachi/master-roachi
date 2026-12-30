@@ -33,14 +33,27 @@ export async function getJson<T>(url: string): Promise<T | null> {
  * is what makes a refused tick look refused rather than vanish.
  */
 export function useLive<T>(load: () => Promise<T | null>): [T | null, () => Promise<void>] {
+  const [value, , reload] = useRead(load);
+  return [value, reload];
+}
+
+/**
+ * useLive, and whether the last read failed: for Today, which must say so
+ * when a source is silent (his word, 24 Dec 2026, the one exception to the
+ * rule above).
+ */
+export function useRead<T>(load: () => Promise<T | null>): [T | null, boolean, () => Promise<void>] {
   const [value, setValue] = useState<T | null>(null);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     let alive = true;
     void load()
       .catch(() => null)
       .then((got) => {
-        if (alive && got !== null) setValue(got);
+        if (!alive) return;
+        if (got !== null) setValue(got);
+        setFailed(got === null);
       });
     return () => {
       alive = false;
@@ -50,7 +63,8 @@ export function useLive<T>(load: () => Promise<T | null>): [T | null, () => Prom
   const reload = useCallback(async () => {
     const got = await load().catch(() => null);
     if (got !== null) setValue(got);
+    setFailed(got === null);
   }, [load]);
 
-  return [value, reload];
+  return [value, failed, reload];
 }

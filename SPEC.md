@@ -1,8 +1,10 @@
 # Master Roachi: the site, as it stands
 
 The current state of masterroachi.com and work.masterroachi.com: what they
-are, where they stand, what's next and how to check them. It is kept under
-150 lines. Everything before 16 Dec 2026, every ruling, design note and
+are, where they stand, what's next and how to check them. It is kept short:
+history moves to `archive/` (Today and Games as they grew, 16 to 30 Dec 2026:
+[`archive/SPEC-today-and-games-2026-12-30.md`](archive/SPEC-today-and-games-2026-12-30.md)).
+Everything before 16 Dec 2026, every ruling, design note and
 reason, is word for word in
 [`archive/SPEC-to-2026-12-16.md`](archive/SPEC-to-2026-12-16.md). That file is
 still the reference for anything this head only names. Where the two
@@ -24,24 +26,26 @@ off.
 - **work.masterroachi.com** is his private back office behind Cloudflare
   Access. The menu, his yes of 26 Dec 2026: Today; Kame (Now, Tasks,
   Review, Rule, framed at /work/kame/); Work (Clients, Leads and Invoices,
-  the CRM framed at /work/clients/, Shop and Teaching); Family (Ohana, the Library and
-  the family tree, their own apps); Projects (Games with each game, Ideas, Site pages,
-  Writing). Issues group the same way: work, family, then Projects' games,
+  the CRM framed at /work/clients/, Shop, Teaching and GusProp, its own app); Family (Ohana, the Library, the
+  family tree and Empire, their own apps); Projects (Games, Ideas, Site pages,
+  Writing, PC, and Orthobro, its own site). Issues group the same way: work, family, then Projects' games,
   terrath, orthodox, site, tools and pc. admin., learn. and tools. 301 to
   it. Learn, Cards, Reading and Habits left on 25 Dec 2026 (the library and Ohana have them), and their
   tables were dropped on 26 Dec (migration 0045, exported first). The
   Sketchpad, Commands, Tools and the Notebook's door went the same days.
-- **Today** (`/work/`, where `/` and the installed app open) shows, since
-  28 Dec 2026, what Family, Work and Projects each need from him: three
-  columns of five, the late first, with Show all, decisions answered in
-  place, orders under Projects, and what the CRM and Ohana say is due. One
-  line shows when the PC needs a look. The title line's
-  Morning briefing button opens **the briefing** (`/work/briefing/`): its
-  header, the week, the panels and the loose ends. The rig, Rebuild and the
-  Dependabot round are on **PC** (`/work/pc/`), which Today's one line opens
-  when something is wrong. Projects and PC (`/work/board/`) went on 28 Dec
-  2026 with its rail and drawers; it and the other old addresses forward to
-  Today (`worker/apps.ts`).
+- **Today** (`/work/`, where `/` and the installed app open) shows what
+  Family, Work and Projects each need from him: three columns of five, the
+  late first, with Show all, decisions answered in place, orders under
+  Projects, and what the CRM and Ohana say is due. Since 30 Dec 2026 lines
+  from one source with the same title are one, counted; a source that didn't
+  answer, or a read of GitHub over 30 minutes old, is said above the columns;
+  and the PC's line says in words what is wrong: an address, a failed check
+  or fetch, or reports over 36 hours old (`lib/today.ts`). A briefing over
+  three days old has its own. On the phone his other apps are a row at the
+  foot. **The briefing** (`/work/briefing/`) has its header, the week, the
+  mail, the panels and the loose ends; the rig, Rebuild and the Dependabot
+  round are on **PC** (`/work/pc/`). The 06:30 phone message
+  (`worker/due.ts`) leads with what is due today or newly late.
 - **Teaching** (`/work/teaching/`, his word, 29 Dec 2026): each student's
   next lesson with timed steps, exercises that go full screen, the full plan,
   a note a class, and progress. Lessons, notes and exercises are in D1 (0048),
@@ -50,11 +54,13 @@ off.
   lesson on. No student is ever named in this repo.
 - **Search** (28 Dec 2026): one box, from the menu's button, the phone's
   title line, `/` or Ctrl+K (`components/WorkSearch.tsx`). It finds pages,
-  projects, open issues, game documents, ideas and commands
+  projects, open issues, game documents, ideas and commands, opens any
+  project with an address in the registry
   (`/work/api/search`), and clients through the CRM's own search on its
   Today entrypoint (`/work/api/client-search`, Sigma-T4's), falling back to
   one "Look in Clients" line. **Add** gains "A thought or task", filed as an
-  issue in the chosen project's Inbox (`/work/api/note`, worker/note.ts),
+  issue in the chosen project's Inbox (`/work/api/note`, worker/note.ts: the
+  registry's projects, and Site, The PC and How we work in command),
   and "A quote".
 - **The frame** (agreed with Homie, 27 Dec 2026, on command#78; Ohana and
   the library build the same): phone below 820px; a 236px menu on the PC
@@ -62,31 +68,12 @@ off.
   doors in its foot; a bar of five on the phone (Today, Kame, Add, Work,
   Projects), 62px; one title line in Cormorant; Back by a depth counter
   (`app/work/frame/back.ts`); no scrollbars; Work's gold on a gold nebula (fb6e57f).
-- **Games** (`/work/games/`, command#40, his picks of 16 Dec 2026, g1-g6) is
-  a section of its own: the menus list each game, and a game's poster on
-  Today opens its page. One page draws every game on one template, the twelve
-  fixed sections then the game's own views (`?g=<key>&v=<id>`), from what the
-  rig sends: Omega's game-page tool posts each game's page through the
-  ingest as the feed `games` (one game a POST, `feed_games`), and its
-  pictures go to the private R2 bucket `work-game-media`, served only by
-  `/work/api/game-media` behind Access. What changes by the day (waiting,
-  now, checks) is read live, never kept in the page. Nothing about any game
-  is in this repository. Since command#48 (17 Dec 2026) Games also holds
-  what came from the guide's Workshop: each game's checklists with their
-  ticks (`?g=<key>&c=<list>`) and the shared files, in D1 and R2, loaded by
-  `npm run workshop -- <folder> --local|--remote` from a folder outside the
-  repo (worker/workshop.ts). The design documents come from the rig as the
-  feed `game_docs`, one game's whole set a POST (8 MB cap, its own), and are
-  read at `?g=<key>&doc=` (worker/game-docs.ts, command#47).
-  Each game's cover is the site's own (17 Dec 2026): `npm run game-covers --
-  <folder> --local|--remote` puts `<key>/cover.png` in R2 at both sizes and
-  names it in `game_covers`, used before a page's own poster.
-  Since 28 Dec 2026 Games and Ideas are decks of cards (`app/work/frame/Deck.tsx`);
-  each idea has a picture in the private bucket (`ideas.picture`, none for
-  an unchecked Terrath pitch). The shared files stay stored but no page
-  shows them. A game shows only while the registry (`feed_projects`) still
-  lists its key, so a renamed or retired game leaves Work by itself
-  (`inRegistry`, worker/games.ts); nothing is deleted.
+- **Games** (`/work/games/`): a deck of games, each on one template, from what
+  the rig sends (the feeds `games` and `game_docs`), with its checklists; the
+  pictures are in the private R2 bucket `work-game-media`. A game shows only
+  while the registry (`feed_projects`) lists its key. Nothing about any game
+  is in this repository. Covers: `npm run game-covers`; the Workshop's lists:
+  `npm run workshop`.
 
 ## How it is built
 
@@ -118,7 +105,7 @@ off.
 - **Store:** live, with checkout at the one till (pay.masterroachi.com),
   Printful sync and orders redacted after 30 days. A real order works
   end to end (Master Roachi, 27 Dec 2026; command#24, closed).
-- **Public pages:** live. Writing is scaffolding only (four articles are
+- **Public pages:** live. Writing has two articles out (the four planned are
   command#20). Since 28 Dec 2026: Foundations opens with a door to
   Orthobro, /projects leads with three (Shepherds, Terrath, Fabled Threads),
   and About has his five proud things where the tool logos were
@@ -144,9 +131,6 @@ The store (command#18, #19, #86), the games and Terrath wait until 1 Jan
    Homie's engelbrecht). The CRM took the frame and clients. forwards each
    page to /work/clients/#/<path> (Sigma-T4's, live 27 Dec, seen signed out
    only). Left: whatever he finds signed in.
-5. command#102: on the phone, the row of Work pages opens at the page you're
-   on (`components/WorkHeader.tsx`). Committed 30 Dec 2026; the overseer
-   pushes it.
 
 ## Waiting on him
 

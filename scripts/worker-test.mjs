@@ -3269,12 +3269,18 @@ check('other paths hit ASSETS', (await res.text()) === '404 page', '');
 
   {
     const fam = (v) => ({ familyAnswers: async () => v });
-    check('due: family answers pass as a count and their link', JSON.stringify(await due.readFamily(fam({ waiting: 3, url: 'https://family.masterroachi.com/#/family' }))) === JSON.stringify({ waiting: 3, url: 'https://family.masterroachi.com/#/family' }));
-    check('due: no family answers waiting shows nothing', (await due.readFamily(fam({ waiting: 0, url: 'https://family.masterroachi.com/#/family' }))) === null);
-    check('due: the tree not bound shows nothing', (await due.readFamily(undefined)) === null);
-    check('due: a failed family call shows nothing', (await due.readFamily({ familyAnswers: async () => { throw new Error('down'); } })) === null);
-    check('due: a family link to another host is refused', (await due.readFamily(fam({ waiting: 2, url: 'https://evil.example/#/family' }))) === null);
-    check('due: a slow family call shows nothing', (await due.readFamily({ familyAnswers: () => new Promise(() => {}) }, 20)) === null);
+    const url = 'https://family.masterroachi.com/#/family';
+    const said = async (...args) => JSON.stringify(await due.readFamily(...args));
+    const silent = '{"ok":false,"answers":null}';
+    check('due: family answers pass as a count and their link', (await said(fam({ waiting: 3, url }))) === JSON.stringify({ ok: true, answers: { waiting: 3, url } }));
+    check('due: no family answers waiting is an answer, with nothing to show', (await said(fam({ waiting: 0, url }))) === '{"ok":true,"answers":null}');
+    check('due: the tree not bound is silent', (await said(undefined)) === silent);
+    check('due: a failed family call is silent', (await said({ familyAnswers: async () => { throw new Error('down'); } })) === silent);
+    check('due: a family link to another host is refused', (await said(fam({ waiting: 2, url: 'https://evil.example/#/family' }))) === silent);
+    check('due: a family answer in the wrong shape is silent', (await said(fam({ waiting: 'two', url }))) === silent && (await said(fam(null))) === silent);
+    check('due: a slow family call is silent', (await said({ familyAnswers: () => new Promise(() => {}) }, 20)) === silent);
+    const all = await due.readDue({ FAMILY: fam({ waiting: 1, url }) }, 20);
+    check('due: the whole read says which answered', all.familyOk === true && all.family?.waiting === 1 && all.sources.every((s) => s.ok === false), JSON.stringify(all));
   }
   check('due: a good task passes as it is', JSON.stringify(due.cleanItem(task(), C)) === JSON.stringify(task()), JSON.stringify(due.cleanItem(task(), C)));
   check('due: a null date is allowed, an impossible one is not', due.cleanItem(task({ due: null }), C)?.due === null && due.cleanItem(task({ due: '2026-02-30' }), C) === null && due.cleanItem(task({ due: '20 Dec' }), C) === null, '');
@@ -3311,12 +3317,24 @@ check('other paths hit ASSETS', (await res.text()) === '404 page', '');
   got = await due.askSource(inside, { openTasks: async () => ({ tasks: [task()], total: 1 }), unpaid: async () => { throw new Error('down'); } });
   check('due: a failing unpaid() leaves the list standing', got.ok && got.items.length === 1 && got.unpaid === undefined, JSON.stringify(got));
 
-  const ok = (total) => ({ key: 'x', name: 'X', ok: true, error: null, items: [], total });
+  const day = '2026-12-25';
+  const ok = (dates, total = dates.length) => ({ key: 'x', name: 'X', ok: true, error: null, items: dates.map((d) => task({ due: d })), total });
   const down = { key: 'ohana', name: 'Ohana', ok: false, error: 'didn’t answer', items: [], total: 0 };
-  check('reminder: counts only, in plain words', due.reminderText(3, 2, [ok(1), ok(1)]) === '3 quick answers, 2 questions that need time, 2 things due', due.reminderText(3, 2, [ok(1), ok(1)]));
-  check('reminder: singulars', due.reminderText(1, 1, [ok(1)]) === '1 quick answer, 1 question that needs time, 1 thing due', due.reminderText(1, 1, [ok(1)]));
-  check('reminder: nothing to say is null', due.reminderText(0, 0, [ok(0), { ...down, error: 'not connected yet' }]) === null, '');
-  check('reminder: a silent source is said', due.reminderText(2, 0, [ok(0), down]) === '2 quick answers · Ohana didn’t answer', due.reminderText(2, 0, [ok(0), down]));
+  const says = (want, ...args) => {
+    const text = due.reminderText(...args);
+    check(`reminder: ${want}`, text === want, String(text));
+  };
+  says('3 quick answers, 2 questions that need time, 2 things due', 3, 2, [ok([day]), ok(['2026-12-18'])], day);
+  says('1 quick answer, 1 question that needs time, 1 thing due', 1, 1, [ok([day])], day);
+  says('2 things due and 3 older', 0, 0, [ok([day, '2026-12-17', '2026-11-21']), ok(['2026-12-24', '2026-11-21'])], day);
+  says('1 older thing still due', 0, 0, [ok(['2026-11-21'])], day);
+  // Past the twenty a source lists, ahead, or undated: not known to be older.
+  says('1 thing due and 4 more', 0, 0, [ok([day, '2026-11-21'], 5)], day);
+  says('1 thing due and 2 more', 0, 0, [ok([day, '2026-12-29', null])], day);
+  says('2 quick answers · Ohana didn’t answer', 2, 0, [ok([]), down], day);
+  says('1 thing due · The PC last reported 2 days ago', 0, 0, [ok([day])], day, 'The PC last reported 2 days ago');
+  says('The PC last reported 2 days ago', 0, 0, [ok([])], day, 'The PC last reported 2 days ago');
+  check('reminder: nothing to say is null', due.reminderText(0, 0, [ok([]), { ...down, error: 'not connected yet' }], day) === null, '');
   check('reminder: the day is Johannesburg\'s', due.sastDay(new Date('2026-12-24T22:30:00Z')) === '2026-12-25' && due.sastDay(new Date('2026-12-24T04:30:00Z')) === '2026-12-24', '');
 
   // The run itself, against the real tables.
@@ -3333,12 +3351,24 @@ check('other paths hit ASSETS', (await res.text()) === '404 page', '');
   const at = new Date('2026-12-25T04:30:00Z');
   const row = () => db.sqlite.prepare("select * from morning_reminders where day = '2026-12-25'").get();
   await due.sendMorningReminder(db, { CLIENTS_DUE: crm, OHANA_DUE: ohana(0) }, at);
-  check('reminder: sent through Ohana with counts and Today\'s link', sent.length === 1 && sent[0][0] === '1 quick answer, 1 question that needs time, 5 things due' && sent[0][1] === 'https://work.masterroachi.com/work/', JSON.stringify(sent));
+  check('reminder: sent through Ohana with counts and Today\'s link', sent.length === 1 && sent[0][0] === '1 quick answer, 1 question that needs time, 2 things due and 3 more' && sent[0][1] === 'https://work.masterroachi.com/work/', JSON.stringify(sent));
   check('reminder: 0 phones is recorded as not delivered', row().reached === 0 && row().error === 'reached no phone (not reachable, notifications off, or already said today)', JSON.stringify(row()));
   await due.sendMorningReminder(db, { CLIENTS_DUE: crm, OHANA_DUE: ohana(2) }, at);
   check('reminder: an undelivered day may be tried again', sent.length === 2 && row().reached === 2 && row().error === null, JSON.stringify(row()));
   await due.sendMorningReminder(db, { CLIENTS_DUE: crm, OHANA_DUE: ohana(2) }, at);
   check('reminder: a delivered day is not sent twice', sent.length === 2, String(sent.length));
+  const run = (feed, at) => db.sqlite.prepare("insert into feed_runs (feed, generated_at, received_at, host, items) values (?, ?, ?, 'rig', 1)").run(feed, at, at);
+  check('reminder: a PC that has never reported is not called silent', (await due.pcLine(db, at)) === null, '');
+  run('hosts', '2026-12-22T00:30:00Z');
+  run('repos', '2026-12-22T00:45:00Z');
+  run('briefing', '2026-12-25T04:00:00Z');
+  run('ideas', '2026-12-25T04:00:00Z');
+  check('reminder: the PC\'s silence is counted from its newest report, not the briefing or the ideas', (await due.pcLine(db, at)) === 'The PC last reported 3 days ago', String(await due.pcLine(db, at)));
+  await due.sendMorningReminder(db, { OHANA_DUE: ohana(1) }, new Date('2026-12-24T04:30:00Z'));
+  check('reminder: and the message says so', /· The PC last reported 2 days ago$/.test(sent.at(-1)[0]), JSON.stringify(sent.at(-1)));
+  sent.pop();
+  run('hosts', '2026-12-24T00:30:00Z');
+  check('reminder: a report within 36 hours says nothing', (await due.pcLine(db, at)) === null, '');
   const later = new Date('2026-12-26T04:30:00Z');
   await due.sendMorningReminder(db, { CLIENTS_DUE: crm }, later);
   const r26 = db.sqlite.prepare("select * from morning_reminders where day = '2026-12-26'").get();
@@ -3368,9 +3398,10 @@ check('other paths hit ASSETS', (await res.text()) === '404 page', '');
   const waits = [];
   const cronDb = sqliteD1();
   const pushes = [];
+  // The real clock here, so the words depend on the day it runs.
   await worker.scheduled({ cron: '30 4 * * *', scheduledTime: Date.now() }, { ...env, DB: cronDb, CLIENTS_DUE: crm, OHANA_DUE: { ...ohana(1), notify: async (t) => (pushes.push(t), 1) } }, { waitUntil: (p) => waits.push(p), passThroughOnException() {} });
   await Promise.all(waits);
-  check('reminder: the 04:30 trigger sends it, and only that', waits.length === 1 && pushes.length === 1 && pushes[0] === '5 things due', JSON.stringify(pushes));
+  check('reminder: the 04:30 trigger sends it, and only that', waits.length === 1 && pushes.length === 1 && /^5 things on the due lists$|^\d things due/.test(pushes[0]), JSON.stringify(pushes));
   const cfg = fs.readFileSync('wrangler.jsonc', 'utf8');
   check('reminder: wrangler.jsonc carries the same cron as MORNING_CRON', cfg.includes(`"${due.MORNING_CRON}"`), due.MORNING_CRON);
   check('due: wrangler.jsonc binds both Today entrypoints', /"CLIENTS_DUE", "service": "work-clients", "entrypoint": "Today"/.test(cfg) && /"OHANA_DUE", "service": "ohana", "entrypoint": "Today"/.test(cfg), '');
@@ -3492,6 +3523,7 @@ check('other paths hit ASSETS', (await res.text()) === '404 page', '');
   check('rig: hosts with an alert, and only those', rig.hosts.length === 1 && rig.hosts[0].hostname === 'a.example.com' && rig.hosts[0].group === 'site', JSON.stringify(rig.hosts));
   check('rig: repos ahead, dirty or with a failed fetch; untracked alone is not a flag', rig.repos.map((x) => x.project).join() === 'alpha,beta,gamma' && rig.repos.find((x) => x.project === 'gamma').fetch_ok === false && rig.repos.find((x) => x.project === 'beta').dirty === true, JSON.stringify(rig.repos.map((x) => x.project)));
   check('rig: each feed\'s age, stale past 36 hours', rig.feeds.find((f) => f.feed === 'hosts').stale === false && rig.feeds.find((f) => f.feed === 'projects').stale === true && rig.feeds.find((f) => f.feed === 'repos').items === 4, JSON.stringify(rig.feeds));
+  check('rig: the ideas, sent once, have no age', !rig.feeds.some((f) => f.feed === 'ideas') && rig.feeds.length === fd.FEEDS.length - 1, JSON.stringify(rig.feeds.map((f) => f.feed)));
   check('rig: and the counts', rig.counts.hosts === 1 && rig.counts.repos === 4 && rig.counts.projects === 1, JSON.stringify(rig.counts));
   const empty = await fd.readRig(sqliteD1(), at('2026-12-16T12:00:00Z'));
   check('rig: a feed never received is stale, with no times', empty.feeds.every((f) => f.stale && f.generatedAt === null), JSON.stringify(empty.feeds));
@@ -3520,6 +3552,10 @@ check('other paths hit ASSETS', (await res.text()) === '404 page', '');
     check('checks: failed, on an older commit', by.two.state === 'failed' && by.two.current === false, JSON.stringify(by.two));
     check('checks: a check set but never run is "never"; no check in the registry is "none"', by.three.state === 'never' && by.four.state === 'none' && by.three.ranAt === null, JSON.stringify([by.three, by.four]));
     check('checks: a working-folder result is not marked ci', by.one.ci === false, JSON.stringify(by.one));
+    check('checks: a failure is not a time-out', by.two.timedOut === false && by.one.timedOut === false, JSON.stringify(by.two));
+    r = await send('repos', '2026-12-16T11:30:00Z', [{ project: 'two', repo: 'Example/two', last_commit_sha: 'bbb', fetch_ok: true, check: { ...state(false, 'bbb', '2026-12-16T13:20:00+02:00'), exit: 124 } }]);
+    const slow = (await fd.readRig(cdb, at('2026-12-16T12:00:00Z'))).checks[0];
+    check('checks: exit 124 is gate stopping a slow one', slow.state === 'failed' && slow.timedOut === true, JSON.stringify(slow));
 
     // gate-ci (command#35): current means the pushed head when the item has one.
     r = await send('repos', '2026-12-16T12:00:00Z', [
@@ -4054,16 +4090,21 @@ check('other paths hit ASSETS', (await res.text()) === '404 page', '');
 }
 
 // Add's thought or task for a project (worker/note.ts): one issue in the
-// project's repository, with the board's group label and status:inbox, and
-// only for a repository the board already holds. Made-up issues.
+// project's repository, with its group label and status:inbox, and only for a
+// project of the registry or one of command's three groups. Made-up projects.
 {
   const noteBundle = path.join(os.tmpdir(), 'master-roachi-note-bundle.mjs');
   execFileSync('npx', ['esbuild', 'worker/note.ts', '--bundle', '--format=esm', '--platform=neutral', `--outfile=${noteBundle}`], { stdio: 'pipe', shell: true });
   const nt = await import(pathToFileURL(noteBundle).href);
   const now = new Date('2026-12-28T10:00:00.500Z');
   const db = sqliteD1();
-  db.sqlite.exec(`insert into work_items (repo, number, title, url, status, grp, keeper, labels, recommended, created_at, updated_at) values
-    ('Example/alpha', 1, 'One', 'https://github.com/Example/alpha/issues/1', 'Doing', 'games', 'Aeowyn', '["group:games","status:doing"]', null, '2026-12-01T00:00:00Z', '2026-12-01T00:00:00Z')`);
+  const project = (key, name, grp, repo) => db.sqlite.prepare('insert into feed_projects (key, name, grp, state, github) values (?, ?, ?, ?, ?)').run(key, name, grp, 'active', repo);
+  project('zeta', 'Zeta', 'family', 'MasterRoachi/zeta');
+  project('alpha', 'Alpha', 'games', 'MasterRoachi/alpha');
+  project('site', 'The site', 'site', 'MasterRoachi/master-roachi');
+  project('theirs', 'Someone else\'s', 'work', 'Example/theirs');
+  project('bare', 'No repository', 'pc', null);
+  project('odd', 'No such group', 'nonsense', 'MasterRoachi/odd');
   const github = (status = 201) => {
     const calls = [];
     const fetcher = async (url, init = {}) => {
@@ -4080,27 +4121,124 @@ check('other paths hit ASSETS', (await res.text()) === '404 page', '');
       gh.fetcher,
     );
   let gh = github();
-  let r = await send({ repo: 'Example/alpha', title: '  Try a night level  ', text: 'Only if it is quick.' }, gh);
+  let r = await send({ project: 'alpha', title: '  Try a night level  ', text: 'Only if it is quick.' }, gh);
   const got = await r.json();
-  check('note: filed as one issue in the repository', r.status === 200 && got.number === 9 && gh.calls.length === 1 && gh.calls[0].method === 'POST' && gh.calls[0].url === 'https://api.github.com/repos/Example/alpha/issues' && gh.calls[0].auth === 'Bearer write-token', JSON.stringify(gh.calls));
-  check('note: the board\'s group and the Inbox label, the title trimmed', JSON.stringify(gh.calls[0].body.labels) === '["group:games","status:inbox"]' && gh.calls[0].body.title === 'Try a night level', JSON.stringify(gh.calls[0].body));
+  check('note: filed as one issue in the repository', r.status === 200 && got.number === 9 && gh.calls.length === 1 && gh.calls[0].method === 'POST' && gh.calls[0].url === 'https://api.github.com/repos/MasterRoachi/alpha/issues' && gh.calls[0].auth === 'Bearer write-token', JSON.stringify(gh.calls));
+  check('note: the project\'s group and the Inbox label, the title trimmed', JSON.stringify(gh.calls[0].body.labels) === '["group:games","status:inbox"]' && gh.calls[0].body.title === 'Try a night level', JSON.stringify(gh.calls[0].body));
   check('note: the body says where it came from', gh.calls[0].body.body === 'Only if it is quick.\n\n<sub>Added from Work, 2026-12-28T10:00:00Z</sub>', JSON.stringify(gh.calls[0].body.body));
   for (const [label, body, want] of [
-    ['a repository not on the board', { repo: 'Example/other', title: 'x' }, 404],
-    ['no title', { repo: 'Example/alpha', title: '  ' }, 400],
-    ['no repository', { title: 'x' }, 400],
+    ['a project not in the registry', { project: 'other', title: 'x' }, 404],
+    ['a repository that is not his', { project: 'theirs', title: 'x' }, 404],
+    ['this public repository', { project: 'site', title: 'x' }, 404],
+    ['a repository named by the page', { project: 'MasterRoachi/alpha', title: 'x' }, 404],
+    ['no title', { project: 'alpha', title: '  ' }, 400],
+    ['no project', { title: 'x' }, 400],
   ]) {
     gh = github();
     r = await send(body, gh);
     check(`note: ${label} is refused (${want}) and writes nothing`, r.status === want && gh.calls.length === 0, `${r.status} ${gh.calls.length}`);
   }
   gh = github();
-  r = await send({ repo: 'Example/alpha', title: 'x' }, gh, { WORK_GITHUB_WRITE: undefined });
+  r = await send({ project: 'alpha', title: 'x' }, gh, { WORK_GITHUB_WRITE: undefined });
   check('note: with no write token, refused and nothing written', r.status === 503 && gh.calls.length === 0, String(r.status));
   gh = github(403);
-  r = await send({ repo: 'Example/alpha', title: 'x' }, gh);
+  r = await send({ project: 'alpha', title: 'x' }, gh);
   check('note: GitHub refusing it is said plainly', r.status === 502, String(r.status));
+  gh = { fetcher: async () => new Response(JSON.stringify({ message: 'Repository was archived so is read-only.' }), { status: 403 }) };
+  r = await send({ project: 'zeta', title: 'x' }, gh);
+  check('note: an archived project is named', r.status === 502 && (await r.json()).error === 'Zeta is archived on GitHub, so nothing can be added to it', String(r.status));
+  for (const [place, group] of [['command:site', 'site'], ['command:pc', 'pc'], ['command:tools', 'tools']]) {
+    gh = github();
+    await send({ project: place, title: 'x' }, gh);
+    check(`note: ${place} files into command with its own group`, gh.calls[0]?.url === 'https://api.github.com/repos/MasterRoachi/command/issues' && gh.calls[0].body.labels[0] === `group:${group}`, JSON.stringify(gh.calls));
+  }
+  r = await nt.handleNote(new Request('http://localhost/work/api/note'), { DB: db });
+  const listed = await r.json();
+  check('note: the places are the registry\'s own projects by name, then command\'s three', listed.places.map((p) => p.name).join() === 'Alpha,Zeta,Site,The PC,How we work' && !JSON.stringify(listed).includes('MasterRoachi'), JSON.stringify(listed));
+  {
+    const noteEnv = { ...env, DB: db };
+    let through = await worker.fetch(new Request('https://work.masterroachi.com/work/api/note'), noteEnv);
+    check('note api: the list is refused without Access', !(through.headers.get('content-type') ?? '').includes('application/json'), String(through.status));
+    through = await worker.fetch(new Request('https://work.masterroachi.com/work/api/note', { headers: { 'cf-access-jwt-assertion': 'x' } }), noteEnv);
+    check('note api: and given through Access', through.status === 200 && (await through.json()).places.length === 5, String(through.status));
+  }
   fs.rmSync(noteBundle, { force: true });
+}
+
+// What Today says (lib/today.ts): silent sources, the PC in words, and one
+// source's like lines as one. And Search's addresses. Everything made up.
+{
+  const load = async (entry, name) => {
+    const out = path.join(os.tmpdir(), `master-roachi-${name}-bundle.mjs`);
+    execFileSync('npx', ['esbuild', entry, '--bundle', '--format=esm', '--platform=neutral', `--outfile=${out}`], { stdio: 'pipe', shell: true });
+    const lib = await import(pathToFileURL(out).href);
+    fs.rmSync(out, { force: true });
+    return lib;
+  };
+  const td = await load('lib/today.ts', 'today');
+  const same = (label, got, want) => check(label, JSON.stringify(got) === JSON.stringify(want), JSON.stringify(got));
+
+  for (const [title, want] of [
+    ['A follow-up', '16 follow-ups'],
+    ['An invoice to send', '16 invoices to send'],
+    ['A new enquiry', '16 new enquiries'],
+    ['An entry for Ohana', '16 entries for Ohana'],
+    ['A to-do', '16 to-dos'],
+    ['A bill is due', '16 bills are due'],
+    ['Buy bread', 'Buy bread (16)'],
+  ]) same(`today: counted, "${title}"`, td.countedTitle(title, 16), want);
+
+  const today = '2026-12-30';
+  const item = (title, due, url, kind = 'follow_up') => ({ kind, title, due, url });
+  const crm = (items) => ({ key: 'clients', name: 'The CRM', ok: true, error: null, items, total: items.length });
+  let lines = td.dueLines(crm([item('A follow-up', '2026-12-01', 'https://x/1'), item('A new enquiry', '2026-12-30', 'https://x/9'), item('A follow-up', '2026-11-21', 'https://x/2')]), today);
+  same('today: like lines become one, by the oldest, opening where they are handled', lines.map((l) => [l.title, l.right, l.rank, l.href]), [['2 follow-ups', 'the oldest 39 days late', 0, '/work/clients/#pipeline'], ['A new enquiry', 'today', 1, 'https://x/9']]);
+  lines = td.dueLines(crm([item('A follow-up', '2026-12-29', 'https://x/1'), item('A follow-up', '2026-12-29', 'https://x/1')]), today);
+  same('today: like lines with one link keep it', lines.map((l) => [l.title, l.right, l.href]), [['2 follow-ups', 'the oldest 1 day late', 'https://x/1']]);
+  same('today: a single line is as it was', td.dueLines(crm([item('A follow-up', '2026-12-29', 'https://x/1')]), today).map((l) => [l.title, l.right, l.late]), [['A follow-up', 'yesterday', true]]);
+
+  const now = Date.parse('2026-12-30T12:30:00Z');
+  const board = (goodAt) => ({ goodAt, ok: true, waiting: [], groups: [] });
+  const dueOf = (clients, ohana, familyOk) => ({ today, sources: [{ ...crm([]), ok: clients }, { ...crm([]), key: 'ohana', name: 'Ohana', ok: ohana }], familyOk, reminder: null });
+  const fine = { board: board('2026-12-30T12:20:00Z'), boardFailed: false, due: dueOf(true, true, true), dueFailed: false };
+  const none = { family: false, work: false, projects: false };
+  const every = { family: true, work: true, projects: true };
+  same('today: all answering says nothing', td.silence(fine, now), { lines: [], silent: none });
+  same('today: nothing read yet says nothing', td.silence({ board: null, boardFailed: false, due: null, dueFailed: false }, now), { lines: [], silent: none });
+  same('today: each silent source is named, and only its list', td.silence({ ...fine, due: dueOf(false, true, true) }, now), { lines: ['The CRM didn’t answer, so Work may be missing things.'], silent: { ...none, work: true } });
+  same('today: Ohana and the family tree are a line each', td.silence({ ...fine, due: dueOf(true, false, false) }, now), { lines: ['Ohana didn’t answer, so Family may be missing things.', 'The family tree didn’t answer, so Family may be missing things.'], silent: { ...none, family: true } });
+  same('today: an old read of GitHub says its time in Johannesburg', td.silence({ ...fine, board: board('2026-12-30T11:55:00Z') }, now), { lines: ['Questions as of 13:55'], silent: every });
+  same('today: and its day when it was another', td.silence({ ...fine, board: board('2026-12-29T12:20:00Z') }, now).lines, ['Questions as of 29 Dec, 14:20']);
+  same('today: a board that didn\'t load is said', td.silence({ ...fine, board: null, boardFailed: true }, now), { lines: ['The questions didn’t load, so all three lists may be missing things.'], silent: every });
+  same('today: so is a due list that didn\'t', td.silence({ ...fine, due: null, dueFailed: true }, now).silent, { ...every, projects: false });
+
+  const feed = (name, generatedAt) => ({ feed: name, generatedAt, items: 1, stale: false });
+  const rig = (extra = {}) => ({ feeds: [feed('hosts', '2026-12-30T00:30:00Z'), feed('repos', '2026-12-30T00:45:00Z'), feed('ideas', '2026-12-01T00:00:00Z'), feed('briefing', '2026-12-29T07:00:00Z')], hosts: [], repos: [], counts: { hosts: 1, repos: 1, projects: 1 }, checks: [], ...extra });
+  const repo = (extra) => ({ project: 'alpha', branch: 'main', ahead: 0, behind: 0, dirty: false, fetch_ok: true, ...extra });
+  same('pc: work not yet sent or committed is no trouble, nor an old list of ideas', td.pcTrouble(rig({ repos: [repo({ ahead: 2 }), repo({ dirty: true })] }), now), []);
+  same('pc: addresses, failed checks and failed fetches are; a check out of time is not', td.pcTrouble(rig({ hosts: [{ hostname: 'a.example.com', project: null, alert: 'down' }], checks: [{ state: 'failed' }, { state: 'failed', timedOut: true }, { state: 'passed' }], repos: [repo({ fetch_ok: false })] }), now), ['a.example.com isn’t as it should be', '1 check failed', '1 project couldn’t be fetched from GitHub']);
+  same('pc: silent altogether is one line', td.pcTrouble(rig({ feeds: [feed('hosts', '2026-12-28T00:30:00Z'), feed('repos', '2026-12-28T00:45:00Z'), feed('briefing', '2026-12-30T07:00:00Z')] }), now), ['The PC last reported 2 days ago']);
+  same('pc: one report behind is named', td.pcTrouble(rig({ feeds: [feed('hosts', '2026-12-26T00:30:00Z'), feed('repos', '2026-12-30T00:45:00Z')] }), now), ['The last check of the web addresses came 4 days ago']);
+  same('pc: never reported, or not read, says nothing', [td.pcTrouble(rig({ feeds: [feed('hosts', null)] }), now), td.pcTrouble(null, now)], [[], []]);
+  same('briefing: said past three days, not before', [td.briefingOld(rig({ feeds: [feed('briefing', '2026-12-21T09:53:00Z')] }), now), td.briefingOld(rig(), now), td.briefingOld(rig({ feeds: [feed('briefing', '2026-12-27T13:00:00Z')] }), now), td.briefingOld(null, now)], ['No morning briefing since 21 December', null, null, null]);
+
+  const wt = await load('lib/work-tools.ts', 'work-tools');
+  same('doors: his other apps, Family\'s first', wt.OUTSIDE_APPS.map((a) => a.name), ['Ohana', 'Library', 'Family tree', 'Empire', 'GusProp', 'Orthobro']);
+
+  const sr = await load('worker/search.ts', 'search');
+  for (const [hosts, want] of [
+    ['["a.example.com (open; /admin Access)"]', 'https://a.example.com/'],
+    ['["a.example.com, www → a.example.com (open)"]', 'https://a.example.com/'],
+    ['["admin. learn. (/work/) → work.example.com (Access: owner)"]', 'https://work.example.com/'],
+    ['["a.example.com/dogma (open)", "b.example.com"]', 'https://a.example.com/dogma'],
+    ['["learn. (see notes.example.com)"]', null],
+    ['[]', null],
+    ['not json', null],
+    [null, null],
+  ]) same(`search: the address in ${hosts}`, sr.firstAddress(hosts), want);
+  const sdb = sqliteD1();
+  sdb.sqlite.exec(`insert into feed_projects (key, name, grp, hosts) values ('beta', 'Beta', 'site', '["b.example.com (open)"]'), ('alpha', 'Alpha', 'site', '[]')`);
+  same('search: only projects with an address can be opened', (await sr.readSearchIndex(sdb)).apps, [{ key: 'beta', name: 'Beta', url: 'https://b.example.com/' }]);
 }
 
 // The decision buttons (command#30): an answer from the dashboard posts one

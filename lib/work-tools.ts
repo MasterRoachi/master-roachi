@@ -73,6 +73,9 @@ export type ToolKey =
   | 'ohana'
   | 'library'
   | 'family-tree'
+  | 'empire'
+  | 'gusprop'
+  | 'orthobro'
   | 'ideas'
   | 'kame-now'
   | 'kame-tasks'
@@ -260,6 +263,7 @@ WORK_APPS.push({
     { key: 'clients-money', href: '/work/clients/', view: 'money', name: 'Quotes and invoices', what: 'Quotes, invoices, payments, plans and payment links.' },
     { key: 'shop', href: '/work/shop/', name: 'Shop', what: 'Orders, and what each design is in your own words.' },
     { key: 'teaching', href: '/work/teaching/', name: 'Teaching', what: 'Each student’s lessons, exercises and progress.' },
+    { key: 'gusprop', href: 'https://gusprop.masterroachi.com/', name: 'GusProp', what: 'Marketing for the agency.', outside: true },
   ],
   apis: ['/work/api/version', '/work/api/teaching'],
 });
@@ -275,8 +279,9 @@ WORK_APPS.push({
   accent: 'oklch(78% 0.13 20)',
   tools: [
     { key: 'ohana', href: 'https://ohana.masterroachi.com/', name: 'Ohana', what: 'For the two of you.', outside: true },
-    { key: 'library', href: 'https://library.masterroachi.com/', name: 'Library', what: 'Books, courses and cards.', outside: true },
+    { key: 'library', href: 'https://library.masterroachi.com/', name: 'Library', what: 'Books, courses and cards. Open while the PC is on.', outside: true },
     { key: 'family-tree', href: 'https://family.masterroachi.com/', name: 'Family tree', what: 'The family, as far back as it is known.', outside: true },
+    { key: 'empire', href: 'https://empire.masterroachi.com/', name: 'Empire', what: 'The land, the house and the farms.', outside: true },
   ],
   apis: [],
 });
@@ -301,6 +306,7 @@ WORK_APPS.push({
     // feeds, hosts, checks and repos, Rebuild, and the Dependabot round. Today
     // shows one line when something on it is wrong, and links here.
     { key: 'pc', href: '/work/pc/', name: 'PC', what: 'The rig, the site’s build and the Dependabot round.' },
+    { key: 'orthobro', href: 'https://orthobro.masterroachi.com/', name: 'Orthobro', what: 'The Orthodox projects.', outside: true },
   ],
   apis: [
     '/work/api/games',
@@ -311,6 +317,11 @@ WORK_APPS.push({
     '/work/api/game-docs',
   ],
 });
+
+/** His other apps, each on its own address, Family's first: the row at the foot of Today on the phone. */
+export const OUTSIDE_APPS: WorkTool[] = [...WORK_APPS]
+  .sort((a, b) => Number(b.key === 'family') - Number(a.key === 'family'))
+  .flatMap((app) => app.tools.filter((t) => t.outside));
 
 const trim = (path: string) => path.replace(/\/+$/, '');
 

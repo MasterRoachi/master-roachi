@@ -32,6 +32,9 @@ import t from './today.module.css';
 // The briefing's own Waiting on you and current cards were never drawn: the
 // band and the board have them live from GitHub, ten minutes old at most.
 //
+// The mail that needs him comes as rightCurrent, the kit's name for its right
+// column, and is the Mail tab since 30 Dec 2026; until then it was never drawn.
+//
 // Read only, and nothing of it is built into the page, because this
 // repository is public. Every string is text (React escapes it), a link is
 // followed only when it is https, and a colour only when it is one.
@@ -305,7 +308,7 @@ function Run({ steps, date }: { steps: Step[]; date: string | null }) {
 }
 
 /**
- * The briefing's desk: the week, the panels and the loose ends, as tabs. Given
+ * The briefing's desk: the week, the mail, the panels and the loose ends, as tabs. Given
  * the board, it leads with the next steps; given the rig, it ends with it.
  * The briefing page (/work/briefing/) gives neither: the next steps are
  * agents' work, which is not his to read, and the rig is on PC.
@@ -316,6 +319,7 @@ export function Desk({ read, board = null, rig, rigFlags = 0 }: { read: Briefing
   const days = list((b?.agenda as Obj | undefined)?.days);
   const panels = list(b?.panels).filter((p) => !DROPPED_PANELS.includes(text(p.id)) && list(p.rows).length);
   const findings = list(b?.findings);
+  const mail = list((b?.rightCurrent as Obj | undefined)?.cards).filter((m) => text(m.title));
 
   const tabs: Array<{ id: string; label: string; count?: number | string; body: ReactNode }> = [];
   if (steps.length) tabs.push({ id: 'today', label: 'Next steps', count: steps.length, body: <Run steps={steps} date={sastToday()} /> });
@@ -340,6 +344,9 @@ export function Desk({ read, board = null, rig, rigFlags = 0 }: { read: Briefing
         </div>
       ),
     });
+  }
+  if (mail.length) {
+    tabs.push({ id: 'mail', label: 'Mail', count: mail.length, body: <Rows rows={mail.map((m) => ({ who: m.project, what: m.title, note: m.list, url: m.url }))} /> });
   }
   for (const p of panels) tabs.push({ id: text(p.id), label: text(p.title), count: list(p.rows).length, body: <Rows rows={list(p.rows)} /> });
   if (findings.length) {

@@ -432,6 +432,8 @@ export interface RepoCheck {
   current: boolean;
   /** The result came from gate-ci's own clone, not the working folder. */
   ci: boolean;
+  /** `gate` stopped it for taking too long (exit 124): slow, not failed. */
+  timedOut: boolean;
   figures: Record<string, number | string> | null;
 }
 
@@ -445,7 +447,8 @@ export async function readRig(db: D1Database, now: Date = new Date()): Promise<R
       )
       .all<{ feed: Feed; generated_at: string; received_at: string; items: number }>()
   ).results;
-  const feeds: FeedAge[] = FEEDS.map((feed) => {
+  // The ideas are sent once, to seed the page, so their age says nothing.
+  const feeds: FeedAge[] = FEEDS.filter((feed) => feed !== 'ideas').map((feed) => {
     const run = runs.find((r) => r.feed === feed);
     return {
       feed,
@@ -478,7 +481,7 @@ export async function readRig(db: D1Database, now: Date = new Date()): Promise<R
   const checkRows = (
     await db
       .prepare(
-        `SELECT r.project, r.repo, r.last_commit_sha, r.pushed_sha, r.check_source, r.check_passed, r.check_ran_at, r.check_duration_s, r.check_commit, r.check_dirty, r.check_command, r.check_figures,
+        `SELECT r.project, r.repo, r.last_commit_sha, r.pushed_sha, r.check_source, r.check_passed, r.check_exit, r.check_ran_at, r.check_duration_s, r.check_commit, r.check_dirty, r.check_command, r.check_figures,
                 p.key AS registered, p.check_cmd
          FROM feed_repos r LEFT JOIN feed_projects p ON p.key = r.project
          ORDER BY r.project`,
@@ -490,6 +493,7 @@ export async function readRig(db: D1Database, now: Date = new Date()): Promise<R
         pushed_sha: string | null;
         check_source: string | null;
         check_passed: number | null;
+        check_exit: number | null;
         check_ran_at: string | null;
         check_duration_s: number | null;
         check_commit: string | null;
@@ -504,7 +508,7 @@ export async function readRig(db: D1Database, now: Date = new Date()): Promise<R
     // A project the registry doesn't know, or one whose registry check is
     // null, shows no check, even if an old state.json is still in the repo.
     if (!r.registered || !r.check_cmd) {
-      return { project: r.project, repo: r.repo, state: 'none', ranAt: null, durationS: null, current: false, ci: false, figures: null };
+      return { project: r.project, repo: r.repo, state: 'none', ranAt: null, durationS: null, current: false, ci: false, timedOut: false, figures: null };
     }
     const ran = r.check_passed !== null && r.check_ran_at !== null;
     let figs: RepoCheck['figures'] = null;
@@ -525,6 +529,7 @@ export async function readRig(db: D1Database, now: Date = new Date()): Promise<R
       durationS: ran ? r.check_duration_s : null,
       current: ran && !!r.check_commit && !!head && r.check_commit === head && r.check_dirty !== 1 && sameCommand,
       ci: ran && r.check_source === 'ci',
+      timedOut: ran && r.check_passed !== 1 && r.check_exit === 124,
       figures: ran ? figs : null,
     };
   });

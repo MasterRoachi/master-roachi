@@ -303,3 +303,58 @@
   border-radius: 99px;
   background: oklch(62% 0.2 25);
 }
+
+.pcLine i {
+  flex: none;
+}
+
+/* The notices sit close together: the page's own gap is room enough. */
+.pcLine:has(+ .pcLine),
+.pcLine:has(+ .silent) {
+  margin-bottom: 0;
+}
+
+/* What didn't answer, one plain line each. */
+.silent {
+  flex: none;
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: oklch(11% 0.01 75 / 0.92);
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.silent p {
+  margin: 0;
+}
+
+/* His other apps, on the phone only: one row, all six in sight on most
+   phones, and it slides on a narrower one. */
+.doors {
+  display: none;
+}
+
+@media (max-width: 819px) {
+  .doors {
+    flex: none;
+    display: flex;
+    gap: 5px;
+    overflow-x: auto;
+    margin-inline: calc(-1 * var(--pad));
+    padding-inline: 10px;
+  }
+}
+
+.doors a {
+  flex: 1 0 auto;
+  padding: 8px 6px;
+  text-align: center;
+  border: 1px solid oklch(100% 0 0 / 0.14);
+  border-radius: 99px;
+  background: oklch(11% 0.01 75 / 0.92);
+  color: var(--muted);
+  font-size: 13px;
+  text-decoration: none;
+  white-space: nowrap;
+}

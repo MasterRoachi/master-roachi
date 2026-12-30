@@ -1755,8 +1755,10 @@ async function handle(request: Request, env: Env): Promise<Response> {
     }
 
     // Add → a thought or task for a project, filed in its repository's Inbox (worker/note.ts).
+    // GET lists where one can go; only filing one needs the token verified.
     if (route === '/work/api/note') {
-      if (!(await writeAllowed(request, url, env))) return env.ASSETS.fetch(request);
+      const may = request.method === 'GET' ? privateAllowed : writeAllowed;
+      if (!(await may(request, url, env))) return env.ASSETS.fetch(request);
       try {
         return await handleNote(request, env);
       } catch {

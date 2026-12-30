@@ -135,6 +135,22 @@ const TOOLS: Record<ToolKey, React.ReactNode> = {
       <path d="M12 17.5s-3-1.8-3-3.6a1.5 1.5 0 0 1 3-.4 1.5 1.5 0 0 1 3 .4c0 1.8-3 3.6-3 3.6z" />
     </>
   ),
+  // Empire: a hill with the sun over it, the land.
+  empire: (
+    <>
+      <circle cx="16.5" cy="7" r="2.5" />
+      <path d="M2.5 19.5h19M3.5 19.5l6-9 4.5 6 2-2.5 4.5 5.5" />
+    </>
+  ),
+  // GusProp: a house with a sign at its side.
+  gusprop: (
+    <>
+      <path d="M2.5 11.5L9 6l6.5 5.5M4.5 10v10h9V10" />
+      <path d="M19 20V9M16.5 9h5v4h-5" />
+    </>
+  ),
+  // Orthobro: the three-barred cross.
+  orthobro: <path d="M12 3v18M9.5 6h5M6.5 9.5h11M9 15l6 2.5" />,
   // Every game: a controller.
   games: (
     <>

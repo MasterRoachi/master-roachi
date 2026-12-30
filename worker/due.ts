@@ -23,6 +23,7 @@
 // somewhere else on his front page.
 
 import type { D1Database } from './db';
+import { daysLate, pcSilent } from '../lib/today';
 import type { TodayResult, TodayRpc } from './today-rpc';
 
 /** How long a source gets before Today says it didn't answer. */
@@ -104,22 +105,30 @@ export interface DueEnv {
 
 const FAMILY_HOST = 'family.masterroachi.com';
 
+/** What the family tree said: its answers waiting (null when none), and whether it answered at all. */
+export interface FamilyRead {
+  ok: boolean;
+  answers: { waiting: number; url: string } | null;
+}
+
 /**
- * The family answers waiting, or null to show nothing: none waiting, the tree
- * not bound yet, a failed or slow call, or an answer that doesn't check (all
- * treated as nought, as Homie asked). Never throws.
+ * The family answers waiting. Not bound, a failed or slow call, or an answer
+ * that doesn't check is not ok, which Today says. Never throws.
  */
-export async function readFamily(rpc: FamilyRpc | undefined, ms: number = DUE_TIMEOUT_MS): Promise<{ waiting: number; url: string } | null> {
-  if (!rpc) return null;
+export async function readFamily(rpc: FamilyRpc | undefined, ms: number = DUE_TIMEOUT_MS): Promise<FamilyRead> {
+  const silent: FamilyRead = { ok: false, answers: null };
+  if (!rpc) return silent;
   try {
     const got = await within(Promise.resolve().then(() => rpc.familyAnswers()), ms);
     const n = got?.waiting;
-    if (typeof n !== 'number' || !Number.isInteger(n) || n <= 0 || n >= 100_000 || typeof got.url !== 'string') return null;
+    if (typeof n !== 'number' || !Number.isInteger(n) || n < 0 || n >= 100_000) return silent;
+    if (n === 0) return { ok: true, answers: null };
+    if (typeof got.url !== 'string') return silent;
     const link = new URL(got.url);
-    if (link.protocol !== 'https:' || link.hostname !== FAMILY_HOST || link.username || link.password) return null;
-    return { waiting: n, url: link.toString() };
+    if (link.protocol !== 'https:' || link.hostname !== FAMILY_HOST || link.username || link.password) return silent;
+    return { ok: true, answers: { waiting: n, url: link.toString() } };
   } catch {
-    return null;
+    return silent;
   }
 }
 
@@ -221,15 +230,17 @@ export async function askSource(
 }
 
 /** Every source at once, in the page's order. */
-export async function readDue(env: DueEnv, ms: number = DUE_TIMEOUT_MS): Promise<{ sources: DueSource[]; family: { waiting: number; url: string } | null }> {
+export async function readDue(env: DueEnv, ms: number = DUE_TIMEOUT_MS): Promise<{ sources: DueSource[]; family: FamilyRead['answers']; familyOk: boolean }> {
   const [sources, family] = await Promise.all([Promise.all(SOURCES.map((s) => askSource(s, env[s.binding], ms))), readFamily(env.FAMILY, ms)]);
-  return { sources, family };
+  return { sources, family: family.answers, familyOk: family.ok };
 }
 
 // --- the morning reminder ---------------------------------------------------
 //
-// One push a morning that covers all of it: "3 quick answers, 1 that needs
-// time, 2 things due", linking to Today. Counts only, never a title, because
+// One push a morning that covers all of it: "3 quick answers, 1 question that
+// needs time, 2 things due and 16 older", linking to Today. What is due today
+// or became late this week leads, so the number means something again; and it
+// says when the PC has stopped reporting (30 Dec 2026). Counts only, never a title, because
 // a lock screen is read over a shoulder. Sent through Ohana's web push (it has
 // the phones), once a day by the cron below; a day already delivered is not
 // sent again, and a day with nothing to say sends nothing.
@@ -245,14 +256,44 @@ export function sastDay(now: Date): string {
   return new Date(now.getTime() + 2 * 60 * 60 * 1000).toISOString().slice(0, 10);
 }
 
-/** The line itself, or null when there is nothing to say. */
-export function reminderText(quick: number, slow: number, due: DueSource[]): string | null {
-  const things = due.filter((s) => s.ok).reduce((n, s) => n + s.total, 0);
+/** How many days a thing counts as newly late in the reminder. */
+export const NEWLY_LATE_DAYS = 7;
+
+/**
+ * What is due, in words, or null. The rest is "older" only when every one of
+ * it is known to be: a source lists at most 20, and some are still ahead or
+ * have no date, and then it is "more".
+ */
+function dueWords(due: DueSource[], today: string): string | null {
+  let fresh = 0;
+  let older = 0;
+  let total = 0;
+  for (const s of due) {
+    if (!s.ok) continue;
+    total += s.total;
+    for (const i of s.items) {
+      if (!i.due) continue;
+      const days = daysLate(i.due, today);
+      if (days > NEWLY_LATE_DAYS) older += 1;
+      else if (days >= 0) fresh += 1;
+    }
+  }
+  const rest = total - fresh;
+  const allOlder = rest === older;
+  if (fresh) return `${plural(fresh, 'thing due', 'things due')}${rest ? ` and ${rest} ${allOlder ? 'older' : 'more'}` : ''}`;
+  if (rest) return allOlder ? plural(rest, 'older thing still due', 'older things still due') : plural(rest, 'thing on the due lists', 'things on the due lists');
+  return null;
+}
+
+/** The line itself, or null when there is nothing to say. `pc` is the line about a silent PC, if it is. */
+export function reminderText(quick: number, slow: number, due: DueSource[], today: string, pc: string | null = null): string | null {
   const parts: string[] = [];
   if (quick) parts.push(plural(quick, 'quick answer', 'quick answers'));
   if (slow) parts.push(plural(slow, 'question that needs time', 'questions that need time'));
-  if (things) parts.push(plural(things, 'thing due', 'things due'));
+  const things = dueWords(due, today);
+  if (things) parts.push(things);
   const silent = due.filter((s) => !s.ok && s.error !== 'not connected yet').map((s) => `${s.name} didn’t answer`);
+  if (pc) silent.push(pc);
   if (!parts.length && !silent.length) return null;
   return [parts.join(', '), ...silent].filter(Boolean).join(' · ').slice(0, 200);
 }
@@ -271,6 +312,16 @@ export async function waitingCounts(db: D1Database): Promise<{ quick: number; sl
   return { quick: rows.length - slow, slow };
 }
 
+/** The line about the PC when none of its nightly reports has come for 36 hours, else null. */
+export async function pcLine(db: D1Database, now: Date): Promise<string | null> {
+  try {
+    const row = await db.prepare("SELECT MAX(generated_at) AS newest FROM feed_runs WHERE feed NOT IN ('ideas', 'briefing')").first<{ newest: string | null }>();
+    return pcSilent(row?.newest ?? null, now.getTime());
+  } catch {
+    return null;
+  }
+}
+
 /** The morning's run. Never throws; records what happened. */
 export async function sendMorningReminder(db: D1Database, env: DueEnv, now: Date = new Date()): Promise<void> {
   const day = sastDay(now);
@@ -286,8 +337,8 @@ export async function sendMorningReminder(db: D1Database, env: DueEnv, now: Date
   try {
     const done = await db.prepare('SELECT reached FROM morning_reminders WHERE day = ?1').bind(day).first<{ reached: number | null }>();
     if (done && (done.reached ?? 0) > 0) return;
-    const [{ quick, slow }, { sources }] = await Promise.all([waitingCounts(db), readDue(env)]);
-    const text = reminderText(quick, slow, sources);
+    const [{ quick, slow }, { sources }, pc] = await Promise.all([waitingCounts(db), readDue(env), pcLine(db, now)]);
+    const text = reminderText(quick, slow, sources, day, pc);
     if (!text) return void (await record('', null, 'nothing to say'));
     const ohana = env.OHANA_DUE;
     if (!ohana) return void (await record(text, null, 'Ohana is not connected'));
