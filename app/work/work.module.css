@@ -22,7 +22,13 @@
    shell sits above it. */
 .sky {
   position: absolute;
-  inset: 0;
+  top: 0;
+  left: 0;
+  width: 100%;
+  /* As tall as the screen without the phone's address bar, and cut off by the
+     shell: the bar coming and going must not rescale the sky (command#110). */
+  height: 100vh;
+  height: 100lvh;
   z-index: 0;
   pointer-events: none;
   background: url('/work/sky-gold.webp') 100% 0 / cover no-repeat;

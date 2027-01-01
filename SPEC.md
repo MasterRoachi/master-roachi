@@ -67,7 +67,9 @@ off.
   that never scrolls (games only on the Games page), "+ Add" and the Family
   doors in its foot; a bar of five on the phone (Today, Kame, Add, Work,
   Projects), 62px; one title line in Cormorant; Back by a depth counter
-  (`app/work/frame/back.ts`); no scrollbars; Work's gold on a gold nebula (fb6e57f).
+  (`app/work/frame/back.ts`); no scrollbars; Work's gold on a gold nebula (fb6e57f), which a
+  phone's address bar no longer moves (command#110; `app/work/frame/sky.ts` is
+  the copy the other apps take).
 - **Games** (`/work/games/`): a deck of games, each on one template, from what
   the rig sends (the feeds `games` and `game_docs`), with its checklists; the
   pictures are in the private R2 bucket `work-game-media`. A game shows only

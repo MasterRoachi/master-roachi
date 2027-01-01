@@ -5,6 +5,11 @@
 // (his note, 27 Dec 2026: each app's nebula matches its accent). Drawn into WorkShell's .sky, which keeps the still
 // picture where WebGL is missing. Our own code, nothing fetched. With reduced
 // motion it stands still: one frame of each, drawn again only on a resize.
+//
+// A phone's address bar sliding away is not a resize (command#110): the
+// canvases are as tall as the screen without the bar (100lvh) and are measured
+// themselves, never innerHeight, so nothing moves and the foot is already
+// drawn when the bar goes. A real resize keeps the same stars.
 
 // Work's gold, built round its accent (#f5b83d): deep bronze, amber, old
 // gold, gold, pale gold. No red, so it never reads as the library's crimson.
@@ -12,6 +17,8 @@ const COLS =
   'const vec3 C0 = vec3(0.12, 0.06, 0.01); const vec3 C1 = vec3(0.5, 0.3, 0.05); const vec3 C2 = vec3(0.66, 0.46, 0.1); const vec3 C3 = vec3(0.96, 0.74, 0.26); const vec3 C4 = vec3(1.0, 0.93, 0.72);';
 /** Kept dark, so gold buttons and small words stay readable over it. */
 const STRENGTH = '0.3';
+/** Which part of the endless nebula is overhead: chosen to sit well on a phone and a PC. */
+const PLACE = '141.0, 75.0';
 const TINTS = ['255,255,255', '255,244,222', '255,234,196', '255,224,170'];
 const TRAIL = '255,206,130';
 const HEAD = '255,248,228';
@@ -20,7 +27,11 @@ const FRAGMENT = `
   precision highp float;
   ${COLS}
   uniform vec2 uRes; uniform float uT; uniform vec2 uPtr;
-  float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+  // Whole numbers only, never past 710,000, so exact in highp however a phone's
+  // compiler rearranges the sums. A hash of fractions tore along cell edges.
+  float wrap(float x) { return x - floor(x / 289.0 + 0.5) * 289.0; }
+  float perm(float x) { return wrap((34.0 * x + 1.0) * x); }
+  float hash(vec2 p) { return perm(wrap(perm(wrap(p.x)) + wrap(p.y))) / 289.0 + 0.5; }
   float noise(vec2 p) {
     vec2 i = floor(p), f = fract(p), u = f * f * (3.0 - 2.0 * f);
     return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);
@@ -34,7 +45,7 @@ const FRAGMENT = `
   float blob(vec2 uv, vec2 c, float s) { vec2 d = (uv - c) * vec2(uRes.x / uRes.y, 1.0); return exp(-dot(d, d) / (s * s)); }
   void main() {
     vec2 uv = gl_FragCoord.xy / uRes;
-    vec2 p = (gl_FragCoord.xy - 0.5 * uRes) / uRes.y + uPtr * 0.025;
+    vec2 p = (gl_FragCoord.xy - 0.5 * uRes) / uRes.y + uPtr * 0.025 + vec2(${PLACE});
     float t = uT * 0.018;
     vec2 q = vec2(fbm(p * 1.5 + t), fbm(p * 1.5 + vec2(5.2, 1.3) - t));
     vec2 r = vec2(fbm(p * 1.5 + 3.0 * q + vec2(1.7, 9.2) + t * 1.4), fbm(p * 1.5 + 3.0 * q + vec2(8.3, 2.8) - t * 1.1));
@@ -52,6 +63,7 @@ const FRAGMENT = `
     gl_FragColor = vec4(sky, 1.0);
   }`;
 
+/** x and y are shares of the sky's width and height, r is in CSS pixels. */
 interface Star {
   x: number;
   y: number;
@@ -91,7 +103,7 @@ export function startSky(host: HTMLElement): () => void {
   const make = (z: number) => {
     const c = document.createElement('canvas');
     c.setAttribute('aria-hidden', 'true');
-    c.style.cssText = `position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:${z}`;
+    c.style.cssText = `position:absolute;top:0;left:0;width:100%;height:100vh;height:100lvh;pointer-events:none;z-index:${z}`;
     host.append(c);
     stops.push(() => c.remove());
     return c;
@@ -140,15 +152,17 @@ export function startSky(host: HTMLElement): () => void {
       if (!live) return;
       if (now - lastDraw >= 33) {
         lastDraw = now;
-        const scale = innerWidth < 700 ? 0.5 : 0.65;
-        const w = Math.round(innerWidth * scale),
-          h = Math.round(innerHeight * scale);
+        const scale = space.clientWidth < 700 ? 0.5 : 0.65;
+        const w = Math.round(space.clientWidth * scale),
+          h = Math.round(space.clientHeight * scale);
         if (space.width !== w || space.height !== h) {
           space.width = w;
           space.height = h;
         }
-        easeX += (ptrX - easeX) * 0.08;
-        easeY += (ptrY - easeY) * 0.08;
+        if (!still) {
+          easeX += (ptrX - easeX) * 0.08;
+          easeY += (ptrY - easeY) * 0.08;
+        }
         gl.viewport(0, 0, w, h);
         gl.uniform2f(uRes, w, h);
         gl.uniform1f(uT, still ? 40 : 40 + now / 1000);
@@ -183,24 +197,32 @@ export function startSky(host: HTMLElement): () => void {
       tx = 0,
       ty = 0;
 
-    const seed = () => {
-      dpr = Math.min(devicePixelRatio || 1, 2);
-      w = canvas.width = Math.round(innerWidth * dpr);
-      h = canvas.height = Math.round(innerHeight * dpr);
-      const count = Math.round((innerWidth * innerHeight) / 2600);
-      stars = Array.from({ length: count }, () => {
-        const depth = Math.random() < 0.7 ? 0 : Math.random() < 0.7 ? 1 : 2;
-        return {
-          x: Math.random() * w,
-          y: Math.random() * h,
-          r: (0.35 + Math.random() * (0.5 + depth * 0.7)) * dpr,
-          depth,
-          tint: TINTS[Math.floor(Math.random() * TINTS.length)],
-          base: 0.35 + Math.random() * 0.55,
-          speed: 0.6 + Math.random() * 2.2,
-          phase: Math.random() * Math.PI * 2,
-        };
-      });
+    const star = (): Star => {
+      const depth = Math.random() < 0.7 ? 0 : Math.random() < 0.7 ? 1 : 2;
+      return {
+        x: Math.random(),
+        y: Math.random(),
+        r: 0.35 + Math.random() * (0.5 + depth * 0.7),
+        depth,
+        tint: TINTS[Math.floor(Math.random() * TINTS.length)],
+        base: 0.35 + Math.random() * 0.55,
+        speed: 0.6 + Math.random() * 2.2,
+        phase: Math.random() * Math.PI * 2,
+      };
+    };
+
+    /** Fits the canvas to the sky, keeping the stars there are. False when nothing changed. */
+    const fit = () => {
+      const ratio = Math.min(devicePixelRatio || 1, 2);
+      const width = Math.round(canvas.clientWidth * ratio),
+        height = Math.round(canvas.clientHeight * ratio);
+      if (width === w && height === h && ratio === dpr) return false;
+      dpr = ratio;
+      w = canvas.width = width;
+      h = canvas.height = height;
+      const count = Math.round((canvas.clientWidth * canvas.clientHeight) / 2600);
+      stars = Array.from({ length: count }, (_, i) => stars[i] ?? star());
+      return true;
     };
 
     const meteor = () => {
@@ -229,17 +251,18 @@ export function startSky(host: HTMLElement): () => void {
       for (const s of stars) {
         const tw = still ? s.base : s.base * (0.55 + 0.45 * Math.sin(t * s.speed + s.phase));
         const shift = (s.depth + 1) * 6 * dpr;
-        const x = (s.x + tx * shift + w) % w,
-          y = (s.y + ty * shift + h) % h;
+        const x = (s.x * w + tx * shift + w) % w,
+          y = (s.y * h + ty * shift + h) % h,
+          r = s.r * dpr;
         ctx.fillStyle = `rgba(${s.tint},${tw})`;
         ctx.beginPath();
-        ctx.arc(x, y, s.r, 0, Math.PI * 2);
+        ctx.arc(x, y, r, 0, Math.PI * 2);
         ctx.fill();
         if (s.depth === 2 && tw > 0.75) {
           // The nearest bright stars flare into a soft cross of light.
           ctx.strokeStyle = `rgba(${s.tint},${(tw - 0.75) * 1.6})`;
           ctx.lineWidth = 0.6 * dpr;
-          const k = s.r * 6;
+          const k = r * 6;
           ctx.beginPath();
           ctx.moveTo(x - k, y);
           ctx.lineTo(x + k, y);
@@ -283,8 +306,7 @@ export function startSky(host: HTMLElement): () => void {
     };
 
     listen('resize', () => {
-      seed();
-      if (still) requestAnimationFrame(frame);
+      if (fit() && still) requestAnimationFrame(frame);
     });
     listen('pointermove', (e) => {
       px = e.clientX / innerWidth - 0.5;
@@ -295,7 +317,7 @@ export function startSky(host: HTMLElement): () => void {
       last = performance.now();
       requestAnimationFrame(frame);
     });
-    seed();
+    fit();
     requestAnimationFrame(frame);
   }
 
